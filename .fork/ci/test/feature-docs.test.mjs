@@ -114,3 +114,10 @@ test('U188 the runbook gives tracker guidance: pin per worktree, or auto', () =>
 test('U189 the runbook says owner-only commands run in the owner own terminal', () => {
   assert.match(parallelSessions(), /`release`, `land`, `abandon` and a real `backfill-status` are owner-only: run them in your own terminal, outside Claude Code/);
 });
+
+test('A38 the runbook fallback says it fixes the active feature, not the shared staging area, numbering or the tracker pin', () => {
+  const s = parallelSessions();
+  assert.match(s, /SPECIFY_FEATURE_DIRECTORY=specs\/<id> SPECIFY_FEATURE_NO_PERSIST=1 claude/);
+  assert.match(s, /fixes the active feature only/);
+  assert.match(s, /not the shared staging area, spec numbering or the tracker's saved pin/);
+});

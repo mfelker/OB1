@@ -76,6 +76,16 @@ For a feature that has not landed: it commits `Abandoned <date>` on `main`, rele
 
 The speckit-companion tracker keys its saved pin by the checkout's folder. Open one tracker per worktree and pin it per worktree, or set it to `auto` so it follows that checkout's active feature. Never pin one tracker to another worktree's feature.
 
+### Fallback: a second session without a worktree
+
+When a second worktree isn't wanted, start the session with its feature in the environment:
+
+```bash
+SPECIFY_FEATURE_DIRECTORY=specs/<id> SPECIFY_FEATURE_NO_PERSIST=1 claude
+```
+
+The guard holds that session to `<id>` for its whole life. This fixes the active feature only, not the shared staging area, spec numbering or the tracker's saved pin, so prefer a worktree.
+
 ## Where spec-kit runs
 
 Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.

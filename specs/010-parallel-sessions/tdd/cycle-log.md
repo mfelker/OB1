@@ -2055,3 +2055,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: Parallel sessions gains "Who runs what": owner-only commands in your own terminal, what agents may run, and the `!` caveat (research R2). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=432 pass=432 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A38 the runbook documents the fallback and its limits
+
+- test: `.fork/ci/test/feature-docs.test.mjs::A38 the runbook fallback says it fixes the active feature, not the shared staging area, numbering or the tracker pin` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "A38 the runbook fallback says it fixes the active feature, not the shared staging area, numbering or the tracker pin"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /SPECIFY_FEATURE_DIRECTORY=specs\/<id> SPECIFY_FEATURE_NO_PERSIST=1 claude/`
+- green: Parallel sessions gains "Fallback: a second session without a worktree" with the command and its limits. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=433 pass=433 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
