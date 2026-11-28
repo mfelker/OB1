@@ -2,6 +2,7 @@
 // Spec 010 feature tools (contracts/feature-cli.md): new | release | set | land | abandon |
 // check-status | backfill-status | where | list.
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
@@ -11,6 +12,9 @@ import { setActive, writeReservation } from '../lib/feature-state.mjs';
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
 class Refusal extends Error {}
 
+/** Something was created before a step failed: printed as `feature: partial: …`, exit 3. */
+class Partial extends Error {}
+
 const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /** Reserve the next number on main and create the feature's worktrees (contracts/feature-cli.md `new`). */
@@ -18,8 +22,64 @@ function newFeature({ name, lane, pr }) {
   const main = mainCheckout(process.cwd());
   const operation = operationInProgress(main);
   if (operation) throw new Refusal(`the fork-main checkout ${main} has a ${operation} in progress; finish or abort it, then run new again`);
-  const specFolders = git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
-  const used = specFolders.find(f => f.endsWith(`-${name}`));
+  const resumed = resumableReservation(main, { name, lane, pr });
+  if (!resumed) refuseUsedName(main, name);
+  const prHead = lane === 'staged' ? fetchPrHead(main, pr) : undefined;
+  if (lane === 'upstream') refuseBehindUpstream(main);
+  const feature = resumed ?? reserve(main, { name, lane, pr });
+  const id = featureId(feature);
+  const wt = specWorktree(main, feature);
+  const code = codeWorktree(main, feature);
+  try {
+    if (!existsSync(wt)) {
+      addWorktree(main, wt, specBranch(feature), ['main']);
+      setActive(wt, `specs/${id}`);
+    }
+    if (code && !existsSync(join(code, '.git'))) {
+      addWorktree(main, code, codeBranch(feature), lane === 'upstream' ? ['--no-track', 'upstream/main'] : [prHead]);
+    }
+  } catch (e) {
+    throw new Partial(`reserved ${id} and created ${existsSync(wt) ? wt : 'no worktree'}; code worktree failed: `
+      + `${(e.stderr ?? e.message).trim()}. Fix the cause, then run the same command again (it keeps number ${feature.number})`);
+  }
+  console.log(`reserved ${id}`);
+  console.log(`spec worktree: ${wt}`);
+  if (code) console.log(`code worktree: ${code}`);
+  console.log('start the session with:');
+  console.log(`cd '${wt}' && claude`);
+}
+
+/** Add a worktree on `branch`, creating the branch from `start` unless an earlier partial run already did. */
+function addWorktree(main, path, branch, start) {
+  const exists = git(main, ['branch', '--list', branch]) !== '';
+  const startPoint = start.filter(a => !a.startsWith('--'));
+  const flags = start.filter(a => a.startsWith('--'));
+  git(main, ['worktree', 'add', '-q', ...(exists ? [path, branch] : [...flags, '-b', branch, path, ...startPoint])]);
+}
+
+/** The reservation on main for exactly this name, lane and PR (a rerun after a partial failure), else null. */
+function resumableReservation(main, { name, lane, pr }) {
+  for (const folder of specFolders(main)) {
+    if (!folder.endsWith(`-${name}`)) continue;
+    let record;
+    try {
+      record = JSON.parse(git(main, ['show', `main:specs/${folder}/reservation.json`]));
+    } catch {
+      return null;
+    }
+    const samePr = (record.pr ?? undefined) === (pr === undefined ? undefined : Number(pr));
+    return record.name === name && record.lane === lane && samePr ? record : null;
+  }
+  return null;
+}
+
+function specFolders(main) {
+  return git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
+}
+
+/** FR-010: a name already used by a spec folder, a branch or a worktree is refused. */
+function refuseUsedName(main, name) {
+  const used = specFolders(main).find(f => f.endsWith(`-${name}`));
   if (used) throw new Refusal(`name "${name}" is already used by specs/${used}`);
   const branches = git(main, ['for-each-ref', '--format=%(refname:short)', 'refs/heads/']).split('\n');
   const taken = branches.find(b => b.endsWith(`/${name}`) || b.endsWith(`-${name}`));
@@ -28,50 +88,41 @@ function newFeature({ name, lane, pr }) {
     .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
   const occupied = worktrees.find(w => w.endsWith(`-${name}`));
   if (occupied) throw new Refusal(`name "${name}" is already used by worktree ${occupied}`);
-  let prHead;
-  if (lane === 'staged') {
-    try {
-      git(main, ['fetch', '-q', 'upstream', `pull/${pr}/head`]);
-    } catch (e) {
-      throw new Refusal(`cannot fetch upstream pull/${pr}/head: ${(e.stderr ?? e.message).trim()}`);
-    }
-    prHead = git(main, ['rev-parse', 'FETCH_HEAD']);
+}
+
+/** The PR head SHA, fetched before anything is reserved (U160). */
+function fetchPrHead(main, pr) {
+  try {
+    git(main, ['fetch', '-q', 'upstream', `pull/${pr}/head`]);
+  } catch (e) {
+    throw new Refusal(`cannot fetch upstream pull/${pr}/head: ${(e.stderr ?? e.message).trim()}`);
   }
-  if (lane === 'upstream') {
-    git(main, ['fetch', '-q', 'upstream']);
-    const behind = countAhead(main, 'upstream/main', 'main');
-    if (behind > 0) {
-      throw new Refusal(`main is ${behind} commits behind upstream/main; sync first (constitution VII): `
-        + 'git switch main && git fetch upstream && git merge --no-ff upstream/main');
-    }
+  return git(main, ['rev-parse', 'FETCH_HEAD']);
+}
+
+/** Constitution VII: a new upstream-bound branch starts only from a synced main (FR-005). */
+function refuseBehindUpstream(main) {
+  git(main, ['fetch', '-q', 'upstream']);
+  const behind = countAhead(main, 'upstream/main', 'main');
+  if (behind > 0) {
+    throw new Refusal(`main is ${behind} commits behind upstream/main; sync first (constitution VII): `
+      + 'git switch main && git fetch upstream && git merge --no-ff upstream/main');
   }
-  let feature;
+}
+
+/** Under the clone-wide lock: the next number, its record, and a path-limited commit on main. */
+function reserve(main, { name, lane, pr }) {
   const release = acquireLock(main);
   try {
-    const folders = git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
-    feature = { number: nextNumber(folders), name, lane, ...(pr === undefined ? {} : { pr: Number(pr) }) };
-    const id = featureId(feature);
-    writeReservation(join(main, 'specs', id), {
-      ...feature, specBranch: specBranch(feature), codeBranch: codeBranch(feature), reserved: new Date().toISOString().slice(0, 10),
-    });
-    commitPaths(main, [`specs/${id}/reservation.json`], `[fork] Spec ${feature.number}: reserve number for ${name}`);
+    const base = { number: nextNumber(specFolders(main)), name, lane, ...(pr === undefined ? {} : { pr: Number(pr) }) };
+    const record = { ...base, specBranch: specBranch(base), codeBranch: codeBranch(base), reserved: new Date().toISOString().slice(0, 10) };
+    const id = featureId(base);
+    writeReservation(join(main, 'specs', id), record);
+    commitPaths(main, [`specs/${id}/reservation.json`], `[fork] Spec ${base.number}: reserve number for ${name}`);
+    return record;
   } finally {
     release();
   }
-  const id = featureId(feature);
-  const wt = specWorktree(main, feature);
-  git(main, ['worktree', 'add', '-q', '-b', specBranch(feature), wt, 'main']);
-  setActive(wt, `specs/${id}`);
-  const code = codeWorktree(main, feature);
-  if (lane === 'upstream') git(main, ['worktree', 'add', '-q', '--no-track', '-b', codeBranch(feature), code, 'upstream/main']);
-  if (lane === 'staged') {
-    git(main, ['worktree', 'add', '-q', '-b', codeBranch(feature), code, prHead]);
-  }
-  console.log(`reserved ${id}`);
-  console.log(`spec worktree: ${wt}`);
-  if (code) console.log(`code worktree: ${code}`);
-  console.log('start the session with:');
-  console.log(`cd '${wt}' && claude`);
 }
 
 try {
@@ -81,6 +132,10 @@ try {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);
     process.exit(1);
+  }
+  if (e instanceof Partial) {
+    process.stderr.write(`feature: partial: ${e.message}\n`);
+    process.exit(3);
   }
   if (!(e instanceof UsageError)) throw e;
   process.stderr.write(`feature: ${e.message}\n${e.usage}\n`);

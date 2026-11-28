@@ -786,3 +786,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `newFeature` fetches `upstream pull/<N>/head` into `FETCH_HEAD` before reserving, refuses "cannot fetch upstream pull/<N>/head: …" on failure, and later creates `stage/pr-<N>-<name>` from that SHA. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=289 pass=289 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U161 new exits 3 on a partial failure, and a rerun finishes with the same number
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U161 new exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U161 new exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number"`
+  -> `actual: 1, expected: 3` (the worktree error was not reported as partial)
+- green: `newFeature` reuses a matching reservation on main (`resumableReservation`) instead of refusing the name, creates only missing worktrees (`addWorktree` reuses a branch an earlier run created), and reports a post-reservation failure as `feature: partial: …` with exit 3; the refusal checks moved into `refuseUsedName`, `fetchPrHead`, `refuseBehindUpstream`, `reserve`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=290 pass=290 fail=0 todo=0
+- refactor: none needed
+- note: first green attempt failed on the rerun with `fatal: a branch named 'contrib/mfelker/foo-bar' already exists` (git had created the branch before the worktree add failed); `addWorktree` now reuses an existing branch
+- tasks ticked: T014, T018
+- commit: (this commit)

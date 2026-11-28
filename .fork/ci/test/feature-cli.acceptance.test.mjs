@@ -285,3 +285,17 @@ test('U160 new --lane staged refuses when the PR head cannot be fetched, and res
   assert.match(r.stderr, /^feature: refused: cannot fetch upstream pull\/999\/head/m);
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
+
+test('U161 new exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number', () => {
+  const { repo } = forkWithUpstream();
+  writeFiles(repo, { '.worktrees/contrib-foo-bar': 'in the way\n' });
+  const first = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
+  assert.equal(first.status, 3, first.stderr);
+  assert.match(first.stderr, /^feature: partial: reserved 011-foo-bar and created .*spec-011-foo-bar; code worktree failed/m);
+  assert.match(first.stderr, /run the same command again/);
+  writeFiles(repo, { '.worktrees/contrib-foo-bar': null });
+  const again = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
+  assert.equal(again.status, 0, again.stderr);
+  assert.equal(git({ dir: join(repo.dir, '.worktrees', 'contrib-foo-bar') }, ['symbolic-ref', '--short', 'HEAD']), 'contrib/mfelker/foo-bar');
+  assert.deepEqual(reservedNumbers(repo).filter(n => Number(n) > 10), ['011']);
+});

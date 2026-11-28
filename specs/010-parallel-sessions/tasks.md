@@ -100,7 +100,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - scenario 2: the code worktree on `contrib/mfelker/<name>` from `upstream/main` with no upstream tracking;
   - scenario 3: the `specs/NNN-stage-pr-<N>-<name>` folder, and `stage/pr-<N>-<name>` at the PR head with the author's commits unchanged;
   - scenario 9: refused when `upstream/main` is ahead of `main`, reporting the count and the sync procedure, with nothing reserved.
-- [ ] T014 [P] [US1] [A8][U157][U158][U159][U160][U161] Acceptance tests for the refusals and the retry in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T014 [P] [US1] [A8][U157][U158][U159][U160][U161] Acceptance tests for the refusals and the retry in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - scenario 8: the fork-`main` checkout mid-merge;
   - FR-010: an invalid name, and a name used by a folder, a branch or a worktree;
   - staged PR head not fetchable;
@@ -112,7 +112,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 ### Implementation for User Story 1
 
 - [X] T017 [US1] [U153][U154][U155][U156] Add the `feature` argument spec (subcommands, options, usage, exit `2`) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/args.mjs`, and create `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` with the dispatcher, until T011 passes.
-- [ ] T018 [US1] [A1][A2][A3][A4][A6][A7][A8][A9][A40][U157][U158][U159][U160][U161][U162][U163] Implement `new` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
+- [X] T018 [US1] [A1][A2][A3][A4][A6][A7][A8][A9][A40][U157][U158][U159][U160][U161][U162][U163] Implement `new` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
   - validation and refusals;
   - the reservation under the lock with a path-limited commit;
   - the spec worktree and its `feature.json`;
