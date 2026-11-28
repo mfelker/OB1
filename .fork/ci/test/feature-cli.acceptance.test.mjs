@@ -664,3 +664,14 @@ test('A23 land phase 1 of a PR-lane feature merges the spec branch, stops with i
   assert.ok(existsSync(code.dir));
   assert.equal(readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8'), ledger);
 });
+
+test('A27 a land rerun after phase 1 with main still ahead of origin stops, reports the unpushed count, and says to push', () => {
+  const { repo, id } = finishedStaged();
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  const head = git(repo, ['rev-parse', 'main']);
+  const ahead = git(repo, ['rev-list', '--count', 'origin/main..main']);
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, new RegExp(`^main is ${ahead} commits ahead of origin/main; push main before merging the fork PR$`, 'm'));
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+});

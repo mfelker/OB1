@@ -1865,3 +1865,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: restructuring dropped `refuseBusyMain` and `reportAhead` once (ReferenceError in A22, A25, A26, A35); both restored before this green, full file 45/45
 - commit: (this commit)
+
+## Cycle: A27 a rerun before pushing stops with the unpushed count
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A27 a land rerun after phase 1 with main still ahead of origin stops, reports the unpushed count, and says to push` (new)
+- red: `node --test --test-name-pattern="^A27 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> passed on first run (written after U117 and A23). Deliberate mutant sending every unmerged-PR rerun to "merge the fork PR" -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=412 pass=412 fail=0 todo=0
+- refactor: none needed
+- note: test-after at the acceptance level; the mutant is the evidence
+- commit: (this commit)
