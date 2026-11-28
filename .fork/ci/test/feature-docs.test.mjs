@@ -59,3 +59,9 @@ test('U183 the constitution reads version 1.4.0, with a Sync Impact Report entry
 test('U184 the constitution no longer says spec-kit commands must run from the fork-main checkout', () => {
   assert.doesNotMatch(constitution().replace(/\s+/g, ' '), /Spec-kit commands \(`\/speckit-\*`\) MUST run from the fork-`main` checkout/);
 });
+
+test('A36 the constitution Lanes & Branching runs spec-kit in the spec worktree, or fork-main for at most one feature, and keeps the code-worktree path rule', () => {
+  const lanes = constitution().split('## Lanes & Branching')[1].split('\n## ')[0].replace(/\s+/g, ' ');
+  assert.match(lanes, /spec-kit commands \(`\/speckit-\*`\) run in that spec worktree, or in the fork-`main` checkout for at most one feature at a time/);
+  assert.match(lanes, /the plan MUST record the code worktree's absolute path and every task path MUST be rooted at it/);
+});

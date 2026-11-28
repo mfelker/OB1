@@ -1990,3 +1990,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: Lanes & Branching replaces that bullet with "Parallel sessions: one holding feature per checkout" (spec worktree per feature, made by `feature.mjs new`) and "Code worktrees for PR lanes" (absolute path in the plan, task paths rooted there). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=425 pass=425 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A36 close outer loop: the constitution states the parallel-sessions rule
+
+- test: `.fork/ci/test/feature-docs.test.mjs::A36 the constitution Lanes & Branching runs spec-kit in the spec worktree, or fork-main for at most one feature, and keeps the code-worktree path rule` (new)
+- red: `node --test --test-name-pattern="^A36 " .fork/ci/test/feature-docs.test.mjs`
+  -> passed on first run (the U184 replacement already states it). Deliberate mutant weakening "at most one feature at a time" -> 1 failed; restored exactly
+- green: no change beyond U184. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=426 pass=426 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T046, T050
+- commit: (this commit)
