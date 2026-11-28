@@ -258,3 +258,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=230 pass=229 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U28 rejects a valid Status value followed by trailing text
+
+- test: `.fork/ci/test/feature-model.test.mjs::U28 rejects a valid Status value followed by trailing text` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U28 rejects a valid Status value followed by trailing text"`
+  -> passed on first run (anchored patterns). Deliberate mutant `text.startsWith('Draft')` for Draft -> `actual: [Object]` (1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=231 pass=230 fail=0
+- refactor: none needed
+- commit: (this commit)
