@@ -312,7 +312,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
 | U183 | The constitution reads version 1.4.0, with a Sync Impact Report entry naming spec 010 | FR-022 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U183 the constitution reads version 1.4.0, with a Sync Impact Report entry naming spec 010` |
-| U184 | The constitution no longer contains "Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout" | FR-022 | example | PENDING | |
+| U184 | The constitution no longer contains "Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout" | FR-022 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U184 the constitution no longer says spec-kit commands must run from the fork-main checkout` |
 | U185 | The runbook's Parallel sessions section names release-then-set in place of switch-and-switch-back | FR-023 | example | PENDING | |
 | U186 | The runbook describes `land`'s two phases for PR lanes | FR-023 | example | PENDING | |
 | U187 | The runbook describes `abandon` | FR-023 | example | PENDING | |

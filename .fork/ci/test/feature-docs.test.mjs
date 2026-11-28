@@ -55,3 +55,7 @@ test('U183 the constitution reads version 1.4.0, with a Sync Impact Report entry
   assert.match(text, /^\*\*Version\*\*: 1\.4\.0 \|/m);
   assert.match(text, /Version: 1\.3\.0 → 1\.4\.0 \(MINOR: [^)]*spec 010/);
 });
+
+test('U184 the constitution no longer says spec-kit commands must run from the fork-main checkout', () => {
+  assert.doesNotMatch(constitution().replace(/\s+/g, ' '), /Spec-kit commands \(`\/speckit-\*`\) MUST run from the fork-`main` checkout/);
+});

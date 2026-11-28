@@ -1981,3 +1981,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `.specify/memory/constitution.md`: Sync Impact Report entry 1.3.0 → 1.4.0 (MINOR, spec 010) and footer Version 1.4.0, Last Amended 2026-11-28. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=424 pass=424 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U184 the old fork-main-only rule is gone from the constitution
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U184 the constitution no longer says spec-kit commands must run from the fork-main checkout` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U184 the constitution no longer says spec-kit commands must run from the fork-main checkout"`
+  -> `AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Spec-kit commands \(`\/speckit-\*`\) MUST run from the fork-`main` checkout/`
+- green: Lanes & Branching replaces that bullet with "Parallel sessions: one holding feature per checkout" (spec worktree per feature, made by `feature.mjs new`) and "Code worktrees for PR lanes" (absolute path in the plan, task paths rooted there). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=425 pass=425 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

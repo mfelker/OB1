@@ -224,11 +224,15 @@ shared fixtures from `docs/` is tolerated; importing another contribution's code
 - Specs for upstream-bound work are authored on fork `main`; implementation happens in a
   separate git worktree on the `contrib/` (or `stage/`) branch, per upstream's
   one-worktree-per-task rule.
-- **Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout.** Worktrees cut
-  from `upstream/main` or a PR head have no `.specify/`, `specs/`, or speckit skills, and
-  `.specify/feature.json` is per-checkout. For those lanes, the plan MUST record the worktree's
-  absolute path and every task path MUST be rooted at it, so `/speckit-implement` writes into
-  the worktree, never onto fork `main`.
+- **Parallel sessions: one holding feature per checkout (spec 010).** A checkout's active
+  feature (`.specify/feature.json`, or `SPECIFY_FEATURE_DIRECTORY` for a session) holds it until
+  the owner releases or lands it. Each feature gets its own spec worktree, made by
+  `node .fork/ci/bin/feature.mjs new`, and spec-kit commands (`/speckit-*`) run in that spec
+  worktree, or in the fork-`main` checkout for at most one feature at a time.
+- **Code worktrees for PR lanes.** Worktrees cut from `upstream/main` or a PR head have no
+  `.specify/`, `specs/`, or speckit skills. For those lanes, the plan MUST record the code
+  worktree's absolute path and every task path MUST be rooted at it, so `/speckit-implement`
+  writes into the code worktree, never onto fork `main`.
 - Naming: kebab-case for folders and branch suffixes; files follow category templates
   (`schema.sql`, `index.ts`, `deno.json`, `metadata.json`, `README.md`).
 - Commit and PR titles: `[category] Short description` (`[recipes]`, `[schemas]`, …);
