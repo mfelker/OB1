@@ -1,7 +1,7 @@
 // File state for spec 010 (data-model.md): the active feature, reservation records, commit
 // grants and shell snapshots. Every function takes the directory it works in explicitly.
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { checkLane } from './feature-model.mjs';
 
@@ -89,5 +89,9 @@ export function writeSnapshot(stateDir, { sessionId, toolUseId, checkout, holder
 
 /** The snapshot for this tool call, else the newest one of the same session, else null. */
 export function findSnapshot(stateDir, { sessionId, toolUseId }) {
-  return JSON.parse(readFileSync(join(snapshotDir(stateDir, sessionId), `${toolUseId}.json`), 'utf8'));
+  const dir = snapshotDir(stateDir, sessionId);
+  const exact = join(dir, `${toolUseId}.json`);
+  if (existsSync(exact)) return JSON.parse(readFileSync(exact, 'utf8'));
+  const all = readdirSync(dir).map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+  return all.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
 }

@@ -103,3 +103,10 @@ test('U64 a snapshot is found by session_id and tool_use_id', () => {
   writeSnapshot(state, { ...SNAP, toolUseId: 'tu-2', holder: 'specs/012-c', now: T0 + 1 });
   assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'tu-1' })?.holder, 'specs/011-b');
 });
+
+test('U65 with no matching tool_use_id, the newest snapshot of the same session is used', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'tu-1', holder: 'specs/009-a', now: T0 });
+  writeSnapshot(state, { ...SNAP, toolUseId: 'tu-2', holder: 'specs/011-b', now: T0 + 5000 });
+  assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'tu-unknown' })?.holder, 'specs/011-b');
+});

@@ -595,3 +595,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `writeSnapshot` writes `snapshots/<session>/<tool_use_id>.json`; `findSnapshot` reads that file. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=267 pass=266 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U65 without a matching tool_use_id, the newest snapshot of the session is used
+
+- test: `.fork/ci/test/feature-state.test.mjs::U65 with no matching tool_use_id, the newest snapshot of the same session is used` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U65 with no matching tool_use_id, the newest snapshot of the same session is used"`
+  -> `Error: ENOENT: no such file or directory, open '…/snapshots/s1/tu-unknown.json'` thrown by `findSnapshot` (the missing fallback)
+- green: `findSnapshot` falls back to the newest `at` among the session's snapshots. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=268 pass=267 fail=0
+- refactor: none needed
+- commit: (this commit)
