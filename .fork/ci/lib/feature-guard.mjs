@@ -19,5 +19,13 @@ export function decide({ relPath, holder, newActive, folders }) {
       reason: `this checkout is held by ${held}; to work on ${name(newActive)}, ask the owner to release ${held}, then run feature.mjs set ${name(newActive)}`,
     };
   }
+  const folder = /^specs\/([^/]+)\//.exec(relPath ?? '')?.[1];
+  if (holder && folder && folder !== name(holder) && folders.has(folder)) {
+    const held = name(holder);
+    return {
+      allowed: false,
+      reason: `specs/${folder} belongs to feature ${folder}; this session is held by ${held}; work on ${folder} from its own worktree`,
+    };
+  }
   return { allowed: true };
 }

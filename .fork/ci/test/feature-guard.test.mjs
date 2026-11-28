@@ -26,3 +26,13 @@ test('U72 held by X: removing the feature_directory value is denied', () => {
   assert.equal(d.allowed, false);
   assert.match(d.reason, /held by 011-foo; only the owner can release it/);
 });
+
+test('U73 held by X: a write under specs/X/ is allowed', () => {
+  assert.deepEqual(decide({ relPath: 'specs/011-foo/plan.md', holder: 'specs/011-foo', folders: FOLDERS }), allowed);
+});
+
+test('U74 held by X: a write under an existing specs/Y/ is denied, naming Y', () => {
+  const d = decide({ relPath: 'specs/009-f9/spec.md', holder: 'specs/011-foo', folders: FOLDERS });
+  assert.equal(d.allowed, false);
+  assert.match(d.reason, /specs\/009-f9 belongs to feature 009-f9; this session is held by 011-foo; work on 009-f9 from its own worktree/);
+});

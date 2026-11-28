@@ -873,3 +873,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `decide` denies a removal while held: "held by X; only the owner can release it". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=298 pass=298 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U74 held by X: a write under another existing feature folder is denied
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U74 held by X: a write under an existing specs/Y/ is denied, naming Y` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U74 held by X: a write under an existing specs/Y/ is denied, naming Y"`
+  -> `actual: true` (expected `allowed: false`)
+- green: `decide` denies a write under `specs/<Y>/` when held by X ≠ Y and Y exists, naming Y and "work on Y from its own worktree". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=300 pass=300 fail=0 todo=0
+- refactor: none needed
+- note: deviation: the U73 and U74 tests were written in one step; U74's red and green were observed alone, and U73 is closed separately with its own mutant check
+- commit: (this commit)
