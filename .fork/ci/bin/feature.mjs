@@ -195,6 +195,10 @@ function abandon({ id }) {
   } finally {
     release();
   }
+  releaseEverywhere(main, id);
+  const record = JSON.parse(git(main, ['show', `main:specs/${id}/reservation.json`]));
+  cleanUp(main, [...new Set([record.specBranch, record.codeBranch])]);
+  console.log(`abandoned ${id}; its number stays taken`);
 }
 
 /** FR-021: never merge over another session's work in the fork-main checkout. */
@@ -231,6 +235,13 @@ function cleanUp(main, branches) {
     });
     if (path && git(path, ['status', '--porcelain']) !== '') {
       console.log(`kept ${path}: uncommitted changes`);
+      continue;
+    }
+    if (git(main, ['branch', '--list', branch]) === '') continue;
+    try {
+      git(main, ['merge-base', '--is-ancestor', branch, 'main']);
+    } catch {
+      console.log(`kept ${path ?? branch}: ${branch} has commits that are not on main`);
       continue;
     }
     if (path) git(main, ['worktree', 'remove', path]);

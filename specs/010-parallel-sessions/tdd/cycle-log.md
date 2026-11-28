@@ -1931,3 +1931,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `abandon` writes `Abandoned <today>` into the spec on main, or a minimal `# <id>` spec.md with that Status, and commits only that file under the lock through a grant. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=419 pass=419 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U176 abandon removes a clean, fully merged worktree and branch
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U176 abandon removes a clean worktree and branch whose commits are all on main` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U176 abandon removes a clean worktree and branch whose commits are all on main"`
+  -> `AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:` (the worktree was still there)
+- green: `abandon` releases the feature everywhere and runs `cleanUp` on its branches; `cleanUp` now also keeps (and lists) a branch with commits not on main. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=420 pass=420 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

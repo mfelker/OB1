@@ -773,3 +773,12 @@ test('U175 abandon writes a minimal spec.md with the title and the Status when t
   assert.equal(git(repo, ['show', 'main:specs/011-dropped/spec.md']), `# 011-dropped\n\n**Status**: Abandoned ${today}`);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-dropped/spec.md');
 });
+
+test('U176 abandon removes a clean worktree and branch whose commits are all on main', () => {
+  const repo = forkRepo();
+  feature(repo, ['new', 'dropped', '--lane', 'fork']);
+  const wt = join(repo.dir, '.worktrees', 'spec-011-dropped');
+  assert.equal(feature(repo, ['abandon', '011-dropped']).status, 0);
+  assert.ok(!existsSync(wt));
+  assert.equal(git(repo, ['branch', '--list', 'fork/spec-011-dropped']), '');
+});
