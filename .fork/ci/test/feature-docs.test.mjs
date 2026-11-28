@@ -110,3 +110,7 @@ test('U188 the runbook gives tracker guidance: pin per worktree, or auto', () =>
   assert.match(s, /pin it per worktree/);
   assert.match(s, /`auto`/);
 });
+
+test('U189 the runbook says owner-only commands run in the owner own terminal', () => {
+  assert.match(parallelSessions(), /`release`, `land`, `abandon` and a real `backfill-status` are owner-only: run them in your own terminal, outside Claude Code/);
+});

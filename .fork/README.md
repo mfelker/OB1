@@ -38,6 +38,10 @@ cd '<spec worktree>' && claude
 
 Run `/speckit-specify` there: it fills the reserved folder instead of taking a new number.
 
+### Who runs what
+
+`release`, `land`, `abandon` and a real `backfill-status` are owner-only: run them in your own terminal, outside Claude Code. The guard refuses them from any agent shell command. Agents may run `new`, `set`, `where`, `list`, `check-status` and `backfill-status --dry-run`. Whether a `!` command typed in Claude Code reaches the agent hooks is checked in spec 010's quickstart §6; until then, use a terminal.
+
 ### Switch a checkout to another feature
 
 The guard refuses any change of a held checkout's active feature. Release, then set:

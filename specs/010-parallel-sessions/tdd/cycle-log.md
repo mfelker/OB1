@@ -2046,3 +2046,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: Parallel sessions gains "Tracker panel": pin it per worktree, or `auto`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=431 pass=431 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U189 the runbook says owner-only commands run in the owner's terminal
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U189 the runbook says owner-only commands run in the owner own terminal` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U189 the runbook says owner-only commands run in the owner own terminal"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`release`, `land`, `abandon` and a real `backfill-status` are owner-only…/`
+- green: Parallel sessions gains "Who runs what": owner-only commands in your own terminal, what agents may run, and the `!` caveat (research R2). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=432 pass=432 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
