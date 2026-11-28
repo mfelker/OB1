@@ -6,7 +6,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
-import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
+import { specBranchState, statusProblem } from '../lib/feature-status.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -70,6 +71,23 @@ function set({ id, checkout }) {
   if (!d.allowed) throw new Refusal(d.reason);
   setActive(root, `specs/${id}`);
   console.log(`set ${id} in ${root}`);
+}
+
+/** Every spec's Status at HEAD against contracts/status.md (FR-031); exit 1 listing each failure. */
+function checkStatus({ repo }) {
+  const root = git(repo ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  const files = git(root, ['ls-tree', '-r', '--name-only', 'HEAD', 'specs/']).split('\n');
+  const subjects = mergeSubjects(root, 'HEAD');
+  const failures = [];
+  for (const id of new Set(files.map(f => f.split('/')[1]).filter(Boolean))) {
+    if (!files.includes(`specs/${id}/spec.md`)) continue;
+    const specText = git(root, ['show', `HEAD:specs/${id}/spec.md`]);
+    const state = specBranchState({ id, hasReservation: files.includes(`specs/${id}/reservation.json`), subjects });
+    const problem = statusProblem({ specText, ...state });
+    if (problem) failures.push(`specs/${id}: Status "${specText.match(/^\*\*Status\*\*: (.*)$/m)?.[1] ?? ''}" — ${problem}`);
+  }
+  for (const line of failures) console.log(line);
+  if (failures.length) process.exitCode = 1;
 }
 
 /** This session's holder and where it comes from (contracts/feature-cli.md `where`). */
@@ -203,6 +221,7 @@ try {
   if (args.command === 'list') list();
   if (args.command === 'release') release(args);
   if (args.command === 'set') set(args);
+  if (args.command === 'check-status') checkStatus(args);
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);

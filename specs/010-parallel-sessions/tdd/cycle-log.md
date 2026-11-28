@@ -1708,3 +1708,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T034, T041
 - commit: (this commit)
+
+## Cycle: A32 check-status names stale and legacy Status lines
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A32 check-status exits 1 naming a Draft spec whose fork/spec branch is merged, and a legacy Implemented value` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A32 check-status exits 1 naming a Draft spec whose fork/spec branch is merged, and a legacy Implemented value"`
+  -> `actual: 0` (no check-status subcommand behavior yet)
+- green: `check-status [--repo <path>]` reads every `specs/<id>/spec.md` at HEAD, the reservation records and the merge subjects, applies `statusProblem` and `specBranchState`, prints one line per failure and exits 1. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=396 pass=396 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -409,3 +409,30 @@ test('A21 in the fork-main checkout held by 009 with a 007 file staged, new comm
   assert.equal(plain.status, 1);
   assert.match(plain.stderr, /feature-guard: commit refused/);
 });
+
+// ---- US3: Status check and backfill ----
+
+/** A fork whose spec 012 has a reservation and a merged spec branch, and whose 004 reads a legacy value. */
+function statusRepo({ status012 = 'Draft', status004 = 'Implemented', merge012 = true } = {}) {
+  const repo = forkRepo();
+  writeFiles(repo, {
+    'specs/004-f4/spec.md': `# f4\n\n**Feature Branch**: \`contrib/mfelker/f4\`\n\n**Status**: ${status004}\n`,
+    'specs/012-foo/reservation.json': JSON.stringify({ number: '012', name: 'foo', lane: 'staged', pr: 5 }),
+  });
+  for (let n = 1; n <= 10; n++) if (n !== 4) writeFiles(repo, { [`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`]: `# f${n}\n\n**Status**: Draft\n` });
+  commit(repo, 'statuses');
+  git(repo, ['checkout', '-q', '-b', 'fork/spec-012-foo']);
+  writeFiles(repo, { 'specs/012-foo/spec.md': `# foo\n\n**Status**: ${status012}\n` });
+  commit(repo, 'spec 012');
+  git(repo, ['checkout', '-q', 'main']);
+  if (merge012) merge(repo, 'fork/spec-012-foo', { noFf: true, message: '[fork] Merge fork/spec-012-foo (land spec 012)' });
+  else writeFiles(repo, { 'specs/012-foo/spec.md': `# foo\n\n**Status**: ${status012}\n` }), commit(repo, 'spec on main');
+  return repo;
+}
+
+test('A32 check-status exits 1 naming a Draft spec whose fork/spec branch is merged, and a legacy Implemented value', () => {
+  const r = feature(statusRepo(), ['check-status']);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^specs\/012-foo: Status "Draft" — Status is Draft but the spec branch is merged into main$/m);
+  assert.match(r.stdout, /^specs\/004-f4: Status "Implemented" — Status "Implemented" is not one of/m);
+});
