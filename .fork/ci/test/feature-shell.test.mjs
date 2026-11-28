@@ -13,3 +13,7 @@ test('U83 classifies an absolute-path feature.mjs release with node flags as own
 test('U84 classifies feature.mjs land <id> as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs land 010-parallel-sessions'), 'land');
 });
+
+test('U85 classifies feature.mjs abandon <id> as owner-only', () => {
+  assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs abandon 012-demo'), 'abandon');
+});
