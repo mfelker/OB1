@@ -164,7 +164,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U76 | Unheld: a write under any `specs/Y/` is allowed | FR-013 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U76 unheld: a write under any specs/Y/ is allowed` |
 | U77 | A path outside `specs/` and `.specify/feature.json` is allowed by this guard | FR-015 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U77 a path outside specs/ and .specify/feature.json is allowed by this guard` |
 | U78 | A path outside any git checkout is allowed | FR-015 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U78 a path outside any git checkout is allowed` |
-| U79 | A holder from the environment decides, whatever `feature.json` says | FR-014 | example | PENDING | |
+| U79 | A holder from the environment decides, whatever `feature.json` says | FR-014 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature` |
 | U80 | No refusal reason suggests that the agent release | FR-025 | example | PENDING | |
 | U81 | The decision doesn't change with the holder's Status line (held by a `Draft` or a `Landed …` feature: same decision) | FR-014, VP-003 | example | PENDING | |
 

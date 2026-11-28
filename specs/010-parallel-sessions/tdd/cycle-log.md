@@ -928,3 +928,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=304 pass=304 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U79 an environment holder decides, whatever feature.json says (covered)
+
+- test: `.fork/ci/test/feature-state.test.mjs::U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature` (new)
+- red: `n/a (covered by an existing test)`
+  -> not re-run: covered by U52, which asserts the env holder wins over feature.json; `decide` takes only that holder (U73-U75 assert decisions by holder)
+- green: credited to the existing U52 test; the end-to-end check is A20. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=304 pass=304 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
