@@ -65,3 +65,19 @@ test('A36 the constitution Lanes & Branching runs spec-kit in the spec worktree,
   assert.match(lanes, /spec-kit commands \(`\/speckit-\*`\) run in that spec worktree, or in the fork-`main` checkout for at most one feature at a time/);
   assert.match(lanes, /the plan MUST record the code worktree's absolute path and every task path MUST be rooted at it/);
 });
+
+/** The runbook's Parallel sessions section, whitespace collapsed. */
+function parallelSessions() {
+  const text = read('.fork', 'README.md');
+  const start = text.indexOf('\n## Parallel sessions\n');
+  assert.ok(start >= 0, 'no "## Parallel sessions" section in .fork/README.md');
+  const rest = text.slice(start + 1);
+  const end = rest.indexOf('\n## ', 3);
+  return (end < 0 ? rest : rest.slice(0, end)).replace(/\s+/g, ' ');
+}
+
+test('A37 the runbook start-up recipe goes from feature.mjs new to a running session in the new spec worktree', () => {
+  const s = parallelSessions();
+  assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs new <name> --lane fork\|upstream\|staged/);
+  assert.match(s, /cd '<spec worktree>' && claude/);
+});

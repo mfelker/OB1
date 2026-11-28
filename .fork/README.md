@@ -20,6 +20,24 @@ Authoritative rules: `.specify/memory/constitution.md` (Principles IV, V, VII).
 
 Every lane follows the [TDD workflow](#tdd-workflow).
 
+## Parallel sessions
+
+One feature per checkout (constitution, Lanes & Branching). Every new feature gets its own spec worktree, so each session has its own active feature, staging area and tracker key.
+
+### Start a new feature
+
+```bash
+node .fork/ci/bin/feature.mjs new <name> --lane fork|upstream|staged [--pr <N>]
+```
+
+It reserves the next spec number on `main`, creates `.worktrees/spec-NNN-<name>` with its active feature set, and for the upstream and staged lanes also creates the code worktree. Then start the session with the line it prints:
+
+```bash
+cd '<spec worktree>' && claude
+```
+
+Run `/speckit-specify` there: it fills the reserved folder instead of taking a new number.
+
 ## Where spec-kit runs
 
 Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.

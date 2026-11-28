@@ -2000,3 +2000,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T046, T050
 - commit: (this commit)
+
+## Cycle: A37 the runbook gives the start-up recipe
+
+- test: `.fork/ci/test/feature-docs.test.mjs::A37 the runbook start-up recipe goes from feature.mjs new to a running session in the new spec worktree` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "A37 the runbook start-up recipe goes from feature.mjs new to a running session in the new spec worktree"`
+  -> `AssertionError [ERR_ASSERTION]: no "## Parallel sessions" section in .fork/README.md`
+- green: `.fork/README.md` gains "## Parallel sessions" with "Start a new feature": `feature.mjs new`, the printed `cd … && claude` line, and specify filling the reserved folder. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=427 pass=427 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
