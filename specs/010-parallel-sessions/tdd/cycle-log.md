@@ -1523,3 +1523,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `statusProblem` returns `null` (fake it; U134-U143 force the rules). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=375 pass=375 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U134 a spec without a Status line fails
+
+- test: `.fork/ci/test/feature-status.test.mjs::U134 a spec with no Status line fails, naming the rule` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U134 a spec with no Status line fails, naming the rule"`
+  -> `actual: null`
+- green: `statusProblem` returns "no **Status** line" when none matches `^**Status**: …$`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=376 pass=376 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

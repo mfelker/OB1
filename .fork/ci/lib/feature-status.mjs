@@ -5,6 +5,10 @@ import { parseStatus } from './feature-model.mjs';
  * The problem with one spec's Status, or null when it passes (FR-031). `specText` is the spec.md
  * text, `hasSpecBranch` whether the feature has a fork/spec-<id> branch, `merged` whether it is merged.
  */
+const STATUS_LINE = /^\*\*Status\*\*: (.*)$/gm;
+
 export function statusProblem({ specText, hasSpecBranch, merged }) {
+  const lines = [...specText.matchAll(STATUS_LINE)];
+  if (lines.length === 0) return 'no **Status** line';
   return null;
 }
