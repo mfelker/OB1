@@ -1771,3 +1771,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: before writing, `backfillStatus` refuses when the fork-main checkout's holder is one of the changed folders (FR-032: run while not held). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=401 pass=401 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A33 after the backfill, check-status passes
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A33 after backfill-status, check-status exits 0 on a fixture shaped like specs 001-009` (new)
+- red: `node --test --test-name-pattern="^A33 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> first run failed on the fixture (`specs/003-f3: Status "" — no **Status** line`: the untouched fixture specs had no Status line, unlike every real spec); fixture corrected. Then passed (written after U177-U179); deliberate mutant skipping the real write -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=402 pass=402 fail=0 todo=0
+- refactor: none needed
+- note: fixture fix, not a code change; test-after at the acceptance level
+- commit: (this commit)

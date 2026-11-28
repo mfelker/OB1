@@ -448,6 +448,8 @@ test('A34 after phase 1, check-status passes Spec landed with the branch merged 
 /** A fork shaped like 001–009 on 2026-11-28: 001 landed through fork PR #9, 002 reads Implemented with no merge, 009 Draft. */
 function backfillRepo() {
   const repo = forkRepo();
+  // Every real spec 001-010 has a Status line; give the untouched fixture specs one too.
+  for (let n = 3; n <= 10; n++) if (n !== 9) writeFiles(repo, { [`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`]: `# f${n}\n\n**Status**: Draft\n` });
   writeFiles(repo, {
     'specs/001-f1/spec.md': '# f1\n\n**Feature Branch**: `fork/fork-ci`\n\n**Status**: Draft\n',
     'specs/002-f2/spec.md': '# f2\n\n**Feature Branch**: `stage/pr-532-x`\n\n**Status**: Implemented\n',
@@ -493,4 +495,12 @@ test('U179 backfill-status refuses when a target spec folder is held in the fork
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: the fork-main checkout is held by 002-f2, which the backfill would change; release it first/m);
   assert.equal(git(repo, ['rev-parse', 'main']), head);
+});
+
+test('A33 after backfill-status, check-status exits 0 on a fixture shaped like specs 001-009', () => {
+  const repo = backfillRepo();
+  assert.equal(feature(repo, ['check-status']).status, 1);
+  assert.equal(feature(repo, ['backfill-status']).status, 0);
+  const r = feature(repo, ['check-status']);
+  assert.equal(r.status, 0, r.stdout);
 });
