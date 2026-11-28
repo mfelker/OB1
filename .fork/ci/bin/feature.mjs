@@ -1,10 +1,40 @@
 #!/usr/bin/env node
 // Spec 010 feature tools (contracts/feature-cli.md): new | release | set | land | abandon |
 // check-status | backfill-status | where | list.
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
+import { featureId, nextNumber, specBranch, specWorktree, codeBranch } from '../lib/feature-model.mjs';
+import { acquireLock, commitPaths, mainCheckout } from '../lib/feature-git.mjs';
+import { setActive, writeReservation } from '../lib/feature-state.mjs';
+
+const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+
+/** Reserve the next number on main and create the feature's worktrees (contracts/feature-cli.md `new`). */
+function newFeature({ name, lane, pr }) {
+  const main = mainCheckout(process.cwd());
+  let feature;
+  const release = acquireLock(main);
+  try {
+    const folders = git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
+    feature = { number: nextNumber(folders), name, lane, ...(pr === undefined ? {} : { pr: Number(pr) }) };
+    const id = featureId(feature);
+    writeReservation(join(main, 'specs', id), {
+      ...feature, specBranch: specBranch(feature), codeBranch: codeBranch(feature), reserved: new Date().toISOString().slice(0, 10),
+    });
+    commitPaths(main, [`specs/${id}/reservation.json`], `[fork] Spec ${feature.number}: reserve number for ${name}`);
+  } finally {
+    release();
+  }
+  const id = featureId(feature);
+  const wt = specWorktree(main, feature);
+  git(main, ['worktree', 'add', '-q', '-b', specBranch(feature), wt, 'main']);
+  setActive(wt, `specs/${id}`);
+}
 
 try {
-  parseFeatureArgs(process.argv.slice(2));
+  const args = parseFeatureArgs(process.argv.slice(2));
+  if (args.command === 'new') newFeature(args);
 } catch (e) {
   if (!(e instanceof UsageError)) throw e;
   process.stderr.write(`feature: ${e.message}\n${e.usage}\n`);

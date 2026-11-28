@@ -681,3 +681,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T011, T017
 - commit: (this commit)
+
+## Cycle: U162 new writes the reserved folder into the new spec worktree feature.json
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U162 new writes the reserved folder into the new spec worktree's .specify/feature.json` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U162 new writes the reserved folder into the new spec worktree's .specify/feature.json"`
+  -> `Error: ENOENT: no such file or directory, open '…/.worktrees/spec-011-foo-bar/.specify/feature.json'` (the stub CLI created nothing)
+- green: `bin/feature.mjs` `newFeature`: under the clone-wide lock, the next number from `git ls-tree main specs/`, `reservation.json` written and committed path-limited in the fork-main checkout, then `git worktree add -b fork/spec-<id> .worktrees/spec-<id> main` and `setActive`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=284 pass=275 fail=0 todo=9
+- refactor: none needed
+- note: one step covers reservation, worktree and active feature, because the active feature cannot be written before both exist
+- commit: (this commit)

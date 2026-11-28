@@ -234,3 +234,11 @@ test('U156 new --lane staged without --pr exits 2', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /the staged lane needs --pr <N>/);
 });
+
+test('U162 new writes the reserved folder into the new spec worktree\'s .specify/feature.json', () => {
+  const repo = forkRepo();
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  const file = join(repo.dir, '.worktrees', 'spec-011-foo-bar', '.specify', 'feature.json');
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).feature_directory, 'specs/011-foo-bar');
+});

@@ -277,7 +277,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U159 | `new` refuses a name already used by a worktree | FR-010 | example | PENDING | |
 | U160 | `new --lane staged` refuses when the PR head can't be fetched, and reserves nothing | FR-010 | example | PENDING | |
 | U161 | `new` exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number | FR-010 | example | PENDING | |
-| U162 | `new` writes the reserved folder into the new spec worktree's `.specify/feature.json` | FR-004 | example | PENDING | |
+| U162 | `new` writes the reserved folder into the new spec worktree's `.specify/feature.json` | FR-004 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U162 new writes the reserved folder into the new spec worktree's .specify/feature.json` |
 | U163 | `new` prints the reserved id, the absolute path of every worktree created, and `cd '<specWorktree>' && claude` | FR-008 | example | PENDING | |
 | U164 | `new`'s reservation commit passes the commit guard through a single-use grant | FR-016 | example | PENDING | |
 | U165 | `release` removes the checkout's `feature.json` and prints `released <id> in <path>` | FR-025 | example | PENDING | |
