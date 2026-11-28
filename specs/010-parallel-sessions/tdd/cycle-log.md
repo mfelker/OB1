@@ -855,3 +855,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=296 pass=296 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U71 held by X: switching feature.json to Y is denied with release-then-set
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U71 held by X: a write of feature.json naming Y is denied, naming X and the release-then-set steps` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U71 held by X: a write of feature.json naming Y is denied, naming X and the release-then-set steps"`
+  -> `actual: true` (expected `allowed: false`)
+- green: `decide` denies a feature.json write whose new value differs from the holder, naming the holder and "ask the owner to release X, then run feature.mjs set Y". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=297 pass=297 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

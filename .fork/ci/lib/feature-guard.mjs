@@ -7,6 +7,16 @@
  * .specify/feature.json would leave (null when it removes it), `folders` the spec folder names
  * that already exist. Returns { allowed: true } or { allowed: false, reason }.
  */
+const ACTIVE = '.specify/feature.json';
+const name = dir => dir.replace(/^specs\//, '');
+
 export function decide({ relPath, holder, newActive, folders }) {
+  if (holder && relPath === ACTIVE && newActive !== holder) {
+    const held = name(holder);
+    return {
+      allowed: false,
+      reason: `this checkout is held by ${held}; to work on ${name(newActive)}, ask the owner to release ${held}, then run feature.mjs set ${name(newActive)}`,
+    };
+  }
   return { allowed: true };
 }
