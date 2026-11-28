@@ -1790,3 +1790,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `land <id>` reads the reservation record from main, merges the spec branch with `--no-ff` and the subject `[fork] Merge <branch> (land spec NNN)`, removes the worktree on that branch and deletes the branch. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=403 pass=403 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U171 the landing merge subject names the spec branch and number
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)"`
+  -> passed on first run (A22 already uses the subject). Deliberate mutant subject `Merge <branch>` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=404 pass=404 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

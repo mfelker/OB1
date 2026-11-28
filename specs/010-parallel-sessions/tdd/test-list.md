@@ -288,7 +288,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U168 | `set <id>` writes the active feature of an unheld checkout | FR-011 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U168 set <id> writes the active feature of an unheld checkout` |
 | U169 | `set <id>` in a checkout held by another feature exits 1 | FR-011 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U169 set <id> in a checkout held by another feature exits 1` |
 | U170 | `land` removes `feature.json` in every checkout whose holder is the landed feature | FR-025 | example | PENDING | |
-| U171 | `land`'s merge commit subject is `[fork] Merge fork/spec-<id> (land spec NNN)` | FR-017, FR-031 | example | PENDING | |
+| U171 | `land`'s merge commit subject is `[fork] Merge fork/spec-<id> (land spec NNN)` | FR-017, FR-031 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)` |
 | U172 | `land` writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as `—` (research R15) | FR-019 | example | PENDING | |
 | U173 | `land` replaces the cells of an existing ledger row with the same Spec link instead of adding a second row | FR-019 | example | PENDING | |
 | U174 | `abandon` refuses a feature whose Status reads `Landed …` | FR-030 | example | PENDING | |

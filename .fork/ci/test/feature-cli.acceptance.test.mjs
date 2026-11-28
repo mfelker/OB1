@@ -535,3 +535,9 @@ test('A22 land of a finished fork-lane feature merges its spec branch with a mer
   assert.ok(!existsSync(wt.dir));
   assert.equal(git(repo, ['branch', '--list', `fork/spec-${id}`]), '');
 });
+
+test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)', () => {
+  const { repo, id } = finishedFeature();
+  feature(repo, ['land', id]);
+  assert.equal(git(repo, ['log', '--merges', '-1', '--format=%s', 'main']), `[fork] Merge fork/spec-${id} (land spec 011)`);
+});
