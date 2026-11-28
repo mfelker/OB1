@@ -44,3 +44,8 @@ test('U121 a missing tdd/verification.md fails the gate', () => {
 test('U122 verdict FAIL fails the gate', () => {
   assert.deepEqual(gateProblems({ verification: report('FAIL'), tasks: DONE_TASKS }), ['tdd/verification.md verdict is FAIL (needs PASS or PASS_WITH_GAPS)']);
 });
+
+test('U123 verdict BLOCKED fails the gate', () => {
+  assert.deepEqual(gateProblems({ verification: report('BLOCKED'), tasks: DONE_TASKS }), ['tdd/verification.md verdict is BLOCKED (needs PASS or PASS_WITH_GAPS)']);
+});
+

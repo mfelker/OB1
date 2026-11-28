@@ -1423,3 +1423,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `gateProblems` reads the verdict with `reportVerdict` (tdd-status, exported in T003) and lists anything but PASS or PASS_WITH_GAPS. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=364 pass=364 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U123 verdict BLOCKED fails the gate
+
+- test: `.fork/ci/test/feature-land.test.mjs::U123 verdict BLOCKED fails the gate` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U123 verdict BLOCKED fails the gate"`
+  -> passed on first run (U122's allow-list). Deliberate mutant adding BLOCKED to the allow-list -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=365 pass=365 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
