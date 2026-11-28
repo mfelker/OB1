@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statusProblem } from '../lib/feature-status.mjs';
+import { specBranchState, statusProblem } from '../lib/feature-status.mjs';
 
 const spec = status => `# Feature\n\n**Feature Branch**: \`fork/spec-012-foo\`\n\n**Status**: ${status}\n`;
 
@@ -53,4 +53,8 @@ test('U142 Abandoned passes whether the spec branch is merged or not', () => {
 
 test('U143 a spec without a spec branch gets the format check only: Landed unmerged passes', () => {
   assert.equal(statusProblem({ specText: spec('Landed 2026-11-24 via fork PR #9'), hasSpecBranch: false, merged: false }), null);
+});
+
+test('U144 a spec with a reservation record counts as having a spec branch', () => {
+  assert.equal(specBranchState({ id: '012-foo', hasReservation: true, subjects: [] }).hasSpecBranch, true);
 });

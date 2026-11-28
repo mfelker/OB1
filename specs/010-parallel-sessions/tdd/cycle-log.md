@@ -1626,3 +1626,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: deviation: U141-U143 were written in one step; each was run and mutant-checked on its own
 - commit: (this commit)
+
+## Cycle: U144 a reservation record means the feature has a spec branch
+
+- test: `.fork/ci/test/feature-status.test.mjs::U144 a spec with a reservation record counts as having a spec branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U144 a spec with a reservation record counts as having a spec branch"`
+  -> `actual: undefined` (stub returning `{}`; the first run with an empty stub gave a `TypeError`, not a valid red)
+- green: `specBranchState` returns `hasSpecBranch: hasReservation` (merge detection follows in U145). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=387 pass=387 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

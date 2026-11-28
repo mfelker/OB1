@@ -20,3 +20,8 @@ export function statusProblem({ specText, hasSpecBranch, merged }) {
   if (status.kind === 'landed' && !merged) return 'Status says Landed but the spec branch is not merged into main';
   return null;
 }
+
+/** Whether feature `id` has a spec branch and whether it is merged, from its record and main's merge subjects (research R11). */
+export function specBranchState({ id, hasReservation, subjects }) {
+  return { hasSpecBranch: hasReservation, merged: false };
+}
