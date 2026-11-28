@@ -148,7 +148,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U65 | With no matching `tool_use_id`, the newest snapshot of the same session is used | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U65 with no matching tool_use_id, the newest snapshot of the same session is used` |
 | U66 | No snapshot is found for an unknown session | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U66 no snapshot is found for an unknown session` |
 | U67 | Pruning removes snapshots older than 24 hours | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U67 pruning removes snapshots older than 24 hours` |
-| U68 | Pruning keeps snapshots younger than 24 hours | FR-011 | example | PENDING | |
+| U68 | Pruning keeps snapshots younger than 24 hours | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U68 pruning keeps snapshots younger than 24 hours` |
 
 ### `.fork/ci/lib/feature-guard.mjs` (decision table, contracts/guard.md)
 

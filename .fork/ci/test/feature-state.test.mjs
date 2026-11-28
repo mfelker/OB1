@@ -125,3 +125,10 @@ test('U67 pruning removes snapshots older than 24 hours', () => {
   pruneSnapshots(state, T0);
   assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'old' }), null);
 });
+
+test('U68 pruning keeps snapshots younger than 24 hours', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'young', now: T0 - DAY });
+  pruneSnapshots(state, T0);
+  assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'young' })?.holder, 'specs/011-b');
+});

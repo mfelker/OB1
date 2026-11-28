@@ -622,3 +622,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `pruneSnapshots` deletes snapshots whose `at` is more than 24 h before `now`, and empty session directories. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=270 pass=269 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U68 pruning keeps a snapshot exactly 24 hours old
+
+- test: `.fork/ci/test/feature-state.test.mjs::U68 pruning keeps snapshots younger than 24 hours` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U68 pruning keeps snapshots younger than 24 hours"`
+  -> passed on first run (U67 uses a strict `>`). Deliberate boundary mutant `>=` -> `actual: undefined` (snapshot pruned; 1 failed); restored exactly, passes again
+- green: no implementation change; U67 and U68 pin the 24-hour boundary. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=271 pass=270 fail=0
+- refactor: none needed
+- tasks ticked: T007, T010
+- commit: (this commit)
