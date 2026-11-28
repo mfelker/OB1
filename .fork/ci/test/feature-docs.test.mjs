@@ -27,3 +27,21 @@ test('A5 the specify skill writes into a reserved, still-empty active feature fo
 test('U182 for a PR-lane reservation, the specify skill fills Feature Branch with the record codeBranch', () => {
   assert.match(specifyStep3(), /`\*\*Feature Branch\*\*`[^.]*`codeBranch`/);
 });
+
+/** The steps of one job in .github/workflows/fork-ci.yml, as raw text blocks starting at `- name:` or `- uses:`. */
+function jobSteps(job) {
+  const text = read('.github', 'workflows', 'fork-ci.yml');
+  const start = text.indexOf(`\n  ${job}:\n`);
+  assert.ok(start >= 0, `job ${job} not found`);
+  const rest = text.slice(start + 1);
+  const end = rest.search(/\n {2}[a-z][\w-]*:\n/);
+  const body = end < 0 ? rest : rest.slice(0, end);
+  return body.split(/\n(?= {6}- )/).slice(1);
+}
+
+test('U194 the fork-ci self-test job runs feature.mjs check-status in an always-on Spec Status check step', () => {
+  const step = jobSteps('self-test').find(s => s.includes('name: Spec Status check'));
+  assert.ok(step, 'no "Spec Status check" step in the self-test job');
+  assert.match(step, /run: node \.fork\/ci\/bin\/feature\.mjs check-status/);
+  assert.doesNotMatch(step, /^\s+if:/m);
+});

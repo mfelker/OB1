@@ -1961,3 +1961,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: fixture fixes before the passing run: `guardedForkRepo`'s upstream/main now points at an empty commit (it had marked specs/ as upstream-owned, so Principle V refused the setup commit), the setup commit runs before the checkout is held, and the fixture specs carry Status lines like every real spec
 - tasks ticked: T026, T032, T035, T037, T038, T042, T043, T044, T071
 - commit: (this commit)
+
+## Cycle: U194 fork-ci runs check-status in an always-on step
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U194 the fork-ci self-test job runs feature.mjs check-status in an always-on Spec Status check step` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U194 the fork-ci self-test job runs feature.mjs check-status in an always-on Spec Status check step"`
+  -> `AssertionError [ERR_ASSERTION]: no "Spec Status check" step in the self-test job`
+- green: `.github/workflows/fork-ci.yml` self-test job gains "Spec Status check" (`node .fork/ci/bin/feature.mjs check-status`) right after the needed check, with no `if:`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=423 pass=423 fail=0 todo=0
+- refactor: none needed
+- note: actionlint not run locally (it is downloaded and checksum-verified only inside the workflow); quickstart and the push run cover it
+- tasks ticked: T039, T045
+- commit: (this commit)

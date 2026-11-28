@@ -322,7 +322,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U191 | Every `--option` named next to `feature.mjs` in those docs is an option the CLI accepts | FR-024 | example | PENDING | |
 | U192 | Neither template says spec-kit commands run from the fork-`main` checkout | FR-022 | example | PENDING | |
 | U193 | The tasks template has a "Post-merge recording" phase heading | FR-017 | example | PENDING | |
-| U194 | fork-ci's `self-test` job has a "Spec Status check" step running `feature.mjs check-status` with no `needed` condition (research R12) | FR-031 | example | PENDING | |
+| U194 | fork-ci's `self-test` job has a "Spec Status check" step running `feature.mjs check-status` with no `needed` condition (research R12) | FR-031 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U194 the fork-ci self-test job runs feature.mjs check-status in an always-on Spec Status check step` |
 | U195 | `.claude/settings.json` registers the file hook with both guards, Bash PreToolUse `--bash-pre` and Bash PostToolUse `--bash-post`, each with a 30 s timeout | FR-011, FR-025 | example | PENDING | |
 | U196 | `.claude/settings.json` still registers the Principle V PreToolUse guard (existing behavior) | FR-015 | characterization | BASELINE | `test/principle-v-docs.test.mjs::U28 .claude/settings.json registers the PreToolUse guard` |
 | U197 | A change under `.specify/templates/` triggers fork-ci's self-test | FR-024 | example | PENDING | |

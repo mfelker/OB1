@@ -222,7 +222,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - `backfill-status --dry-run`: prints old → new with evidence and changes nothing;
   - the real run: one path-limited `[fork] Spec status backfill` commit through a grant, after which `check-status` exits `0` (US3 scenario 12);
   - it refuses when a target folder is held in the fork-`main` checkout.
-- [ ] T039 [P] [US3] [U194] Docs and wiring test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.github/workflows/fork-ci.yml`'s `self-test` job has a "Spec Status check" step running `feature.mjs check-status` **without** the `needed` condition (research R12).
+- [X] T039 [P] [US3] [U194] Docs and wiring test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.github/workflows/fork-ci.yml`'s `self-test` job has a "Spec Status check" step running `feature.mjs check-status` **without** the `needed` condition (research R12).
 
 ### Implementation for User Story 3
 
@@ -239,7 +239,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - the report.
 - [X] T043 [US3] [A31][A41][U174][U175][U176] Implement `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T037 passes.
 - [X] T044 [US3] [A32][A33][A34][A41][U177][U178][U179] Implement `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T038 passes.
-- [ ] T045 [US3] [U194] Add the always-on "Spec Status check" step to the `self-test` job in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.github/workflows/fork-ci.yml`, after checkout and Node setup, with no `if: steps.need…`, until T039 passes. Run the pinned actionlint as in the workflow, or by hand.
+- [X] T045 [US3] [U194] Add the always-on "Spec Status check" step to the `self-test` job in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.github/workflows/fork-ci.yml`, after checkout and Node setup, with no `if: steps.need…`, until T039 passes. Run the pinned actionlint as in the workflow, or by hand.
 
 - [X] T071 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A31][A32][A33][A34][A35][A41] Outer loop green: every acceptance test for US3 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
