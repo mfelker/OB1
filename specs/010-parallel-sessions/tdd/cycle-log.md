@@ -1001,3 +1001,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: the subcommand group adds `backfill-status` (the dry-run exception is U87). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=311 pass=311 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U87 a backfill-status dry run is not owner-only
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U87 does not classify feature.mjs backfill-status --dry-run as owner-only` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U87 does not classify feature.mjs backfill-status --dry-run as owner-only"`
+  -> `actual: 'backfill-status'` (expected `null`)
+- green: `ownerOnlyCommand` returns `null` for `backfill-status` with `--dry-run`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=312 pass=312 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

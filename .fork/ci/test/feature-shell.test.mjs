@@ -21,3 +21,7 @@ test('U85 classifies feature.mjs abandon <id> as owner-only', () => {
 test('U86 classifies feature.mjs backfill-status without --dry-run as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs backfill-status --repo /Users/me/ob1'), 'backfill-status');
 });
+
+test('U87 does not classify feature.mjs backfill-status --dry-run as owner-only', () => {
+  assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs backfill-status --dry-run --repo /Users/me/ob1'), null);
+});
