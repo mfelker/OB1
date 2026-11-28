@@ -1551,3 +1551,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: U201 was added to the test list mid-loop: the format check for an invalid value (contracts/status.md Checks 1, A32) had no unit behavior of its own
 - commit: (this commit)
+
+## Cycle: U136 Draft with a merged spec branch fails
+
+- test: `.fork/ci/test/feature-status.test.mjs::U136 Draft with its spec branch merged fails` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U136 Draft with its spec branch merged fails"`
+  -> `actual: null`
+- green: for features with a spec branch, `Draft` while merged fails. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=379 pass=379 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

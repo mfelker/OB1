@@ -246,7 +246,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U133 | A spec whose single Status line holds a valid value passes the format check | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U133 a spec whose single Status line holds a valid value passes the format check` |
 | U134 | A spec with no Status line fails, naming the rule | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U134 a spec with no Status line fails, naming the rule` |
 | U135 | A spec with two Status lines fails | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U135 a spec with two Status lines fails` |
-| U136 | `Draft` with its spec branch merged fails | FR-031 | example | PENDING | |
+| U136 | `Draft` with its spec branch merged fails | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U136 Draft with its spec branch merged fails` |
 | U137 | `Draft` with its spec branch unmerged passes | FR-031 | example | PENDING | |
 | U138 | `Spec landed — awaiting fork PR` unmerged fails | FR-031 | example | PENDING | |
 | U139 | `Spec landed — awaiting fork PR` merged passes | FR-031 | example | PENDING | |

@@ -14,5 +14,7 @@ export function statusProblem({ specText, hasSpecBranch, merged }) {
   const value = lines[0][1];
   const status = parseStatus(value);
   if (!status) return `Status "${value}" is not one of Draft, Spec landed — awaiting fork PR, Landed <date> via …, Abandoned <date>`;
+  if (!hasSpecBranch) return null;
+  if (status.kind === 'draft' && merged) return 'Status is Draft but the spec branch is merged into main';
   return null;
 }

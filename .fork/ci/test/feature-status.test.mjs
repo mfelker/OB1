@@ -20,3 +20,7 @@ test('U201 a spec whose single Status line is not one of the four values fails t
   assert.equal(statusProblem({ specText: spec('Implemented'), hasSpecBranch: false, merged: false }),
     'Status "Implemented" is not one of Draft, Spec landed — awaiting fork PR, Landed <date> via …, Abandoned <date>');
 });
+
+test('U136 Draft with its spec branch merged fails', () => {
+  assert.equal(statusProblem({ specText: spec('Draft'), hasSpecBranch: true, merged: true }), 'Status is Draft but the spec branch is merged into main');
+});
