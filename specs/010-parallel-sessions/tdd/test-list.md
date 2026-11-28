@@ -302,7 +302,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U182 | For a PR-lane reservation, step 3 tells the agent to fill `**Feature Branch**` with the record's `codeBranch` | FR-027 | example | PENDING | |
+| U182 | For a PR-lane reservation, step 3 tells the agent to fill `**Feature Branch**` with the record's `codeBranch` | FR-027 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U182 for a PR-lane reservation, the specify skill fills Feature Branch with the record codeBranch` |
 
 ### Docs and wiring (`feature-docs.test.mjs`, `self-test-needed.mjs`)
 

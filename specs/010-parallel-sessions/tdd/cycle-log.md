@@ -808,3 +808,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: docs-level test; the live run is quickstart §4. An unused import of `section` from `tdd-docs.test.mjs` (which would have re-run that file's tests) was removed before green
 - tasks ticked: T069
 - commit: (this commit)
+
+## Cycle: U182 the specify skill names the code branch as Feature Branch for PR lanes
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U182 for a PR-lane reservation, the specify skill fills Feature Branch with the record codeBranch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U182 for a PR-lane reservation, the specify skill fills Feature Branch with the record codeBranch"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`\*\*Feature Branch\*\*`[^.]*`codeBranch`/. Input: …`
+- green: step 3 gains the FR-027 sentence: for staged and upstream reservations, `**Feature Branch**` is the record's `codeBranch`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=292 pass=292 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T016, T019
+- commit: (this commit)

@@ -23,3 +23,7 @@ test('A5 the specify skill writes into a reserved, still-empty active feature fo
   assert.match(step, /use (it|that folder) as `SPECIFY_FEATURE_DIRECTORY`/);
   assert.match(step, /do not take a new number/i);
 });
+
+test('U182 for a PR-lane reservation, the specify skill fills Feature Branch with the record codeBranch', () => {
+  assert.match(specifyStep3(), /`\*\*Feature Branch\*\*`[^.]*`codeBranch`/);
+});

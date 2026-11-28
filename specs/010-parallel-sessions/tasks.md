@@ -107,7 +107,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - FR-010 partial failure: the code worktree fails, exit `3`, and a rerun finishes with the same number;
   - in every refusal, nothing is reserved.
 - [X] T015 [P] [US1] [A4][A40] Concurrency acceptance test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. 20 `new` processes started together on one fixture clone all get distinct numbers, and no folder or branch uses another's number (US1 scenario 4; SC-002).
-- [ ] T016 [P] [US1] [A5][U182] Docs test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/skills/speckit-specify/SKILL.md` step 3 contains the reserved-folder rule: an active feature naming a folder that holds only `reservation.json` is used as-is, with no new number (FR-009; research R14).
+- [X] T016 [P] [US1] [A5][U182] Docs test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/skills/speckit-specify/SKILL.md` step 3 contains the reserved-folder rule: an active feature naming a folder that holds only `reservation.json` is used as-is, with no new number (FR-009; research R14).
 
 ### Implementation for User Story 1
 
@@ -121,7 +121,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - retry after a partial failure.
 
   Done when T012–T015 pass. It uses Feature.* and Reservation record.* from data-model.md through `feature-model.mjs`.
-- [ ] T019 [US1] [A5][U182] Add the reserved-folder rule to step 3 of `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/skills/speckit-specify/SKILL.md`, as one paragraph before the numbering rules, until T016 passes.
+- [X] T019 [US1] [A5][U182] Add the reserved-folder rule to step 3 of `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/skills/speckit-specify/SKILL.md`, as one paragraph before the numbering rules, until T016 passes.
 - [ ] T020 [P] [US1] [U180][U181] Tests, then implementation, of `where` and `list` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
   - `where` prints the holder and its source (`env`, `feature.json` or `none`);
   - `list` prints the features on `main` with Status, lane and the checkouts holding them (contracts/feature-cli.md `where`/`list`).
