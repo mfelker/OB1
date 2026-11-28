@@ -64,3 +64,25 @@ export function acquireLock(dir, { timeoutMs = 30_000 } = {}) {
   writeFileSync(join(lock, 'owner.json'), JSON.stringify({ pid: process.pid, host: hostname(), started: new Date().toISOString() }));
   return () => rmSync(lock, { recursive: true, force: true });
 }
+
+const STALE_MS = 10 * 60_000;
+
+/** True when the lock exists, is older than 10 minutes and its pid is gone. Never removes it. */
+export function lockIsStale(dir, { now = Date.now(), isAlive = pidAlive } = {}) {
+  let owner;
+  try {
+    owner = JSON.parse(readFileSync(join(lockPath(dir), 'owner.json'), 'utf8'));
+  } catch {
+    return false;
+  }
+  return now - Date.parse(owner.started) > STALE_MS && !isAlive(owner.pid);
+}
+
+function pidAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+}

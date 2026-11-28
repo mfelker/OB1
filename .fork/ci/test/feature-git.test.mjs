@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
-import { acquireLock, lockPath, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { acquireLock, lockIsStale, lockPath, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -79,4 +79,22 @@ test('U43 after a release, the next acquire succeeds', () => {
   const release = acquireLock(repo.dir);
   release();
   assert.equal(typeof acquireLock(repo.dir, { timeoutMs: 200 }), 'function');
+});
+
+const MINUTE = 60_000;
+
+/** A lock left by `pid`, started `ageMs` before `now`. */
+function leftLock(repo, { pid, ageMs, now }) {
+  const lock = lockPath(repo.dir);
+  mkdirSync(lock, { recursive: true });
+  writeFileSync(join(lock, 'owner.json'), JSON.stringify({ pid, host: 'h', started: new Date(now - ageMs).toISOString() }));
+  return lock;
+}
+
+test('U44 a lock older than 10 minutes whose pid is gone is reported stale and not removed', () => {
+  const repo = repoWithCommit();
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const lock = leftLock(repo, { pid: 999_999, ageMs: 10 * MINUTE + 1, now });
+  assert.equal(lockIsStale(repo.dir, { now, isAlive: () => false }), true);
+  assert.ok(existsSync(lock));
 });

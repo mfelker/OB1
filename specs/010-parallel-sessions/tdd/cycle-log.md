@@ -404,3 +404,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=246 pass=245 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U44 a lock older than 10 minutes with a dead pid is reported stale, not removed
+
+- test: `.fork/ci/test/feature-git.test.mjs::U44 a lock older than 10 minutes whose pid is gone is reported stale and not removed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U44 a lock older than 10 minutes whose pid is gone is reported stale and not removed"`
+  -> `actual: undefined, expected: true` (stub `lockIsStale`)
+- green: `lockIsStale` reads `owner.json` and returns age > 10 min and pid not alive (clock and pid check injectable); nothing is removed. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=247 pass=246 fail=0
+- refactor: none needed
+- commit: (this commit)
