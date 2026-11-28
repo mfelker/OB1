@@ -25,3 +25,9 @@ test('U86 classifies feature.mjs backfill-status without --dry-run as owner-only
 test('U87 does not classify feature.mjs backfill-status --dry-run as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs backfill-status --dry-run --repo /Users/me/ob1'), null);
 });
+
+test('U88 does not classify feature.mjs new, where, list, set or check-status as owner-only', () => {
+  for (const sub of ['new foo --lane fork', 'where', 'list', 'set 011-foo', 'check-status']) {
+    assert.equal(ownerOnlyCommand(`node .fork/ci/bin/feature.mjs ${sub}`), null, sub);
+  }
+});

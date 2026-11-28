@@ -1010,3 +1010,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `ownerOnlyCommand` returns `null` for `backfill-status` with `--dry-run`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=312 pass=312 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U88 new, where, list, set and check-status are not owner-only
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U88 does not classify feature.mjs new, where, list, set or check-status as owner-only` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U88 does not classify feature.mjs new, where, list, set or check-status as owner-only"`
+  -> passed on first run. Deliberate mutant adding `set` to the owner-only group -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=313 pass=313 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
