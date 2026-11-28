@@ -1329,3 +1329,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--bash-pre` denies, in a held checkout, a command `writesActiveFeature` recognizes, naming the holder and the bootstrap or release-then-set route. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=354 pass=354 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A10 A11 A12 A13 A15 A16 A17 A18 A20 close the US2 outer loop through the real guard CLI
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::A10`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A11`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A12`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A13`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A15`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A16`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A17`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A18`, `.fork/ci/test/feature-guard.acceptance.test.mjs::A20` (new)
+- red: `node --test --test-name-pattern="^A<n> " .fork/ci/test/feature-guard.acceptance.test.mjs (one run per mutant, scratchpad mutants.py)`
+  -> each passed on first run: the outer loop was written after its units (U69-U111), so no natural red existed. One deliberate mutant per test, each restored exactly, each made its test fail (1 failed): A10 new-folder rule off; A11 deny every feature.json write while held; A12 existing-folder rule off; A13 folder rules without a holder; A15 hook failure handler returns silently; A16 folder rules off; A17 feature.json rule off; A18 owner-only denial off; A20 env holder ignored
+- green: no implementation change; acceptance tests confirm the composed CLI. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=354 pass=354 fail=0 todo=0
+- refactor: none needed
+- note: test-after at the acceptance level for these nine (written after their units); the deliberate mutants are the evidence that each can fail
+- tasks ticked: T023, T029
+- commit: (this commit)
