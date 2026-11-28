@@ -1,0 +1,368 @@
+---
+feature: 010-parallel-sessions # spec-kit feature directory name
+loop: outside-in # outside-in | inside-out
+profile: .specify/memory/tdd-profile.md # stack profile the commands must read
+spec_criteria: 45 # 39 acceptance scenarios (US1 9, US2 12, US3 14, US4 4) + 6 success criteria
+planned_at: 57a5471a # short SHA the list was derived from
+updated_at: 57a5471a # short SHA of the last change to this file
+suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify.sql), not a failure
+---
+
+# Test List: Safe parallel sessions (one feature per worktree)
+
+## How to read this list
+
+- **Traces**: `USn-ASm` is acceptance scenario m of user story n in `spec.md`. `FR-`, `SC-` and `VP-` are spec ids. A unit behavior that comes from a design decision traces to the FR it implements and names its research entry in the behavior text.
+- **Entry points** for the outer loop, from `plan.md`:
+  - `bin/feature.mjs` on throwaway git fixtures, in `test/feature-cli.acceptance.test.mjs`;
+  - `bin/feature-guard.mjs` with hook-shaped JSON on stdin, in `test/feature-guard.acceptance.test.mjs`;
+  - the docs and wiring files themselves, in `test/feature-docs.test.mjs`.
+- **No end-to-end runner**: the profile has no acceptance runner (`acceptance: null`) and no property tool (`property: null`). Outer behaviors are `node:test` tests through the real CLIs on composed modules, which is the highest level the repository can test. Invariants are sampled at their boundaries as examples.
+
+## Outer loop: acceptance behaviors
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| A1 | `new foo-bar --lane fork` on a fixture whose highest spec is 010 reserves 011, creates `.worktrees/spec-011-foo-bar` on `fork/spec-011-foo-bar` from `main` with active feature `specs/011-foo-bar`, creates no code worktree, and prints the start line | US1-AS1, FR-004, FR-007, FR-008 | example | PENDING | |
+| A2 | `new foo-bar --lane upstream` also creates a `contrib/mfelker/foo-bar` worktree from `upstream/main` with no upstream tracking | US1-AS2, FR-005 | example | PENDING | |
+| A3 | `new foo-bar --lane staged --pr 600` reserves `specs/011-stage-pr-600-foo-bar` and creates `stage/pr-600-foo-bar` at the PR head | US1-AS3, FR-006 | example | PENDING | |
+| A4 | Two `new` runs started together from different checkouts of one clone end with two different numbers, and neither uses the other's number | US1-AS4, FR-002 | example | PENDING | |
+| A5 | The specify skill's step 3 tells the agent to write into a reserved, still-empty active feature folder instead of taking a new number (docs level; the real entry point is a live session, see quickstart §4) | US1-AS5, FR-009 | example | PENDING | |
+| A6 | Running `new` leaves another worktree's active feature, staged changes and working files unchanged | US1-AS6, FR-003 | example | PENDING | |
+| A7 | With unrelated staged and unstaged changes in the fork-`main` checkout, `new` adds one commit containing only the reservation file, and those changes stay staged and unstaged exactly as before | US1-AS7, FR-003 | example | PENDING | |
+| A8 | With the fork-`main` checkout mid-merge, `new` exits 1, says why, and reserves nothing | US1-AS8, FR-003 | example | PENDING | |
+| A9 | With `upstream/main` 3 commits ahead of `main`, `new --lane upstream` exits 1, reports 3 commits behind and the sync procedure, and creates nothing | US1-AS9, FR-005 | example | PENDING | |
+| A10 | In a checkout held by X, the file hook denies starting feature Y (writing a new `specs/` folder), with a reason naming X and the bootstrap command | US2-AS1, FR-011 | example | PENDING | |
+| A11 | In a checkout held by X, the file hook allows rewriting the active feature to X (re-specify) | US2-AS2, FR-013 | example | PENDING | |
+| A12 | In a checkout held by X, the file hook denies a write to another feature's `specs/` folder, with a reason naming the owning feature | US2-AS3, FR-012 | example | PENDING | |
+| A13 | In a checkout with no active feature, the file hook allows writes into any feature's spec folder | US2-AS4, FR-013 | example | PENDING | |
+| A14 | After `release`, starting a new feature in that checkout is allowed | US2-AS5, FR-014, FR-025 | example | PENDING | |
+| A15 | When the guard can't read its input or the checkout's state, the file hook denies with `feature-guard failed:`, and the commit hook refuses the commit | US2-AS6, FR-015, VP-001 | example | PENDING | |
+| A16 | In the fork-`main` checkout held by 009, whose Status reads `Draft`, starting a new feature is denied until 009 is released | US2-AS7, FR-014 | example | PENDING | |
+| A17 | In a checkout held by 009, switching the active feature to 007 is denied with the release-then-set steps, and allowed after a release | US2-AS8, FR-011 | example | PENDING | |
+| A18 | The shell pre-hook denies `feature.mjs release`, `land` and `abandon` from an agent in every checkout, and an owner run of `release` outside the hooks prints the released feature | US2-AS9, FR-025 | example | PENDING | |
+| A19 | In a checkout held by 011, the shell pre-hook denies `echo … > .specify/feature.json`. After a command that changes the active feature indirectly, the post-hook restores 011 and returns a message saying why | US2-AS10, FR-011 | example | PENDING | |
+| A20 | For sessions with `SPECIFY_FEATURE_DIRECTORY` 011 and 012 in one checkout, a write to `specs/012-bar/plan.md` is denied for the 011 session and allowed for the 012 session | US2-AS11, FR-014 | example | PENDING | |
+| A21 | In the fork-`main` checkout held by 009 with a 007 file staged, `new` commits only its reservation file through the commit guard and leaves the 007 file staged. A plain commit of that file is then refused | US2-AS12, FR-016 | example | PENDING | |
+| A22 | `land` of a finished fork-lane feature merges its spec branch with a merge commit and removes its clean worktree and branch | US3-AS1, FR-017, FR-020 | example | PENDING | |
+| A23 | `land` phase 1 of a PR-lane feature merges the spec branch, stops with "push `main`, merge the fork PR, run land again", and leaves the code worktree and ledger untouched | US3-AS2, FR-018 | example | PENDING | |
+| A24 | When a PR-lane feature lands, the ledger row is added or updated as the last commit, after the code is on `main` | US3-AS3, FR-019 | example | PENDING | |
+| A25 | `land` keeps a worktree with uncommitted or unmerged work and lists it | US3-AS4, FR-020 | example | PENDING | |
+| A26 | After any `land`, the bare `origin` is unchanged and the report gives how many commits `main` is ahead | US3-AS5, FR-021 | example | PENDING | |
+| A27 | A `land` rerun after phase 1, with `main` still ahead of `origin`, stops, reports the unpushed count, and says to push before merging the fork PR | US3-AS6, FR-018 | example | PENDING | |
+| A28 | After a simulated fork PR merge on `origin`, `land` phase 2 fast-forwards `main`, adds the ledger row last, releases the feature and removes clean worktrees | US3-AS7, FR-018, FR-019 | example | PENDING | |
+| A29 | `land` with a missing, FAIL or BLOCKED verdict, or an open pre-merge task, merges nothing and names each missing item. Open post-merge tasks don't block | US3-AS8, FR-017 | example | PENDING | |
+| A30 | A fork-lane `land` writes `Landed <date> via <sha>`. A staged feature reads `Spec landed — awaiting fork PR` after phase 1 and `Landed <date> via fork PR #N` after phase 2 | US3-AS9, FR-026 | example | PENDING | |
+| A31 | `abandon` of a feature with a dirty worktree and an unmerged branch adds one Status commit `Abandoned <date>`, releases the feature, keeps and lists both, and merges nothing | US3-AS10, FR-030 | example | PENDING | |
+| A32 | `check-status` exits 1 and names a spec whose `fork/spec-*` branch is merged but whose Status reads `Draft`. A 004-style spec reading `Implemented` fails the format check | US3-AS11, FR-031 | example | PENDING | |
+| A33 | After `backfill-status`, `check-status` exits 0 on a fixture shaped like specs 001–009 | US3-AS12, FR-032 | example | PENDING | |
+| A34 | After phase 1, `check-status` passes `Spec landed — awaiting fork PR` with the spec branch merged, and fails it with the branch unmerged | US3-AS13, FR-031 | example | PENDING | |
+| A35 | `land` refuses while the fork-`main` checkout has a staged file, listing it and changing nothing. Unrelated unstaged edits to files the merge doesn't touch don't block | US3-AS14, FR-021 | example | PENDING | |
+| A36 | The constitution's Lanes & Branching says spec-kit runs in the spec worktree, or in the fork-`main` checkout for at most one feature, and keeps the code-worktree path rule | US4-AS1, FR-022 | example | PENDING | |
+| A37 | The runbook's start-up recipe goes from `feature.mjs new` to a running session in the new spec worktree | US4-AS2, FR-023 | example | PENDING | |
+| A38 | The runbook's fallback section says the fallback fixes the active feature, and does not fix the shared staging area, numbering or the tracker's saved pin | US4-AS3, FR-023 | example | PENDING | |
+| A39 | The runbook keeps the old fork-`main` procedure, marked as applying only to 006, 007 and 009 | US4-AS4, FR-028 | example | PENDING | |
+| A40 | 20 `new` runs started together on one fixture clone produce 20 distinct numbers | SC-002, FR-002 | example | PENDING | |
+| A41 | Across the bootstrap, land, abandon and backfill acceptance fixtures, no tool commit contains a file from another feature's spec folder beyond the paths it needs | SC-004, FR-016 | example | PENDING | |
+
+## Inner loop: unit behaviors
+
+### `.fork/ci/lib/feature-model.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U1 | Accepts the kebab-case name `foo-bar` | FR-010 | example | PENDING | |
+| U2 | Rejects a name with an uppercase letter, an underscore, a leading, trailing or doubled hyphen, or empty text | FR-010 | example | PENDING | |
+| U3 | Accepts a 40-character name | FR-010 | example | PENDING | |
+| U4 | Rejects a 41-character name | FR-010 | example | PENDING | |
+| U5 | Derives id `011-foo-bar` for the fork and upstream lanes | FR-004 | example | PENDING | |
+| U6 | Derives id `011-stage-pr-600-foo-bar` for the staged lane | FR-006 | example | PENDING | |
+| U7 | Derives spec branch `fork/spec-<id>` | FR-004 | example | PENDING | |
+| U8 | Derives code branch = spec branch for the fork lane | FR-007 | example | PENDING | |
+| U9 | Derives code branch `contrib/mfelker/<name>` for the upstream lane | FR-005 | example | PENDING | |
+| U10 | Derives code branch `stage/pr-<N>-<name>` for the staged lane | FR-006 | example | PENDING | |
+| U11 | Derives spec worktree `<repo>/.worktrees/spec-<id>` | FR-004 | example | PENDING | |
+| U12 | Derives code worktree `<repo>/.worktrees/contrib-<name>` for the upstream lane | FR-005 | example | PENDING | |
+| U13 | Derives code worktree `<repo>/.worktrees/stage-pr-<N>-<name>` for the staged lane | FR-006 | example | PENDING | |
+| U14 | Derives no code worktree for the fork lane | FR-007 | example | PENDING | |
+| U15 | Next number is the highest `NNN` + 1, zero-padded to 3 digits (`010` → `011`, `099` → `100`) | FR-002 | example | PENDING | |
+| U16 | Next number is `001` when there are no spec folders | FR-002 | example | PENDING | |
+| U17 | Next-number scan ignores entries without a 3-digit prefix (`README.md`, `notes`) | FR-002 | example | PENDING | |
+| U18 | Rejects an unknown lane | FR-001 | example | PENDING | |
+| U19 | Rejects the staged lane without a PR number | FR-006 | example | PENDING | |
+| U20 | Rejects a PR number for the fork or upstream lane | FR-001 | example | PENDING | |
+| U21 | Rejects a PR number that is not a positive integer (`0`, `-1`, `abc`) | FR-006 | example | PENDING | |
+| U22 | Parses Status `Draft` | FR-026 | example | PENDING | |
+| U23 | Parses Status `Spec landed — awaiting fork PR` | FR-026 | example | PENDING | |
+| U24 | Parses Status `Landed 2026-11-24 via abc1234` | FR-026 | example | PENDING | |
+| U25 | Parses Status `Landed 2026-11-24 via fork PR #9` | FR-026 | example | PENDING | |
+| U26 | Parses Status `Abandoned 2027-01-10` | FR-026 | example | PENDING | |
+| U27 | Rejects legacy values `Implemented` and `Complete (landed …)` | FR-026, VP-003 | example | PENDING | |
+| U28 | Rejects a valid value followed by trailing text (`Draft (note)`) | FR-026 | example | PENDING | |
+| U29 | Rejects `Spec landed - awaiting fork PR` written with a hyphen instead of the em dash | FR-026 | example | PENDING | |
+| U30 | Accepts a 7-hex-digit SHA in `Landed … via` | FR-026 | example | PENDING | |
+| U31 | Rejects a 6-hex-digit SHA | FR-026 | example | PENDING | |
+| U32 | Accepts a 40-hex-digit SHA | FR-026 | example | PENDING | |
+| U33 | Rejects a 41-hex-digit SHA | FR-026 | example | PENDING | |
+| U34 | Rejects an invalid date (`2026-13-01`, `26-11-24`) | FR-026 | example | PENDING | |
+| U35 | Formatting then parsing returns the same value for each of the four kinds (sampled round trip) | FR-026 | example | PENDING | |
+
+### `.fork/ci/lib/feature-git.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U36 | Finds the fork-`main` checkout from a linked worktree | FR-003 | example | PENDING | |
+| U37 | Reports an error when no worktree has `main` checked out | FR-003 | example | PENDING | |
+| U38 | Reports a merge in progress | FR-003 | example | PENDING | |
+| U39 | Reports a rebase in progress | FR-003 | example | PENDING | |
+| U40 | Reports a cherry-pick in progress | FR-003 | example | PENDING | |
+| U41 | Acquires the clone-wide lock when it is free (research R5) | FR-002 | example | PENDING | |
+| U42 | A second acquire while the lock is held times out with the holder's pid and start time | FR-002 | example | PENDING | |
+| U43 | After a release, the next acquire succeeds | FR-002 | example | PENDING | |
+| U44 | A lock older than 10 minutes whose pid is gone is reported stale and not removed | FR-002 | example | PENDING | |
+| U45 | A lock younger than 10 minutes whose pid is gone is not reported stale | FR-002 | example | PENDING | |
+| U46 | A path-limited commit contains exactly the named paths | FR-003 | example | PENDING | |
+| U47 | A path-limited commit leaves an unrelated staged change staged | FR-003, VP-007 | example | PENDING | |
+| U48 | A path-limited commit leaves an unrelated unstaged edit in place | FR-003 | example | PENDING | |
+| U49 | Lists merge subjects reachable from `HEAD`, including merges off the first-parent line (research R13, the 008 case) | FR-031, FR-032 | example | PENDING | |
+| U50 | Counts commits `main` has that `origin/main` lacks | FR-021 | example | PENDING | |
+| U51 | Counts commits `origin/main` has that `main` lacks | FR-018 | example | PENDING | |
+
+### `.fork/ci/lib/feature-state.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U52 | The holder is `SPECIFY_FEATURE_DIRECTORY` when set, even if `feature.json` names another feature | FR-014 | example | PENDING | |
+| U53 | The holder is `feature.json`'s `feature_directory` when the variable is unset | FR-014 | example | PENDING | |
+| U54 | There is no holder when neither is present | FR-013 | example | PENDING | |
+| U55 | An unreadable or invalid `feature.json` is an error, never "not held" | FR-015 | example | PENDING | |
+| U56 | Writing then removing `feature.json` leaves the checkout unheld | FR-025 | example | PENDING | |
+| U57 | A reservation record written then read returns the same fields | FR-003 | example | PENDING | |
+| U58 | A reservation record whose `pr` doesn't match its lane is rejected on read | FR-006 | example | PENDING | |
+| U59 | A grant for this checkout, before its expiry, is valid (research R6) | FR-016 | example | PENDING | |
+| U60 | A grant past its expiry is invalid | FR-016 | example | PENDING | |
+| U61 | A grant one second before its expiry is valid | FR-016 | example | PENDING | |
+| U62 | A grant for another checkout is invalid | FR-016 | example | PENDING | |
+| U63 | A used grant is gone afterwards (single-use) | FR-016 | example | PENDING | |
+| U64 | A snapshot is found by `session_id` and `tool_use_id` (research R3) | FR-011 | example | PENDING | |
+| U65 | With no matching `tool_use_id`, the newest snapshot of the same session is used | FR-011 | example | PENDING | |
+| U66 | No snapshot is found for an unknown session | FR-011 | example | PENDING | |
+| U67 | Pruning removes snapshots older than 24 hours | FR-011 | example | PENDING | |
+| U68 | Pruning keeps snapshots younger than 24 hours | FR-011 | example | PENDING | |
+
+### `.fork/ci/lib/feature-guard.mjs` (decision table, contracts/guard.md)
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U69 | Unheld: a write of `.specify/feature.json` with any value is allowed | FR-013 | example | PENDING | |
+| U70 | Held by X: a write of `feature.json` naming X is allowed | FR-013 | example | PENDING | |
+| U71 | Held by X: a write of `feature.json` naming Y is denied, with a reason naming X and the release-then-set steps | FR-011 | example | PENDING | |
+| U72 | Held by X: removing the `feature_directory` value is denied | FR-011 | example | PENDING | |
+| U73 | Held by X: a write under `specs/X/` is allowed | FR-013 | example | PENDING | |
+| U74 | Held by X: a write under an existing `specs/Y/` is denied, with a reason naming Y | FR-012 | example | PENDING | |
+| U75 | Held by X: a write under a new `specs/Z/` is denied, with the bootstrap command | FR-011 | example | PENDING | |
+| U76 | Unheld: a write under any `specs/Y/` is allowed | FR-013 | example | PENDING | |
+| U77 | A path outside `specs/` and `.specify/feature.json` is allowed by this guard | FR-015 | example | PENDING | |
+| U78 | A path outside any git checkout is allowed | FR-015 | example | PENDING | |
+| U79 | A holder from the environment decides, whatever `feature.json` says | FR-014 | example | PENDING | |
+| U80 | No refusal reason suggests that the agent release | FR-025 | example | PENDING | |
+| U81 | The decision doesn't change with the holder's Status line (held by a `Draft` or a `Landed …` feature: same decision) | FR-014, VP-003 | example | PENDING | |
+
+### `.fork/ci/lib/feature-shell.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U82 | Classifies `node .fork/ci/bin/feature.mjs release` as owner-only | FR-025 | example | PENDING | |
+| U83 | Classifies an absolute-path `feature.mjs release` with `node` flags as owner-only | FR-025 | example | PENDING | |
+| U84 | Classifies `feature.mjs land <id>` as owner-only | FR-025 | example | PENDING | |
+| U85 | Classifies `feature.mjs abandon <id>` as owner-only | FR-025 | example | PENDING | |
+| U86 | Classifies `feature.mjs backfill-status` without `--dry-run` as owner-only | FR-032 | example | PENDING | |
+| U87 | Doesn't classify `feature.mjs backfill-status --dry-run` as owner-only | FR-032 | example | PENDING | |
+| U88 | Doesn't classify `feature.mjs new`, `where`, `list`, `set` or `check-status` as owner-only | FR-025 | example | PENDING | |
+| U89 | Detects a redirection (`>`, `>>`) into `.specify/feature.json` as a write (research R4) | FR-011 | example | PENDING | |
+| U90 | Detects `tee`, `cp`, `mv`, `rm`, `ln` or `truncate` on `.specify/feature.json` as a write | FR-011 | example | PENDING | |
+| U91 | Detects an in-place `sed -i` or `perl -i` on `.specify/feature.json` as a write | FR-011 | example | PENDING | |
+| U92 | Detects inline `python -c`, `node -e` or `deno eval` code naming `.specify/feature.json` as a write | FR-011 | example | PENDING | |
+| U93 | Doesn't flag reading `.specify/feature.json` with `cat`, `jq` or `grep` | FR-011 | example | PENDING | |
+| U94 | Doesn't flag a write to a `feature.json` outside `.specify/` | FR-011 | example | PENDING | |
+
+### `.fork/ci/bin/feature-guard.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U95 | `--hook` prints nothing for an allowed write | FR-011 | example | PENDING | |
+| U96 | `--hook` prints PreToolUse deny JSON with the reason for a denied write | FR-011 | example | PENDING | |
+| U97 | `--hook` judges an Edit of `feature.json` by the file content after the edit | FR-011 | example | PENDING | |
+| U98 | `--hook` with malformed stdin denies with `feature-guard failed:` | FR-015 | example | PENDING | |
+| U99 | `--bash-pre` denies an owner-only command in an unheld checkout too | FR-025 | example | PENDING | |
+| U100 | `--bash-pre` records a snapshot when it allows a command in a held checkout | FR-011 | example | PENDING | |
+| U101 | `--bash-post` restores a `feature.json` changed while held, and returns a message | FR-011 | example | PENDING | |
+| U102 | `--bash-post` restores a `feature.json` removed while held | FR-011 | example | PENDING | |
+| U103 | `--bash-post` leaves a change alone when the checkout was unheld before the command | FR-013 | example | PENDING | |
+| U104 | `--bash-post` with no snapshot returns a message saying it couldn't check | FR-015 | example | PENDING | |
+| U105 | `--staged` in a held checkout refuses a commit touching another feature's spec folder, listing the paths and naming `git commit --no-verify` | FR-016, VP-002 | example | PENDING | |
+| U106 | `--staged` in an unheld checkout doesn't refuse | FR-016 | example | PENDING | |
+| U107 | `--staged` with a valid grant allows a commit whose staged paths are all in the grant | FR-016 | example | PENDING | |
+| U108 | `--staged` with a valid grant refuses a commit with one staged path outside the grant | FR-016 | example | PENDING | |
+| U109 | `--staged` refuses a commit with an expired grant | FR-016 | example | PENDING | |
+| U110 | `--staged` reads the staged paths of a `git commit --only` commit (the temporary index) | FR-016 | example | PENDING | |
+| U111 | `--staged` refuses the commit when it can't read git state | FR-015 | example | PENDING | |
+
+### `.fork/githooks/pre-commit`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U112 | Runs the Principle V guard before the feature guard | FR-015 | example | PENDING | |
+| U113 | Fails the commit when the feature guard fails and the Principle V guard passes | FR-016 | example | PENDING | |
+| U114 | Still refuses a commit on `main` that stages upstream paths (existing Principle V behavior) | FR-015 | characterization | BASELINE | `test/principle-v-guard.acceptance.test.mjs::A6 commit guard refuses a commit on main that stages upstream paths, listing each with its reason` |
+
+### `.fork/ci/lib/feature-land.mjs` (phase selection and gates)
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U115 | Fork lane, spec branch not merged: selects merge, then Status `Landed`, release and cleanup | FR-017 | example | PENDING | |
+| U116 | PR lane, spec branch not merged: selects phase 1 | FR-018 | example | PENDING | |
+| U117 | PR lane, spec merged, `main` 1 commit ahead: stops with "push `main`" and the count | FR-018 | example | PENDING | |
+| U118 | PR lane, spec merged, `main` 0 ahead, fork PR not merged: stops with "merge the fork PR" | FR-018 | example | PENDING | |
+| U119 | PR lane, fork PR merged: selects phase 2 | FR-018 | example | PENDING | |
+| U120 | Status already `Landed …`: selects report only | FR-017 | example | PENDING | |
+| U121 | A missing `tdd/verification.md` fails the gate | FR-017 | example | PENDING | |
+| U122 | Verdict FAIL fails the gate | FR-017 | example | PENDING | |
+| U123 | Verdict BLOCKED fails the gate | FR-017 | example | PENDING | |
+| U124 | Verdict PASS_WITH_GAPS passes the gate | FR-017 | example | PENDING | |
+| U125 | An open task outside any post-merge section fails the gate and is listed by its id | FR-017 | example | PENDING | |
+| U126 | An open task under a heading containing "Post-merge" (any case) doesn't fail the gate (research R10) | FR-017 | example | PENDING | |
+| U127 | An open task tagged `(post-merge)` doesn't fail the gate | FR-017 | example | PENDING | |
+| U128 | Tasks ticked `[X]` and `[x]` both count as done | FR-017 | example | PENDING | |
+| U129 | A staged file in the fork-`main` checkout refuses, with the file listed | FR-021 | example | PENDING | |
+| U130 | An unstaged edit to a file the merge would touch refuses | FR-021 | example | PENDING | |
+| U131 | An unstaged edit to a file the merge doesn't touch doesn't refuse | FR-021 | example | PENDING | |
+| U132 | `origin/main` not a fast-forward of `main` in phase 2: stops with "merge with a merge commit, never a rebase" | FR-018 | example | PENDING | |
+
+### `.fork/ci/lib/feature-status.mjs` (contracts/status.md)
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U133 | A spec whose single Status line holds a valid value passes the format check | FR-031 | example | PENDING | |
+| U134 | A spec with no Status line fails, naming the rule | FR-031 | example | PENDING | |
+| U135 | A spec with two Status lines fails | FR-031 | example | PENDING | |
+| U136 | `Draft` with its spec branch merged fails | FR-031 | example | PENDING | |
+| U137 | `Draft` with its spec branch unmerged passes | FR-031 | example | PENDING | |
+| U138 | `Spec landed — awaiting fork PR` unmerged fails | FR-031 | example | PENDING | |
+| U139 | `Spec landed — awaiting fork PR` merged passes | FR-031 | example | PENDING | |
+| U140 | `Landed …` unmerged fails | FR-031 | example | PENDING | |
+| U141 | `Landed …` merged passes | FR-031 | example | PENDING | |
+| U142 | `Abandoned …` passes whether merged or not | FR-031 | example | PENDING | |
+| U143 | A spec without a spec branch (no reservation record, no merge subject) gets the format check only: `Landed …` unmerged passes | FR-031 | example | PENDING | |
+| U144 | A spec with a reservation record counts as having a spec branch | FR-031 | example | PENDING | |
+| U145 | Both the landing subject `[fork] Merge fork/spec-<id> (land spec NNN)` and git's default `Merge branch 'fork/spec-<id>'` count as merged (research R11) | FR-031 | example | PENDING | |
+| U146 | A merge subject for `fork/spec-012-foo-bar` doesn't count as merging `fork/spec-012-foo` | FR-031 | example | PENDING | |
+| U147 | Backfill picks the earliest merge whose subject names the spec's Feature Branch (research R13) | FR-032 | example | PENDING | |
+| U148 | Backfill writes `via fork PR #N` from `Merge pull request #N from …` | FR-032 | example | PENDING | |
+| U149 | Backfill writes `via <short SHA>` for a merge without a PR number | FR-032 | example | PENDING | |
+| U150 | Backfill proposes `Draft` when no merge names the Feature Branch | FR-032 | example | PENDING | |
+| U151 | Backfill leaves a spec whose Status is already valid unchanged | FR-032 | example | PENDING | |
+| U152 | Backfill matches the Feature Branch exactly: `fork/fork-ci` doesn't match a merge of `fork/fork-ci-extra` | FR-032 | example | PENDING | |
+
+### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U153 | An unknown subcommand exits 2 with usage | FR-001 | example | PENDING | |
+| U154 | `new` without `--lane` exits 2 with usage | FR-001 | example | PENDING | |
+| U155 | `new --lane fork --pr 5` exits 2 | FR-001 | example | PENDING | |
+| U156 | `new --lane staged` without `--pr` exits 2 | FR-006 | example | PENDING | |
+| U157 | `new` refuses a name already used by a spec folder, and reserves nothing | FR-010 | example | PENDING | |
+| U158 | `new` refuses a name already used by a branch | FR-010 | example | PENDING | |
+| U159 | `new` refuses a name already used by a worktree | FR-010 | example | PENDING | |
+| U160 | `new --lane staged` refuses when the PR head can't be fetched, and reserves nothing | FR-010 | example | PENDING | |
+| U161 | `new` exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number | FR-010 | example | PENDING | |
+| U162 | `new` writes the reserved folder into the new spec worktree's `.specify/feature.json` | FR-004 | example | PENDING | |
+| U163 | `new` prints the reserved id, the absolute path of every worktree created, and `cd '<specWorktree>' && claude` | FR-008 | example | PENDING | |
+| U164 | `new`'s reservation commit passes the commit guard through a single-use grant | FR-016 | example | PENDING | |
+| U165 | `release` removes the checkout's `feature.json` and prints `released <id> in <path>` | FR-025 | example | PENDING | |
+| U166 | `release` in an unheld checkout says it isn't held and changes nothing | FR-025 | example | PENDING | |
+| U167 | `release` refuses for a session held through `SPECIFY_FEATURE_DIRECTORY` | FR-014 | example | PENDING | |
+| U168 | `set <id>` writes the active feature of an unheld checkout | FR-011 | example | PENDING | |
+| U169 | `set <id>` in a checkout held by another feature exits 1 | FR-011 | example | PENDING | |
+| U170 | `land` removes `feature.json` in every checkout whose holder is the landed feature | FR-025 | example | PENDING | |
+| U171 | `land`'s merge commit subject is `[fork] Merge fork/spec-<id> (land spec NNN)` | FR-017, FR-031 | example | PENDING | |
+| U172 | `land` writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as `—` (research R15) | FR-019 | example | PENDING | |
+| U173 | `land` replaces the cells of an existing ledger row with the same Spec link instead of adding a second row | FR-019 | example | PENDING | |
+| U174 | `abandon` refuses a feature whose Status reads `Landed …` | FR-030 | example | PENDING | |
+| U175 | `abandon` writes a minimal `spec.md` with the title and the Status when the folder holds only the reservation record | FR-030 | example | PENDING | |
+| U176 | `abandon` removes a clean worktree and branch whose commits are all on `main` | FR-030 | example | PENDING | |
+| U177 | `backfill-status --dry-run` prints old → new with the evidence and changes nothing | FR-032 | example | PENDING | |
+| U178 | `backfill-status` makes exactly one commit containing only the changed spec files | FR-032 | example | PENDING | |
+| U179 | `backfill-status` refuses when a target spec folder is held in the fork-`main` checkout | FR-032 | example | PENDING | |
+| U180 | `where` prints the holder and its source (`env`, `feature.json` or `none`) | FR-014 | example | PENDING | |
+| U181 | `list` prints each feature on `main` with its Status, its lane and the checkouts holding it | FR-026 | example | PENDING | |
+
+### `.claude/skills/speckit-specify/SKILL.md`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U182 | For a PR-lane reservation, step 3 tells the agent to fill `**Feature Branch**` with the record's `codeBranch` | FR-027 | example | PENDING | |
+
+### Docs and wiring (`feature-docs.test.mjs`, `self-test-needed.mjs`)
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U183 | The constitution reads version 1.4.0, with a Sync Impact Report entry naming spec 010 | FR-022 | example | PENDING | |
+| U184 | The constitution no longer contains "Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout" | FR-022 | example | PENDING | |
+| U185 | The runbook's Parallel sessions section names release-then-set in place of switch-and-switch-back | FR-023 | example | PENDING | |
+| U186 | The runbook describes `land`'s two phases for PR lanes | FR-023 | example | PENDING | |
+| U187 | The runbook describes `abandon` | FR-023 | example | PENDING | |
+| U188 | The runbook gives tracker guidance: pin per worktree, or `auto` | FR-023 | example | PENDING | |
+| U189 | The runbook says owner-only commands run in the owner's own terminal | FR-025 | example | PENDING | |
+| U190 | Every `feature.mjs <subcommand>` named in the runbook, the CI README or the constitution is a subcommand the CLI accepts | FR-024 | example | PENDING | |
+| U191 | Every `--option` named next to `feature.mjs` in those docs is an option the CLI accepts | FR-024 | example | PENDING | |
+| U192 | Neither template says spec-kit commands run from the fork-`main` checkout | FR-022 | example | PENDING | |
+| U193 | The tasks template has a "Post-merge recording" phase heading | FR-017 | example | PENDING | |
+| U194 | fork-ci's `self-test` job has a "Spec Status check" step running `feature.mjs check-status` with no `needed` condition (research R12) | FR-031 | example | PENDING | |
+| U195 | `.claude/settings.json` registers the file hook with both guards, Bash PreToolUse `--bash-pre` and Bash PostToolUse `--bash-post`, each with a 30 s timeout | FR-011, FR-025 | example | PENDING | |
+| U196 | `.claude/settings.json` still registers the Principle V PreToolUse guard (existing behavior) | FR-015 | characterization | BASELINE | `test/principle-v-docs.test.mjs::U28 .claude/settings.json registers the PreToolUse guard` |
+| U197 | A change under `.specify/templates/` triggers fork-ci's self-test | FR-024 | example | PENDING | |
+| U198 | A change to `.claude/skills/speckit-specify/` triggers the self-test | FR-024 | example | PENDING | |
+| U199 | A change to another skill, such as `.claude/skills/speckit-plan/`, doesn't trigger it | FR-024 | example | PENDING | |
+| U200 | The verification-verdict reader keeps its results after being exported for reuse (existing behavior) | FR-017 | characterization | BASELINE | `test/tdd-status.test.mjs::U28 tddStatus reports per-feature cycle log, audit report and verdict` |
+
+## Invariants and edge cases still to place
+
+None. Every edge case in `spec.md` is placed above:
+
+- **Name used**: U157–U159.
+- **Staged PR not found**: U160.
+- **Partial failure**: U161.
+- **Reservation versus the fork-`main` checkout**: A7, A8.
+- **Abandoned**: A31, U174–U176.
+- **Hand-made worktrees**: U79 and U81 decide by holder only.
+- **In flight at cutover**: A16.
+- **Re-specifying**: A11.
+- **Bookkeeping on main**: A13.
+
+## Out of scope
+
+Things a reader may expect here, and why they're absent:
+
+- **SC-001** (one command instead of about five): a usage claim, checked by the quickstart (§2), not a test.
+- **SC-003** (a second feature never silently becomes another session's active feature): the aggregate of A10–A21, with no separate behavior.
+- **SC-005** (the dogfood run with two real sessions): manual, task T067, recorded in `evidence/dogfood.md`.
+- **SC-006** (a cold read gives the rule): manual. A36–A39 and U183–U189 pin the text it depends on.
+- **FR-029** (010 lands through `land`): an owner act (T066), not a test. A22 covers the command.
+- **The offline fork lane** (edge case "Offline"): every fixture test runs without network, so the fork lane is offline by construction. The network refusals for the other lanes are U160 and A9.
+- **The tracker pin** (OS-004): the tracker is unchanged. Only the guidance text is pinned (U188).
+- **Code-worktree folder names** (OS-005): fixed by the plan (U12, U13), with no further behavior.
+- **Hook environment visibility and `!` commands** (research R1, R2): facts about Claude Code, confirmed on the owner's machine in quickstart §6 (T062), not unit-testable here. A20 and U52 test the guard's side.
+- **Hook latency under 300 ms**: a plan constraint, not a spec criterion. Measured in quickstart §6.
+- **Test-helper extensions** (T002: bare `origin`, worktrees, upstream and PR refs): test infrastructure with no product behavior. They carry their own helper tests in `git-fixture.test.mjs`.
+
+## Verification commands
+
+Copied verbatim from `.specify/memory/tdd-profile.md`:
+
+- Single test: `node .fork/ci/bin/tdd.mjs single {file} "{name}"`
+- File: `node .fork/ci/bin/tdd.mjs file {file}`
+- Full suite: `node .fork/ci/bin/tdd.mjs suite`
+- Coverage: none configured (`coverage: null`)
+- Mutation: none configured (`mutation: null`)
