@@ -212,7 +212,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U112 | Runs the Principle V guard before the feature guard | FR-015 | example | PENDING | |
+| U112 | Runs the Principle V guard before the feature guard | FR-015 | example | BLOCKED: chaining needs U29 (spec 005) changed; owner decision | |
 | U113 | Fails the commit when the feature guard fails and the Principle V guard passes | FR-016 | example | PENDING | |
 | U114 | Still refuses a commit on `main` that stages upstream paths (existing Principle V behavior) | FR-015 | characterization | BASELINE | `test/principle-v-guard.acceptance.test.mjs::A6 commit guard refuses a commit on main that stages upstream paths, listing each with its reason` |
 

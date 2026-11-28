@@ -1230,3 +1230,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--staged` catches any error and prints "feature-guard failed: <first line>; the commit was refused …", exit 1. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=336 pass=336 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Blocked: U112 pre-commit runs the Principle V guard before the feature guard
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U112 …` (written, not committed)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U112 pre-commit runs the Principle V guard before the feature guard"`
+  -> `AssertionError [ERR_ASSERTION]: principle-v-guard: commit refused (constitution Principle V)` (only the Principle V guard ran)
+- green attempt: `.fork/githooks/pre-commit` rewritten to run both guards and exit 1 if either failed. U112 passed, but the full suite went red: `principle-v-docs.test.mjs::U29 .fork/githooks/pre-commit is an executable sh script that execs the staged guard` -> `AssertionError [ERR_ASSERTION]: must exec the guard with --staged from the top-level` (U29 requires the exact line `exec node "$(git rev-parse --show-toplevel)/.fork/ci/bin/principle-v-guard.mjs" --staged`, and an `exec` line ends the script, so nothing can run after it).
+- escape hatch (playbook): going green needs a change to a test this cycle did not write (spec 005's U29). Both files were restored with `git checkout`, U112 is marked BLOCKED, and U113 was not started. Owner decision needed.
+- commit: (this commit)
