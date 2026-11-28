@@ -65,3 +65,15 @@ test('U98 --hook with malformed stdin denies with feature-guard failed:', () => 
   assert.equal(r.status, 0);
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /^feature-guard failed: .*run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --hook/);
 });
+
+const bash = (repo, command, toolUseId = 't3') => ({
+  hook_event_name: 'PreToolUse', tool_name: 'Bash', cwd: repo.dir, session_id: 's1', tool_use_id: toolUseId,
+  tool_input: { command },
+});
+
+test('U99 --bash-pre denies an owner-only command in an unheld checkout too', () => {
+  const repo = heldRepo(null);
+  const r = guard('--bash-pre', bash(repo, 'node .fork/ci/bin/feature.mjs land 011-foo'));
+  assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason,
+    /only the owner may run feature\.mjs land; ask the owner to run it in their own terminal/);
+});

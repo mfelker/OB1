@@ -49,6 +49,14 @@ async function hook() {
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
+/** PreToolUse on Bash: owner-only commands are denied everywhere (FR-025). */
+async function bashPre() {
+  const input = JSON.parse(readFileSync(0, 'utf8'));
+  const { ownerOnlyCommand } = await lib('feature-shell.mjs');
+  const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
+  if (owner) console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
+}
+
 const BY_HAND = 'fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --hook';
 
 /** FR-015: any failure denies the agent's write. */
@@ -61,3 +69,4 @@ async function hookGuarded() {
 }
 
 if (process.argv[2] === '--hook') await hookGuarded();
+if (process.argv[2] === '--bash-pre') await bashPre();

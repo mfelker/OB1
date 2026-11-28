@@ -1110,3 +1110,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `hookGuarded` wraps `hook`: any error prints a deny "feature-guard failed: <error>. The write was refused; fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --hook" and exits 0. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=323 pass=323 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U99 --bash-pre denies owner-only commands in every checkout
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U99 --bash-pre denies an owner-only command in an unheld checkout too` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U99 --bash-pre denies an owner-only command in an unheld checkout too"`
+  -> `SyntaxError: Unexpected end of JSON input` (no decision printed)
+- green: `--bash-pre` denies a command `ownerOnlyCommand` recognizes, held or not: "only the owner may run feature.mjs <sub>; ask the owner to run it in their own terminal". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=324 pass=324 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
