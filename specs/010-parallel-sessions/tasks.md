@@ -122,7 +122,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
   Done when T012–T015 pass. It uses Feature.* and Reservation record.* from data-model.md through `feature-model.mjs`.
 - [X] T019 [US1] [A5][U182] Add the reserved-folder rule to step 3 of `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/skills/speckit-specify/SKILL.md`, as one paragraph before the numbering rules, until T016 passes.
-- [ ] T020 [P] [US1] [U180][U181] Tests, then implementation, of `where` and `list` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
+- [X] T020 [P] [US1] [U180][U181] Tests, then implementation, of `where` and `list` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
   - `where` prints the holder and its source (`env`, `feature.json` or `none`);
   - `list` prints the features on `main` with Status, lane and the checkouts holding them (contracts/feature-cli.md `where`/`list`).
 

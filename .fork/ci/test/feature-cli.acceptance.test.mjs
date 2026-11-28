@@ -307,3 +307,14 @@ test('U180 where prints the holder and its source (env, feature.json or none)', 
   assert.match(feature(repo, ['where']).stdout, /^holder: specs\/009-f9 \(feature\.json\)$/m);
   assert.match(feature(repo, ['where'], { env: { SPECIFY_FEATURE_DIRECTORY: 'specs/010-f10' } }).stdout, /^holder: specs\/010-f10 \(env\)$/m);
 });
+
+test('U181 list prints each feature on main with its Status, lane and the checkouts holding it', () => {
+  const repo = forkRepo();
+  writeFiles(repo, { 'specs/009-f9/spec.md': '# f9\n\n**Status**: Draft\n' });
+  commit(repo, 'status');
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  const out = feature(repo, ['list']).stdout;
+  assert.match(out, /^009-f9\s+Draft\s+-/m);
+  assert.match(out, new RegExp(`^011-foo-bar\\s+\\(reserved\\)\\s+fork\\s+held in ${join(repo.dir, '.worktrees', 'spec-011-foo-bar')}$`, 'm'));
+});

@@ -827,3 +827,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `where` prints `holder: <dir> (env|feature.json)` or `holder: none`, then the checkout. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=293 pass=293 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U181 list prints each feature with Status, lane and holding checkouts
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U181 list prints each feature on main with its Status, lane and the checkouts holding it` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U181 list prints each feature on main with its Status, lane and the checkouts holding it"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^009-f9\s+Draft\s+-/m. Input: ''`
+- green: `list` prints `<id>  <Status or (reserved)>  <lane or ->  held in <paths>` for every folder on main, reading Status and the record from `main:` and holders from each worktree's active feature. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=294 pass=294 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T020
+- commit: (this commit)

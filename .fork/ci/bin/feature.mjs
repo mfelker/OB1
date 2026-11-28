@@ -58,6 +58,36 @@ function where() {
   console.log(`checkout: ${root}`);
 }
 
+/** Every feature on main with its Status, lane and holding checkouts (contracts/feature-cli.md `list`). */
+function list() {
+  const main = mainCheckout(process.cwd());
+  const holders = worktreePaths(main).map(path => {
+    try {
+      return { path, held: holder(path, {}) };
+    } catch {
+      return { path, held: null };
+    }
+  });
+  for (const folder of specFolders(main)) {
+    const show = file => {
+      try {
+        return git(main, ['show', `main:specs/${folder}/${file}`]);
+      } catch {
+        return null;
+      }
+    };
+    const status = show('spec.md')?.match(/^\*\*Status\*\*: (.*)$/m)?.[1] ?? '(reserved)';
+    const lane = JSON.parse(show('reservation.json') ?? '{}').lane ?? '-';
+    const held = holders.filter(h => h.held === `specs/${folder}`).map(h => h.path);
+    console.log([folder, status, lane, held.length ? `held in ${held.join(', ')}` : ''].join('  ').trimEnd());
+  }
+}
+
+function worktreePaths(main) {
+  return git(main, ['worktree', 'list', '--porcelain']).split('\n')
+    .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
+}
+
 /** Add a worktree on `branch`, creating the branch from `start` unless an earlier partial run already did. */
 function addWorktree(main, path, branch, start) {
   const exists = git(main, ['branch', '--list', branch]) !== '';
@@ -138,6 +168,7 @@ try {
   const args = parseFeatureArgs(process.argv.slice(2));
   if (args.command === 'new') newFeature(args);
   if (args.command === 'where') where();
+  if (args.command === 'list') list();
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);
