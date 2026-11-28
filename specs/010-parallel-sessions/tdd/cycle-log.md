@@ -350,3 +350,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `mainCheckout` throws "no worktree has main checked out" after the scan. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=240 pass=239 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U38 reports a merge in progress
+
+- test: `.fork/ci/test/feature-git.test.mjs::U38 reports a merge in progress` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U38 reports a merge in progress"`
+  -> `actual: undefined, expected: 'merge'` (stub `operationInProgress`)
+- green: `operationInProgress` returns `merge` when `MERGE_HEAD` exists in the checkout's git dir. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=241 pass=240 fail=0
+- refactor: none needed
+- commit: (this commit)

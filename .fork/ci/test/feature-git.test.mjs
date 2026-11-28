@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
-import { mainCheckout } from '../lib/feature-git.mjs';
+import { mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -25,4 +25,24 @@ test('U37 reports an error when no worktree has main checked out', () => {
   const repo = repoWithCommit();
   git(repo, ['checkout', '-q', '-b', 'other']);
   assert.throws(() => mainCheckout(repo.dir), /no worktree has main checked out/);
+});
+
+/** Two branches that both change README.md, so merging, rebasing or cherry-picking one onto the other stops on a conflict. */
+function conflictingBranches() {
+  const repo = repoWithCommit();
+  git(repo, ['checkout', '-q', '-b', 'side']);
+  writeFiles(repo, { 'README.md': '# side\n' });
+  commit(repo, 'side');
+  git(repo, ['checkout', '-q', 'main']);
+  writeFiles(repo, { 'README.md': '# main\n' });
+  commit(repo, 'main');
+  return repo;
+}
+
+const attempt = (repo, args) => { try { git(repo, args); } catch { /* conflict expected */ } };
+
+test('U38 reports a merge in progress', () => {
+  const repo = conflictingBranches();
+  attempt(repo, ['merge', 'side']);
+  assert.equal(operationInProgress(repo.dir), 'merge');
 });
