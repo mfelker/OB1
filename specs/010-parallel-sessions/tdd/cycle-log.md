@@ -1972,3 +1972,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: actionlint not run locally (it is downloaded and checksum-verified only inside the workflow); quickstart and the push run cover it
 - tasks ticked: T039, T045
 - commit: (this commit)
+
+## Cycle: U183 the constitution is v1.4.0 with a spec 010 Sync Impact entry
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U183 the constitution reads version 1.4.0, with a Sync Impact Report entry naming spec 010` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U183 the constitution reads version 1.4.0, with a Sync Impact Report entry naming spec 010"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\*\*Version\*\*: 1\.4\.0 \|/m`
+- green: `.specify/memory/constitution.md`: Sync Impact Report entry 1.3.0 → 1.4.0 (MINOR, spec 010) and footer Version 1.4.0, Last Amended 2026-11-28. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=424 pass=424 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

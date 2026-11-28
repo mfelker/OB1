@@ -45,3 +45,13 @@ test('U194 the fork-ci self-test job runs feature.mjs check-status in an always-
   assert.match(step, /run: node \.fork\/ci\/bin\/feature\.mjs check-status/);
   assert.doesNotMatch(step, /^\s+if:/m);
 });
+
+// ---- US4: constitution, runbook and templates ----
+
+const constitution = () => read('.specify', 'memory', 'constitution.md');
+
+test('U183 the constitution reads version 1.4.0, with a Sync Impact Report entry naming spec 010', () => {
+  const text = constitution();
+  assert.match(text, /^\*\*Version\*\*: 1\.4\.0 \|/m);
+  assert.match(text, /Version: 1\.3\.0 → 1\.4\.0 \(MINOR: [^)]*spec 010/);
+});

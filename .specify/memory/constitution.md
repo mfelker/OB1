@@ -1,5 +1,12 @@
 <!--
 Sync Impact Report
+- Version: 1.3.0 → 1.4.0 (MINOR: parallel sessions, spec 010. One holding feature per checkout;
+  spec-kit runs in the feature's spec worktree, replacing "spec-kit runs only from the fork-main
+  checkout")
+  - Modified sections: Lanes & Branching (spec worktree per feature, code worktree for PR lanes)
+  - Added/removed sections: none
+  - Templates: plan-template.md ✅ and tasks-template.md ✅ (Worktree wording, Post-merge phase)
+  - Fork-only docs: .fork/README.md ✅ (Parallel sessions section); .fork/ci/README.md ✅
 - Version: 1.2.0 → 1.3.0 (MINOR: spec-kit-tdd adoption, spec 003. Principle IV's rule "a
   failing test committed or demonstrably run red" is unchanged; the amendment names the
   evidence form and the enforcement)
@@ -284,4 +291,4 @@ deleted; they are enabled or disabled through repo settings only.
 - Re-run `/speckit-brownfield-validate` after upstream syncs that change `CONTRIBUTING.md`,
   `CLAUDE.md`, or `.github/metadata.schema.json`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-25
+**Version**: 1.4.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-28
