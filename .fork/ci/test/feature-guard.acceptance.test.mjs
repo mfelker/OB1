@@ -46,3 +46,16 @@ test('U96 --hook prints PreToolUse deny JSON with the reason for a denied write'
   assert.equal(out.permissionDecision, 'deny');
   assert.match(out.permissionDecisionReason, /specs\/009-f9 belongs to feature 009-f9/);
 });
+
+const edit = (repo, rel, oldString, newString) => ({
+  hook_event_name: 'PreToolUse', tool_name: 'Edit', cwd: repo.dir, session_id: 's1', tool_use_id: 't2',
+  tool_input: { file_path: join(repo.dir, rel), old_string: oldString, new_string: newString },
+});
+
+test('U97 --hook judges an Edit of feature.json by the file content after the edit', () => {
+  const repo = heldRepo('specs/011-foo');
+  const toOther = guard('--hook', edit(repo, '.specify/feature.json', '011-foo', '009-f9'));
+  assert.match(JSON.parse(toOther.stdout).hookSpecificOutput.permissionDecisionReason, /to work on 009-f9/);
+  const same = guard('--hook', edit(repo, '.specify/feature.json', '"feature_directory"', '"feature_directory"'));
+  assert.equal(same.stdout, '');
+});

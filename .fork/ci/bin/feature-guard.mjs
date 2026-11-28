@@ -18,6 +18,25 @@ function existingFolders(root) {
   return new Set([...onMain, ...local]);
 }
 
+/** The file text a Write, Edit or MultiEdit would leave, from the hook's tool_input and the current file. */
+function contentAfter(toolInput, file) {
+  if (typeof toolInput.content === 'string') return toolInput.content;
+  let text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  for (const e of toolInput.edits ?? [toolInput]) {
+    text = e.replace_all ? text.split(e.old_string).join(e.new_string) : text.replace(e.old_string, e.new_string);
+  }
+  return text;
+}
+
+/** The feature_directory a write of .specify/feature.json would leave, or null when it leaves none. */
+function activeAfter(toolInput, file) {
+  try {
+    return JSON.parse(contentAfter(toolInput, file)).feature_directory ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function hook() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const { repoRelative } = await lib('principle-v-paths.mjs');
@@ -25,7 +44,8 @@ async function hook() {
   const { decide } = await lib('feature-guard.mjs');
   const { root, relPath } = repoRelative(input.tool_input?.file_path ?? input.tool_input?.notebook_path, input.cwd);
   if (relPath === null) return;
-  const d = decide({ relPath, holder: holder(root), folders: existingFolders(root) });
+  const newActive = relPath === '.specify/feature.json' ? activeAfter(input.tool_input, join(root, relPath)) : undefined;
+  const d = decide({ relPath, holder: holder(root), newActive, folders: existingFolders(root) });
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 

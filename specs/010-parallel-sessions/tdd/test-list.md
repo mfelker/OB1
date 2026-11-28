@@ -192,7 +192,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | --- | --- | --- | --- | --- | --- |
 | U95 | `--hook` prints nothing for an allowed write | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U95 --hook prints nothing for an allowed write` |
 | U96 | `--hook` prints PreToolUse deny JSON with the reason for a denied write | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U96 --hook prints PreToolUse deny JSON with the reason for a denied write` |
-| U97 | `--hook` judges an Edit of `feature.json` by the file content after the edit | FR-011 | example | PENDING | |
+| U97 | `--hook` judges an Edit of `feature.json` by the file content after the edit | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U97 --hook judges an Edit of feature.json by the file content after the edit` |
 | U98 | `--hook` with malformed stdin denies with `feature-guard failed:` | FR-015 | example | PENDING | |
 | U99 | `--bash-pre` denies an owner-only command in an unheld checkout too | FR-025 | example | PENDING | |
 | U100 | `--bash-pre` records a snapshot when it allows a command in a held checkout | FR-011 | example | PENDING | |

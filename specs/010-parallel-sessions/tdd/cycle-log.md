@@ -1092,3 +1092,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--hook` reads the hook JSON, resolves the target with `repoRelative` (Principle V helper), the holder with `holder(root)`, the existing folders from `main` and the checkout, and prints the PreToolUse deny JSON when `decide` refuses. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=321 pass=321 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U97 --hook judges an Edit of feature.json by the content after the edit
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U97 --hook judges an Edit of feature.json by the file content after the edit` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U97 --hook judges an Edit of feature.json by the file content after the edit"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /to work on 009-f9/` (no new value was computed, so the removal reason came back)
+- green: `--hook` computes the text a Write, Edit or MultiEdit would leave (`contentAfter`) and passes its `feature_directory` as `newActive`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=322 pass=322 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
