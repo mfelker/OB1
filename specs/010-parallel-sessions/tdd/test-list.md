@@ -23,7 +23,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| A1 | `new foo-bar --lane fork` on a fixture whose highest spec is 010 reserves 011, creates `.worktrees/spec-011-foo-bar` on `fork/spec-011-foo-bar` from `main` with active feature `specs/011-foo-bar`, creates no code worktree, and prints the start line | US1-AS1, FR-004, FR-007, FR-008 | example | PENDING | |
+| A1 | `new foo-bar --lane fork` on a fixture whose highest spec is 010 reserves 011, creates `.worktrees/spec-011-foo-bar` on `fork/spec-011-foo-bar` from `main` with active feature `specs/011-foo-bar`, creates no code worktree, and prints the start line | US1-AS1, FR-004, FR-007, FR-008 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A1` (todo) |
 | A2 | `new foo-bar --lane upstream` also creates a `contrib/mfelker/foo-bar` worktree from `upstream/main` with no upstream tracking | US1-AS2, FR-005 | example | PENDING | |
 | A3 | `new foo-bar --lane staged --pr 600` reserves `specs/011-stage-pr-600-foo-bar` and creates `stage/pr-600-foo-bar` at the PR head | US1-AS3, FR-006 | example | PENDING | |
 | A4 | Two `new` runs started together from different checkouts of one clone end with two different numbers, and neither uses the other's number | US1-AS4, FR-002 | example | PENDING | |

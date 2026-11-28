@@ -7,3 +7,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=202 pass=202 fail=0 (node-plain `.fork/ci`: pass; sql: sql-unverified, advisory, no `tests/verify.sql`)
 - commit: `57a5471a`
 - recorded: cycle 0, before any change
+
+## Outer loop opened: A1 (US1)
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A1 new --lane fork reserves 011, creates the spec worktree with its active feature, and prints the start line` (new, `{ todo: true }` so the recorded red does not fail the suite; flipped to a plain test in the commit that makes it pass)
+- red: `node --test .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> `AssertionError [ERR_ASSERTION]: … Error: Cannot find module '…/.fork/ci/bin/feature.mjs'` / `actual: 1, expected: 0` (`# TODO`)
+- green: not yet; closes after the US1 units (U1–U68, U153–U164) are done
+- commit: (this commit)
