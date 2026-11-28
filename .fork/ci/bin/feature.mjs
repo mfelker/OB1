@@ -2,10 +2,10 @@
 // Spec 010 feature tools (contracts/feature-cli.md): new | release | set | land | abandon |
 // check-status | backfill-status | where | list.
 import { execFileSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
-import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
@@ -96,6 +96,8 @@ function land({ id }) {
   const record = JSON.parse(git(main, ['show', `main:specs/${id}/reservation.json`]));
   const branch = record.specBranch;
   git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
+  const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
+  writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
   for (const path of worktreePaths(main)) {
     let onBranch = '';
     try {
@@ -107,6 +109,16 @@ function land({ id }) {
     git(main, ['worktree', 'remove', path]);
   }
   git(main, ['branch', '-d', branch]);
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** Rewrite specs/<id>/spec.md's Status line in the fork-main checkout and commit it alone, through a grant. */
+function writeStatus(main, id, status) {
+  const path = `specs/${id}/spec.md`;
+  const text = readFileSync(join(main, path), 'utf8');
+  writeFileSync(join(main, path), text.replace(/^\*\*Status\*\*: .*$/m, `**Status**: ${status}`));
+  grantedCommit(main, [path], `[fork] Spec ${id.slice(0, 3)}: Status ${status}`, 'land');
 }
 
 /** The Status line value of a spec text, or undefined. */

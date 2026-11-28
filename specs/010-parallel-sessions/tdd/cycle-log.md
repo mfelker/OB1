@@ -1799,3 +1799,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=404 pass=404 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U203 a fork-lane land writes Landed <date> via <merge sha>
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U203 a fork-lane land writes Status Landed <date> via <merge sha>` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A30 a fork-lane land writes Status Landed <date> via <merge sha>"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\*\*Status\*\*: Landed 2026-11-28 via 3824c27$/m` (run under its first name, A30; renamed U203 before green)
+- green: after the merge, `land` rewrites the Status line in the fork-main checkout to `Landed <today> via <merge short SHA>` and commits it alone through a grant (`writeStatus`). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=405 pass=405 fail=0 todo=0
+- refactor: none needed
+- note: U203 added to the list mid-loop: A30 covers both lanes, so the fork half became its own unit behavior and A30 stays open for the end-to-end test
+- commit: (this commit)

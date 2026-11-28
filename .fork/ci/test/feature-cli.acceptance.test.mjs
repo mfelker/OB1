@@ -541,3 +541,11 @@ test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec N
   feature(repo, ['land', id]);
   assert.equal(git(repo, ['log', '--merges', '-1', '--format=%s', 'main']), `[fork] Merge fork/spec-${id} (land spec 011)`);
 });
+
+test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => {
+  const { repo, id } = finishedFeature();
+  feature(repo, ['land', id]);
+  const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
+  const today = new Date().toISOString().slice(0, 10);
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${today} via ${merge}$`, 'm'));
+});
