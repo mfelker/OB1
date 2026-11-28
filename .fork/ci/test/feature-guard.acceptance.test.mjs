@@ -6,6 +6,7 @@ import { existsSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { createGrant } from '../lib/feature-state.mjs';
 
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
 
@@ -143,4 +144,15 @@ test('U106 --staged in an unheld checkout does not refuse', () => {
   writeFiles(repo, { 'specs/009-f9/tasks.md': '- [X] T001\n' });
   git(repo, ['add', 'specs/009-f9/tasks.md']);
   assert.equal(staged(repo).status, 0);
+});
+
+const state = repo => join(repo.dir, '.git', 'fork-feature');
+
+test('U107 --staged with a valid grant allows a commit whose staged paths are all in the grant', () => {
+  const repo = heldRepo('specs/009-f9');
+  writeFiles(repo, { 'specs/012-new/reservation.json': '{}\n' });
+  git(repo, ['add', 'specs/012-new/reservation.json']);
+  const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new' });
+  const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
+  assert.equal(r.status, 0, r.stderr);
 });

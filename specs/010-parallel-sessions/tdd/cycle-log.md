@@ -1184,3 +1184,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=331 pass=331 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U107 --staged allows a tool commit inside its grant
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U107 --staged with a valid grant allows a commit whose staged paths are all in the grant` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U107 --staged with a valid grant allows a commit whose staged paths are all in the grant"`
+  -> `actual: 1, expected: 0` (the new folder was refused as starting a new feature)
+- green: `--staged` reads `FORK_FEATURE_GRANT`, and when `validGrant` returns a grant for this checkout whose `paths` cover every staged path, allows the commit. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=332 pass=332 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

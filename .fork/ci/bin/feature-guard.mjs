@@ -93,10 +93,13 @@ async function bashPost() {
 
 /** git pre-commit: in a held checkout, staged changes to another feature's spec folder are refused (FR-016). */
 async function stagedCheck() {
-  const { holder } = await lib('feature-state.mjs');
+  const { holder, validGrant } = await lib('feature-state.mjs');
   const { decide } = await lib('feature-guard.mjs');
   const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
   const paths = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--no-renames'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  const nonce = process.env.FORK_FEATURE_GRANT;
+  const grant = nonce ? validGrant(stateDir(root), nonce, { checkout: root }) : null;
+  if (grant && paths.every(p => grant.paths.includes(p))) return;
   const held = holder(root);
   const folders = existingFolders(root);
   const lines = [];
