@@ -52,12 +52,16 @@ async function hook() {
 /** PreToolUse on Bash: owner-only commands are denied everywhere (FR-025). */
 async function bashPre() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
-  const { ownerOnlyCommand } = await lib('feature-shell.mjs');
+  const { ownerOnlyCommand, writesActiveFeature } = await lib('feature-shell.mjs');
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
   if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
   const { holder, writeSnapshot, activePath } = await lib('feature-state.mjs');
   const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
   const held = holder(root);
+  if (held && writesActiveFeature(input.tool_input?.command ?? '')) {
+    const name = held.replace(/^specs\//, '');
+    return console.log(denyJson(`this checkout is held by ${name}; a shell command may not change .specify/feature.json. For a new feature run feature.mjs new; to switch, ask the owner to release ${name}, then run feature.mjs set <id>`));
+  }
   const file = activePath(root);
   writeSnapshot(await stateDir(root), {
     sessionId: input.session_id, toolUseId: input.tool_use_id, checkout: root, holder: held,

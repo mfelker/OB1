@@ -1320,3 +1320,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `reserve` commits through `grantedCommit`: a grant for exactly the reservation path, `FORK_FEATURE_GRANT` in the commit environment, the grant consumed afterwards; `featureStateDir` added to `feature-git.mjs` and reused by `lockPath`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=344 pass=344 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A19 the shell pre-hook denies a direct write of the active feature while held
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::A19 held by 011, the shell pre-hook denies a direct write of feature.json, and the post-hook restores an indirect change` (new)
+- red: `node --test --test-name-pattern="^A19 " .fork/ci/test/feature-guard.acceptance.test.mjs`
+  -> `SyntaxError [Error]: Unexpected end of JSON input` (`--bash-pre` printed no decision for `echo '{}' > .specify/feature.json`)
+- green: `--bash-pre` denies, in a held checkout, a command `writesActiveFeature` recognizes, naming the holder and the bootstrap or release-then-set route. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=354 pass=354 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
