@@ -89,3 +89,11 @@ test('U185 the runbook names release-then-set in place of switch-and-switch-back
   assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs set <id>/);
   assert.doesNotMatch(read('.fork', 'README.md').replace(/\s+/g, ' '), /Switch back afterwards/);
 });
+
+test('U186 the runbook describes land and its two phases for PR lanes', () => {
+  const s = parallelSessions();
+  assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs land <id>/);
+  assert.match(s, /phase 1/i);
+  assert.match(s, /push `main`, merge the fork PR, then run land again/);
+  assert.match(s, /phase 2/i);
+});

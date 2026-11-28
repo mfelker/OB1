@@ -2019,3 +2019,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: the first green attempt still failed on case ("Release, then set"); the uncommitted test was made case-insensitive in the same cycle
 - commit: (this commit)
+
+## Cycle: U186 the runbook describes land and its two phases
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U186 the runbook describes land and its two phases for PR lanes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U186 the runbook describes land and its two phases for PR lanes"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /node \.fork\/ci\/bin\/feature\.mjs land <id>/` (captured by the run above)
+- green: Parallel sessions gains "Land a finished feature": gates, the fork lane, and phase 1 / phase 2 for PR lanes. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=429 pass=429 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
