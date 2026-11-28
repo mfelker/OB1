@@ -21,6 +21,12 @@ export function statusProblem({ specText, hasSpecBranch, merged }) {
   return null;
 }
 
+/** True when `subject` names `branch` as a whole branch name (not a prefix of a longer one). */
+function namesBranch(subject, branch) {
+  const escaped = branch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[\\s'/])${escaped}(?![\\w-])`).test(subject);
+}
+
 /** Whether feature `id` has a spec branch and whether it is merged, from its record and main's merge subjects (research R11). */
 export function specBranchState({ id, hasReservation, subjects }) {
   const branch = `fork/spec-${id}`;
@@ -36,7 +42,7 @@ export function specBranchState({ id, hasReservation, subjects }) {
  */
 export function proposeStatus({ featureBranch, merges, current }) {
   if (current !== undefined && parseStatus(current)) return null;
-  const named = merges.filter(m => m.subject.includes(featureBranch));
+  const named = merges.filter(m => namesBranch(m.subject, featureBranch));
   const earliest = named.at(-1);
   if (!earliest) return { status: 'Draft', evidence: null };
   const pr = /^Merge pull request #(\d+) /.exec(earliest.subject)?.[1];

@@ -1698,3 +1698,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `proposeStatus` returns `null` when the `current` Status already parses. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=394 pass=394 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U152 backfill matches the Feature Branch as a whole name
+
+- test: `.fork/ci/test/feature-status.test.mjs::U152 backfill matches the Feature Branch exactly: fork/fork-ci does not match fork/fork-ci-extra` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U152 backfill matches the Feature Branch exactly: fork/fork-ci does not match fork/fork-ci-extra"`
+  -> `actual: 'Landed 2026-11-24 via fork PR #8'` (substring match)
+- green: `proposeStatus` filters merges with `namesBranch`, the whole-name match. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=395 pass=395 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T034, T041
+- commit: (this commit)

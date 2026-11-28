@@ -94,3 +94,8 @@ test('U150 backfill proposes Draft when no merge names the Feature Branch', () =
 test('U151 backfill leaves a spec whose Status is already valid unchanged', () => {
   assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES, current: 'Draft' }), null);
 });
+
+test('U152 backfill matches the Feature Branch exactly: fork/fork-ci does not match fork/fork-ci-extra', () => {
+  const merges = [{ sha: 'abc1234', date: '2026-11-24', subject: 'Merge pull request #8 from mfelker/fork/fork-ci-extra' }];
+  assert.equal(proposeStatus({ featureBranch: 'fork/fork-ci', merges }).status, 'Draft');
+});
