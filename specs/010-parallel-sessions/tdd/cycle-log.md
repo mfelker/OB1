@@ -1064,3 +1064,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=318 pass=318 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U94 a write to a feature.json outside .specify/ is not flagged
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U94 does not flag a write to a feature.json outside .specify/` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U94 does not flag a write to a feature.json outside .specify/"`
+  -> passed on first run. Deliberate mutant matching any `feature.json` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=319 pass=319 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T022, T028
+- commit: (this commit)

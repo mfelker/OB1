@@ -184,7 +184,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U91 | Detects an in-place `sed -i` or `perl -i` on `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U91 detects an in-place sed -i or perl -i on .specify/feature.json as a write` |
 | U92 | Detects inline `python -c`, `node -e` or `deno eval` code naming `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U92 detects inline python -c, node -e or deno eval code naming .specify/feature.json as a write` |
 | U93 | Doesn't flag reading `.specify/feature.json` with `cat`, `jq` or `grep` | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U93 does not flag reading .specify/feature.json with cat, jq or grep` |
-| U94 | Doesn't flag a write to a `feature.json` outside `.specify/` | FR-011 | example | PENDING | |
+| U94 | Doesn't flag a write to a `feature.json` outside `.specify/` | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U94 does not flag a write to a feature.json outside .specify/` |
 
 ### `.fork/ci/bin/feature-guard.mjs`
 

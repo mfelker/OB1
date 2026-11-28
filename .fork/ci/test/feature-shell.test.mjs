@@ -62,3 +62,8 @@ test('U93 does not flag reading .specify/feature.json with cat, jq or grep', () 
     assert.equal(writesActiveFeature(cmd), false, cmd);
   }
 });
+
+test('U94 does not flag a write to a feature.json outside .specify/', () => {
+  assert.equal(writesActiveFeature(`echo '{}' > recipes/x/feature.json`), false);
+  assert.equal(writesActiveFeature('cp a not-specify/feature.json'), false);
+});
