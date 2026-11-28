@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
-import { acquireLock, lockIsStale, lockPath, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { acquireLock, commitPaths, lockIsStale, lockPath, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -104,4 +104,12 @@ test('U45 a lock younger than 10 minutes whose pid is gone is not reported stale
   const now = Date.parse('2026-12-01T12:00:00Z');
   leftLock(repo, { pid: 999_999, ageMs: 10 * MINUTE, now });
   assert.equal(lockIsStale(repo.dir, { now, isAlive: () => false }), false);
+});
+
+test('U46 a path-limited commit contains exactly the named paths', () => {
+  const repo = repoWithCommit();
+  writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'other.txt': 'o\n' });
+  git(repo, ['add', 'other.txt']);
+  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']), 'specs/011-x/reservation.json');
 });

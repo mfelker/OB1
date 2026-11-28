@@ -422,3 +422,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change; U44 and U45 together pin the 10-minute boundary. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=248 pass=247 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U46 a path-limited commit contains exactly the named paths
+
+- test: `.fork/ci/test/feature-git.test.mjs::U46 a path-limited commit contains exactly the named paths` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U46 a path-limited commit contains exactly the named paths"`
+  -> `actual: '', expected: 'specs/011-x/reservation.json'` (stub `commitPaths` made no commit)
+- green: `commitPaths` runs `git add -- <paths>` then `git commit --only -m <msg> -- <paths>` and returns the new HEAD. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=249 pass=248 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -86,3 +86,10 @@ function pidAlive(pid) {
     return e.code === 'EPERM';
   }
 }
+
+/** Commit exactly `paths` in the checkout at `dir`, leaving every other staged and unstaged change alone (research R5). */
+export function commitPaths(dir, paths, message, env = {}) {
+  gitOut(dir, ['add', '--', ...paths], env);
+  gitOut(dir, ['commit', '-q', '--only', '-m', message, '--', ...paths], env);
+  return gitOut(dir, ['rev-parse', 'HEAD']);
+}

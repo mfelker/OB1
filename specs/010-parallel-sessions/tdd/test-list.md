@@ -121,7 +121,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U43 | After a release, the next acquire succeeds | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U43 after a release, the next acquire succeeds` |
 | U44 | A lock older than 10 minutes whose pid is gone is reported stale and not removed | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U44 a lock older than 10 minutes whose pid is gone is reported stale and not removed` |
 | U45 | A lock younger than 10 minutes whose pid is gone is not reported stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U45 a lock younger than 10 minutes whose pid is gone is not reported stale` |
-| U46 | A path-limited commit contains exactly the named paths | FR-003 | example | PENDING | |
+| U46 | A path-limited commit contains exactly the named paths | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U46 a path-limited commit contains exactly the named paths` |
 | U47 | A path-limited commit leaves an unrelated staged change staged | FR-003, VP-007 | example | PENDING | |
 | U48 | A path-limited commit leaves an unrelated unstaged edit in place | FR-003 | example | PENDING | |
 | U49 | Lists merge subjects reachable from `HEAD`, including merges off the first-parent line (research R13, the 008 case) | FR-031, FR-032 | example | PENDING | |
