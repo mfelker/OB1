@@ -135,4 +135,11 @@ async function hookGuarded() {
 if (process.argv[2] === '--hook') await hookGuarded();
 if (process.argv[2] === '--bash-pre') await bashPre();
 if (process.argv[2] === '--bash-post') await bashPost();
-if (process.argv[2] === '--staged') await stagedCheck();
+if (process.argv[2] === '--staged') {
+  try {
+    await stagedCheck();
+  } catch (e) {
+    console.error(`feature-guard failed: ${e.message.split('\n')[0]}; the commit was refused (run node .fork/ci/bin/feature-guard.mjs --staged by hand)`);
+    process.exitCode = 1;
+  }
+}

@@ -1221,3 +1221,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=335 pass=335 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U111 --staged fails closed when it cannot read git state
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U111 --staged refuses the commit when it cannot read git state` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U111 --staged refuses the commit when it cannot read git state"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^feature-guard failed: .*; the commit was refused/m` (an uncaught crash, exit 1 with a stack trace)
+- green: `--staged` catches any error and prints "feature-guard failed: <first line>; the commit was refused …", exit 1. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=336 pass=336 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

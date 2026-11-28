@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
@@ -191,4 +192,11 @@ test('U110 --staged reads the staged paths of a git commit --only commit (the te
   git(repo, ['add', 'specs/011-foo/stray.md', 'specs/009-f9/plan.md']);
   git(repo, ['commit', '-q', '--only', '-m', 'own plan', '--', 'specs/009-f9/plan.md']);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']), 'specs/009-f9/plan.md');
+});
+
+test('U111 --staged refuses the commit when it cannot read git state', () => {
+  const outside = realpathSync(mkdtempSync(join(tmpdir(), 'fork-nogit-')));
+  const r = guard('--staged', '', {}, outside);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature-guard failed: .*; the commit was refused/m);
 });

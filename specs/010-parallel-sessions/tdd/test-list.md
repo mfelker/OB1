@@ -206,7 +206,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U108 | `--staged` with a valid grant refuses a commit with one staged path outside the grant | FR-016 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U108 --staged with a valid grant refuses a commit with one staged path outside the grant` |
 | U109 | `--staged` refuses a commit with an expired grant | FR-016 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U109 --staged refuses a commit with an expired grant` |
 | U110 | `--staged` reads the staged paths of a `git commit --only` commit (the temporary index) | FR-016 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U110 --staged reads the staged paths of a git commit --only commit (the temporary index)` |
-| U111 | `--staged` refuses the commit when it can't read git state | FR-015 | example | PENDING | |
+| U111 | `--staged` refuses the commit when it can't read git state | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U111 --staged refuses the commit when it cannot read git state` |
 
 ### `.fork/githooks/pre-commit`
 
