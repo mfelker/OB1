@@ -99,11 +99,13 @@ async function stagedCheck() {
   const paths = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--no-renames'], { encoding: 'utf8' }).split('\0').filter(Boolean);
   const nonce = process.env.FORK_FEATURE_GRANT;
   const grant = nonce ? validGrant(stateDir(root), nonce, { checkout: root }) : null;
-  if (grant && paths.every(p => grant.paths.includes(p))) return;
+  const lines = [];
+  if (grant) {
+    for (const relPath of paths.filter(p => !grant.paths.includes(p))) lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
+  }
   const held = holder(root);
   const folders = existingFolders(root);
-  const lines = [];
-  for (const relPath of paths) {
+  for (const relPath of grant ? [] : paths) {
     if (relPath === '.specify/feature.json') continue;
     const d = decide({ relPath, holder: held, folders });
     if (!d.allowed) lines.push(`  ${relPath}: ${d.reason}`);

@@ -1193,3 +1193,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--staged` reads `FORK_FEATURE_GRANT`, and when `validGrant` returns a grant for this checkout whose `paths` cover every staged path, allows the commit. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=332 pass=332 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U108 --staged refuses a tool commit carrying a path outside its grant
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U108 --staged with a valid grant refuses a commit with one staged path outside the grant` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U108 --staged with a valid grant refuses a commit with one staged path outside the grant"`
+  -> `expected: /specs\/009-f9\/notes\.md: not in the grant for this tool commit/` but the stderr only refused `specs/012-new/reservation.json` (a stray path inside the holder's own folder slipped through)
+- green: with a grant, `--staged` judges only by the grant: every staged path outside `grant.paths` is refused ("not in the grant for this tool commit"), the normal rules are skipped. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=333 pass=333 fail=0 todo=0
+- refactor: none needed
+- note: the first version of the test (stray file in another feature's folder) passed at once, because the normal rules refused it; the test was strengthened before any implementation change so the stray path is one the normal rules allow
+- commit: (this commit)

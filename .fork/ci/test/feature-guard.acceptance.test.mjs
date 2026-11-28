@@ -156,3 +156,13 @@ test('U107 --staged with a valid grant allows a commit whose staged paths are al
   const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
   assert.equal(r.status, 0, r.stderr);
 });
+
+test('U108 --staged with a valid grant refuses a commit with one staged path outside the grant', () => {
+  const repo = heldRepo('specs/009-f9');
+  writeFiles(repo, { 'specs/012-new/reservation.json': '{}\n', 'specs/009-f9/notes.md': 'stray\n' });
+  git(repo, ['add', 'specs/012-new/reservation.json', 'specs/009-f9/notes.md']);
+  const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new' });
+  const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /specs\/009-f9\/notes\.md: not in the grant for this tool commit/);
+});
