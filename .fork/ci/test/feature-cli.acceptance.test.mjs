@@ -504,3 +504,34 @@ test('A33 after backfill-status, check-status exits 0 on a fixture shaped like s
   const r = feature(repo, ['check-status']);
   assert.equal(r.status, 0, r.stdout);
 });
+
+// ---- US3: land ----
+
+const PASS_REPORT = '---\nfeature: x\nverdict: PASS\n---\n\n# Verification\n';
+
+/**
+ * A fork with feature `name` bootstrapped by `new` and finished on its spec branch: spec.md
+ * (Status Draft), every task ticked, and a PASS verification. Returns { repo, wt, id }.
+ */
+function finishedFeature({ name = 'foo-bar', tasks = '## Phase 1\n\n- [X] T001 done\n', verification = PASS_REPORT } = {}) {
+  const repo = forkRepo();
+  const r = feature(repo, ['new', name, '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  const id = `011-${name}`;
+  const wt = { dir: join(repo.dir, '.worktrees', `spec-${id}`) };
+  const files = { [`specs/${id}/spec.md`]: `# ${name}\n\n**Feature Branch**: \`fork/spec-${id}\`\n\n**Status**: Draft\n`, [`specs/${id}/tasks.md`]: tasks };
+  if (verification !== null) files[`specs/${id}/tdd/verification.md`] = verification;
+  writeFiles(wt, files);
+  commit(wt, `[fork] Spec 011: ${name}`);
+  return { repo, wt, id };
+}
+
+test('A22 land of a finished fork-lane feature merges its spec branch with a merge commit and removes its clean worktree and branch', () => {
+  const { repo, wt, id } = finishedFeature();
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  const merge = git(repo, ['log', '--merges', '-1', '--format=%P', 'main']).split(' ');
+  assert.equal(merge.length, 2);
+  assert.ok(!existsSync(wt.dir));
+  assert.equal(git(repo, ['branch', '--list', `fork/spec-${id}`]), '');
+});

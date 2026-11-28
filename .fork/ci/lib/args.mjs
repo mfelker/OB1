@@ -112,7 +112,7 @@ export const FEATURE_USAGE = 'usage: feature.mjs new <name> --lane fork|upstream
 
 export const FEATURE_COMMANDS = {
   new: { positional: 'name', options: { lane: { required: true }, pr: {} } },
-  release: { options: { checkout: {} } }, set: { positional: 'id', options: { checkout: {} } }, land: {}, abandon: {}, 'check-status': { options: { repo: {} } }, 'backfill-status': { options: { 'dry-run': { boolean: true }, repo: {} } }, where: {}, list: {},
+  release: { options: { checkout: {} } }, set: { positional: 'id', options: { checkout: {} } }, land: { positional: 'id' }, abandon: { positional: 'id' }, 'check-status': { options: { repo: {} } }, 'backfill-status': { options: { 'dry-run': { boolean: true }, repo: {} } }, where: {}, list: {},
 };
 
 /** Parse feature.mjs argv into { command, ... }. Throws UsageError. */

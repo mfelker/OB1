@@ -1781,3 +1781,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: fixture fix, not a code change; test-after at the acceptance level
 - commit: (this commit)
+
+## Cycle: A22 land merges a fork-lane spec branch and removes its worktree and branch
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A22 land of a finished fork-lane feature merges its spec branch with a merge commit and removes its clean worktree and branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A22 land of a finished fork-lane feature merges its spec branch with a merge commit and removes its clean worktree and branch"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` `actual: 1` (no land behavior)
+- green: `land <id>` reads the reservation record from main, merges the spec branch with `--no-ff` and the subject `[fork] Merge <branch> (land spec NNN)`, removes the worktree on that branch and deletes the branch. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=403 pass=403 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

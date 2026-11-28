@@ -90,6 +90,25 @@ function checkStatus({ repo }) {
   if (failures.length) process.exitCode = 1;
 }
 
+/** Land a finished feature (contracts/feature-cli.md `land`; owner only, FR-017 to FR-021). */
+function land({ id }) {
+  const main = mainCheckout(process.cwd());
+  const record = JSON.parse(git(main, ['show', `main:specs/${id}/reservation.json`]));
+  const branch = record.specBranch;
+  git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
+  for (const path of worktreePaths(main)) {
+    let onBranch = '';
+    try {
+      onBranch = git(path, ['symbolic-ref', '--short', '-q', 'HEAD']);
+    } catch {
+      continue;
+    }
+    if (onBranch !== branch) continue;
+    git(main, ['worktree', 'remove', path]);
+  }
+  git(main, ['branch', '-d', branch]);
+}
+
 /** The Status line value of a spec text, or undefined. */
 const statusOf = text => text.match(/^\*\*Status\*\*: (.*)$/m)?.[1];
 
@@ -260,6 +279,7 @@ try {
   if (args.command === 'set') set(args);
   if (args.command === 'check-status') checkStatus(args);
   if (args.command === 'backfill-status') backfillStatus(args);
+  if (args.command === 'land') land(args);
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);
