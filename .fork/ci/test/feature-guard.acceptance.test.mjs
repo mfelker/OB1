@@ -108,3 +108,18 @@ test('U102 --bash-post restores a feature.json removed while held', () => {
   guard('--bash-post', post(repo, 'rm -rf .specify', 'tu-5'));
   assert.equal(readFileSync(activeFile(repo), 'utf8'), before);
 });
+
+test('U103 --bash-post leaves a change alone when the checkout was unheld before the command', () => {
+  const repo = heldRepo(null);
+  guard('--bash-pre', bash(repo, 'echo', 'tu-6'));
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-foo' }) });
+  const r = guard('--bash-post', post(repo, 'echo', 'tu-6'));
+  assert.equal(r.stdout, '');
+  assert.equal(JSON.parse(readFileSync(activeFile(repo), 'utf8')).feature_directory, 'specs/011-foo');
+});
+
+test('U104 --bash-post with no snapshot returns a message saying it could not check', () => {
+  const repo = heldRepo('specs/011-foo');
+  const r = guard('--bash-post', post(repo, 'ls', 'tu-never-pre'));
+  assert.match(JSON.parse(r.stdout).hookSpecificOutput.additionalContext, /feature-guard could not check whether this command changed the active feature/);
+});

@@ -58,7 +58,6 @@ async function bashPre() {
   const { holder, writeSnapshot, activePath } = await lib('feature-state.mjs');
   const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
   const held = holder(root);
-  if (!held) return;
   const file = activePath(root);
   writeSnapshot(stateDir(root), {
     sessionId: input.session_id, toolUseId: input.tool_use_id, checkout: root, holder: held,
@@ -72,7 +71,11 @@ async function bashPost() {
   const { activePath, findSnapshot } = await lib('feature-state.mjs');
   const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
   const snap = findSnapshot(stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
-  if (!snap?.holder) return;
+  if (!snap) {
+    return console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse',
+      additionalContext: 'feature-guard could not check whether this command changed the active feature (no snapshot from before it); run node .fork/ci/bin/feature.mjs where' } }));
+  }
+  if (!snap.holder) return;
   const file = activePath(root);
   const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
   if (now === snap.featureJson) return;

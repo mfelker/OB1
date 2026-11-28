@@ -1147,3 +1147,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: the first version of the test removed only the file and passed at once; it was strengthened before any implementation change to remove `.specify/` (as `rm -rf .specify` does), which gave the red above
 - commit: (this commit)
+
+## Cycle: U104 --bash-post without a snapshot says it could not check
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U104 --bash-post with no snapshot returns a message saying it could not check` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U104 --bash-post with no snapshot returns a message saying it could not check"`
+  -> `SyntaxError: Unexpected end of JSON input` (silent)
+- green: `--bash-pre` now records a snapshot for every command (holder `null` when unheld); `--bash-post` prints a PostToolUse `additionalContext` "feature-guard could not check …" when none is found, and does nothing for an unheld snapshot. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=329 pass=329 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
