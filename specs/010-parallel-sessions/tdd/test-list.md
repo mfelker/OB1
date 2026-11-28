@@ -327,7 +327,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U196 | `.claude/settings.json` still registers the Principle V PreToolUse guard (existing behavior) | FR-015 | characterization | BASELINE | `test/principle-v-docs.test.mjs::U28 .claude/settings.json registers the PreToolUse guard` |
 | U197 | A change under `.specify/templates/` triggers fork-ci's self-test | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U197 a change under .specify/templates/ triggers the self-test (spec 010 docs tests read it)` |
 | U198 | A change to `.claude/skills/speckit-specify/` triggers the self-test | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U198 a change to .claude/skills/speckit-specify/ triggers the self-test` |
-| U199 | A change to another skill, such as `.claude/skills/speckit-plan/`, doesn't trigger it | FR-024 | example | PENDING | |
+| U199 | A change to another skill, such as `.claude/skills/speckit-plan/`, doesn't trigger it | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U199 a change to another skill, such as .claude/skills/speckit-plan/, does not trigger it` |
 | U200 | The verification-verdict reader keeps its results after being exported for reuse (existing behavior) | FR-017 | characterization | BASELINE | `test/tdd-status.test.mjs::U28 tddStatus reports per-feature cycle log, audit report and verdict` |
 
 ## Invariants and edge cases still to place

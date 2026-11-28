@@ -61,3 +61,7 @@ test('U197 a change under .specify/templates/ triggers the self-test (spec 010 d
 test('U198 a change to .claude/skills/speckit-specify/ triggers the self-test', () => {
   assert.equal(selfTestNeeded(['.claude/skills/speckit-specify/SKILL.md']), true);
 });
+
+test('U199 a change to another skill, such as .claude/skills/speckit-plan/, does not trigger it', () => {
+  assert.equal(selfTestNeeded(['.claude/skills/speckit-plan/SKILL.md']), false);
+});

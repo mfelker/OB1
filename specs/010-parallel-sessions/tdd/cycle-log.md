@@ -2148,3 +2148,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: PREFIXES adds `.claude/skills/speckit-specify/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=440 pass=440 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U199 other skills do not trigger the self-test
+
+- test: `.fork/ci/test/self-test-needed.test.mjs::U199 a change to another skill, such as .claude/skills/speckit-plan/, does not trigger it` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/self-test-needed.test.mjs "U199 a change to another skill, such as .claude/skills/speckit-plan/, does not trigger it"`
+  -> passed on first run. Deliberate mutant widening the prefix to `.claude/skills/speckit-` -> `pass=0 fail=1` (observed in a separate run before closing); restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=441 pass=441 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T055
+- commit: (this commit)
