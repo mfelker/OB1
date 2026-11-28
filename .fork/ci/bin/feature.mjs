@@ -62,6 +62,13 @@ function release({ checkout }) {
   console.log(`released ${held.replace(/^specs\//, '')} in ${root}`);
 }
 
+/** Set the active feature of an unheld checkout (contracts/feature-cli.md `set`). */
+function set({ id, checkout }) {
+  const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  setActive(root, `specs/${id}`);
+  console.log(`set ${id} in ${root}`);
+}
+
 /** This session's holder and where it comes from (contracts/feature-cli.md `where`). */
 function where() {
   const root = git(process.cwd(), ['rev-parse', '--show-toplevel']);
@@ -181,6 +188,7 @@ try {
   if (args.command === 'where') where();
   if (args.command === 'list') list();
   if (args.command === 'release') release(args);
+  if (args.command === 'set') set(args);
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);

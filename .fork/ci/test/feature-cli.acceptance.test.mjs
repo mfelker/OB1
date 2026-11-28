@@ -339,3 +339,10 @@ test('U167 release refuses for a session held through SPECIFY_FEATURE_DIRECTORY'
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: this session is held by 010-f10 through SPECIFY_FEATURE_DIRECTORY/m);
 });
+
+test('U168 set <id> writes the active feature of an unheld checkout', () => {
+  const repo = forkRepo();
+  const r = feature(repo, ['set', '009-f9']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(readFileSync(join(repo.dir, '.specify', 'feature.json'), 'utf8')).feature_directory, 'specs/009-f9');
+});

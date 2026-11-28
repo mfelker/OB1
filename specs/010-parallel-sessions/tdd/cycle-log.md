@@ -1293,3 +1293,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `release` refuses when `SPECIFY_FEATURE_DIRECTORY` is set: the hold lasts the session's whole life (FR-014). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=341 pass=341 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U168 set writes the active feature of an unheld checkout
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U168 set <id> writes the active feature of an unheld checkout` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U168 set <id> writes the active feature of an unheld checkout"`
+  -> `Error: ENOENT: … open '…/.specify/feature.json'` (nothing was written)
+- green: `set <id> [--checkout <path>]` writes `specs/<id>` as the checkout's active feature. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=342 pass=342 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

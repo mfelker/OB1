@@ -283,7 +283,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U165 | `release` removes the checkout's `feature.json` and prints `released <id> in <path>` | FR-025 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U165 release removes the checkout feature.json and prints released <id> in <path>` |
 | U166 | `release` in an unheld checkout says it isn't held and changes nothing | FR-025 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U166 release in an unheld checkout says it is not held and changes nothing` |
 | U167 | `release` refuses for a session held through `SPECIFY_FEATURE_DIRECTORY` | FR-014 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U167 release refuses for a session held through SPECIFY_FEATURE_DIRECTORY` |
-| U168 | `set <id>` writes the active feature of an unheld checkout | FR-011 | example | PENDING | |
+| U168 | `set <id>` writes the active feature of an unheld checkout | FR-011 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U168 set <id> writes the active feature of an unheld checkout` |
 | U169 | `set <id>` in a checkout held by another feature exits 1 | FR-011 | example | PENDING | |
 | U170 | `land` removes `feature.json` in every checkout whose holder is the landed feature | FR-025 | example | PENDING | |
 | U171 | `land`'s merge commit subject is `[fork] Merge fork/spec-<id> (land spec NNN)` | FR-017, FR-031 | example | PENDING | |
