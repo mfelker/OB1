@@ -43,3 +43,8 @@ test('U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json as a 
     'rm -f .specify/feature.json', 'ln -sf ../x .specify/feature.json', 'truncate -s 0 .specify/feature.json',
   ]) assert.equal(writesActiveFeature(cmd), true, cmd);
 });
+
+test('U91 detects an in-place sed -i or perl -i on .specify/feature.json as a write', () => {
+  assert.equal(writesActiveFeature(`sed -i '' 's/009/011/' .specify/feature.json`), true);
+  assert.equal(writesActiveFeature(`perl -pi -e 's/009/011/' .specify/feature.json`), true);
+});

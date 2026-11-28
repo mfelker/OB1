@@ -181,7 +181,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U88 | Doesn't classify `feature.mjs new`, `where`, `list`, `set` or `check-status` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U88 does not classify feature.mjs new, where, list, set or check-status as owner-only` |
 | U89 | Detects a redirection (`>`, `>>`) into `.specify/feature.json` as a write (research R4) | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U89 detects a redirection into .specify/feature.json as a write` |
 | U90 | Detects `tee`, `cp`, `mv`, `rm`, `ln` or `truncate` on `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json as a write` |
-| U91 | Detects an in-place `sed -i` or `perl -i` on `.specify/feature.json` as a write | FR-011 | example | PENDING | |
+| U91 | Detects an in-place `sed -i` or `perl -i` on `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U91 detects an in-place sed -i or perl -i on .specify/feature.json as a write` |
 | U92 | Detects inline `python -c`, `node -e` or `deno eval` code naming `.specify/feature.json` as a write | FR-011 | example | PENDING | |
 | U93 | Doesn't flag reading `.specify/feature.json` with `cat`, `jq` or `grep` | FR-011 | example | PENDING | |
 | U94 | Doesn't flag a write to a `feature.json` outside `.specify/` | FR-011 | example | PENDING | |

@@ -1037,3 +1037,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `writesActiveFeature` also returns true when the command names the file and runs `tee|cp|mv|rm|ln|truncate`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=315 pass=315 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U91 detects in-place sed -i or perl -i on .specify/feature.json
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U91 detects an in-place sed -i or perl -i on .specify/feature.json as a write` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U91 detects an in-place sed -i or perl -i on .specify/feature.json as a write"`
+  -> `actual: false`
+- green: `writesActiveFeature` also matches `sed`/`perl` with an option cluster containing `i` (`-i`, `-pi`). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=316 pass=316 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

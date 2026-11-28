@@ -12,8 +12,9 @@ export function ownerOnlyCommand(command) {
 const ACTIVE = String.raw`(?:^|[\s'"=/])\.specify/feature\.json`;
 
 const WRITE_TOOLS = /(?:^|[\s|;&(])(?:tee|cp|mv|rm|ln|truncate)\s/;
+const IN_PLACE = /(?:^|[\s|;&(])(?:sed|perl)\s+(?:-\w*\s+)*-\w*i/;
 
 export function writesActiveFeature(command) {
   if (!new RegExp(ACTIVE).test(command)) return false;
-  return new RegExp(`>>?\\s*['"]?[^\\s'"]*?${ACTIVE}`).test(command) || WRITE_TOOLS.test(command);
+  return new RegExp(`>>?\\s*['"]?[^\\s'"]*?${ACTIVE}`).test(command) || WRITE_TOOLS.test(command) || IN_PLACE.test(command);
 }
