@@ -2083,3 +2083,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=435 pass=435 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U191 docs drift: every named option exists
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U191 every --option named next to feature.mjs in those docs is one the CLI accepts for that subcommand` (new)
+- red: `node --test --test-name-pattern="^U191 " .fork/ci/test/feature-docs.test.mjs`
+  -> passed on first run. Deliberate mutant removing `--pr` from `new` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=436 pass=436 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T048, T051, T052
+- commit: (this commit)

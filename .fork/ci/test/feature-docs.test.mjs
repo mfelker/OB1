@@ -139,3 +139,10 @@ test('U190 every feature.mjs <subcommand> named in the runbook, the CI README or
   assert.ok(found.length > 5, 'expected the docs to name feature.mjs subcommands');
   for (const { doc, sub } of found) assert.ok(Object.hasOwn(FEATURE_COMMANDS, sub), `${doc} names feature.mjs ${sub}`);
 });
+
+test('U191 every --option named next to feature.mjs in those docs is one the CLI accepts for that subcommand', () => {
+  for (const { doc, sub, rest } of mentions()) {
+    const allowed = Object.keys(FEATURE_COMMANDS[sub]?.options ?? {});
+    for (const [, option] of rest.matchAll(/--([a-z][\w-]*)/g)) assert.ok(allowed.includes(option), `${doc}: feature.mjs ${sub} --${option}`);
+  }
+});
