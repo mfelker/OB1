@@ -61,5 +61,6 @@ export function checkLane(lane, pr) {
 /** The Status value parsed into { kind, ... }, or null when it is not one of the four (FR-026). */
 export function parseStatus(text) {
   if (text === 'Draft') return { kind: 'draft' };
+  if (text === 'Spec landed — awaiting fork PR') return { kind: 'spec-landed' };
   return null;
 }

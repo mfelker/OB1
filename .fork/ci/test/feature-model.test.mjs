@@ -102,3 +102,7 @@ test('U21 rejects a PR number that is not a positive integer', () => {
 test('U22 parses Status Draft', () => {
   assert.deepEqual(parseStatus('Draft'), { kind: 'draft' });
 });
+
+test('U23 parses Status Spec landed — awaiting fork PR', () => {
+  assert.deepEqual(parseStatus('Spec landed — awaiting fork PR'), { kind: 'spec-landed' });
+});

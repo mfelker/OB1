@@ -213,3 +213,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `parseStatus('Draft')` returns `{ kind: 'draft' }`, else `null`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=225 pass=224 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U23 parses Status Spec landed — awaiting fork PR
+
+- test: `.fork/ci/test/feature-model.test.mjs::U23 parses Status Spec landed — awaiting fork PR` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U23 parses Status Spec landed — awaiting fork PR"`
+  -> `actual: null` (expected `{ kind: 'spec-landed' }`)
+- green: `parseStatus` recognizes the exact em-dash text. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=226 pass=225 fail=0
+- refactor: none needed
+- commit: (this commit)
