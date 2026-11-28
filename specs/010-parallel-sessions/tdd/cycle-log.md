@@ -285,3 +285,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change (U31 adds the lower bound). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=233 pass=232 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U31 rejects a 6-hex-digit SHA
+
+- test: `.fork/ci/test/feature-model.test.mjs::U31 rejects a 6-hex-digit SHA` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U31 rejects a 6-hex-digit SHA"`
+  -> `actual: [Object]` (expected `null`)
+- green: the Landed-via-SHA pattern requires `[0-9a-f]{7,}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=234 pass=233 fail=0
+- refactor: none needed
+- commit: (this commit)
