@@ -251,3 +251,12 @@ test('U163 new prints the reserved id, every worktree path, and the start line',
   assert.match(r.stdout, new RegExp(`^spec worktree: ${wt}$`, 'm'));
   assert.ok(r.stdout.split('\n').includes(`cd '${wt}' && claude`), r.stdout);
 });
+
+test('U157 new refuses a name already used by a spec folder, and reserves nothing', () => {
+  const repo = forkRepo();
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['new', 'f3', '--lane', 'fork']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: name "f3" is already used by specs\/003-f3/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+});

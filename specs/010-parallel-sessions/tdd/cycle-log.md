@@ -721,3 +721,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T012
 - commit: (this commit)
+
+## Cycle: U157 new refuses a name already used by a spec folder
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U157 new refuses a name already used by a spec folder, and reserves nothing` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U157 new refuses a name already used by a spec folder, and reserves nothing"`
+  -> `actual: 0, expected: 1`
+- green: `newFeature` refuses (new `Refusal`, printed `feature: refused: …`, exit 1) when a folder on main ends in `-<name>`, before taking the lock. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=286 pass=282 fail=0 todo=4
+- refactor: none needed
+- commit: (this commit)

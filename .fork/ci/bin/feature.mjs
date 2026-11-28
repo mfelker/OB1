@@ -8,11 +8,17 @@ import { featureId, nextNumber, specBranch, specWorktree, codeBranch } from '../
 import { acquireLock, commitPaths, mainCheckout } from '../lib/feature-git.mjs';
 import { setActive, writeReservation } from '../lib/feature-state.mjs';
 
+/** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
+class Refusal extends Error {}
+
 const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /** Reserve the next number on main and create the feature's worktrees (contracts/feature-cli.md `new`). */
 function newFeature({ name, lane, pr }) {
   const main = mainCheckout(process.cwd());
+  const specFolders = git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
+  const used = specFolders.find(f => f.endsWith(`-${name}`));
+  if (used) throw new Refusal(`name "${name}" is already used by specs/${used}`);
   let feature;
   const release = acquireLock(main);
   try {
@@ -40,6 +46,10 @@ try {
   const args = parseFeatureArgs(process.argv.slice(2));
   if (args.command === 'new') newFeature(args);
 } catch (e) {
+  if (e instanceof Refusal) {
+    process.stderr.write(`feature: refused: ${e.message}\n`);
+    process.exit(1);
+  }
   if (!(e instanceof UsageError)) throw e;
   process.stderr.write(`feature: ${e.message}\n${e.usage}\n`);
   process.exit(2);
