@@ -64,3 +64,7 @@ test('U145 both the landing subject and git default merge subject count as merge
     assert.deepEqual(specBranchState({ id: '012-foo', hasReservation: false, subjects: ['other', subject] }), { hasSpecBranch: true, merged: true }, subject);
   }
 });
+
+test('U146 a merge subject for fork/spec-012-foo-bar does not count as merging fork/spec-012-foo', () => {
+  assert.equal(specBranchState({ id: '012-foo', hasReservation: true, subjects: ["Merge branch 'fork/spec-012-foo-bar'"] }).merged, false);
+});

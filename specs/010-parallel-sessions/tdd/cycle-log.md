@@ -1644,3 +1644,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: a subject naming `fork/spec-<id>` counts as merged, and implies a spec branch. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=388 pass=388 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U146 a longer branch name does not count as a merge of a shorter one
+
+- test: `.fork/ci/test/feature-status.test.mjs::U146 a merge subject for fork/spec-012-foo-bar does not count as merging fork/spec-012-foo` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U146 a merge subject for fork/spec-012-foo-bar does not count as merging fork/spec-012-foo"`
+  -> `actual: true` (substring match)
+- green: the branch must appear as a whole name: not followed by a word character or hyphen. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=389 pass=389 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
