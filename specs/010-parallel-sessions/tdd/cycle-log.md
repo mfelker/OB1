@@ -359,3 +359,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `operationInProgress` returns `merge` when `MERGE_HEAD` exists in the checkout's git dir. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=241 pass=240 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U39 reports a rebase in progress
+
+- test: `.fork/ci/test/feature-git.test.mjs::U39 reports a rebase in progress` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U39 reports a rebase in progress"`
+  -> `actual: null, expected: 'rebase'`
+- green: `operationInProgress` returns `rebase` for `rebase-merge/` or `rebase-apply/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=242 pass=241 fail=0
+- refactor: none needed
+- commit: (this commit)

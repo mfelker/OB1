@@ -114,7 +114,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U36 | Finds the fork-`main` checkout from a linked worktree | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U36 finds the fork-main checkout from a linked worktree` |
 | U37 | Reports an error when no worktree has `main` checked out | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U37 reports an error when no worktree has main checked out` |
 | U38 | Reports a merge in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U38 reports a merge in progress` |
-| U39 | Reports a rebase in progress | FR-003 | example | PENDING | |
+| U39 | Reports a rebase in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U39 reports a rebase in progress` |
 | U40 | Reports a cherry-pick in progress | FR-003 | example | PENDING | |
 | U41 | Acquires the clone-wide lock when it is free (research R5) | FR-002 | example | PENDING | |
 | U42 | A second acquire while the lock is held times out with the holder's pid and start time | FR-002 | example | PENDING | |

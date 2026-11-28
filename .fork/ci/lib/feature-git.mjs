@@ -24,5 +24,6 @@ export function mainCheckout(dir) {
 export function operationInProgress(dir) {
   const gitDir = gitOut(dir, ['rev-parse', '--absolute-git-dir']);
   if (existsSync(join(gitDir, 'MERGE_HEAD'))) return 'merge';
+  if (existsSync(join(gitDir, 'rebase-merge')) || existsSync(join(gitDir, 'rebase-apply'))) return 'rebase';
   return null;
 }

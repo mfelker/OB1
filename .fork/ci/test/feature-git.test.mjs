@@ -46,3 +46,10 @@ test('U38 reports a merge in progress', () => {
   attempt(repo, ['merge', 'side']);
   assert.equal(operationInProgress(repo.dir), 'merge');
 });
+
+test('U39 reports a rebase in progress', () => {
+  const repo = conflictingBranches();
+  git(repo, ['checkout', '-q', 'side']);
+  attempt(repo, ['rebase', 'main']);
+  assert.equal(operationInProgress(repo.dir), 'rebase');
+});
