@@ -24,3 +24,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `.fork/ci/lib/feature-model.mjs` `checkName` returns `null` (fake it; U2 forces the rule). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=204 pass=203 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U2 rejects a name that is not kebab-case
+
+- test: `.fork/ci/test/feature-model.test.mjs::U2 rejects a name that is not kebab-case (uppercase, underscore, edge or doubled hyphen, empty)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U2 rejects a name that is not kebab-case (uppercase, underscore, edge or doubled hyphen, empty)"`
+  -> `AssertionError [ERR_ASSERTION]: "Foo-bar" must be rejected`
+- green: `checkName` tests `/^[a-z0-9]+(-[a-z0-9]+)*$/` and returns a reason naming kebab-case. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=205 pass=204 fail=0
+- refactor: none needed
+- commit: (this commit)

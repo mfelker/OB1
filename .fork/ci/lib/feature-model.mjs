@@ -1,7 +1,10 @@
 // Pure feature model for spec 010 (data-model.md Feature): names, ids, branches, numbers, Status.
 // No I/O: every function takes plain values and returns plain values.
 
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /** null when `name` is a valid feature name, else a one-line reason (Feature.name). */
 export function checkName(name) {
+  if (!KEBAB.test(name)) return `name "${name}" is not kebab-case (lowercase letters and digits, single hyphens)`;
   return null;
 }
