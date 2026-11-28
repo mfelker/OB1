@@ -2,9 +2,11 @@
 // No I/O: every function takes plain values and returns plain values.
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MAX_NAME = 40;
 
 /** null when `name` is a valid feature name, else a one-line reason (Feature.name). */
 export function checkName(name) {
   if (!KEBAB.test(name)) return `name "${name}" is not kebab-case (lowercase letters and digits, single hyphens)`;
+  if (name.length > MAX_NAME) return `name "${name}" is longer than ${MAX_NAME} characters`;
   return null;
 }

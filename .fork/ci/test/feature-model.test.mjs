@@ -16,3 +16,7 @@ test('U3 accepts a 40-character name', () => {
   const name = 'a'.repeat(40);
   assert.equal(checkName(name), null);
 });
+
+test('U4 rejects a 41-character name', () => {
+  assert.match(checkName('a'.repeat(41)) ?? '', /40 characters/);
+});

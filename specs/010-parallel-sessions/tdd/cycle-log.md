@@ -42,3 +42,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change (the accept side of the boundary already holds; U4 adds the limit). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=206 pass=205 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U4 rejects a 41-character name
+
+- test: `.fork/ci/test/feature-model.test.mjs::U4 rejects a 41-character name` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U4 rejects a 41-character name"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /40 characters/. Input: ''`
+- green: `checkName` rejects names longer than `MAX_NAME = 40`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=207 pass=206 fail=0
+- refactor: none needed
+- commit: (this commit)

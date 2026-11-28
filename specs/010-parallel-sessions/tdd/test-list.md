@@ -74,7 +74,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U1 | Accepts the kebab-case name `foo-bar` | FR-010 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U1 accepts the kebab-case name foo-bar` |
 | U2 | Rejects a name with an uppercase letter, an underscore, a leading, trailing or doubled hyphen, or empty text | FR-010 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U2 rejects a name that is not kebab-case (uppercase, underscore, edge or doubled hyphen, empty)` |
 | U3 | Accepts a 40-character name | FR-010 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U3 accepts a 40-character name` |
-| U4 | Rejects a 41-character name | FR-010 | example | PENDING | |
+| U4 | Rejects a 41-character name | FR-010 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U4 rejects a 41-character name` |
 | U5 | Derives id `011-foo-bar` for the fork and upstream lanes | FR-004 | example | PENDING | |
 | U6 | Derives id `011-stage-pr-600-foo-bar` for the staged lane | FR-006 | example | PENDING | |
 | U7 | Derives spec branch `fork/spec-<id>` | FR-004 | example | PENDING | |
