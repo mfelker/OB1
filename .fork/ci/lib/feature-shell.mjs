@@ -8,14 +8,17 @@ export function ownerOnlyCommand(command) {
   return m[1];
 }
 
-/** True when a shell command visibly writes a .specify/feature.json (research R4, FR-011). */
+// A path ending in .specify/feature.json, as a shell word or inside quoted code.
 const ACTIVE = String.raw`(?:^|[\s'"=/])\.specify/feature\.json`;
+const NAMES_ACTIVE = new RegExp(ACTIVE);
+const WRITE_FORMS = [
+  new RegExp(String.raw`>>?\s*['"]?[^\s'"]*?${ACTIVE}`), // redirection into it
+  /(?:^|[\s|;&(])(?:tee|cp|mv|rm|ln|truncate)\s/, // file tools
+  /(?:^|[\s|;&(])(?:sed|perl)\s+(?:-\w*\s+)*-\w*i/, // in-place edit
+  /(?:^|[\s|;&(])(?:python3?\s+-c|node\s+(?:-e|--eval)|deno\s+eval)\s/, // inline code
+];
 
-const WRITE_TOOLS = /(?:^|[\s|;&(])(?:tee|cp|mv|rm|ln|truncate)\s/;
-const INLINE_CODE = /(?:^|[\s|;&(])(?:python3?\s+-c|node\s+(?:-e|--eval)|deno\s+eval)\s/;
-const IN_PLACE = /(?:^|[\s|;&(])(?:sed|perl)\s+(?:-\w*\s+)*-\w*i/;
-
+/** True when a shell command visibly writes a .specify/feature.json (research R4, FR-011). */
 export function writesActiveFeature(command) {
-  if (!new RegExp(ACTIVE).test(command)) return false;
-  return new RegExp(`>>?\\s*['"]?[^\\s'"]*?${ACTIVE}`).test(command) || WRITE_TOOLS.test(command) || IN_PLACE.test(command) || INLINE_CODE.test(command);
+  return NAMES_ACTIVE.test(command) && WRITE_FORMS.some(form => form.test(command));
 }
