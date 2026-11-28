@@ -1653,3 +1653,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: the branch must appear as a whole name: not followed by a word character or hyphen. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=389 pass=389 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U147 backfill uses the earliest merge naming the Feature Branch
+
+- test: `.fork/ci/test/feature-status.test.mjs::U147 backfill picks the earliest merge whose subject names the spec Feature Branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U147 backfill picks the earliest merge whose subject names the spec Feature Branch"`
+  -> `actual: undefined` (stub returning `{ evidence: {} }`; an empty stub first gave a `TypeError`)
+- green: `proposeStatus` takes the last (earliest) merge whose subject names the Feature Branch as evidence. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=390 pass=390 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

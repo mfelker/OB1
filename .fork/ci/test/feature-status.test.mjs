@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { specBranchState, statusProblem } from '../lib/feature-status.mjs';
+import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
 
 const spec = status => `# Feature\n\n**Feature Branch**: \`fork/spec-012-foo\`\n\n**Status**: ${status}\n`;
 
@@ -67,4 +67,13 @@ test('U145 both the landing subject and git default merge subject count as merge
 
 test('U146 a merge subject for fork/spec-012-foo-bar does not count as merging fork/spec-012-foo', () => {
   assert.equal(specBranchState({ id: '012-foo', hasReservation: true, subjects: ["Merge branch 'fork/spec-012-foo-bar'"] }).merged, false);
+});
+
+const MERGES = [
+  { sha: 'eeee222', date: '2026-11-27', subject: 'Merge pull request #23 from mfelker/contrib/mfelker/self-hosted-supabase' },
+  { sha: 'aaaa111', date: '2026-11-26', subject: 'Merge pull request #21 from mfelker/contrib/mfelker/self-hosted-supabase' },
+];
+
+test('U147 backfill picks the earliest merge whose subject names the spec Feature Branch', () => {
+  assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES }).evidence.sha, 'aaaa111');
 });

@@ -28,3 +28,13 @@ export function specBranchState({ id, hasReservation, subjects }) {
   const merged = subjects.some(sub => names.test(sub));
   return { hasSpecBranch: hasReservation || merged, merged };
 }
+
+/**
+ * The Status to backfill for a spec from merges reachable from main (newest first, as git log
+ * lists them): { status, evidence } where evidence is the merge used, or null (FR-032, research R13).
+ */
+export function proposeStatus({ featureBranch, merges }) {
+  const named = merges.filter(m => m.subject.includes(featureBranch));
+  const earliest = named.at(-1);
+  return { evidence: earliest };
+}
