@@ -1587,3 +1587,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change (Round 4 Q1: phase 1 state passes). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=382 pass=382 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U140 Landed with an unmerged spec branch fails
+
+- test: `.fork/ci/test/feature-status.test.mjs::U140 Landed with the spec branch unmerged fails` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U140 Landed with the spec branch unmerged fails"`
+  -> `actual: null` (captured by the run above, before the change)
+- green: `landed` while unmerged fails. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=383 pass=383 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

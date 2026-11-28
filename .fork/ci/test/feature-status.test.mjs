@@ -37,3 +37,8 @@ test('U138 Spec landed — awaiting fork PR with the spec branch unmerged fails'
 test('U139 Spec landed — awaiting fork PR with the spec branch merged passes', () => {
   assert.equal(statusProblem({ specText: spec('Spec landed — awaiting fork PR'), hasSpecBranch: true, merged: true }), null);
 });
+
+test('U140 Landed with the spec branch unmerged fails', () => {
+  assert.equal(statusProblem({ specText: spec('Landed 2027-01-05 via abc1234'), hasSpecBranch: true, merged: false }),
+    'Status says Landed but the spec branch is not merged into main');
+});
