@@ -101,3 +101,7 @@ test('U152 backfill matches the Feature Branch exactly: fork/fork-ci does not ma
   const merges = [{ sha: 'abc1234', date: '2026-11-24', subject: 'Merge pull request #8 from mfelker/fork/fork-ci-extra' }];
   assert.equal(proposeStatus({ featureBranch: 'fork/fork-ci', merges }).status, 'Draft');
 });
+
+test('U202 backfill proposes Landed for a spec reading Draft when a merge names its Feature Branch', () => {
+  assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES, current: 'Draft' }).status, 'Landed 2026-11-26 via fork PR #21');
+});

@@ -1734,3 +1734,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - change: U151 now asserts null for a valid Status that agrees with the merges (`Landed …` with its merge; `Draft` with no merge). `contracts/status.md` Backfill now says "fails the format check, or reads `Draft` although a merge names its Feature Branch".
 - check: `node .fork/ci/bin/tdd.mjs file .fork/ci/test/feature-status.test.mjs` green before any implementation change; the stale-Draft behavior is added as U202.
 - commit: (this commit)
+
+## Cycle: U202 backfill replaces a stale Draft with Landed
+
+- test: `.fork/ci/test/feature-status.test.mjs::U202 backfill proposes Landed for a spec reading Draft when a merge names its Feature Branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U202 backfill proposes Landed for a spec reading Draft when a merge names its Feature Branch"`
+  -> `TypeError: Cannot read properties of null (reading 'status')` (`proposeStatus` returned `null` for a stale Draft)
+- green: `proposeStatus` keeps a valid Status only when it is not a Draft contradicted by a merge naming the Feature Branch. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=398 pass=398 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -36,12 +36,13 @@ export function specBranchState({ id, hasReservation, subjects }) {
 /**
  * The Status to backfill for a spec from merges reachable from main (newest first, as git log
  * lists them): { status, evidence } where evidence is the merge used, or null (FR-032, research R13).
- * Returns null when the `current` Status is already valid.
+ * Returns null when the `current` Status is valid and agrees with the merges (a stale Draft does not).
  */
 export function proposeStatus({ featureBranch, merges, current }) {
-  if (current !== undefined && parseStatus(current)) return null;
   const named = merges.filter(m => namesBranch(m.subject, featureBranch));
   const earliest = named.at(-1);
+  const valid = current !== undefined ? parseStatus(current) : null;
+  if (valid && !(valid.kind === 'draft' && earliest)) return null;
   if (!earliest) return { status: 'Draft', evidence: null };
   const pr = /^Merge pull request #(\d+) /.exec(earliest.subject)?.[1];
   const via = pr ? { pr: Number(pr) } : { sha: earliest.sha };
