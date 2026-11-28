@@ -473,3 +473,14 @@ test('U177 backfill-status --dry-run prints old → new with the evidence and ch
   assert.equal(git(repo, ['rev-parse', 'main']), head);
   assert.equal(git(repo, ['status', '--short']), '');
 });
+
+test('U178 backfill-status makes exactly one commit containing only the changed spec files', () => {
+  const repo = backfillRepo();
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['backfill-status']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['rev-parse', 'main~1']), head);
+  assert.equal(git(repo, ['log', '-1', '--format=%s', 'main']), '[fork] Spec status backfill');
+  assert.deepEqual(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']).split('\n').sort(), ['specs/001-f1/spec.md', 'specs/002-f2/spec.md']);
+  assert.match(git(repo, ['show', 'main:specs/001-f1/spec.md']), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #9$/m);
+});

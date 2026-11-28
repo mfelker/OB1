@@ -2,7 +2,7 @@
 // Spec 010 feature tools (contracts/feature-cli.md): new | release | set | land | abandon |
 // check-status | backfill-status | where | list.
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
@@ -98,6 +98,7 @@ function backfillStatus({ 'dry-run': dryRun, repo }) {
   const main = mainCheckout(repo ?? process.cwd());
   const merges = git(main, ['log', '--merges', '--date=short', '--format=%h%x09%ad%x09%s', 'main']).split('\n').filter(Boolean)
     .map(line => { const [sha, date, subject] = line.split('\t'); return { sha, date, subject }; });
+  const changed = [];
   for (const id of specFolders(main)) {
     let text;
     try {
@@ -110,6 +111,15 @@ function backfillStatus({ 'dry-run': dryRun, repo }) {
     if (!proposal) continue;
     const evidence = proposal.evidence ? `${proposal.evidence.sha} ${proposal.evidence.subject}` : 'none';
     console.log(`specs/${id}: "${statusOf(text) ?? ''}" → "${proposal.status}"  (evidence: ${evidence})`);
+    changed.push({ path: `specs/${id}/spec.md`, text: text.replace(/^\*\*Status\*\*: .*$/m, `**Status**: ${proposal.status}`) });
+  }
+  if (dryRun || changed.length === 0) return;
+  const release = acquireLock(main);
+  try {
+    for (const c of changed) writeFileSync(join(main, c.path), `${c.text}\n`);
+    grantedCommit(main, changed.map(c => c.path), '[fork] Spec status backfill', 'backfill-status');
+  } finally {
+    release();
   }
 }
 

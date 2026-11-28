@@ -1753,3 +1753,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: writing U177 exposed that U151 contradicted FR-032 (stale Draft); U151 was corrected and U202 added before this green
 - commit: (this commit)
+
+## Cycle: U178 backfill-status makes one commit with only the changed specs
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U178 backfill-status makes exactly one commit containing only the changed spec files` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U178 backfill-status makes exactly one commit containing only the changed spec files"`
+  -> `actual: 'aa7b…', expected: '38b0…'` (no commit was made)
+- green: without `--dry-run`, `backfillStatus` rewrites each proposed Status line in the fork-main checkout and makes one `[fork] Spec status backfill` commit of exactly those files, under the lock and through a grant. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=400 pass=400 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
