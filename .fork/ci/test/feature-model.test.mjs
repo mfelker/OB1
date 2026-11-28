@@ -106,3 +106,7 @@ test('U22 parses Status Draft', () => {
 test('U23 parses Status Spec landed — awaiting fork PR', () => {
   assert.deepEqual(parseStatus('Spec landed — awaiting fork PR'), { kind: 'spec-landed' });
 });
+
+test('U24 parses Status Landed <date> via <sha>', () => {
+  assert.deepEqual(parseStatus('Landed 2026-11-24 via abc1234'), { kind: 'landed', date: '2026-11-24', sha: 'abc1234' });
+});

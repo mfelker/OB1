@@ -222,3 +222,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `parseStatus` recognizes the exact em-dash text. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=226 pass=225 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U24 parses Status Landed <date> via <sha>
+
+- test: `.fork/ci/test/feature-model.test.mjs::U24 parses Status Landed <date> via <sha>` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U24 parses Status Landed <date> via <sha>"`
+  -> `actual: null` (expected `{ kind: 'landed', date: '2026-11-24', sha: 'abc1234' }`)
+- green: `parseStatus` matches `/^Landed (\d{4}-\d{2}-\d{2}) via ([0-9a-f]+)$/` (SHA length and date validity left to U30-U34). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=227 pass=226 fail=0
+- refactor: none needed
+- commit: (this commit)

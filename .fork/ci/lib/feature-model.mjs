@@ -62,5 +62,7 @@ export function checkLane(lane, pr) {
 export function parseStatus(text) {
   if (text === 'Draft') return { kind: 'draft' };
   if (text === 'Spec landed — awaiting fork PR') return { kind: 'spec-landed' };
+  const sha = /^Landed (\d{4}-\d{2}-\d{2}) via ([0-9a-f]+)$/.exec(text);
+  if (sha) return { kind: 'landed', date: sha[1], sha: sha[2] };
   return null;
 }
