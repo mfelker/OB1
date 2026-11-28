@@ -41,5 +41,8 @@ export function gateProblems({ verification, tasks }) {
  * `modified` are its staged and unstaged paths, `touched` the paths the merge would change.
  */
 export function mainBlockers({ staged, modified, touched }) {
-  return staged.map(p => `staged in the fork-main checkout: ${p}`);
+  return [
+    ...staged.map(p => `staged in the fork-main checkout: ${p}`),
+    ...modified.filter(p => touched.includes(p)).map(p => `modified in the fork-main checkout and changed by the merge: ${p}`),
+  ];
 }
