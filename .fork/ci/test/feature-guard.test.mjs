@@ -46,3 +46,9 @@ test('U75 held by X: a write under a new specs/Z/ is denied, with the bootstrap 
 test('U76 unheld: a write under any specs/Y/ is allowed', () => {
   assert.deepEqual(decide({ relPath: 'specs/009-f9/tasks.md', holder: null, folders: FOLDERS }), allowed);
 });
+
+test('U77 a path outside specs/ and .specify/feature.json is allowed by this guard', () => {
+  for (const relPath of ['.fork/ci/lib/x.mjs', 'docs/guide.md', '.specify/memory/constitution.md']) {
+    assert.deepEqual(decide({ relPath, holder: 'specs/011-foo', folders: FOLDERS }), allowed, relPath);
+  }
+});

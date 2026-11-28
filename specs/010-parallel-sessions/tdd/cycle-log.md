@@ -910,3 +910,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=302 pass=302 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U77 a path outside specs/ and the active feature is not this guard's concern
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U77 a path outside specs/ and .specify/feature.json is allowed by this guard` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U77 a path outside specs/ and .specify/feature.json is allowed by this guard"`
+  -> passed on first run. Deliberate mutant denying every write while held -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=303 pass=303 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
