@@ -1560,3 +1560,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: for features with a spec branch, `Draft` while merged fails. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=379 pass=379 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U137 Draft with an unmerged spec branch passes
+
+- test: `.fork/ci/test/feature-status.test.mjs::U137 Draft with its spec branch unmerged passes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U137 Draft with its spec branch unmerged passes"`
+  -> passed on first run. Deliberate mutant failing every Draft with a spec branch -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=380 pass=380 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
