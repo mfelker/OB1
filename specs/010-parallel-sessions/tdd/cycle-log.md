@@ -965,3 +965,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `ownerOnlyCommand` matches `feature.mjs <ws> release`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=307 pass=307 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U83 classifies a quoted absolute-path feature.mjs release as owner-only
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U83 classifies an absolute-path feature.mjs release with node flags as owner-only` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U83 classifies an absolute-path feature.mjs release with node flags as owner-only"`
+  -> `actual: null` (the closing quote after the path broke the match)
+- green: the pattern allows an optional quote after `feature.mjs`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=308 pass=308 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

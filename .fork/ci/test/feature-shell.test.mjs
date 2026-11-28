@@ -5,3 +5,7 @@ import { ownerOnlyCommand } from '../lib/feature-shell.mjs';
 test('U82 classifies node .fork/ci/bin/feature.mjs release as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs release'), 'release');
 });
+
+test('U83 classifies an absolute-path feature.mjs release with node flags as owner-only', () => {
+  assert.equal(ownerOnlyCommand("node --no-warnings '/Users/me/ob1/.worktrees/spec-010/.fork/ci/bin/feature.mjs'  release --checkout ."), 'release');
+});
