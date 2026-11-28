@@ -691,3 +691,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: one step covers reservation, worktree and active feature, because the active feature cannot be written before both exist
 - commit: (this commit)
+
+## Cycle: A4 A6 A7 A40 close outer loop: concurrent numbering and untouched sessions
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A4 two new runs started together from different checkouts end with two different numbers`, `.fork/ci/test/feature-cli.acceptance.test.mjs::A6 new leaves another worktree's active feature, staged changes and files unchanged`, `.fork/ci/test/feature-cli.acceptance.test.mjs::A7 with unrelated staged and unstaged changes in the fork-main checkout, new adds one commit with only the reservation`, `.fork/ci/test/feature-cli.acceptance.test.mjs::A40 20 new runs started together on one clone produce 20 distinct numbers` (new)
+- red: `node --test .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> recorded when the outer loop opened (commit `9626fb44`): each `# TODO` with `Cannot find module '…/bin/feature.mjs'`
+- green: made to pass by U162's `newFeature` (lock, path-limited reservation commit, worktree); flipped from `todo` to plain tests. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=284 pass=279 fail=0 todo=5
+- refactor: none needed
+- tasks ticked: T015
+- commit: (this commit)

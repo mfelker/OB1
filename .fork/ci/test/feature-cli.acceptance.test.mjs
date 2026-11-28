@@ -128,7 +128,7 @@ test('A3 new --lane staged --pr 600 reserves specs/011-stage-pr-600-foo-bar and 
   assert.equal(git(code, ['log', '-1', '--format=%an']), 'Contributor');
 });
 
-test('A4 two new runs started together from different checkouts end with two different numbers', { todo: true }, async () => {
+test('A4 two new runs started together from different checkouts end with two different numbers', async () => {
   const repo = forkRepo();
   const other = join(repo.dir, '.worktrees', 'side');
   git(repo, ['worktree', 'add', '-q', '-b', 'side', other, 'main']);
@@ -143,7 +143,7 @@ test('A4 two new runs started together from different checkouts end with two dif
   assert.notEqual(ls.includes('specs/011-aaa'), ls.includes('specs/011-bbb'));
 });
 
-test('A6 new leaves another worktree\'s active feature, staged changes and files unchanged', { todo: true }, () => {
+test('A6 new leaves another worktree\'s active feature, staged changes and files unchanged', () => {
   const repo = forkRepo();
   const other = { dir: join(repo.dir, '.worktrees', 'spec-010-f10') };
   git(repo, ['worktree', 'add', '-q', '-b', 'fork/spec-010-f10', other.dir, 'main']);
@@ -157,7 +157,7 @@ test('A6 new leaves another worktree\'s active feature, staged changes and files
   assert.equal(readFileSync(join(other.dir, '.specify', 'feature.json'), 'utf8'), JSON.stringify({ feature_directory: 'specs/010-f10' }));
 });
 
-test('A7 with unrelated staged and unstaged changes in the fork-main checkout, new adds one commit with only the reservation', { todo: true }, () => {
+test('A7 with unrelated staged and unstaged changes in the fork-main checkout, new adds one commit with only the reservation', () => {
   const repo = forkRepo();
   writeFiles(repo, { 'stray.txt': 'junk\n', 'specs/001-f1/spec.md': '# f1 edited\n' });
   git(repo, ['add', 'stray.txt']);
@@ -200,7 +200,7 @@ test('A9 with upstream/main 3 commits ahead of main, new --lane upstream exits 1
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar')));
 });
 
-test('A40 20 new runs started together on one clone produce 20 distinct numbers', { todo: true }, async () => {
+test('A40 20 new runs started together on one clone produce 20 distinct numbers', async () => {
   const repo = forkRepo();
   const runs = await Promise.all(Array.from({ length: 20 }, (_, i) => featureAsync(repo, ['new', `n${i}`, '--lane', 'fork'])));
   for (const r of runs) assert.equal(r.status, 0, r.stderr);

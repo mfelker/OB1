@@ -106,7 +106,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - staged PR head not fetchable;
   - FR-010 partial failure: the code worktree fails, exit `3`, and a rerun finishes with the same number;
   - in every refusal, nothing is reserved.
-- [ ] T015 [P] [US1] [A4][A40] Concurrency acceptance test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. 20 `new` processes started together on one fixture clone all get distinct numbers, and no folder or branch uses another's number (US1 scenario 4; SC-002).
+- [X] T015 [P] [US1] [A4][A40] Concurrency acceptance test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. 20 `new` processes started together on one fixture clone all get distinct numbers, and no folder or branch uses another's number (US1 scenario 4; SC-002).
 - [ ] T016 [P] [US1] [A5][U182] Docs test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/skills/speckit-specify/SKILL.md` step 3 contains the reserved-folder rule: an active feature naming a folder that holds only `reservation.json` is used as-is, with no new number (FR-009; research R14).
 
 ### Implementation for User Story 1
