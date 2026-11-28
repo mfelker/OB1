@@ -99,17 +99,26 @@ function land({ id }) {
   const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
   releaseEverywhere(main, id);
-  for (const path of worktreePaths(main)) {
-    let onBranch = '';
-    try {
-      onBranch = git(path, ['symbolic-ref', '--short', '-q', 'HEAD']);
-    } catch {
+  cleanUp(main, [branch]);
+}
+
+/** Remove each branch's worktree and the branch when clean and merged into main; keep and list the rest (FR-020). */
+function cleanUp(main, branches) {
+  for (const branch of branches) {
+    const path = worktreePaths(main).find(p => {
+      try {
+        return git(p, ['symbolic-ref', '--short', '-q', 'HEAD']) === branch;
+      } catch {
+        return false;
+      }
+    });
+    if (path && git(path, ['status', '--porcelain']) !== '') {
+      console.log(`kept ${path}: uncommitted changes`);
       continue;
     }
-    if (onBranch !== branch) continue;
-    git(main, ['worktree', 'remove', path]);
+    if (path) git(main, ['worktree', 'remove', path]);
+    git(main, ['branch', '-d', branch]);
   }
-  git(main, ['branch', '-d', branch]);
 }
 
 /** Remove feature.json in every checkout whose holder is `specs/<id>` (FR-025). */

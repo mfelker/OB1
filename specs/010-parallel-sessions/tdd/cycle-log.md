@@ -1819,3 +1819,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: first run crashed (`untracked working tree files would be overwritten by merge`) because the fixtures did not ignore `.specify/feature.json` like the real `.specify/.gitignore`; fixtures corrected before the red above
 - commit: (this commit)
+
+## Cycle: A25 land keeps a worktree with uncommitted work and lists it
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A25 land keeps a worktree with uncommitted or unmerged work and lists it` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A25 land keeps a worktree with uncommitted or unmerged work and lists it"`
+  -> `fatal: '…/.worktrees/spec-011-foo-bar' contains modified or untracked files, use --force to delete it` (land crashed)
+- green: cleanup moved into `cleanUp`: a worktree with `git status --porcelain` output is kept and printed as `kept <path>: uncommitted changes`, its branch kept too; clean ones are removed. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=407 pass=407 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

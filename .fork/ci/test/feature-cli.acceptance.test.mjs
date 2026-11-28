@@ -560,3 +560,12 @@ test('U170 land removes feature.json in every checkout whose holder is the lande
   assert.equal(r0.status, 0, r0.stderr);
   for (const r of [repo, other]) assert.ok(!existsSync(join(r.dir, '.specify', 'feature.json')), r.dir);
 });
+
+test('A25 land keeps a worktree with uncommitted or unmerged work and lists it', () => {
+  const { repo, wt, id } = finishedFeature();
+  writeFiles(wt, { 'notes.txt': 'wip, not committed\n' });
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(existsSync(join(wt.dir, 'notes.txt')));
+  assert.match(r.stdout, new RegExp(`^kept ${wt.dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: uncommitted changes$`, 'm'));
+});
