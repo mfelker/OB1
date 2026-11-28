@@ -1369,3 +1369,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: non-fork lanes select `phase1`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=358 pass=358 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U117 PR lane, spec merged, main ahead: stop and push
+
+- test: `.fork/ci/test/feature-land.test.mjs::U117 PR lane, spec merged, main 1 commit ahead: stops with push main and the count` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U117 PR lane, spec merged, main 1 commit ahead: stops with push main and the count"`
+  -> `actual: 'phase1'`
+- green: a merged spec branch on a PR lane stops with "main is N commit(s) ahead of origin/main; push main before merging the fork PR". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=359 pass=359 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

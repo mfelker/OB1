@@ -12,3 +12,9 @@ test('U115 fork lane, spec branch not merged: selects land (merge, Landed, relea
 test('U116 PR lane, spec branch not merged: selects phase 1', () => {
   for (const lane of ['staged', 'upstream']) assert.equal(selectPhase({ lane, status: DRAFT, specMerged: false }).action, 'phase1', lane);
 });
+
+test('U117 PR lane, spec merged, main 1 commit ahead: stops with push main and the count', () => {
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: false, ahead: 1 });
+  assert.equal(d.action, 'stop');
+  assert.match(d.message, /main is 1 commit ahead of origin\/main; push main before merging the fork PR/);
+});
