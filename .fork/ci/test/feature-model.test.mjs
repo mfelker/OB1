@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLane, checkName, codeBranch, codeWorktree, featureId, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { checkLane, checkName, codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -154,4 +154,15 @@ test('U34 rejects an invalid date in a Status value', () => {
   assert.equal(parseStatus('Landed 2026-13-01 via fork PR #9'), null);
   assert.equal(parseStatus('Abandoned 2026-02-30'), null);
   assert.equal(parseStatus('Landed 26-11-24 via abc1234'), null);
+});
+
+test('U35 formatting then parsing returns the same value for each of the four kinds', () => {
+  const samples = [
+    { kind: 'draft' },
+    { kind: 'spec-landed' },
+    { kind: 'landed', date: '2026-11-24', sha: 'abc1234' },
+    { kind: 'landed', date: '2026-11-24', pr: 9 },
+    { kind: 'abandoned', date: '2027-01-10' },
+  ];
+  for (const status of samples) assert.deepEqual(parseStatus(formatStatus(status)), status);
 });

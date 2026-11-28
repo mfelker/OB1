@@ -321,3 +321,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `parseStatus` checks each date is a real calendar date (`isDate`, UTC round trip). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=237 pass=236 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U35 format then parse round-trips each Status kind
+
+- test: `.fork/ci/test/feature-model.test.mjs::U35 formatting then parsing returns the same value for each of the four kinds` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U35 formatting then parsing returns the same value for each of the four kinds"`
+  -> `actual: null` (stub `formatStatus` returns undefined; first sample `{ kind: 'draft' }`)
+- green: `formatStatus` writes each kind's text. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=238 pass=237 fail=0
+- refactor: none needed
+- note: sampled round trip at five values; the profile has no property-based tool (`property: null`)
+- tasks ticked: T005, T008
+- commit: (this commit)

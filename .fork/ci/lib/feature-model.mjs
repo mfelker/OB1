@@ -77,3 +77,13 @@ export function parseStatus(text) {
   if (abandoned && isDate(abandoned[1])) return { kind: 'abandoned', date: abandoned[1] };
   return null;
 }
+
+/** The Status line text for a parsed Status (the inverse of parseStatus). */
+export function formatStatus(status) {
+  switch (status.kind) {
+    case 'draft': return 'Draft';
+    case 'spec-landed': return 'Spec landed — awaiting fork PR';
+    case 'landed': return `Landed ${status.date} via ${status.pr ? `fork PR #${status.pr}` : status.sha}`;
+    case 'abandoned': return `Abandoned ${status.date}`;
+  }
+}

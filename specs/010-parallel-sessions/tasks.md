@@ -52,7 +52,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests (write first, confirm they fail)
 
-- [ ] T005 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-model.test.mjs`, covering every Feature field in data-model.md:
+- [X] T005 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-model.test.mjs`, covering every Feature field in data-model.md:
   - name validation (Feature.name);
   - `id` derivation, including the staged form (Feature.id);
   - lane enum and the `pr` rule (Feature.lane, Feature.pr; Reservation record validation);
@@ -74,7 +74,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Implementation
 
-- [ ] T008 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-model.mjs` (pure) until T005 passes.
+- [X] T008 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-model.mjs` (pure) until T005 passes.
 - [ ] T009 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-git.mjs` until T006 passes.
 - [ ] T010 [P] [U52][U53][U54][U55][U56][U57][U58][U59][U60][U61][U62][U63][U64][U65][U66][U67][U68] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-state.mjs` until T007 passes.
 
