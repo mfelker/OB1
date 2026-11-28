@@ -51,6 +51,10 @@ function newFeature({ name, lane, pr }) {
 
 /** End the hold of a checkout (contracts/feature-cli.md `release`; owner only, FR-025). */
 function release({ checkout }) {
+  const fromEnv = process.env.SPECIFY_FEATURE_DIRECTORY;
+  if (fromEnv) {
+    throw new Refusal(`this session is held by ${fromEnv.replace(/^specs\//, '')} through SPECIFY_FEATURE_DIRECTORY for its whole life; start a session without it to change features`);
+  }
   const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
   const held = holder(root, {});
   if (!held) return console.log(`not held: ${root} has no active feature`);

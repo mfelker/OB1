@@ -333,3 +333,9 @@ test('U166 release in an unheld checkout says it is not held and changes nothing
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^not held: .* has no active feature$/m);
 });
+
+test('U167 release refuses for a session held through SPECIFY_FEATURE_DIRECTORY', () => {
+  const r = feature(forkRepo(), ['release'], { env: { SPECIFY_FEATURE_DIRECTORY: 'specs/010-f10' } });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: this session is held by 010-f10 through SPECIFY_FEATURE_DIRECTORY/m);
+});

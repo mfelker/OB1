@@ -1284,3 +1284,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `release` prints `not held: <root> has no active feature` and changes nothing when there is no holder. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=340 pass=340 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U167 release refuses for an environment-held session
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U167 release refuses for a session held through SPECIFY_FEATURE_DIRECTORY` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U167 release refuses for a session held through SPECIFY_FEATURE_DIRECTORY"`
+  -> `actual: 0` (expected 1)
+- green: `release` refuses when `SPECIFY_FEATURE_DIRECTORY` is set: the hold lasts the session's whole life (FR-014). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=341 pass=341 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
