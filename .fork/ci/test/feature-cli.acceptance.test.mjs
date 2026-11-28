@@ -626,3 +626,41 @@ test('A35 land refuses while the fork-main checkout has a staged file, and unrel
   assert.equal(ok.status, 0, ok.stderr);
   assert.equal(git(unstaged.repo, ['status', '--short']), 'M specs/009-f9/spec.md');
 });
+
+const LEDGER_HEAD = '# Staged Upstream PRs\n\n| PR | Kind | Title | Spec | Head SHA | Fork test commit(s) | Merged into fork | Status | Notes |\n|----|------|-------|------|----------|---------------------|------------------|--------|-------|\n';
+
+/**
+ * A staged feature for upstream PR 600, bootstrapped by `new` and finished on its spec branch, with
+ * a ledger and a bare origin holding main and the code branch. Returns { repo, origin, wt, code, id }.
+ */
+function finishedStaged() {
+  const { repo } = forkWithUpstream();
+  writeFiles(repo, { '.fork/staged-prs.md': LEDGER_HEAD });
+  commit(repo, 'ledger');
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'staged', '--pr', '600']);
+  assert.equal(r.status, 0, r.stderr);
+  const id = '011-stage-pr-600-foo-bar';
+  const wt = { dir: join(repo.dir, '.worktrees', `spec-${id}`) };
+  const code = { dir: join(repo.dir, '.worktrees', 'stage-pr-600-foo-bar') };
+  writeFiles(wt, {
+    [`specs/${id}/spec.md`]: `# foo-bar\n\n**Feature Branch**: \`stage/pr-600-foo-bar\`\n\n**Status**: Draft\n`,
+    [`specs/${id}/tasks.md`]: '## Phase 1\n\n- [X] T001 tests\n\n## Phase 8: Post-merge recording\n\n- [ ] T009 ledger row\n',
+    [`specs/${id}/tdd/verification.md`]: PASS_REPORT,
+  });
+  commit(wt, '[fork] Spec 011: staged PR 600');
+  const origin = withOrigin(repo);
+  git(repo, ['push', '-q', 'origin', 'stage/pr-600-foo-bar']);
+  return { repo, origin, wt, code, id };
+}
+
+test('A23 land phase 1 of a PR-lane feature merges the spec branch, stops with instructions, and leaves the code worktree and ledger alone', () => {
+  const { repo, code, id } = finishedStaged();
+  const ledger = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8');
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['log', '--merges', '-1', '--format=%s', 'main']), `[fork] Merge fork/spec-${id} (land spec 011)`);
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m);
+  assert.match(r.stdout, /push main, then merge the fork PR, then run land again/);
+  assert.ok(existsSync(code.dir));
+  assert.equal(readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8'), ledger);
+});

@@ -5,10 +5,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
-import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
-import { gateProblems, mainBlockers } from '../lib/feature-land.mjs';
+import { gateProblems, mainBlockers, selectPhase } from '../lib/feature-land.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -96,22 +96,64 @@ function land({ id }) {
   const main = mainCheckout(process.cwd());
   const record = JSON.parse(git(main, ['show', `main:specs/${id}/reservation.json`]));
   const branch = record.specBranch;
-  const read = file => {
+  const specMerged = specBranchState({ id, hasReservation: true, subjects: mergeSubjects(main, 'main') }).merged;
+  const statusText = git(main, ['show', `${specMerged ? 'main' : branch}:specs/${id}/spec.md`]);
+  const state = { lane: record.lane, status: parseStatus(statusOf(statusText) ?? ''), specMerged, ...remoteState(main, record) };
+  const decision = selectPhase(state);
+  if (decision.action === 'report') console.log(`${id} has already landed: ${statusOf(statusText)}`);
+  if (decision.action === 'stop') console.log(decision.message);
+  if (decision.action === 'land' || decision.action === 'phase1') {
+    const read = file => {
+      try {
+        return git(main, ['show', `${branch}:specs/${id}/${file}`]);
+      } catch {
+        return null;
+      }
+    };
+    const problems = gateProblems({ verification: read('tdd/verification.md'), tasks: read('tasks.md') ?? '' });
+    if (problems.length) throw new Refusal(`${id} is not ready to land:\n  ${problems.join('\n  ')}`);
+    refuseBusyMain(main, branch);
+    git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
+    const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
+    if (decision.action === 'land') {
+      writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
+      releaseEverywhere(main, id);
+      cleanUp(main, [branch]);
+    } else {
+      writeStatus(main, id, formatStatus({ kind: 'spec-landed' }));
+      console.log('phase 1 done: push main, then merge the fork PR, then run land again');
+    }
+  }
+  reportAhead(main);
+}
+
+/** The fork PR number whose merge on origin/main names `codeBranch` (research R9), or null. */
+function forkPrNumber(main, codeBranch) {
+  const subject = mergeSubjects(main, 'origin/main').find(sub => /^Merge pull request #\d+ /.test(sub) && sub.endsWith(`/${codeBranch}`));
+  return subject ? Number(/#(\d+)/.exec(subject)[1]) : null;
+}
+
+/** For PR lanes after `git fetch origin`: is the fork PR merged, how far ahead is main, can it fast-forward. */
+function remoteState(main, record) {
+  if (record.lane === 'fork') return {};
+  try {
+    git(main, ['fetch', '-q', 'origin']);
+  } catch {
+    return { prMerged: false, ahead: 0, fastForward: true };
+  }
+  const ancestor = (a, b) => {
     try {
-      return git(main, ['show', `${branch}:specs/${id}/${file}`]);
+      git(main, ['merge-base', '--is-ancestor', a, b]);
+      return true;
     } catch {
-      return null;
+      return false;
     }
   };
-  const problems = gateProblems({ verification: read('tdd/verification.md'), tasks: read('tasks.md') ?? '' });
-  if (problems.length) throw new Refusal(`${id} is not ready to land:\n  ${problems.join('\n  ')}`);
-  refuseBusyMain(main, branch);
-  git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
-  const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
-  writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
-  releaseEverywhere(main, id);
-  cleanUp(main, [branch]);
-  reportAhead(main);
+  return {
+    prMerged: forkPrNumber(main, record.codeBranch) !== null,
+    ahead: countAhead(main, 'main', 'origin/main'),
+    fastForward: ancestor('main', 'origin/main'),
+  };
 }
 
 /** FR-021: never merge over another session's work in the fork-main checkout. */

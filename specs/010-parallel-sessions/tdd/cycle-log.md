@@ -1855,3 +1855,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `land` runs `refuseBusyMain` before merging: staged paths, and modified paths the merge would touch (`git diff main...<branch>`), refuse with `mainBlockers` lines; nothing is stashed or reset. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=410 pass=410 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A23 land phase 1 merges the spec branch and stops with instructions
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A23 land phase 1 of a PR-lane feature merges the spec branch, stops with instructions, and leaves the code worktree and ledger alone` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A23 land phase 1 of a PR-lane feature merges the spec branch, stops with instructions, and leaves the code worktree and ledger alone"`
+  -> `The input did not match the regular expression /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m` (land treated the staged feature like the fork lane)
+- green: `land` now follows `selectPhase`: it reads the lane from the reservation, merged state from main's merge subjects and, for PR lanes, `origin` after a fetch (`remoteState`; PR merged = a `Merge pull request #N … /<codeBranch>` subject on origin/main, `forkPrNumber`). Phase 1 runs the gates and the busy-main check, merges, writes `Spec landed — awaiting fork PR` and prints the push / merge-PR / run-again instruction; the code worktree and ledger are untouched. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=411 pass=411 fail=0 todo=0
+- refactor: none needed
+- note: restructuring dropped `refuseBusyMain` and `reportAhead` once (ReferenceError in A22, A25, A26, A35); both restored before this green, full file 45/45
+- commit: (this commit)
