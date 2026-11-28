@@ -532,3 +532,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `writeReservation` writes `reservation.json` (pretty JSON), `readReservation` parses it. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=260 pass=259 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U58 a reservation record with a pr that does not match its lane is rejected
+
+- test: `.fork/ci/test/feature-state.test.mjs::U58 a reservation record whose pr does not match its lane is rejected on read` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U58 a reservation record whose pr does not match its lane is rejected on read"`
+  -> `AssertionError [ERR_ASSERTION]: Missing expected exception.`
+- green: `readReservation` validates lane and pr with `checkLane` (feature-model) and throws "reservation.json is not valid: …". Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=261 pass=260 fail=0
+- refactor: none needed
+- commit: (this commit)

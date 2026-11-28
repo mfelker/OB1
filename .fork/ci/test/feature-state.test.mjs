@@ -54,3 +54,9 @@ test('U57 a reservation record written then read returns the same fields', () =>
   writeReservation(dir, STAGED);
   assert.deepEqual(readReservation(dir), STAGED);
 });
+
+test('U58 a reservation record whose pr does not match its lane is rejected on read', () => {
+  const dir = join(checkout(), 'specs', '011-foo-bar');
+  writeReservation(dir, { ...STAGED, lane: 'fork' });
+  assert.throws(() => readReservation(dir), /reservation\.json is not valid: --pr is only for the staged lane/);
+});

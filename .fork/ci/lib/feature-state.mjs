@@ -2,6 +2,7 @@
 // grants and shell snapshots. Every function takes the directory it works in explicitly.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { checkLane } from './feature-model.mjs';
 
 /** The checkout's active-feature file. */
 export const activePath = root => join(root, '.specify', 'feature.json');
@@ -46,5 +47,8 @@ export function writeReservation(specDir, record) {
 
 /** Read and validate a feature's reservation record; throws when it is invalid. */
 export function readReservation(specDir) {
-  return JSON.parse(readFileSync(reservationPath(specDir), 'utf8'));
+  const record = JSON.parse(readFileSync(reservationPath(specDir), 'utf8'));
+  const problem = checkLane(record.lane, record.pr);
+  if (problem) throw new Error(`reservation.json is not valid: ${problem} (${specDir})`);
+  return record;
 }
