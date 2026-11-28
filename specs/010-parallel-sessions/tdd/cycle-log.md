@@ -114,3 +114,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `specWorktree` returns `${repo}/.worktrees/spec-${featureId(feature)}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=214 pass=213 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U12 derives code worktree contrib-<name> for the upstream lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U12 derives code worktree <repo>/.worktrees/contrib-<name> for the upstream lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U12 derives code worktree <repo>/.worktrees/contrib-<name> for the upstream lane"`
+  -> `actual: undefined, expected: '/home/owner/ob1/.worktrees/contrib-foo-bar'` (stub `codeWorktree`)
+- green: `codeWorktree` returns `${repo}/.worktrees/contrib-${name}` (fake it; U13, U14 force the other lanes). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=215 pass=214 fail=0
+- refactor: none needed
+- commit: (this commit)

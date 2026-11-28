@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkName, codeBranch, featureId, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { checkName, codeBranch, codeWorktree, featureId, specBranch, specWorktree } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -52,4 +52,8 @@ const REPO = '/home/owner/ob1';
 
 test('U11 derives spec worktree <repo>/.worktrees/spec-<id>', () => {
   assert.equal(specWorktree(REPO, { number: '011', name: 'foo-bar', lane: 'fork' }), '/home/owner/ob1/.worktrees/spec-011-foo-bar');
+});
+
+test('U12 derives code worktree <repo>/.worktrees/contrib-<name> for the upstream lane', () => {
+  assert.equal(codeWorktree(REPO, { number: '011', name: 'foo-bar', lane: 'upstream' }), '/home/owner/ob1/.worktrees/contrib-foo-bar');
 });

@@ -32,3 +32,8 @@ export function codeBranch(feature) {
 export function specWorktree(repo, feature) {
   return `${repo}/.worktrees/spec-${featureId(feature)}`;
 }
+
+/** The code worktree path, or null when the lane has none (Feature.codeWorktree). */
+export function codeWorktree(repo, feature) {
+  return `${repo}/.worktrees/contrib-${feature.name}`;
+}
