@@ -227,7 +227,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U119 | PR lane, fork PR merged: selects phase 2 | FR-018 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U119 PR lane, fork PR merged: selects phase 2` |
 | U120 | Status already `Landed …`: selects report only | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U120 Status already Landed: selects report only` |
 | U121 | A missing `tdd/verification.md` fails the gate | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U121 a missing tdd/verification.md fails the gate` |
-| U122 | Verdict FAIL fails the gate | FR-017 | example | PENDING | |
+| U122 | Verdict FAIL fails the gate | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U122 verdict FAIL fails the gate` |
 | U123 | Verdict BLOCKED fails the gate | FR-017 | example | PENDING | |
 | U124 | Verdict PASS_WITH_GAPS passes the gate | FR-017 | example | PENDING | |
 | U125 | An open task outside any post-merge section fails the gate and is listed by its id | FR-017 | example | PENDING | |

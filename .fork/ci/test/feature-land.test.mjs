@@ -40,3 +40,7 @@ const DONE_TASKS = '## Phase 1\n\n- [X] T001 done\n';
 test('U121 a missing tdd/verification.md fails the gate', () => {
   assert.deepEqual(gateProblems({ verification: null, tasks: DONE_TASKS }), ['tdd/verification.md is missing (run /speckit-tdd-verify)']);
 });
+
+test('U122 verdict FAIL fails the gate', () => {
+  assert.deepEqual(gateProblems({ verification: report('FAIL'), tasks: DONE_TASKS }), ['tdd/verification.md verdict is FAIL (needs PASS or PASS_WITH_GAPS)']);
+});

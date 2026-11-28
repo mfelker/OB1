@@ -1414,3 +1414,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `gateProblems` lists "tdd/verification.md is missing (run /speckit-tdd-verify)" when there is no report. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=363 pass=363 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U122 verdict FAIL fails the gate
+
+- test: `.fork/ci/test/feature-land.test.mjs::U122 verdict FAIL fails the gate` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U122 verdict FAIL fails the gate"`
+  -> `+ actual - expected` (`[]` vs the FAIL problem)
+- green: `gateProblems` reads the verdict with `reportVerdict` (tdd-status, exported in T003) and lists anything but PASS or PASS_WITH_GAPS. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=364 pass=364 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -1,4 +1,5 @@
 // Landing decisions for spec 010 (contracts/feature-cli.md `land`): phase selection and gates. Pure.
+import { reportVerdict } from './tdd-status.mjs';
 
 /**
  * The next landing step for a feature, from data-model.md Landing state:
@@ -22,5 +23,9 @@ export function selectPhase(state) {
 export function gateProblems({ verification, tasks }) {
   const problems = [];
   if (verification === null) problems.push('tdd/verification.md is missing (run /speckit-tdd-verify)');
+  else {
+    const verdict = reportVerdict(verification);
+    if (!['PASS', 'PASS_WITH_GAPS'].includes(verdict)) problems.push(`tdd/verification.md verdict is ${verdict} (needs PASS or PASS_WITH_GAPS)`);
+  }
   return problems;
 }
