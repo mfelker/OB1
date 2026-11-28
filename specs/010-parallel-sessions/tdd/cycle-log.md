@@ -1432,3 +1432,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=365 pass=365 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U124 verdict PASS_WITH_GAPS passes the gate
+
+- test: `.fork/ci/test/feature-land.test.mjs::U124 verdict PASS_WITH_GAPS passes the gate` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U124 verdict PASS_WITH_GAPS passes the gate"`
+  -> passed on first run. Deliberate mutant allowing only PASS -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=366 pass=366 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

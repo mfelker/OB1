@@ -49,3 +49,7 @@ test('U123 verdict BLOCKED fails the gate', () => {
   assert.deepEqual(gateProblems({ verification: report('BLOCKED'), tasks: DONE_TASKS }), ['tdd/verification.md verdict is BLOCKED (needs PASS or PASS_WITH_GAPS)']);
 });
 
+
+test('U124 verdict PASS_WITH_GAPS passes the gate', () => {
+  assert.deepEqual(gateProblems({ verification: report('PASS_WITH_GAPS'), tasks: DONE_TASKS }), []);
+});
