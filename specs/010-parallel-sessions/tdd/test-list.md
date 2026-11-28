@@ -140,7 +140,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U57 | A reservation record written then read returns the same fields | FR-003 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U57 a reservation record written then read returns the same fields` |
 | U58 | A reservation record whose `pr` doesn't match its lane is rejected on read | FR-006 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U58 a reservation record whose pr does not match its lane is rejected on read` |
 | U59 | A grant for this checkout, before its expiry, is valid (research R6) | FR-016 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U59 a grant for this checkout, before its expiry, is valid` |
-| U60 | A grant past its expiry is invalid | FR-016 | example | PENDING | |
+| U60 | A grant past its expiry is invalid | FR-016 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U60 a grant past its expiry is invalid` |
 | U61 | A grant one second before its expiry is valid | FR-016 | example | PENDING | |
 | U62 | A grant for another checkout is invalid | FR-016 | example | PENDING | |
 | U63 | A used grant is gone afterwards (single-use) | FR-016 | example | PENDING | |

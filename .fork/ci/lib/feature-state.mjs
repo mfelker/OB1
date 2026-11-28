@@ -66,5 +66,7 @@ export function createGrant(stateDir, { checkout, paths, tool, now = Date.now(),
 
 /** The grant `nonce` when it exists, has not expired and was issued for `checkout`; else null. */
 export function validGrant(stateDir, nonce, { checkout, now = Date.now() }) {
-  return JSON.parse(readFileSync(grantPath(stateDir, nonce), 'utf8'));
+  const grant = JSON.parse(readFileSync(grantPath(stateDir, nonce), 'utf8'));
+  if (now > Date.parse(grant.expires)) return null;
+  return grant;
 }

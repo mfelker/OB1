@@ -550,3 +550,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `createGrant` writes `grants/<uuid>.json` {checkout, paths, tool, expires}; `validGrant` reads it (expiry and checkout checks left to U60-U62). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=262 pass=261 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U60 a grant past its expiry is invalid
+
+- test: `.fork/ci/test/feature-state.test.mjs::U60 a grant past its expiry is invalid` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U60 a grant past its expiry is invalid"`
+  -> `actual: [Object]` (expected `null` at expiry + 1 ms)
+- green: `validGrant` returns `null` when `now` is past `expires`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=263 pass=262 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -69,3 +69,9 @@ test('U59 a grant for this checkout, before its expiry, is valid', () => {
   const nonce = createGrant(state, GRANT);
   assert.deepEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + 1000 })?.paths, GRANT.paths);
 });
+
+test('U60 a grant past its expiry is invalid', () => {
+  const state = checkout();
+  const nonce = createGrant(state, GRANT);
+  assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 + 60_001 }), null);
+});
