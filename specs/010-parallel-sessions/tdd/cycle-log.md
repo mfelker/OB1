@@ -431,3 +431,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `commitPaths` runs `git add -- <paths>` then `git commit --only -m <msg> -- <paths>` and returns the new HEAD. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=249 pass=248 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U47 a path-limited commit leaves an unrelated staged change staged
+
+- test: `.fork/ci/test/feature-git.test.mjs::U47 a path-limited commit leaves an unrelated staged change staged` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U47 a path-limited commit leaves an unrelated staged change staged"`
+  -> passed on first run (`--only` from U46). Deliberate mutant `git commit -q -m <msg>` without `--only` and pathspecs -> `actual: ''` (other.txt committed; 1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=250 pass=249 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -113,3 +113,11 @@ test('U46 a path-limited commit contains exactly the named paths', () => {
   commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']), 'specs/011-x/reservation.json');
 });
+
+test('U47 a path-limited commit leaves an unrelated staged change staged', () => {
+  const repo = repoWithCommit();
+  writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'other.txt': 'o\n' });
+  git(repo, ['add', 'other.txt']);
+  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
+  assert.equal(git(repo, ['status', '--short', '--', 'other.txt']), 'A  other.txt');
+});
