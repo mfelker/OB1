@@ -90,6 +90,7 @@ export function writeSnapshot(stateDir, { sessionId, toolUseId, checkout, holder
 /** The snapshot for this tool call, else the newest one of the same session, else null. */
 export function findSnapshot(stateDir, { sessionId, toolUseId }) {
   const dir = snapshotDir(stateDir, sessionId);
+  if (!existsSync(dir)) return null;
   const exact = join(dir, `${toolUseId}.json`);
   if (existsSync(exact)) return JSON.parse(readFileSync(exact, 'utf8'));
   const all = readdirSync(dir).map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')));

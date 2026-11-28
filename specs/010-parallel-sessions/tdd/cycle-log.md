@@ -604,3 +604,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `findSnapshot` falls back to the newest `at` among the session's snapshots. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=268 pass=267 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U66 no snapshot is found for an unknown session
+
+- test: `.fork/ci/test/feature-state.test.mjs::U66 no snapshot is found for an unknown session` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U66 no snapshot is found for an unknown session"`
+  -> `Error: ENOENT: no such file or directory, scandir '…/snapshots/other'` thrown by `findSnapshot`
+- green: `findSnapshot` returns `null` when the session has no snapshot directory. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=269 pass=268 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -110,3 +110,9 @@ test('U65 with no matching tool_use_id, the newest snapshot of the same session 
   writeSnapshot(state, { ...SNAP, toolUseId: 'tu-2', holder: 'specs/011-b', now: T0 + 5000 });
   assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'tu-unknown' })?.holder, 'specs/011-b');
 });
+
+test('U66 no snapshot is found for an unknown session', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'tu-1' });
+  assert.equal(findSnapshot(state, { sessionId: 'other', toolUseId: 'tu-1' }), null);
+});
