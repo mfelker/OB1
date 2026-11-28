@@ -797,3 +797,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: first green attempt failed on the rerun with `fatal: a branch named 'contrib/mfelker/foo-bar' already exists` (git had created the branch before the worktree add failed); `addWorktree` now reuses an existing branch
 - tasks ticked: T014, T018
 - commit: (this commit)
+
+## Cycle: A5 the specify skill fills a reserved folder instead of taking a new number
+
+- test: `.fork/ci/test/feature-docs.test.mjs::A5 the specify skill writes into a reserved, still-empty active feature folder instead of taking a new number` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "A5 the specify skill writes into a reserved, still-empty active feature folder instead of taking a new number"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /holds only `reservation\.json`/. Input: …`
+- green: `.claude/skills/speckit-specify/SKILL.md` step 3 opens with the fork rule: an active feature naming a folder that holds only `reservation.json` is used as `SPECIFY_FEATURE_DIRECTORY`, with no new number. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=291 pass=291 fail=0 todo=0
+- refactor: none needed
+- note: docs-level test; the live run is quickstart §4. An unused import of `section` from `tdd-docs.test.mjs` (which would have re-run that file's tests) was removed before green
+- tasks ticked: T069
+- commit: (this commit)

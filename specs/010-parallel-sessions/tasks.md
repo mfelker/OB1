@@ -126,7 +126,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - `where` prints the holder and its source (`env`, `feature.json` or `none`);
   - `list` prints the features on `main` with Status, lane and the checkouts holding them (contracts/feature-cli.md `where`/`list`).
 
-- [ ] T069 [US1] [A1][A2][A3][A4][A5][A6][A7][A8][A9][A40] Outer loop green: every acceptance test for US1 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T069 [US1] [A1][A2][A3][A4][A5][A6][A7][A8][A9][A40] Outer loop green: every acceptance test for US1 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: US1 works on its own. Quickstart §2–§4 pass in a scratch clone.
 

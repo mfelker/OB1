@@ -84,6 +84,8 @@ Given that feature description, do this:
 
    Specs live under the default `specs/` directory unless the user explicitly provides `SPECIFY_FEATURE_DIRECTORY`.
 
+   **Fork rule, reserved folder (spec 010, FR-009)**: before anything else in this step, read `.specify/feature.json` (or `SPECIFY_FEATURE_DIRECTORY` when it is set). If it names an existing folder that holds only `reservation.json`, the bootstrap (`node .fork/ci/bin/feature.mjs new`) already reserved it: use that folder as `SPECIFY_FEATURE_DIRECTORY`, write `spec.md` there, keep `.specify/feature.json` as it is, and do not take a new number or create another folder.
+
    **Resolution order for `SPECIFY_FEATURE_DIRECTORY`**:
    1. If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY` (e.g., via environment variable, argument, or configuration), use it as-is
    2. Otherwise, auto-generate it under `specs/`:
