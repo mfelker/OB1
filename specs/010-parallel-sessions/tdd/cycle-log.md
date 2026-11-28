@@ -1239,3 +1239,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green attempt: `.fork/githooks/pre-commit` rewritten to run both guards and exit 1 if either failed. U112 passed, but the full suite went red: `principle-v-docs.test.mjs::U29 .fork/githooks/pre-commit is an executable sh script that execs the staged guard` -> `AssertionError [ERR_ASSERTION]: must exec the guard with --staged from the top-level` (U29 requires the exact line `exec node "$(git rev-parse --show-toplevel)/.fork/ci/bin/principle-v-guard.mjs" --staged`, and an `exec` line ends the script, so nothing can run after it).
 - escape hatch (playbook): going green needs a change to a test this cycle did not write (spec 005's U29). Both files were restored with `git checkout`, U112 is marked BLOCKED, and U113 was not started. Owner decision needed.
 - commit: (this commit)
+
+## U29 amended (spec 005 test, owner decision)
+
+- why: U112 needs `pre-commit` to run the Principle V guard and then the feature guard. Spec 005's U29 required the exact line `exec node "$(git rev-parse --show-toplevel)/.fork/ci/bin/principle-v-guard.mjs" --staged`, and an `exec` ends the script. The owner chose to amend U29 (2026-11-28) rather than reorder the guards.
+- change: `.fork/ci/test/principle-v-docs.test.mjs::U29` now requires a line running `node "<top-level>/.fork/ci/bin/principle-v-guard.mjs" --staged`, with or without `exec`, the top level given either as `$(git rev-parse --show-toplevel)` or as a `$root` set to it. Executable bit and `#!/bin/sh` checks are unchanged.
+- check: the amended test passes on the unchanged hook (`node --test .fork/ci/test/principle-v-docs.test.mjs` -> 4 pass), and a mutant hook without `--staged` fails it (1 failed); restored exactly.
+- U112 back to PENDING; its cycle resumes next.
+- commit: (this commit)

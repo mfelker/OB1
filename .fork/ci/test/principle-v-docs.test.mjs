@@ -29,10 +29,14 @@ test('U29 .fork/githooks/pre-commit is an executable sh script that execs the st
   const text = readRequired('.fork', 'githooks', 'pre-commit');
   assert.ok(statSync(path('.fork', 'githooks', 'pre-commit')).mode & 0o100, 'pre-commit must be executable');
   assert.ok(text.startsWith('#!/bin/sh\n'), 'first line must be #!/bin/sh');
-  assert.ok(
-    text.split('\n').includes('exec node "$(git rev-parse --show-toplevel)/.fork/ci/bin/principle-v-guard.mjs" --staged'),
-    'must exec the guard with --staged from the top-level',
+  // Amended by spec 010 (owner decision, cycle-log "U29 amended"): the hook may chain further guards,
+  // so it must run the Principle V guard with --staged from the top level, not necessarily as an exec.
+  assert.match(
+    text,
+    /^(exec )?node "\$(\(git rev-parse --show-toplevel\)|root)\/\.fork\/ci\/bin\/principle-v-guard\.mjs" --staged/m,
+    'must run the guard with --staged from the top-level',
   );
+  if (!text.includes('exec node')) assert.match(text, /^root="\$\(git rev-parse --show-toplevel\)"$/m, '$root must be the top-level');
 });
 
 /** Whitespace-collapsed text of the section whose heading starts with `heading`, up to the next heading of the same or higher level. */
