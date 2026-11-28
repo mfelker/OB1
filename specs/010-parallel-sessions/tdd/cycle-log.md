@@ -1266,3 +1266,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T024, T030
 - commit: (this commit)
+
+## Cycle: U165 release removes the active feature and says which
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U165 release removes the checkout feature.json and prints released <id> in <path>` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U165 release removes the checkout feature.json and prints released <id> in <path>"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^released 009-f9 in …$/m. Input: ''`
+- green: `release [--checkout <path>]` clears the checkout's `.specify/feature.json` and prints `released <id> in <top-level>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=339 pass=339 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

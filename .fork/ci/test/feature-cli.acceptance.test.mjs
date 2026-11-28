@@ -318,3 +318,12 @@ test('U181 list prints each feature on main with its Status, lane and the checko
   assert.match(out, /^009-f9\s+Draft\s+-/m);
   assert.match(out, new RegExp(`^011-foo-bar\\s+\\(reserved\\)\\s+fork\\s+held in ${join(repo.dir, '.worktrees', 'spec-011-foo-bar')}$`, 'm'));
 });
+
+test('U165 release removes the checkout feature.json and prints released <id> in <path>', () => {
+  const repo = forkRepo();
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = feature(repo, ['release']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, new RegExp(`^released 009-f9 in ${repo.dir}$`, 'm'));
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
+});

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
-import { holder, setActive, writeReservation } from '../lib/feature-state.mjs';
+import { clearActive, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
 class Refusal extends Error {}
@@ -47,6 +47,14 @@ function newFeature({ name, lane, pr }) {
   if (code) console.log(`code worktree: ${code}`);
   console.log('start the session with:');
   console.log(`cd '${wt}' && claude`);
+}
+
+/** End the hold of a checkout (contracts/feature-cli.md `release`; owner only, FR-025). */
+function release({ checkout }) {
+  const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  const held = holder(root, {});
+  clearActive(root);
+  console.log(`released ${held.replace(/^specs\//, '')} in ${root}`);
 }
 
 /** This session's holder and where it comes from (contracts/feature-cli.md `where`). */
@@ -167,6 +175,7 @@ try {
   if (args.command === 'new') newFeature(args);
   if (args.command === 'where') where();
   if (args.command === 'list') list();
+  if (args.command === 'release') release(args);
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);
