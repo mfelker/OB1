@@ -2028,3 +2028,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: Parallel sessions gains "Land a finished feature": gates, the fork lane, and phase 1 / phase 2 for PR lanes. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=429 pass=429 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U187 the runbook describes abandon
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U187 the runbook describes abandon` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U187 the runbook describes abandon"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /node \.fork\/ci\/bin\/feature\.mjs abandon <id>/` (captured above)
+- green: Parallel sessions gains "Abandon a feature". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=430 pass=430 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

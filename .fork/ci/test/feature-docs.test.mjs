@@ -97,3 +97,9 @@ test('U186 the runbook describes land and its two phases for PR lanes', () => {
   assert.match(s, /push `main`, merge the fork PR, then run land again/);
   assert.match(s, /phase 2/i);
 });
+
+test('U187 the runbook describes abandon', () => {
+  const s = parallelSessions();
+  assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs abandon <id>/);
+  assert.match(s, /number stays taken/);
+});

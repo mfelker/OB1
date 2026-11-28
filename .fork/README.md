@@ -60,6 +60,14 @@ It refuses until `tdd/verification.md` reads PASS or PASS_WITH_GAPS and no pre-m
 - **Fork lane:** one run merges the spec branch (`--no-ff`), writes `Landed <date> via <sha>`, releases the feature and removes clean worktrees.
 - **Staged and upstream lanes:** phase 1 merges the spec branch and writes `Spec landed — awaiting fork PR`; then push `main`, merge the fork PR, then run land again. Phase 2 fast-forwards `main`, writes `Landed <date> via fork PR #N`, adds the ledger row last, releases and cleans up.
 
+### Abandon a feature
+
+```bash
+node .fork/ci/bin/feature.mjs abandon <id>         # owner only
+```
+
+For a feature that has not landed: it commits `Abandoned <date>` on `main`, releases the feature, and removes only worktrees and branches that are clean and fully on `main` (the rest are kept and listed). Nothing is merged, and the number stays taken.
+
 ## Where spec-kit runs
 
 Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.
