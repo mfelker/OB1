@@ -20,10 +20,13 @@ function heldRepo(held) {
 }
 
 /** Run the guard in `mode` with `input` as hook JSON; `env` adds to a clean environment. */
-function guard(mode, input, env = {}) {
+function guard(mode, input, env = {}, cwd = undefined) {
   const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
-  return spawnSync('node', [GUARD, mode], { input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...base, ...env } });
+  return spawnSync('node', [GUARD, mode], { cwd, input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...base, ...env } });
 }
+
+/** Run --staged as git's pre-commit would: in the checkout, with nothing on stdin. */
+const staged = (repo, env = {}) => guard('--staged', '', env, repo.dir);
 
 const write = (repo, rel, content = 'x\n') => ({
   hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: repo.dir, session_id: 's1', tool_use_id: 't1',
@@ -122,4 +125,15 @@ test('U104 --bash-post with no snapshot returns a message saying it could not ch
   const repo = heldRepo('specs/011-foo');
   const r = guard('--bash-post', post(repo, 'ls', 'tu-never-pre'));
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.additionalContext, /feature-guard could not check whether this command changed the active feature/);
+});
+
+test('U105 --staged in a held checkout refuses a commit touching another feature spec folder, naming --no-verify', () => {
+  const repo = heldRepo('specs/011-foo');
+  writeFiles(repo, { 'specs/009-f9/tasks.md': '- [X] T001\n' });
+  git(repo, ['add', 'specs/009-f9/tasks.md']);
+  const r = staged(repo);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /feature-guard: commit refused/);
+  assert.match(r.stderr, /specs\/009-f9\/tasks\.md: .*held by 011-foo/);
+  assert.match(r.stderr, /git commit --no-verify/);
 });

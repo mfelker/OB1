@@ -1166,3 +1166,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: U103 was written before U104 and was mutant-checked only after U104, so the check exercises the snapshot path
 - commit: (this commit)
+
+## Cycle: U105 --staged refuses a commit touching another feature folder in a held checkout
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U105 --staged in a held checkout refuses a commit touching another feature spec folder, naming --no-verify` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U105 --staged in a held checkout refuses a commit touching another feature spec folder, naming --no-verify"`
+  -> `actual: 0, expected: 1`
+- green: `--staged` reads `git diff --cached --name-only -z --no-renames`, runs `decide` per path with the checkout's holder, and on any refusal prints "feature-guard: commit refused …", each path with its reason, and the `--no-verify` bypass, exit 1. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=330 pass=330 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

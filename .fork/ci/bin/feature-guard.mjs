@@ -91,6 +91,25 @@ async function bashPost() {
   }));
 }
 
+/** git pre-commit: in a held checkout, staged changes to another feature's spec folder are refused (FR-016). */
+async function stagedCheck() {
+  const { holder } = await lib('feature-state.mjs');
+  const { decide } = await lib('feature-guard.mjs');
+  const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  const paths = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--no-renames'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  const held = holder(root);
+  const folders = existingFolders(root);
+  const lines = [];
+  for (const relPath of paths) {
+    if (relPath === '.specify/feature.json') continue;
+    const d = decide({ relPath, holder: held, folders });
+    if (!d.allowed) lines.push(`  ${relPath}: ${d.reason}`);
+  }
+  if (lines.length === 0) return;
+  console.error(['feature-guard: commit refused (spec 010, parallel sessions)', ...lines, 'Bypass deliberately with git commit --no-verify.'].join('\n'));
+  process.exitCode = 1;
+}
+
 /** <git-common-dir>/fork-feature: state shared by every worktree of the clone. */
 function stateDir(root) {
   const common = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
@@ -111,3 +130,4 @@ async function hookGuarded() {
 if (process.argv[2] === '--hook') await hookGuarded();
 if (process.argv[2] === '--bash-pre') await bashPre();
 if (process.argv[2] === '--bash-post') await bashPost();
+if (process.argv[2] === '--staged') await stagedCheck();
