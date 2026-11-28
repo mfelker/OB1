@@ -19,6 +19,9 @@ function newFeature({ name, lane, pr }) {
   const specFolders = git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
   const used = specFolders.find(f => f.endsWith(`-${name}`));
   if (used) throw new Refusal(`name "${name}" is already used by specs/${used}`);
+  const branches = git(main, ['for-each-ref', '--format=%(refname:short)', 'refs/heads/']).split('\n');
+  const taken = branches.find(b => b.endsWith(`/${name}`) || b.endsWith(`-${name}`));
+  if (taken) throw new Refusal(`name "${name}" is already used by branch ${taken}`);
   let feature;
   const release = acquireLock(main);
   try {

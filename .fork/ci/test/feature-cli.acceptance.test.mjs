@@ -260,3 +260,11 @@ test('U157 new refuses a name already used by a spec folder, and reserves nothin
   assert.match(r.stderr, /^feature: refused: name "f3" is already used by specs\/003-f3/m);
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
+
+test('U158 new refuses a name already used by a branch', () => {
+  const repo = forkRepo();
+  git(repo, ['branch', 'contrib/mfelker/foo-bar']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by branch contrib\/mfelker\/foo-bar/m);
+});

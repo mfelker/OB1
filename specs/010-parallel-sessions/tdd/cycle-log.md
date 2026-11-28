@@ -730,3 +730,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `newFeature` refuses (new `Refusal`, printed `feature: refused: …`, exit 1) when a folder on main ends in `-<name>`, before taking the lock. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=286 pass=282 fail=0 todo=4
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U158 new refuses a name already used by a branch
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U158 new refuses a name already used by a branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U158 new refuses a name already used by a branch"`
+  -> `actual: 0, expected: 1`
+- green: `newFeature` refuses when a local branch ends in `/<name>` or `-<name>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=287 pass=283 fail=0 todo=4
+- refactor: none needed
+- commit: (this commit)
