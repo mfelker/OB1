@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
-import { specBranchState, statusProblem } from '../lib/feature-status.mjs';
+import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -88,6 +88,29 @@ function checkStatus({ repo }) {
   }
   for (const line of failures) console.log(line);
   if (failures.length) process.exitCode = 1;
+}
+
+/** The Status line value of a spec text, or undefined. */
+const statusOf = text => text.match(/^\*\*Status\*\*: (.*)$/m)?.[1];
+
+/** Propose (and with no --dry-run, commit) Status lines for specs on main from their merges (FR-032). */
+function backfillStatus({ 'dry-run': dryRun, repo }) {
+  const main = mainCheckout(repo ?? process.cwd());
+  const merges = git(main, ['log', '--merges', '--date=short', '--format=%h%x09%ad%x09%s', 'main']).split('\n').filter(Boolean)
+    .map(line => { const [sha, date, subject] = line.split('\t'); return { sha, date, subject }; });
+  for (const id of specFolders(main)) {
+    let text;
+    try {
+      text = git(main, ['show', `main:specs/${id}/spec.md`]);
+    } catch {
+      continue;
+    }
+    const featureBranch = text.match(/^\*\*Feature Branch\*\*: `([^`]*)`/m)?.[1] ?? `fork/spec-${id}`;
+    const proposal = proposeStatus({ featureBranch, merges, current: statusOf(text) });
+    if (!proposal) continue;
+    const evidence = proposal.evidence ? `${proposal.evidence.sha} ${proposal.evidence.subject}` : 'none';
+    console.log(`specs/${id}: "${statusOf(text) ?? ''}" → "${proposal.status}"  (evidence: ${evidence})`);
+  }
 }
 
 /** This session's holder and where it comes from (contracts/feature-cli.md `where`). */
@@ -222,6 +245,7 @@ try {
   if (args.command === 'release') release(args);
   if (args.command === 'set') set(args);
   if (args.command === 'check-status') checkStatus(args);
+  if (args.command === 'backfill-status') backfillStatus(args);
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);

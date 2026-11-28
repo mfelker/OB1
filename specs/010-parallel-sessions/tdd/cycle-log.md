@@ -1743,3 +1743,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `proposeStatus` keeps a valid Status only when it is not a Draft contradicted by a merge naming the Feature Branch. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=398 pass=398 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U177 backfill-status --dry-run prints proposals with evidence
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U177 backfill-status --dry-run prints old → new with the evidence and changes nothing` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U177 backfill-status --dry-run prints old → new with the evidence and changes nothing"`
+  -> `AssertionError [ERR_ASSERTION]: feature: Unknown option '--dry-run'. …` (the subcommand had no options or behavior)
+- green: `backfill-status [--dry-run] [--repo]` (boolean options added to `parseFeatureArgs`) reads every spec on main and `git log --merges --date=short main`, and prints `specs/<id>: "<old>" → "<new>"  (evidence: <sha> <subject>|none)` for each `proposeStatus` proposal. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=399 pass=399 fail=0 todo=0
+- refactor: none needed
+- note: writing U177 exposed that U151 contradicted FR-032 (stale Draft); U151 was corrected and U202 added before this green
+- commit: (this commit)

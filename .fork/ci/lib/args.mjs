@@ -112,7 +112,7 @@ export const FEATURE_USAGE = 'usage: feature.mjs new <name> --lane fork|upstream
 
 export const FEATURE_COMMANDS = {
   new: { positional: 'name', options: { lane: { required: true }, pr: {} } },
-  release: { options: { checkout: {} } }, set: { positional: 'id', options: { checkout: {} } }, land: {}, abandon: {}, 'check-status': { options: { repo: {} } }, 'backfill-status': {}, where: {}, list: {},
+  release: { options: { checkout: {} } }, set: { positional: 'id', options: { checkout: {} } }, land: {}, abandon: {}, 'check-status': { options: { repo: {} } }, 'backfill-status': { options: { 'dry-run': { boolean: true }, repo: {} } }, where: {}, list: {},
 };
 
 /** Parse feature.mjs argv into { command, ... }. Throws UsageError. */
@@ -125,7 +125,7 @@ export function parseFeatureArgs(argv) {
   try {
     parsed = parseArgs({
       args: argv.slice(1),
-      options: Object.fromEntries(Object.keys(options).map(k => [k, { type: 'string' }])),
+      options: Object.fromEntries(Object.entries(options).map(([k, rule]) => [k, { type: rule.boolean ? 'boolean' : 'string' }])),
       strict: true,
       allowPositionals: true,
     });

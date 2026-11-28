@@ -444,3 +444,32 @@ test('A34 after phase 1, check-status passes Spec landed with the branch merged 
   assert.equal(r.status, 1);
   assert.match(r.stdout, /^specs\/012-foo: .*not merged into main$/m);
 });
+
+/** A fork shaped like 001–009 on 2026-11-28: 001 landed through fork PR #9, 002 reads Implemented with no merge, 009 Draft. */
+function backfillRepo() {
+  const repo = forkRepo();
+  writeFiles(repo, {
+    'specs/001-f1/spec.md': '# f1\n\n**Feature Branch**: `fork/fork-ci`\n\n**Status**: Draft\n',
+    'specs/002-f2/spec.md': '# f2\n\n**Feature Branch**: `stage/pr-532-x`\n\n**Status**: Implemented\n',
+    'specs/009-f9/spec.md': '# f9\n\n**Feature Branch**: `stage/pr-513-y`\n\n**Status**: Draft\n',
+  });
+  commit(repo, 'statuses');
+  git(repo, ['checkout', '-q', '-b', 'fork/fork-ci']);
+  writeFiles(repo, { '.fork/ci/x.mjs': '//\n' });
+  commit(repo, 'fork-ci work');
+  git(repo, ['checkout', '-q', 'main']);
+  merge(repo, 'fork/fork-ci', { noFf: true, message: 'Merge pull request #9 from mfelker/fork/fork-ci' });
+  return repo;
+}
+
+test('U177 backfill-status --dry-run prints old → new with the evidence and changes nothing', () => {
+  const repo = backfillRepo();
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['backfill-status', '--dry-run']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^specs\/002-f2: "Implemented" → "Draft"  \(evidence: none\)$/m);
+  assert.match(r.stdout, /^specs\/001-f1: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #9"  \(evidence: [0-9a-f]{7,} Merge pull request #9 from mfelker\/fork\/fork-ci\)$/m);
+  assert.doesNotMatch(r.stdout, /specs\/009-f9/);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+  assert.equal(git(repo, ['status', '--short']), '');
+});

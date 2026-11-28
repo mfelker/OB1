@@ -294,7 +294,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U174 | `abandon` refuses a feature whose Status reads `Landed …` | FR-030 | example | PENDING | |
 | U175 | `abandon` writes a minimal `spec.md` with the title and the Status when the folder holds only the reservation record | FR-030 | example | PENDING | |
 | U176 | `abandon` removes a clean worktree and branch whose commits are all on `main` | FR-030 | example | PENDING | |
-| U177 | `backfill-status --dry-run` prints old → new with the evidence and changes nothing | FR-032 | example | PENDING | |
+| U177 | `backfill-status --dry-run` prints old → new with the evidence and changes nothing | FR-032 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U177 backfill-status --dry-run prints old → new with the evidence and changes nothing` |
 | U178 | `backfill-status` makes exactly one commit containing only the changed spec files | FR-032 | example | PENDING | |
 | U179 | `backfill-status` refuses when a target spec folder is held in the fork-`main` checkout | FR-032 | example | PENDING | |
 | U180 | `where` prints the holder and its source (`env`, `feature.json` or `none`) | FR-014 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U180 where prints the holder and its source (env, feature.json or none)` |
