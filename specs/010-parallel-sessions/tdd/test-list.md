@@ -172,7 +172,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U82 | Classifies `node .fork/ci/bin/feature.mjs release` as owner-only | FR-025 | example | PENDING | |
+| U82 | Classifies `node .fork/ci/bin/feature.mjs release` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U82 classifies node .fork/ci/bin/feature.mjs release as owner-only` |
 | U83 | Classifies an absolute-path `feature.mjs release` with `node` flags as owner-only | FR-025 | example | PENDING | |
 | U84 | Classifies `feature.mjs land <id>` as owner-only | FR-025 | example | PENDING | |
 | U85 | Classifies `feature.mjs abandon <id>` as owner-only | FR-025 | example | PENDING | |

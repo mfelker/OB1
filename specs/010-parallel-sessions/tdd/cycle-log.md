@@ -956,3 +956,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T021, T027
 - commit: (this commit)
+
+## Cycle: U82 classifies feature.mjs release as owner-only
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U82 classifies node .fork/ci/bin/feature.mjs release as owner-only` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U82 classifies node .fork/ci/bin/feature.mjs release as owner-only"`
+  -> `actual: undefined` (stub `ownerOnlyCommand`)
+- green: `ownerOnlyCommand` matches `feature.mjs <ws> release`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=307 pass=307 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
