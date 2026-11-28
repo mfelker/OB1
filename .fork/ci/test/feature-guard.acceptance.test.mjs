@@ -36,3 +36,13 @@ test('U95 --hook prints nothing for an allowed write', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout, '');
 });
+
+test('U96 --hook prints PreToolUse deny JSON with the reason for a denied write', () => {
+  const repo = heldRepo('specs/011-foo');
+  const r = guard('--hook', write(repo, 'specs/009-f9/spec.md'));
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(out.hookEventName, 'PreToolUse');
+  assert.equal(out.permissionDecision, 'deny');
+  assert.match(out.permissionDecisionReason, /specs\/009-f9 belongs to feature 009-f9/);
+});

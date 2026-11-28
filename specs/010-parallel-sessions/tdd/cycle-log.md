@@ -1083,3 +1083,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change (the allow path prints nothing). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=320 pass=320 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U96 --hook prints PreToolUse deny JSON with the reason
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U96 --hook prints PreToolUse deny JSON with the reason for a denied write` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U96 --hook prints PreToolUse deny JSON with the reason for a denied write"`
+  -> `SyntaxError: Unexpected end of JSON input` (the stub printed nothing to parse)
+- green: `--hook` reads the hook JSON, resolves the target with `repoRelative` (Principle V helper), the holder with `holder(root)`, the existing folders from `main` and the checkout, and prints the PreToolUse deny JSON when `decide` refuses. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=321 pass=321 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
