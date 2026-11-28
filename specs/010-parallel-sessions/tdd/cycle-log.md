@@ -1902,3 +1902,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `upsertLedger` replaces the table row carrying the same `[specs/<id>/]` link, else appends. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=415 pass=415 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A24 A30 close outer loop: ledger last, Status across both lanes
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A24 when a PR-lane feature lands, the ledger row is the last commit, after the code is on main`, `.fork/ci/test/feature-cli.acceptance.test.mjs::A30 Status reads Landed via sha after a fork-lane land; Spec landed after phase 1 and Landed via fork PR after phase 2 for a staged feature` (new)
+- red: `node --test --test-name-pattern="^A(24|30) " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> both passed on first run (written after U203, A23, A28). Deliberate mutants, each restored exactly: A24 ledger commit before the Status commit -> 1 failed; A30 phase 1 writing Draft -> 1 failed
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=417 pass=417 fail=0 todo=0
+- refactor: none needed
+- note: test-after at the acceptance level; the mutants are the evidence
+- tasks ticked: T036
+- commit: (this commit)

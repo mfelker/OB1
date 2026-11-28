@@ -206,7 +206,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - scenario 5: nothing pushed (the bare origin unchanged), and the report gives the ahead count;
   - scenario 14: staged work in the fork-`main` checkout refuses, with nothing changed;
   - a second run when the Status is already `Landed` reports only.
-- [ ] T036 [P] [US3] [A23][A24][A27][A28][A30][U172][U173] Acceptance tests for `land` on the staged and upstream lanes in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T036 [P] [US3] [A23][A24][A27][A28][A30][U172][U173] Acceptance tests for `land` on the staged and upstream lanes in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - scenario 2: phase 1 merges the spec branch, writes `Spec landed — awaiting fork PR`, stops with instructions, and leaves the ledger and the code worktree alone;
   - scenario 6: a rerun while `main` is ahead stops with the count;
   - research R9: a rerun with the fork PR unmerged stops;

@@ -728,3 +728,26 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
   assert.equal(rows.length, 1);
   assert.doesNotMatch(rows[0], /000000000000/);
 });
+
+test('A24 when a PR-lane feature lands, the ledger row is the last commit, after the code is on main', () => {
+  const { repo, origin, id } = finishedStaged();
+  feature(repo, ['land', id]);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  feature(repo, ['land', id]);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
+  git(repo, ['merge-base', '--is-ancestor', 'origin/stage/pr-600-foo-bar', 'main~1']);
+});
+
+test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after phase 1 and Landed via fork PR after phase 2 for a staged feature', () => {
+  const fork = finishedFeature();
+  feature(fork.repo, ['land', fork.id]);
+  assert.match(git(fork.repo, ['show', `main:specs/${fork.id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via [0-9a-f]{7,}$/m);
+  const staged = finishedStaged();
+  feature(staged.repo, ['land', staged.id]);
+  assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m);
+  git(staged.repo, ['push', '-q', 'origin', 'main']);
+  mergeForkPr(staged.origin, 'stage/pr-600-foo-bar');
+  feature(staged.repo, ['land', staged.id]);
+  assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m);
+});
