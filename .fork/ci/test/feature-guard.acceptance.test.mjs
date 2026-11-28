@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
@@ -173,4 +173,22 @@ test('U109 --staged refuses a commit with an expired grant', () => {
   git(repo, ['add', 'specs/012-new/reservation.json']);
   const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new', now: Date.now() - 120_000 });
   assert.equal(staged(repo, { FORK_FEATURE_GRANT: nonce }).status, 1);
+});
+
+/** Point the repo's hooks at a pre-commit that runs only the feature guard (the real chaining is U112). */
+function installFeatureHook(repo) {
+  const hooks = join(repo.dir, '.hooks');
+  mkdirSync(hooks);
+  writeFileSync(join(hooks, 'pre-commit'), `#!/bin/sh\nexec node '${GUARD}' --staged\n`);
+  chmodSync(join(hooks, 'pre-commit'), 0o755);
+  git(repo, ['config', 'core.hooksPath', hooks]);
+}
+
+test('U110 --staged reads the staged paths of a git commit --only commit (the temporary index)', () => {
+  const repo = heldRepo('specs/009-f9');
+  installFeatureHook(repo);
+  writeFiles(repo, { 'specs/011-foo/stray.md': 'stray\n', 'specs/009-f9/plan.md': '# plan\n' });
+  git(repo, ['add', 'specs/011-foo/stray.md', 'specs/009-f9/plan.md']);
+  git(repo, ['commit', '-q', '--only', '-m', 'own plan', '--', 'specs/009-f9/plan.md']);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']), 'specs/009-f9/plan.md');
 });

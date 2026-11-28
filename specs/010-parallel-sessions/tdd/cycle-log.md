@@ -1212,3 +1212,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=334 pass=334 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U110 --staged reads the temporary index of a git commit --only
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U110 --staged reads the staged paths of a git commit --only commit (the temporary index)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U110 --staged reads the staged paths of a git commit --only commit (the temporary index)"`
+  -> passed on first run (`git diff --cached` honours the `GIT_INDEX_FILE` git sets for hooks). Deliberate mutant running the diff without `GIT_INDEX_FILE` (the real index, with the stray 011 file) -> the commit was refused, 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=335 pass=335 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
