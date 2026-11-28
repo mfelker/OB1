@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { featureId, nextNumber, specBranch, specWorktree, codeBranch } from '../lib/feature-model.mjs';
-import { acquireLock, commitPaths, mainCheckout } from '../lib/feature-git.mjs';
+import { acquireLock, commitPaths, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 import { setActive, writeReservation } from '../lib/feature-state.mjs';
 
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
@@ -16,6 +16,8 @@ const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding:
 /** Reserve the next number on main and create the feature's worktrees (contracts/feature-cli.md `new`). */
 function newFeature({ name, lane, pr }) {
   const main = mainCheckout(process.cwd());
+  const operation = operationInProgress(main);
+  if (operation) throw new Refusal(`the fork-main checkout ${main} has a ${operation} in progress; finish or abort it, then run new again`);
   const specFolders = git(main, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.replace(/^specs\//, ''));
   const used = specFolders.find(f => f.endsWith(`-${name}`));
   if (used) throw new Refusal(`name "${name}" is already used by specs/${used}`);

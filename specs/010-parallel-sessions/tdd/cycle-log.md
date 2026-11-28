@@ -748,3 +748,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `newFeature` refuses when a worktree path ends in `-<name>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=288 pass=284 fail=0 todo=4
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A8 new refuses while the fork-main checkout is mid-merge
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A8 with the fork-main checkout mid-merge, new exits 1, says why, and reserves nothing` (new)
+- red: `node --test --test-name-pattern="^A8 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> rerun before the change (todo): `The input did not match the regular expression /feature: refused: .*merge in progress/`; stderr was `fatal: cannot do a partial commit during a merge.` thrown from `commitPaths`, with `reservation.json` already written into the fork-main checkout
+- green: `newFeature` checks `operationInProgress(main)` before anything else and refuses "… has a merge in progress …"; A8 flipped from `todo`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=288 pass=285 fail=0 todo=3
+- refactor: none needed
+- commit: (this commit)

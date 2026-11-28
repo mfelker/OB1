@@ -168,7 +168,7 @@ test('A7 with unrelated staged and unstaged changes in the fork-main checkout, n
   assert.equal(git(repo, ['status', '--short']), before);
 });
 
-test('A8 with the fork-main checkout mid-merge, new exits 1, says why, and reserves nothing', { todo: true }, () => {
+test('A8 with the fork-main checkout mid-merge, new exits 1, says why, and reserves nothing', () => {
   const repo = forkRepo();
   git(repo, ['checkout', '-q', '-b', 'side']);
   writeFiles(repo, { 'specs/001-f1/spec.md': '# side\n' });
