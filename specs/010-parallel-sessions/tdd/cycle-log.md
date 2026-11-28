@@ -586,3 +586,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `consumeGrant` deletes the grant file; `validGrant` returns `null` for a missing grant. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=266 pass=265 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U64 a snapshot is found by session_id and tool_use_id
+
+- test: `.fork/ci/test/feature-state.test.mjs::U64 a snapshot is found by session_id and tool_use_id` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U64 a snapshot is found by session_id and tool_use_id"`
+  -> `actual: undefined, expected: 'specs/011-b'` (stub `findSnapshot`)
+- green: `writeSnapshot` writes `snapshots/<session>/<tool_use_id>.json`; `findSnapshot` reads that file. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=267 pass=266 fail=0
+- refactor: none needed
+- commit: (this commit)

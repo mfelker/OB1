@@ -77,3 +77,17 @@ export function validGrant(stateDir, nonce, { checkout, now = Date.now() }) {
 export function consumeGrant(stateDir, nonce) {
   rmSync(grantPath(stateDir, nonce), { force: true });
 }
+
+const snapshotDir = (stateDir, sessionId) => join(stateDir, 'snapshots', sessionId);
+
+/** Record the checkout's active feature before an agent shell command (data-model.md Shell snapshot, research R3). */
+export function writeSnapshot(stateDir, { sessionId, toolUseId, checkout, holder: held, featureJson, now = Date.now() }) {
+  const dir = snapshotDir(stateDir, sessionId);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${toolUseId}.json`), JSON.stringify({ checkout, holder: held, featureJson, at: new Date(now).toISOString() }));
+}
+
+/** The snapshot for this tool call, else the newest one of the same session, else null. */
+export function findSnapshot(stateDir, { sessionId, toolUseId }) {
+  return JSON.parse(readFileSync(join(snapshotDir(stateDir, sessionId), `${toolUseId}.json`), 'utf8'));
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clearActive, consumeGrant, createGrant, holder, readReservation, setActive, validGrant, writeReservation } from '../lib/feature-state.mjs';
+import { clearActive, consumeGrant, createGrant, findSnapshot, holder, readReservation, setActive, validGrant, writeReservation, writeSnapshot } from '../lib/feature-state.mjs';
 
 /** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
 function checkout(json) {
@@ -93,4 +93,13 @@ test('U63 a used grant is gone afterwards (single-use)', () => {
   const nonce = createGrant(state, GRANT);
   consumeGrant(state, nonce);
   assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 }), null);
+});
+
+const SNAP = { sessionId: 's1', checkout: '/repo', holder: 'specs/011-b', featureJson: active('specs/011-b'), now: T0 };
+
+test('U64 a snapshot is found by session_id and tool_use_id', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'tu-1' });
+  writeSnapshot(state, { ...SNAP, toolUseId: 'tu-2', holder: 'specs/012-c', now: T0 + 1 });
+  assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'tu-1' })?.holder, 'specs/011-b');
 });
