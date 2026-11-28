@@ -1175,3 +1175,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--staged` reads `git diff --cached --name-only -z --no-renames`, runs `decide` per path with the checkout's holder, and on any refusal prints "feature-guard: commit refused …", each path with its reason, and the `--no-verify` bypass, exit 1. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=330 pass=330 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U106 --staged does not refuse in an unheld checkout
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U106 --staged in an unheld checkout does not refuse` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U106 --staged in an unheld checkout does not refuse"`
+  -> passed on first run. Deliberate mutant treating an unheld checkout as held by `specs/000-any` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=331 pass=331 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

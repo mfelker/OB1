@@ -137,3 +137,10 @@ test('U105 --staged in a held checkout refuses a commit touching another feature
   assert.match(r.stderr, /specs\/009-f9\/tasks\.md: .*held by 011-foo/);
   assert.match(r.stderr, /git commit --no-verify/);
 });
+
+test('U106 --staged in an unheld checkout does not refuse', () => {
+  const repo = heldRepo(null);
+  writeFiles(repo, { 'specs/009-f9/tasks.md': '- [X] T001\n' });
+  git(repo, ['add', 'specs/009-f9/tasks.md']);
+  assert.equal(staged(repo).status, 0);
+});

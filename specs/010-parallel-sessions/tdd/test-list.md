@@ -201,7 +201,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U103 | `--bash-post` leaves a change alone when the checkout was unheld before the command | FR-013 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U103 --bash-post leaves a change alone when the checkout was unheld before the command` |
 | U104 | `--bash-post` with no snapshot returns a message saying it couldn't check | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U104 --bash-post with no snapshot returns a message saying it could not check` |
 | U105 | `--staged` in a held checkout refuses a commit touching another feature's spec folder, listing the paths and naming `git commit --no-verify` | FR-016, VP-002 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U105 --staged in a held checkout refuses a commit touching another feature spec folder, naming --no-verify` |
-| U106 | `--staged` in an unheld checkout doesn't refuse | FR-016 | example | PENDING | |
+| U106 | `--staged` in an unheld checkout doesn't refuse | FR-016 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U106 --staged in an unheld checkout does not refuse` |
 | U107 | `--staged` with a valid grant allows a commit whose staged paths are all in the grant | FR-016 | example | PENDING | |
 | U108 | `--staged` with a valid grant refuses a commit with one staged path outside the grant | FR-016 | example | PENDING | |
 | U109 | `--staged` refuses a commit with an expired grant | FR-016 | example | PENDING | |
