@@ -86,3 +86,16 @@ test('U100 --bash-pre records a snapshot when it allows a command in a held chec
   assert.equal(snap.holder, 'specs/011-foo');
   assert.equal(JSON.parse(snap.featureJson).feature_directory, 'specs/011-foo');
 });
+
+const post = (repo, command, toolUseId) => ({ ...bash(repo, command, toolUseId), hook_event_name: 'PostToolUse' });
+const activeFile = repo => join(repo.dir, '.specify', 'feature.json');
+
+test('U101 --bash-post restores a feature.json changed while held, and returns a message', () => {
+  const repo = heldRepo('specs/011-foo');
+  const before = readFileSync(activeFile(repo), 'utf8');
+  guard('--bash-pre', bash(repo, './switch.sh', 'tu-4'));
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = guard('--bash-post', post(repo, './switch.sh', 'tu-4'));
+  assert.equal(readFileSync(activeFile(repo), 'utf8'), before);
+  assert.match(JSON.parse(r.stdout).reason, /changed the active feature of a checkout held by 011-foo; it was restored/);
+});

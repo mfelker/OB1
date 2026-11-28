@@ -1128,3 +1128,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--bash-pre` writes a snapshot (holder and raw feature.json) under `<git-common-dir>/fork-feature/snapshots/<session>/<tool_use_id>.json` when the checkout is held. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=325 pass=325 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U101 --bash-post restores a changed active feature and says why
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U101 --bash-post restores a feature.json changed while held, and returns a message` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U101 --bash-post restores a feature.json changed while held, and returns a message"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` `actual: '{"feature_directory":"specs/009-f9"}'`
+- green: `--bash-post` finds the snapshot, and when the checkout was held and feature.json differs, writes the snapshot text back and prints `{ decision: "block", reason: "the command changed the active feature of a checkout held by X; it was restored. …" }`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=326 pass=326 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

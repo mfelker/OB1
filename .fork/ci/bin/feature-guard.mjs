@@ -2,7 +2,7 @@
 // Spec 010 parallel-sessions guard CLI (contracts/guard.md). Modes: --hook (agent file writes),
 // --bash-pre / --bash-post (agent shell commands), --staged (git pre-commit). Fails closed.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const lib = async name => import(new URL(`../lib/${name}`, import.meta.url));
@@ -66,6 +66,25 @@ async function bashPre() {
   });
 }
 
+/** PostToolUse on Bash: undo a change of a held checkout's active feature (FR-011, research R3). */
+async function bashPost() {
+  const input = JSON.parse(readFileSync(0, 'utf8'));
+  const { activePath, findSnapshot } = await lib('feature-state.mjs');
+  const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  const snap = findSnapshot(stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
+  if (!snap?.holder) return;
+  const file = activePath(root);
+  const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
+  if (now === snap.featureJson) return;
+  if (snap.featureJson === null) rmSync(file, { force: true });
+  else writeFileSync(file, snap.featureJson);
+  const held = snap.holder.replace(/^specs\//, '');
+  console.log(JSON.stringify({
+    decision: 'block',
+    reason: `the command changed the active feature of a checkout held by ${held}; it was restored. Start another feature with feature.mjs new, or ask the owner to release ${held}`,
+  }));
+}
+
 /** <git-common-dir>/fork-feature: state shared by every worktree of the clone. */
 function stateDir(root) {
   const common = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
@@ -85,3 +104,4 @@ async function hookGuarded() {
 
 if (process.argv[2] === '--hook') await hookGuarded();
 if (process.argv[2] === '--bash-pre') await bashPre();
+if (process.argv[2] === '--bash-post') await bashPost();
