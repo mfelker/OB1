@@ -150,3 +150,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `nextNumber` takes the max of each name's first 3 characters as a number, + 1, padded to 3. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=218 pass=217 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U16 next number is 001 when there are no spec folders
+
+- test: `.fork/ci/test/feature-model.test.mjs::U16 next number is 001 when there are no spec folders` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U16 next number is 001 when there are no spec folders"`
+  -> `actual: '-Infinity', expected: '001'`
+- green: `nextNumber` seeds the max with 0. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=219 pass=218 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -70,3 +70,7 @@ test('U15 next number is the highest NNN + 1, zero-padded to 3 digits', () => {
   assert.equal(nextNumber(['001-a', '010-b', '009-c']), '011');
   assert.equal(nextNumber(['099-z']), '100');
 });
+
+test('U16 next number is 001 when there are no spec folders', () => {
+  assert.equal(nextNumber([]), '001');
+});
