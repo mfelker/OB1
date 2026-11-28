@@ -1351,3 +1351,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: test-after at the acceptance level; the mutants are the evidence
 - tasks ticked: T025, T031, T070
 - commit: (this commit)
+
+## Cycle: U115 fork lane, unmerged spec branch: land
+
+- test: `.fork/ci/test/feature-land.test.mjs::U115 fork lane, spec branch not merged: selects land (merge, Landed, release, cleanup)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U115 fork lane, spec branch not merged: selects land (merge, Landed, release, cleanup)"`
+  -> `actual: undefined` (stub returning `{}`; the first run with an empty stub gave a `TypeError` reading `action`, not a valid red)
+- green: `selectPhase` returns `{ action: 'land' }` (fake it; U116-U120 force the table). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=357 pass=357 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
