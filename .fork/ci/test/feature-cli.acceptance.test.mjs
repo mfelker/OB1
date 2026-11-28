@@ -763,3 +763,13 @@ test('U174 abandon refuses a feature whose Status reads Landed', () => {
   assert.match(r.stderr, /^feature: refused: .* has landed \(Landed /m);
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
+
+test('U175 abandon writes a minimal spec.md with the title and the Status when the folder holds only the reservation record', () => {
+  const repo = forkRepo();
+  feature(repo, ['new', 'dropped', '--lane', 'fork']);
+  const r = feature(repo, ['abandon', '011-dropped']);
+  assert.equal(r.status, 0, r.stderr);
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(git(repo, ['show', 'main:specs/011-dropped/spec.md']), `# 011-dropped\n\n**Status**: Abandoned ${today}`);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-dropped/spec.md');
+});

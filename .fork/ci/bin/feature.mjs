@@ -185,6 +185,16 @@ function abandon({ id }) {
   }
   const status = specText && statusOf(specText);
   if (status && parseStatus(status)?.kind === 'landed') throw new Refusal(`${id} has landed (${status}); abandon is only for features that have not`);
+  const abandoned = formatStatus({ kind: 'abandoned', date: today() });
+  const path = `specs/${id}/spec.md`;
+  const release = acquireLock(main);
+  try {
+    if (specText) writeFileSync(join(main, path), `${specText.replace(/^\*\*Status\*\*: .*$/m, `**Status**: ${abandoned}`)}\n`);
+    else writeFileSync(join(main, path), `# ${id}\n\n**Status**: ${abandoned}\n`);
+    grantedCommit(main, [path], `[fork] Spec ${id.slice(0, 3)}: abandoned`, 'abandon');
+  } finally {
+    release();
+  }
 }
 
 /** FR-021: never merge over another session's work in the fork-main checkout. */

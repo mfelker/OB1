@@ -1922,3 +1922,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `abandon <id>` reads the Status on main and refuses "… has landed (…)". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=418 pass=418 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U175 abandon writes a minimal spec.md when only the reservation exists
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U175 abandon writes a minimal spec.md with the title and the Status when the folder holds only the reservation record` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U175 abandon writes a minimal spec.md with the title and the Status when the folder holds only the reservation record"`
+  -> `Error: Command failed: git show main:specs/011-dropped/spec.md` (nothing was written)
+- green: `abandon` writes `Abandoned <today>` into the spec on main, or a minimal `# <id>` spec.md with that Status, and commits only that file under the lock through a grant. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=419 pass=419 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
