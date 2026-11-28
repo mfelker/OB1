@@ -1441,3 +1441,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=366 pass=366 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U125 an open pre-merge task fails the gate
+
+- test: `.fork/ci/test/feature-land.test.mjs::U125 an open task outside any post-merge section fails the gate and is listed by its id` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U125 an open task outside any post-merge section fails the gate and is listed by its id"`
+  -> `+ []` (no task problem listed)
+- green: `gateProblems` lists every `- [ ] T<n>` line as "open pre-merge task T<n>" (post-merge exceptions are U126, U127). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=367 pass=367 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

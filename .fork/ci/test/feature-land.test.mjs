@@ -53,3 +53,10 @@ test('U123 verdict BLOCKED fails the gate', () => {
 test('U124 verdict PASS_WITH_GAPS passes the gate', () => {
   assert.deepEqual(gateProblems({ verification: report('PASS_WITH_GAPS'), tasks: DONE_TASKS }), []);
 });
+
+const PASS = report('PASS');
+
+test('U125 an open task outside any post-merge section fails the gate and is listed by its id', () => {
+  const tasks = '## Phase 3: User Story 1\n\n- [X] T010 done\n- [ ] T011 [US1] still open\n';
+  assert.deepEqual(gateProblems({ verification: PASS, tasks }), ['open pre-merge task T011']);
+});
