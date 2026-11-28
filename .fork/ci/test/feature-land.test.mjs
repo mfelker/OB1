@@ -70,3 +70,8 @@ test('U127 an open task tagged (post-merge) does not fail the gate', () => {
   const tasks = '## Phase 7: Polish\n\n- [ ] T067 (post-merge) close fork issue #38\n';
   assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
 });
+
+test('U128 tasks ticked [X] and [x] both count as done', () => {
+  const tasks = '## Phase 1\n\n- [X] T001 upper\n- [x] T002 lower\n';
+  assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
+});

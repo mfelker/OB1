@@ -1468,3 +1468,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: open tasks whose line contains `(post-merge)` are skipped. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=369 pass=369 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U128 tasks ticked [X] or [x] both count as done
+
+- test: `.fork/ci/test/feature-land.test.mjs::U128 tasks ticked [X] and [x] both count as done` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U128 tasks ticked [X] and [x] both count as done"`
+  -> passed on first run (only `- [ ]` is open). Deliberate mutant treating `[x]` as open -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=370 pass=370 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
