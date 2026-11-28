@@ -11,5 +11,8 @@ export function statusProblem({ specText, hasSpecBranch, merged }) {
   const lines = [...specText.matchAll(STATUS_LINE)];
   if (lines.length === 0) return 'no **Status** line';
   if (lines.length > 1) return 'more than one **Status** line';
+  const value = lines[0][1];
+  const status = parseStatus(value);
+  if (!status) return `Status "${value}" is not one of Draft, Spec landed — awaiting fork PR, Landed <date> via …, Abandoned <date>`;
   return null;
 }

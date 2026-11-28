@@ -15,3 +15,8 @@ test('U134 a spec with no Status line fails, naming the rule', () => {
 test('U135 a spec with two Status lines fails', () => {
   assert.equal(statusProblem({ specText: spec('Draft') + '\n**Status**: Draft\n', hasSpecBranch: false, merged: false }), 'more than one **Status** line');
 });
+
+test('U201 a spec whose single Status line is not one of the four values fails the format check, quoting the value', () => {
+  assert.equal(statusProblem({ specText: spec('Implemented'), hasSpecBranch: false, merged: false }),
+    'Status "Implemented" is not one of Draft, Spec landed — awaiting fork PR, Landed <date> via …, Abandoned <date>');
+});

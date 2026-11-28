@@ -1541,3 +1541,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `statusProblem` returns "more than one **Status** line". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=377 pass=377 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U201 a Status outside the four values fails the format check
+
+- test: `.fork/ci/test/feature-status.test.mjs::U201 a spec whose single Status line is not one of the four values fails the format check, quoting the value` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U201 a spec whose single Status line is not one of the four values fails the format check, quoting the value"`
+  -> `actual: null`
+- green: `statusProblem` parses the value with `parseStatus` (feature-model) and quotes an invalid one. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=378 pass=378 fail=0 todo=0
+- refactor: none needed
+- note: U201 was added to the test list mid-loop: the format check for an invalid value (contracts/status.md Checks 1, A32) had no unit behavior of its own
+- commit: (this commit)
