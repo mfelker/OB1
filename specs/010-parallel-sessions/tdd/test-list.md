@@ -260,7 +260,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U147 | Backfill picks the earliest merge whose subject names the spec's Feature Branch (research R13) | FR-032 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U147 backfill picks the earliest merge whose subject names the spec Feature Branch` |
 | U148 | Backfill writes `via fork PR #N` from `Merge pull request #N from …` | FR-032 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U148 backfill writes via fork PR #N from Merge pull request #N from …` |
 | U149 | Backfill writes `via <short SHA>` for a merge without a PR number | FR-032 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U149 backfill writes via <short SHA> for a merge without a PR number` |
-| U150 | Backfill proposes `Draft` when no merge names the Feature Branch | FR-032 | example | PENDING | |
+| U150 | Backfill proposes `Draft` when no merge names the Feature Branch | FR-032 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U150 backfill proposes Draft when no merge names the Feature Branch` |
 | U151 | Backfill leaves a spec whose Status is already valid unchanged | FR-032 | example | PENDING | |
 | U152 | Backfill matches the Feature Branch exactly: `fork/fork-ci` doesn't match a merge of `fork/fork-ci-extra` | FR-032 | example | PENDING | |
 | U201 | A spec whose single Status line is not one of the four values fails the format check, quoting the value | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U201 a spec whose single Status line is not one of the four values fails the format check, quoting the value` |

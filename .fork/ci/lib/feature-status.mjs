@@ -36,6 +36,7 @@ export function specBranchState({ id, hasReservation, subjects }) {
 export function proposeStatus({ featureBranch, merges }) {
   const named = merges.filter(m => m.subject.includes(featureBranch));
   const earliest = named.at(-1);
+  if (!earliest) return { status: 'Draft', evidence: null };
   const pr = /^Merge pull request #(\d+) /.exec(earliest.subject)?.[1];
   const via = pr ? { pr: Number(pr) } : { sha: earliest.sha };
   return { status: formatStatus({ kind: 'landed', date: earliest.date, ...via }), evidence: earliest };

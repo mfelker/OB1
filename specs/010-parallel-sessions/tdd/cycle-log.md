@@ -1680,3 +1680,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: without a PR number the Status cites the merge's short SHA. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=392 pass=392 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U150 backfill proposes Draft when nothing merged the feature
+
+- test: `.fork/ci/test/feature-status.test.mjs::U150 backfill proposes Draft when no merge names the Feature Branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U150 backfill proposes Draft when no merge names the Feature Branch"`
+  -> `TypeError: Cannot read properties of undefined (reading 'subject')` thrown by `proposeStatus`
+- green: no matching merge proposes `{ status: 'Draft', evidence: null }`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=393 pass=393 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

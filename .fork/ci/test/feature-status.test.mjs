@@ -86,3 +86,7 @@ test('U149 backfill writes via <short SHA> for a merge without a PR number', () 
   const merges = [{ sha: 'abc1234', date: '2026-11-25', subject: "Merge branch 'fork/principle-v-guard'" }];
   assert.equal(proposeStatus({ featureBranch: 'fork/principle-v-guard', merges }).status, 'Landed 2026-11-25 via abc1234');
 });
+
+test('U150 backfill proposes Draft when no merge names the Feature Branch', () => {
+  assert.deepEqual(proposeStatus({ featureBranch: 'stage/pr-513-mcp-auth-401', merges: MERGES }), { status: 'Draft', evidence: null });
+});
