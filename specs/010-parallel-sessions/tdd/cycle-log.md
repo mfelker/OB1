@@ -837,3 +837,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T020
 - commit: (this commit)
+
+## Cycle: U69 unheld: any write of feature.json is allowed
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U69 unheld: a write of .specify/feature.json with any value is allowed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U69 unheld: a write of .specify/feature.json with any value is allowed"`
+  -> `actual: undefined` (stub `decide`)
+- green: `decide` returns `{ allowed: true }` (fake it; the held rows force the rules). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=295 pass=295 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

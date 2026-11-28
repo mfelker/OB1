@@ -154,7 +154,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U69 | Unheld: a write of `.specify/feature.json` with any value is allowed | FR-013 | example | PENDING | |
+| U69 | Unheld: a write of `.specify/feature.json` with any value is allowed | FR-013 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U69 unheld: a write of .specify/feature.json with any value is allowed` |
 | U70 | Held by X: a write of `feature.json` naming X is allowed | FR-013 | example | PENDING | |
 | U71 | Held by X: a write of `feature.json` naming Y is denied, with a reason naming X and the release-then-set steps | FR-011 | example | PENDING | |
 | U72 | Held by X: removing the `feature_directory` value is denied | FR-011 | example | PENDING | |

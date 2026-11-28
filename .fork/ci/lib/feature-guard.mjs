@@ -1,0 +1,12 @@
+// The parallel-sessions guard's decision table (spec 010, contracts/guard.md "File mode").
+// Pure: the caller supplies the holder, the target path and the folders that exist.
+
+/**
+ * Decide one agent write. `relPath` is repo-relative (null outside any checkout), `holder` the
+ * session's active feature dir or null, `newActive` the feature_directory a write of
+ * .specify/feature.json would leave (null when it removes it), `folders` the spec folder names
+ * that already exist. Returns { allowed: true } or { allowed: false, reason }.
+ */
+export function decide({ relPath, holder, newActive, folders }) {
+  return { allowed: true };
+}
