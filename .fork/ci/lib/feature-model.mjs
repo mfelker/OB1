@@ -64,5 +64,7 @@ export function parseStatus(text) {
   if (text === 'Spec landed — awaiting fork PR') return { kind: 'spec-landed' };
   const sha = /^Landed (\d{4}-\d{2}-\d{2}) via ([0-9a-f]+)$/.exec(text);
   if (sha) return { kind: 'landed', date: sha[1], sha: sha[2] };
+  const pr = /^Landed (\d{4}-\d{2}-\d{2}) via fork PR #([1-9]\d*)$/.exec(text);
+  if (pr) return { kind: 'landed', date: pr[1], pr: Number(pr[2]) };
   return null;
 }
