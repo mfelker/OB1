@@ -9,6 +9,9 @@ The canonical vocabulary for the owner's Open Brain fork (`mfelker/OB1`), mainta
 - **Parent thought**: The thought an attachment belongs to: an existing thought, or a note saved when the attachment was started with note text. _Avoid_: owner thought, host thought.
 - **Derived thought**: An ordinary thought created from an attachment (a PDF passage or a photo caption) and owned by exactly that one attachment. _Avoid_: chunk thought, child thought.
 - **Source line**: The first line of a derived thought's text, naming the file, its page range or "photo", and the attachment id. _Avoid_: header, citation.
+- **Spec number reservation**: A commit on fork `main` containing only a new feature's placeholder spec folder. It claims that spec number for the feature for good, and numbers are never reused. _Avoid_: number lock, number claim.
+- **Active feature**: The one spec-kit feature a checkout is working on, recorded in that checkout's own `.specify/feature.json`. While set, it holds the checkout against starting another feature, until it is explicitly released or landed. _Avoid_: current spec, pinned feature.
+- **Feature status**: The value on a spec's `**Status**` line: `Draft`, `Spec landed — awaiting fork PR`, `Landed <date> via <merge or fork PR>` or `Abandoned <date>`. Only the fork's feature tools write it. It records history and never decides whether a checkout is held. _Avoid_: Implemented, Complete.
 
 ## Domain boundaries
 
@@ -18,3 +21,4 @@ The canonical vocabulary for the owner's Open Brain fork (`mfelker/OB1`), mainta
 ## Related documents
 
 - [Spec 007: thought attachments](../../specs/007-thought-attachments/spec.md): the feature that introduces these terms.
+- [Spec 010: safe parallel sessions](../../specs/010-parallel-sessions/spec.md): the feature that introduces spec number reservation, active-feature holds and feature status.
