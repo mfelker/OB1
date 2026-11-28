@@ -118,3 +118,8 @@ test('U25 parses Status Landed <date> via fork PR #N', () => {
 test('U26 parses Status Abandoned <date>', () => {
   assert.deepEqual(parseStatus('Abandoned 2027-01-10'), { kind: 'abandoned', date: '2027-01-10' });
 });
+
+test('U27 rejects the legacy Status values Implemented and Complete (…)', () => {
+  assert.equal(parseStatus('Implemented'), null);
+  assert.equal(parseStatus('Complete (landed on the fork via #33, `4f74232`, 2026-11-27)'), null);
+});

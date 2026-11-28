@@ -249,3 +249,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `parseStatus` matches `Abandoned <date>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=229 pass=228 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U27 rejects the legacy Status values Implemented and Complete
+
+- test: `.fork/ci/test/feature-model.test.mjs::U27 rejects the legacy Status values Implemented and Complete (…)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U27 rejects the legacy Status values Implemented and Complete (…)"`
+  -> passed on first run (the exact-match parser already rejects them). Deliberate mutant: unmatched text returns `{ kind: 'other', text }` instead of `null` -> `actual: [Object]` (1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=230 pass=229 fail=0
+- refactor: none needed
+- commit: (this commit)
