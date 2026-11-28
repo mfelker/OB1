@@ -332,3 +332,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: sampled round trip at five values; the profile has no property-based tool (`property: null`)
 - tasks ticked: T005, T008
 - commit: (this commit)
+
+## Cycle: U36 finds the fork-main checkout from a linked worktree
+
+- test: `.fork/ci/test/feature-git.test.mjs::U36 finds the fork-main checkout from a linked worktree` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U36 finds the fork-main checkout from a linked worktree"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` `actual: undefined` (stub `mainCheckout`)
+- green: `mainCheckout` reads `git worktree list --porcelain` and returns the worktree whose branch is `refs/heads/main`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=239 pass=238 fail=0
+- refactor: none needed
+- commit: (this commit)

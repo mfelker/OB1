@@ -111,7 +111,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U36 | Finds the fork-`main` checkout from a linked worktree | FR-003 | example | PENDING | |
+| U36 | Finds the fork-`main` checkout from a linked worktree | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U36 finds the fork-main checkout from a linked worktree` |
 | U37 | Reports an error when no worktree has `main` checked out | FR-003 | example | PENDING | |
 | U38 | Reports a merge in progress | FR-003 | example | PENDING | |
 | U39 | Reports a rebase in progress | FR-003 | example | PENDING | |
