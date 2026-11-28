@@ -1156,3 +1156,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--bash-pre` now records a snapshot for every command (holder `null` when unheld); `--bash-post` prints a PostToolUse `additionalContext` "feature-guard could not check …" when none is found, and does nothing for an unheld snapshot. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=329 pass=329 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U103 --bash-post leaves a change alone when the checkout was unheld
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U103 --bash-post leaves a change alone when the checkout was unheld before the command` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U103 --bash-post leaves a change alone when the checkout was unheld before the command"`
+  -> passed on first run, at first for the wrong reason (no snapshot was written for unheld checkouts). After U104 made `--bash-pre` snapshot every command, the deliberate mutant ignoring `snap.holder` -> 1 failed; restored exactly
+- green: no implementation change beyond U104. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=329 pass=329 fail=0 todo=0
+- refactor: none needed
+- note: U103 was written before U104 and was mutant-checked only after U104, so the check exercises the snapshot path
+- commit: (this commit)
