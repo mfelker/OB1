@@ -1247,3 +1247,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - check: the amended test passes on the unchanged hook (`node --test .fork/ci/test/principle-v-docs.test.mjs` -> 4 pass), and a mutant hook without `--staged` fails it (1 failed); restored exactly.
 - U112 back to PENDING; its cycle resumes next.
 - commit: (this commit)
+
+## Cycle: U112 pre-commit runs the Principle V guard, then the feature guard
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U112 pre-commit runs the Principle V guard before the feature guard` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U112 pre-commit runs the Principle V guard before the feature guard"`
+  -> `AssertionError [ERR_ASSERTION]: principle-v-guard: commit refused (constitution Principle V)` (re-run after U29 was amended: only the Principle V guard ran)
+- green: `.fork/githooks/pre-commit` sets `root` to the top level, runs `principle-v-guard.mjs --staged`, then `feature-guard.mjs --staged`, and exits 1 if either failed; the amended U29 and the spec 005 commit-guard acceptance tests (A6-A9) stay green. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=337 pass=337 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

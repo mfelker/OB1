@@ -1,3 +1,8 @@
 #!/bin/sh
-# Principle V commit guard (spec 005). Enable with: git config core.hooksPath .fork/githooks
-exec node "$(git rev-parse --show-toplevel)/.fork/ci/bin/principle-v-guard.mjs" --staged
+# Fork commit guards. Enable with: git config core.hooksPath .fork/githooks
+# 1. Principle V (spec 005). 2. Parallel sessions (spec 010). Both run; either failing fails the commit.
+root="$(git rev-parse --show-toplevel)"
+status=0
+node "$root/.fork/ci/bin/principle-v-guard.mjs" --staged || status=1
+node "$root/.fork/ci/bin/feature-guard.mjs" --staged || status=1
+exit $status

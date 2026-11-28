@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import { createGrant } from '../lib/feature-state.mjs';
 
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
@@ -199,4 +199,42 @@ test('U111 --staged refuses the commit when it cannot read git state', () => {
   const r = guard('--staged', '', {}, outside);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature-guard failed: .*; the commit was refused/m);
+});
+
+const CI = join(dirname(fileURLToPath(import.meta.url)), '..');
+const FORK = join(CI, '..');
+
+/**
+ * heldRepo plus `upstream/main` (an upstream-owned docs/guide.md) and a committed copy of this
+ * worktree's .fork/ci tools and .fork/githooks, with core.hooksPath pointing at them.
+ */
+function hookedRepo(held) {
+  const repo = heldRepo(null);
+  writeFiles(repo, { 'docs/guide.md': '# guide\n' });
+  addRemoteRef(repo, 'upstream/main', commit(repo, 'upstream content'));
+  for (const sub of ['bin', 'lib']) cpSync(join(CI, sub), join(repo.dir, '.fork/ci', sub), { recursive: true });
+  cpSync(join(FORK, 'githooks'), join(repo.dir, '.fork/githooks'), { recursive: true });
+  chmodSync(join(repo.dir, '.fork/githooks/pre-commit'), 0o755);
+  commit(repo, 'fork tooling');
+  git(repo, ['config', 'core.hooksPath', '.fork/githooks']);
+  if (held) writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: held }) });
+  return repo;
+}
+
+/** Try a commit of everything staged; returns { status, stderr }. */
+function tryCommit(repo) {
+  const r = spawnSync('git', ['commit', '-q', '-m', 'try'], { cwd: repo.dir, encoding: 'utf8',
+    env: { ...process.env, GIT_AUTHOR_NAME: 'O', GIT_AUTHOR_EMAIL: 'o@e.t', GIT_COMMITTER_NAME: 'O', GIT_COMMITTER_EMAIL: 'o@e.t', GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
+  return { status: r.status, stderr: r.stderr };
+}
+
+test('U112 pre-commit runs the Principle V guard before the feature guard', () => {
+  const repo = hookedRepo('specs/011-foo');
+  writeFiles(repo, { 'docs/guide.md': '# changed on main\n', 'specs/009-f9/tasks.md': 'cross\n' });
+  git(repo, ['add', 'docs/guide.md', 'specs/009-f9/tasks.md']);
+  const r = tryCommit(repo);
+  assert.equal(r.status, 1);
+  const pv = r.stderr.indexOf('principle-v-guard: commit refused');
+  const fg = r.stderr.indexOf('feature-guard: commit refused');
+  assert.ok(pv >= 0 && fg > pv, r.stderr);
 });
