@@ -23,5 +23,7 @@ export function statusProblem({ specText, hasSpecBranch, merged }) {
 
 /** Whether feature `id` has a spec branch and whether it is merged, from its record and main's merge subjects (research R11). */
 export function specBranchState({ id, hasReservation, subjects }) {
-  return { hasSpecBranch: hasReservation, merged: false };
+  const branch = `fork/spec-${id}`;
+  const merged = subjects.some(sub => sub.includes(branch));
+  return { hasSpecBranch: hasReservation || merged, merged };
 }

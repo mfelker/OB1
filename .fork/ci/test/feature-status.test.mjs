@@ -58,3 +58,9 @@ test('U143 a spec without a spec branch gets the format check only: Landed unmer
 test('U144 a spec with a reservation record counts as having a spec branch', () => {
   assert.equal(specBranchState({ id: '012-foo', hasReservation: true, subjects: [] }).hasSpecBranch, true);
 });
+
+test('U145 both the landing subject and git default merge subject count as merged', () => {
+  for (const subject of ['[fork] Merge fork/spec-012-foo (land spec 012)', "Merge branch 'fork/spec-012-foo'"]) {
+    assert.deepEqual(specBranchState({ id: '012-foo', hasReservation: false, subjects: ['other', subject] }), { hasSpecBranch: true, merged: true }, subject);
+  }
+});

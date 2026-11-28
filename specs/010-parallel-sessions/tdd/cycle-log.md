@@ -1635,3 +1635,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `specBranchState` returns `hasSpecBranch: hasReservation` (merge detection follows in U145). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=387 pass=387 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U145 the landing and git default merge subjects both count as merged
+
+- test: `.fork/ci/test/feature-status.test.mjs::U145 both the landing subject and git default merge subject count as merged` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U145 both the landing subject and git default merge subject count as merged"`
+  -> `AssertionError [ERR_ASSERTION]: [fork] Merge fork/spec-012-foo (land spec 012)` (not recognized as merged)
+- green: a subject naming `fork/spec-<id>` counts as merged, and implies a spec branch. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=388 pass=388 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
