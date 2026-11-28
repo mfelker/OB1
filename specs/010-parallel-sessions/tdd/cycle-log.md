@@ -87,3 +87,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `codeBranch` returns `specBranch(feature)` (fake it for the other lanes; U9, U10 force them). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=211 pass=210 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U9 derives code branch contrib/mfelker/<name> for the upstream lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U9 derives code branch contrib/mfelker/<name> for the upstream lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U9 derives code branch contrib/mfelker/<name> for the upstream lane"`
+  -> `actual: 'fork/spec-011-foo-bar', expected: 'contrib/mfelker/foo-bar'`
+- green: `codeBranch` returns `contrib/mfelker/${name}` for the upstream lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=212 pass=211 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -39,3 +39,7 @@ test('U7 derives spec branch fork/spec-<id>', () => {
 test('U8 derives code branch = spec branch for the fork lane', () => {
   assert.equal(codeBranch({ number: '011', name: 'foo-bar', lane: 'fork' }), 'fork/spec-011-foo-bar');
 });
+
+test('U9 derives code branch contrib/mfelker/<name> for the upstream lane', () => {
+  assert.equal(codeBranch({ number: '011', name: 'foo-bar', lane: 'upstream' }), 'contrib/mfelker/foo-bar');
+});
