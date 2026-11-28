@@ -577,3 +577,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `validGrant` also requires `grant.checkout === checkout`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=265 pass=264 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U63 a used grant is gone afterwards
+
+- test: `.fork/ci/test/feature-state.test.mjs::U63 a used grant is gone afterwards (single-use)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U63 a used grant is gone afterwards (single-use)"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (grant still valid after the stub `consumeGrant`)
+- green: `consumeGrant` deletes the grant file; `validGrant` returns `null` for a missing grant. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=266 pass=265 fail=0
+- refactor: none needed
+- commit: (this commit)

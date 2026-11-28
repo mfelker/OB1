@@ -66,7 +66,14 @@ export function createGrant(stateDir, { checkout, paths, tool, now = Date.now(),
 
 /** The grant `nonce` when it exists, has not expired and was issued for `checkout`; else null. */
 export function validGrant(stateDir, nonce, { checkout, now = Date.now() }) {
-  const grant = JSON.parse(readFileSync(grantPath(stateDir, nonce), 'utf8'));
+  const file = grantPath(stateDir, nonce);
+  if (!existsSync(file)) return null;
+  const grant = JSON.parse(readFileSync(file, 'utf8'));
   if (now > Date.parse(grant.expires) || grant.checkout !== checkout) return null;
   return grant;
+}
+
+/** Delete a grant after its commit (grants are single-use). */
+export function consumeGrant(stateDir, nonce) {
+  rmSync(grantPath(stateDir, nonce), { force: true });
 }

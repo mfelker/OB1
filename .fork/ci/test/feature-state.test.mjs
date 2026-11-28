@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clearActive, createGrant, holder, readReservation, setActive, validGrant, writeReservation } from '../lib/feature-state.mjs';
+import { clearActive, consumeGrant, createGrant, holder, readReservation, setActive, validGrant, writeReservation } from '../lib/feature-state.mjs';
 
 /** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
 function checkout(json) {
@@ -86,4 +86,11 @@ test('U62 a grant for another checkout is invalid', () => {
   const state = checkout();
   const nonce = createGrant(state, GRANT);
   assert.equal(validGrant(state, nonce, { checkout: '/other', now: T0 }), null);
+});
+
+test('U63 a used grant is gone afterwards (single-use)', () => {
+  const state = checkout();
+  const nonce = createGrant(state, GRANT);
+  consumeGrant(state, nonce);
+  assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 }), null);
 });
