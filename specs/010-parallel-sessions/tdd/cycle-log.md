@@ -449,3 +449,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=251 pass=250 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U49 lists merge subjects reachable from HEAD, including off the first-parent line
+
+- test: `.fork/ci/test/feature-git.test.mjs::U49 lists merge subjects reachable from HEAD, including merges off the first-parent line` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U49 lists merge subjects reachable from HEAD, including merges off the first-parent line"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` `+ []` (stub returning `[]`)
+- green: `mergeSubjects` runs `git log --merges --format=%s <ref>` (no `--first-parent`). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=252 pass=251 fail=0
+- refactor: none needed
+- note: the first run with an empty stub body gave `TypeError: Cannot read properties of undefined (reading 'sort')`, not a valid red; the stub was changed to return `[]` and rerun for the assertion red above
+- commit: (this commit)

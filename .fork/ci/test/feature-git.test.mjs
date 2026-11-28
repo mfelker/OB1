@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
-import { acquireLock, commitPaths, lockIsStale, lockPath, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { commit, git, makeRepo, merge, writeFiles } from './helpers/git-fixture.mjs';
+import { acquireLock, commitPaths, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -128,4 +128,21 @@ test('U48 a path-limited commit leaves an unrelated unstaged edit in place', () 
   commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
   assert.equal(git(repo, ['status', '--short', '--', 'README.md']), 'M README.md');
   assert.equal(readFileSync(join(repo.dir, 'README.md'), 'utf8'), '# edited, not staged\n');
+});
+
+test('U49 lists merge subjects reachable from HEAD, including merges off the first-parent line', () => {
+  const repo = repoWithCommit();
+  git(repo, ['checkout', '-q', '-b', 'stage/pr-521-x']);
+  writeFiles(repo, { 'x.txt': 'x\n' });
+  commit(repo, 'pr work');
+  git(repo, ['checkout', '-q', '-b', 'joined', 'main']);
+  writeFiles(repo, { 'y.txt': 'y\n' });
+  commit(repo, 'local work');
+  merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x' });
+  git(repo, ['checkout', '-q', 'main']);
+  writeFiles(repo, { 'z.txt': 'z\n' });
+  commit(repo, 'main work');
+  merge(repo, 'joined', { noFf: true, message: '[fork] Join diverged main' });
+  assert.deepEqual(mergeSubjects(repo.dir).sort(),
+    ['Merge pull request #33 from mfelker/stage/pr-521-x', '[fork] Join diverged main'].sort());
 });

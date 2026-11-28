@@ -93,3 +93,8 @@ export function commitPaths(dir, paths, message, env = {}) {
   gitOut(dir, ['commit', '-q', '--only', '-m', message, '--', ...paths], env);
   return gitOut(dir, ['rev-parse', 'HEAD']);
 }
+
+/** Subjects of every merge commit reachable from `ref`, not only first-parent ones (research R13). */
+export function mergeSubjects(dir, ref = 'HEAD') {
+  return gitOut(dir, ['log', '--merges', '--format=%s', ref]).split('\n').filter(Boolean);
+}
