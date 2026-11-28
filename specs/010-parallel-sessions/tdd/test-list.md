@@ -197,7 +197,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U99 | `--bash-pre` denies an owner-only command in an unheld checkout too | FR-025 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U99 --bash-pre denies an owner-only command in an unheld checkout too` |
 | U100 | `--bash-pre` records a snapshot when it allows a command in a held checkout | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U100 --bash-pre records a snapshot when it allows a command in a held checkout` |
 | U101 | `--bash-post` restores a `feature.json` changed while held, and returns a message | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U101 --bash-post restores a feature.json changed while held, and returns a message` |
-| U102 | `--bash-post` restores a `feature.json` removed while held | FR-011 | example | PENDING | |
+| U102 | `--bash-post` restores a `feature.json` removed while held | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U102 --bash-post restores a feature.json removed while held` |
 | U103 | `--bash-post` leaves a change alone when the checkout was unheld before the command | FR-013 | example | PENDING | |
 | U104 | `--bash-post` with no snapshot returns a message saying it couldn't check | FR-015 | example | PENDING | |
 | U105 | `--staged` in a held checkout refuses a commit touching another feature's spec folder, listing the paths and naming `git commit --no-verify` | FR-016, VP-002 | example | PENDING | |

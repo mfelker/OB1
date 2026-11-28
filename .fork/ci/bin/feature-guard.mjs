@@ -2,8 +2,8 @@
 // Spec 010 parallel-sessions guard CLI (contracts/guard.md). Modes: --hook (agent file writes),
 // --bash-pre / --bash-post (agent shell commands), --staged (git pre-commit). Fails closed.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const lib = async name => import(new URL(`../lib/${name}`, import.meta.url));
 
@@ -77,7 +77,10 @@ async function bashPost() {
   const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
   if (now === snap.featureJson) return;
   if (snap.featureJson === null) rmSync(file, { force: true });
-  else writeFileSync(file, snap.featureJson);
+  else {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, snap.featureJson);
+  }
   const held = snap.holder.replace(/^specs\//, '');
   console.log(JSON.stringify({
     decision: 'block',

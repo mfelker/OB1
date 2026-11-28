@@ -1137,3 +1137,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--bash-post` finds the snapshot, and when the checkout was held and feature.json differs, writes the snapshot text back and prints `{ decision: "block", reason: "the command changed the active feature of a checkout held by X; it was restored. …" }`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=326 pass=326 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U102 --bash-post restores an active feature removed while held
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U102 --bash-post restores a feature.json removed while held` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U102 --bash-post restores a feature.json removed while held"`
+  -> `Error: ENOENT: no such file or directory, open '…/.specify/feature.json'` (the restore failed once `.specify/` itself was removed)
+- green: `--bash-post` recreates `.specify/` before writing the snapshot text back. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=327 pass=327 fail=0 todo=0
+- refactor: none needed
+- note: the first version of the test removed only the file and passed at once; it was strengthened before any implementation change to remove `.specify/` (as `rm -rf .specify` does), which gave the red above
+- commit: (this commit)

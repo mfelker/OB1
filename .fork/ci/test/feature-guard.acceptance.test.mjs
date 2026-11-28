@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
@@ -98,4 +98,13 @@ test('U101 --bash-post restores a feature.json changed while held, and returns a
   const r = guard('--bash-post', post(repo, './switch.sh', 'tu-4'));
   assert.equal(readFileSync(activeFile(repo), 'utf8'), before);
   assert.match(JSON.parse(r.stdout).reason, /changed the active feature of a checkout held by 011-foo; it was restored/);
+});
+
+test('U102 --bash-post restores a feature.json removed while held', () => {
+  const repo = heldRepo('specs/011-foo');
+  const before = readFileSync(activeFile(repo), 'utf8');
+  guard('--bash-pre', bash(repo, 'rm -rf .specify', 'tu-5'));
+  rmSync(join(repo.dir, '.specify'), { recursive: true });
+  guard('--bash-post', post(repo, 'rm -rf .specify', 'tu-5'));
+  assert.equal(readFileSync(activeFile(repo), 'utf8'), before);
 });
