@@ -232,7 +232,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U124 | Verdict PASS_WITH_GAPS passes the gate | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U124 verdict PASS_WITH_GAPS passes the gate` |
 | U125 | An open task outside any post-merge section fails the gate and is listed by its id | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U125 an open task outside any post-merge section fails the gate and is listed by its id` |
 | U126 | An open task under a heading containing "Post-merge" (any case) doesn't fail the gate (research R10) | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U126 an open task under a heading containing Post-merge (any case) does not fail the gate` |
-| U127 | An open task tagged `(post-merge)` doesn't fail the gate | FR-017 | example | PENDING | |
+| U127 | An open task tagged `(post-merge)` doesn't fail the gate | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U127 an open task tagged (post-merge) does not fail the gate` |
 | U128 | Tasks ticked `[X]` and `[x]` both count as done | FR-017 | example | PENDING | |
 | U129 | A staged file in the fork-`main` checkout refuses, with the file listed | FR-021 | example | PENDING | |
 | U130 | An unstaged edit to a file the merge would touch refuses | FR-021 | example | PENDING | |

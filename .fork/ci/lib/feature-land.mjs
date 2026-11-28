@@ -31,7 +31,7 @@ export function gateProblems({ verification, tasks }) {
   for (const line of tasks.split('\n')) {
     if (/^#+ /.test(line)) postMerge = /post-merge/i.test(line);
     const open = /^- \[ \] (T\d+)/.exec(line);
-    if (open && !postMerge) problems.push(`open pre-merge task ${open[1]}`);
+    if (open && !postMerge && !line.includes("(post-merge)")) problems.push(`open pre-merge task ${open[1]}`);
   }
   return problems;
 }

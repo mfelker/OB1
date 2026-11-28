@@ -65,3 +65,8 @@ test('U126 an open task under a heading containing Post-merge (any case) does no
   const tasks = '## Phase 3\n\n- [X] T010 done\n\n## Phase 8: Landing and post-merge recording\n\n- [ ] T064 owner backfill\n';
   assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
 });
+
+test('U127 an open task tagged (post-merge) does not fail the gate', () => {
+  const tasks = '## Phase 7: Polish\n\n- [ ] T067 (post-merge) close fork issue #38\n';
+  assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
+});
