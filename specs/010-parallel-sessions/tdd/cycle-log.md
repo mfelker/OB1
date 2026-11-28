@@ -1477,3 +1477,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=370 pass=370 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U129 a staged file in the fork-main checkout blocks landing
+
+- test: `.fork/ci/test/feature-land.test.mjs::U129 a staged file in the fork-main checkout refuses, with the file listed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U129 a staged file in the fork-main checkout refuses, with the file listed"`
+  -> `actual: undefined` (stub `mainBlockers`)
+- green: `mainBlockers` lists every staged path. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=371 pass=371 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

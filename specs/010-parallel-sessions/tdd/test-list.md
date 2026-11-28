@@ -234,7 +234,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U126 | An open task under a heading containing "Post-merge" (any case) doesn't fail the gate (research R10) | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U126 an open task under a heading containing Post-merge (any case) does not fail the gate` |
 | U127 | An open task tagged `(post-merge)` doesn't fail the gate | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U127 an open task tagged (post-merge) does not fail the gate` |
 | U128 | Tasks ticked `[X]` and `[x]` both count as done | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U128 tasks ticked [X] and [x] both count as done` |
-| U129 | A staged file in the fork-`main` checkout refuses, with the file listed | FR-021 | example | PENDING | |
+| U129 | A staged file in the fork-`main` checkout refuses, with the file listed | FR-021 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U129 a staged file in the fork-main checkout refuses, with the file listed` |
 | U130 | An unstaged edit to a file the merge would touch refuses | FR-021 | example | PENDING | |
 | U131 | An unstaged edit to a file the merge doesn't touch doesn't refuse | FR-021 | example | PENDING | |
 | U132 | `origin/main` not a fast-forward of `main` in phase 2: stops with "merge with a merge commit, never a rebase" | FR-018 | example | PENDING | |

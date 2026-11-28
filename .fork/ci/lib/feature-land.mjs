@@ -35,3 +35,11 @@ export function gateProblems({ verification, tasks }) {
   }
   return problems;
 }
+
+/**
+ * Why the fork-main checkout cannot take a merge or fast-forward now (FR-021): `staged` and
+ * `modified` are its staged and unstaged paths, `touched` the paths the merge would change.
+ */
+export function mainBlockers({ staged, modified, touched }) {
+  return staged.map(p => `staged in the fork-main checkout: ${p}`);
+}

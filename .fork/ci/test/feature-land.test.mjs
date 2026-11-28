@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gateProblems, selectPhase } from '../lib/feature-land.mjs';
+import { gateProblems, mainBlockers, selectPhase } from '../lib/feature-land.mjs';
 
 const DRAFT = { kind: 'draft' };
 const SPEC_LANDED = { kind: 'spec-landed' };
@@ -74,4 +74,9 @@ test('U127 an open task tagged (post-merge) does not fail the gate', () => {
 test('U128 tasks ticked [X] and [x] both count as done', () => {
   const tasks = '## Phase 1\n\n- [X] T001 upper\n- [x] T002 lower\n';
   assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
+});
+
+test('U129 a staged file in the fork-main checkout refuses, with the file listed', () => {
+  assert.deepEqual(mainBlockers({ staged: ['specs/009-f9/tasks.md'], modified: [], touched: ['specs/011-x/spec.md'] }),
+    ['staged in the fork-main checkout: specs/009-f9/tasks.md']);
 });
