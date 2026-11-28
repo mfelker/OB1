@@ -27,9 +27,11 @@ export function gateProblems({ verification, tasks }) {
     const verdict = reportVerdict(verification);
     if (!['PASS', 'PASS_WITH_GAPS'].includes(verdict)) problems.push(`tdd/verification.md verdict is ${verdict} (needs PASS or PASS_WITH_GAPS)`);
   }
+  let postMerge = false;
   for (const line of tasks.split('\n')) {
+    if (/^#+ /.test(line)) postMerge = /post-merge/i.test(line);
     const open = /^- \[ \] (T\d+)/.exec(line);
-    if (open) problems.push(`open pre-merge task ${open[1]}`);
+    if (open && !postMerge) problems.push(`open pre-merge task ${open[1]}`);
   }
   return problems;
 }

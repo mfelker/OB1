@@ -1450,3 +1450,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `gateProblems` lists every `- [ ] T<n>` line as "open pre-merge task T<n>" (post-merge exceptions are U126, U127). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=367 pass=367 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U126 open tasks under a post-merge heading do not block
+
+- test: `.fork/ci/test/feature-land.test.mjs::U126 an open task under a heading containing Post-merge (any case) does not fail the gate` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U126 an open task under a heading containing Post-merge (any case) does not fail the gate"`
+  -> `+ actual - expected` (`["open pre-merge task T064"]` vs `[]`)
+- green: `gateProblems` tracks the current heading; tasks under a heading matching `/post-merge/i` are skipped. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=368 pass=368 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -60,3 +60,8 @@ test('U125 an open task outside any post-merge section fails the gate and is lis
   const tasks = '## Phase 3: User Story 1\n\n- [X] T010 done\n- [ ] T011 [US1] still open\n';
   assert.deepEqual(gateProblems({ verification: PASS, tasks }), ['open pre-merge task T011']);
 });
+
+test('U126 an open task under a heading containing Post-merge (any case) does not fail the gate', () => {
+  const tasks = '## Phase 3\n\n- [X] T010 done\n\n## Phase 8: Landing and post-merge recording\n\n- [ ] T064 owner backfill\n';
+  assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
+});
