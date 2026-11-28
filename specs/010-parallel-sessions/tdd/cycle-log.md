@@ -1378,3 +1378,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: a merged spec branch on a PR lane stops with "main is N commit(s) ahead of origin/main; push main before merging the fork PR". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=359 pass=359 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U118 PR lane, pushed, PR not merged: stop and merge the PR
+
+- test: `.fork/ci/test/feature-land.test.mjs::U118 PR lane, spec merged, main 0 ahead, fork PR not merged: stops with merge the fork PR` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U118 PR lane, spec merged, main 0 ahead, fork PR not merged: stops with merge the fork PR"`
+  -> `The input did not match the regular expression /merge the fork PR, then run land again/` (it asked to push)
+- green: with nothing unpushed and the PR unmerged: stop, "merge the fork PR, then run land again". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=360 pass=360 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

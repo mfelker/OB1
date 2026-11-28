@@ -18,3 +18,9 @@ test('U117 PR lane, spec merged, main 1 commit ahead: stops with push main and t
   assert.equal(d.action, 'stop');
   assert.match(d.message, /main is 1 commit ahead of origin\/main; push main before merging the fork PR/);
 });
+
+test('U118 PR lane, spec merged, main 0 ahead, fork PR not merged: stops with merge the fork PR', () => {
+  const d = selectPhase({ lane: 'upstream', status: SPEC_LANDED, specMerged: true, prMerged: false, ahead: 0 });
+  assert.equal(d.action, 'stop');
+  assert.match(d.message, /merge the fork PR, then run land again/);
+});

@@ -223,7 +223,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U115 | Fork lane, spec branch not merged: selects merge, then Status `Landed`, release and cleanup | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U115 fork lane, spec branch not merged: selects land (merge, Landed, release, cleanup)` |
 | U116 | PR lane, spec branch not merged: selects phase 1 | FR-018 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U116 PR lane, spec branch not merged: selects phase 1` |
 | U117 | PR lane, spec merged, `main` 1 commit ahead: stops with "push `main`" and the count | FR-018 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U117 PR lane, spec merged, main 1 commit ahead: stops with push main and the count` |
-| U118 | PR lane, spec merged, `main` 0 ahead, fork PR not merged: stops with "merge the fork PR" | FR-018 | example | PENDING | |
+| U118 | PR lane, spec merged, `main` 0 ahead, fork PR not merged: stops with "merge the fork PR" | FR-018 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U118 PR lane, spec merged, main 0 ahead, fork PR not merged: stops with merge the fork PR` |
 | U119 | PR lane, fork PR merged: selects phase 2 | FR-018 | example | PENDING | |
 | U120 | Status already `Landed …`: selects report only | FR-017 | example | PENDING | |
 | U121 | A missing `tdd/verification.md` fails the gate | FR-017 | example | PENDING | |
