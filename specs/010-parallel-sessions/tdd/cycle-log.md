@@ -1846,3 +1846,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `land` reads `tdd/verification.md` and `tasks.md` from the spec branch and refuses with every `gateProblems` item before any merge (FR-017). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=409 pass=409 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A35 land refuses over staged work in the fork-main checkout
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A35 land refuses while the fork-main checkout has a staged file, and unrelated unstaged edits do not block` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A35 land refuses while the fork-main checkout has a staged file, and unrelated unstaged edits do not block"`
+  -> `actual: '…Error: Command failed: git … merge … error: Your local changes to the following files would be overwritten by merge: specs/009-f9/spec.md'` (a crash, not a refusal)
+- green: `land` runs `refuseBusyMain` before merging: staged paths, and modified paths the merge would touch (`git diff main...<branch>`), refuse with `mainBlockers` lines; nothing is stashed or reset. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=410 pass=410 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

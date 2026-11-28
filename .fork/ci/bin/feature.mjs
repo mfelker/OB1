@@ -8,7 +8,7 @@ import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
-import { gateProblems } from '../lib/feature-land.mjs';
+import { gateProblems, mainBlockers } from '../lib/feature-land.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -105,12 +105,24 @@ function land({ id }) {
   };
   const problems = gateProblems({ verification: read('tdd/verification.md'), tasks: read('tasks.md') ?? '' });
   if (problems.length) throw new Refusal(`${id} is not ready to land:\n  ${problems.join('\n  ')}`);
+  refuseBusyMain(main, branch);
   git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
   const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
   releaseEverywhere(main, id);
   cleanUp(main, [branch]);
   reportAhead(main);
+}
+
+/** FR-021: never merge over another session's work in the fork-main checkout. */
+function refuseBusyMain(main, branch) {
+  const lines = args => git(main, args).split('\n').filter(Boolean);
+  const blockers = mainBlockers({
+    staged: lines(['diff', '--cached', '--name-only']),
+    modified: lines(['diff', '--name-only']),
+    touched: lines(['diff', '--name-only', `main...${branch}`]),
+  });
+  if (blockers.length) throw new Refusal(`the fork-main checkout has work in the way; nothing was changed:\n  ${blockers.join('\n  ')}`);
 }
 
 /** FR-021: say how far main is ahead of origin/main; land never pushes. */

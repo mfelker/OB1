@@ -608,3 +608,21 @@ test('A29 land with a missing, FAIL or BLOCKED verdict, or an open pre-merge tas
     assert.equal(git(repo, ['rev-parse', 'main']), head);
   }
 });
+
+test('A35 land refuses while the fork-main checkout has a staged file, and unrelated unstaged edits do not block', () => {
+  const staged = finishedFeature();
+  writeFiles(staged.repo, { 'specs/009-f9/spec.md': '# other session\n' });
+  git(staged.repo, ['add', 'specs/009-f9/spec.md']);
+  const head = git(staged.repo, ['rev-parse', 'main']);
+  const r = feature(staged.repo, ['land', staged.id]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /staged in the fork-main checkout: specs\/009-f9\/spec\.md/);
+  assert.equal(git(staged.repo, ['rev-parse', 'main']), head);
+  assert.equal(git(staged.repo, ['status', '--short']), 'M  specs/009-f9/spec.md');
+
+  const unstaged = finishedFeature();
+  writeFiles(unstaged.repo, { 'specs/009-f9/spec.md': '# other session, unstaged\n' });
+  const ok = feature(unstaged.repo, ['land', unstaged.id]);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(git(unstaged.repo, ['status', '--short']), 'M specs/009-f9/spec.md');
+});
