@@ -38,6 +38,17 @@ cd '<spec worktree>' && claude
 
 Run `/speckit-specify` there: it fills the reserved folder instead of taking a new number.
 
+### Switch a checkout to another feature
+
+The guard refuses any change of a held checkout's active feature. Release, then set:
+
+```bash
+node .fork/ci/bin/feature.mjs release            # owner only
+node .fork/ci/bin/feature.mjs set <id>
+```
+
+This replaces the old "switch `.specify/feature.json`, then switch back".
+
 ## Where spec-kit runs
 
 Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.
@@ -60,7 +71,7 @@ Every lane runs its tests through the spec-kit-tdd extension (installed in `.spe
 ### The active feature, per checkout
 
 - `.specify/feature.json` is gitignored, per-checkout state, and the adapter reads it (unless `SPECIFY_FEATURE_DIRECTORY` is set). Every checkout or worktree that runs the loop needs its own local `.specify/feature.json`, for example `{"feature_directory": "specs/003-tdd-extension"}`.
-- Before running against a feature that isn't the active one, switch `.specify/feature.json` to it and confirm with `node .fork/ci/bin/tdd.mjs where` (it prints `featureDir`, `lane`, `tree` and `folder`). Switch back afterwards. Every adapter summary line also names `feature=` and `folder=`.
+- A checkout's active feature holds it (see [Parallel sessions](#parallel-sessions)). To run against another feature, release, then set it, and confirm with `node .fork/ci/bin/tdd.mjs where` (it prints `featureDir`, `lane`, `tree` and `folder`). Every adapter summary line also names `feature=` and `folder=`.
 - The adapter blanks credential variables (known provider keys and any name ending in `_API_KEY`, `_TOKEN`, `_SECRET` or `_SERVICE_ROLE_KEY`) for every test it starts, so a live sanity script takes its skip path and the loop never makes a live call.
 
 ### Disabling the mandatory hook

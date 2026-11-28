@@ -2009,3 +2009,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `.fork/README.md` gains "## Parallel sessions" with "Start a new feature": `feature.mjs new`, the printed `cd … && claude` line, and specify filling the reserved folder. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=427 pass=427 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U185 the runbook says release, then set
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U185 the runbook names release-then-set in place of switch-and-switch-back` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U185 the runbook names release-then-set in place of switch-and-switch-back"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /release, then set/`
+- green: Parallel sessions gains "Switch a checkout to another feature" (release, then set), and "The active feature, per checkout" drops "Switch back afterwards" for release-then-set. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=428 pass=428 fail=0 todo=0
+- refactor: none needed
+- note: the first green attempt still failed on case ("Release, then set"); the uncommitted test was made case-insensitive in the same cycle
+- commit: (this commit)

@@ -81,3 +81,11 @@ test('A37 the runbook start-up recipe goes from feature.mjs new to a running ses
   assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs new <name> --lane fork\|upstream\|staged/);
   assert.match(s, /cd '<spec worktree>' && claude/);
 });
+
+test('U185 the runbook names release-then-set in place of switch-and-switch-back', () => {
+  const s = parallelSessions();
+  assert.match(s, /release, then set/i);
+  assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs release/);
+  assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs set <id>/);
+  assert.doesNotMatch(read('.fork', 'README.md').replace(/\s+/g, ' '), /Switch back afterwards/);
+});
