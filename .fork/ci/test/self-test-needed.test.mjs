@@ -57,3 +57,7 @@ test('U30 true for .fork/githooks/ paths and .claude/settings.json, not look-ali
 test('U197 a change under .specify/templates/ triggers the self-test (spec 010 docs tests read it)', () => {
   assert.equal(selfTestNeeded(['.specify/templates/tasks-template.md']), true);
 });
+
+test('U198 a change to .claude/skills/speckit-specify/ triggers the self-test', () => {
+  assert.equal(selfTestNeeded(['.claude/skills/speckit-specify/SKILL.md']), true);
+});

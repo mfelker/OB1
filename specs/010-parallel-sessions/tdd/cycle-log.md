@@ -2139,3 +2139,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: a first attempt widened the prefix to `.specify/templates/` and broke spec 003's U36 (`spec-template.md` must not trigger); reverted and narrowed to the two templates feature-docs reads, without touching U36
 - commit: (this commit)
+
+## Cycle: U198 specify-skill changes trigger the self-test
+
+- test: `.fork/ci/test/self-test-needed.test.mjs::U198 a change to .claude/skills/speckit-specify/ triggers the self-test` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/self-test-needed.test.mjs "U198 a change to .claude/skills/speckit-specify/ triggers the self-test"`
+  -> `actual: false`
+- green: PREFIXES adds `.claude/skills/speckit-specify/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=440 pass=440 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
