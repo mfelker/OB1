@@ -846,3 +846,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `decide` returns `{ allowed: true }` (fake it; the held rows force the rules). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=295 pass=295 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U70 held by X: rewriting feature.json to X is allowed
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U70 held by X: a write of feature.json naming X is allowed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U70 held by X: a write of feature.json naming X is allowed"`
+  -> passed on first run (the fake allows everything). Deliberate mutant denying every feature.json write while held -> 1 failed; restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=296 pass=296 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
