@@ -1405,3 +1405,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: a `landed` Status selects `report` before any other rule. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=362 pass=362 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U121 a missing verification report fails the gate
+
+- test: `.fork/ci/test/feature-land.test.mjs::U121 a missing tdd/verification.md fails the gate` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U121 a missing tdd/verification.md fails the gate"`
+  -> `actual: undefined` (stub `gateProblems`)
+- green: `gateProblems` lists "tdd/verification.md is missing (run /speckit-tdd-verify)" when there is no report. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=363 pass=363 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

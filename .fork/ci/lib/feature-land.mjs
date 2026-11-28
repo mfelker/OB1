@@ -14,3 +14,13 @@ export function selectPhase(state) {
   const plural = state.ahead === 1 ? 'commit' : 'commits';
   return { action: 'stop', message: `main is ${state.ahead} ${plural} ahead of origin/main; push main before merging the fork PR` };
 }
+
+/**
+ * What blocks landing (FR-017): `verification` is tdd/verification.md text or null, `tasks` the
+ * tasks.md text. Returns the list of missing items, empty when the gates pass.
+ */
+export function gateProblems({ verification, tasks }) {
+  const problems = [];
+  if (verification === null) problems.push('tdd/verification.md is missing (run /speckit-tdd-verify)');
+  return problems;
+}

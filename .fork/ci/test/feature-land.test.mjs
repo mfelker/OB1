@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectPhase } from '../lib/feature-land.mjs';
+import { gateProblems, selectPhase } from '../lib/feature-land.mjs';
 
 const DRAFT = { kind: 'draft' };
 const SPEC_LANDED = { kind: 'spec-landed' };
@@ -32,4 +32,11 @@ test('U119 PR lane, fork PR merged: selects phase 2', () => {
 test('U120 Status already Landed: selects report only', () => {
   const landed = { kind: 'landed', date: '2027-01-05', pr: 41 };
   for (const lane of ['fork', 'staged']) assert.equal(selectPhase({ lane, status: landed, specMerged: true, prMerged: true, ahead: 0 }).action, 'report', lane);
+});
+
+const report = verdict => `---\nfeature: 011-x\nverdict: ${verdict}\n---\n\n# Verification\n`;
+const DONE_TASKS = '## Phase 1\n\n- [X] T001 done\n';
+
+test('U121 a missing tdd/verification.md fails the gate', () => {
+  assert.deepEqual(gateProblems({ verification: null, tasks: DONE_TASKS }), ['tdd/verification.md is missing (run /speckit-tdd-verify)']);
 });
