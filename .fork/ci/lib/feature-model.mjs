@@ -58,7 +58,6 @@ export function checkLane(lane, pr) {
   return null;
 }
 
-/** The Status value parsed into { kind, ... }, or null when it is not one of the four (FR-026). */
 /** True for a real calendar date written YYYY-MM-DD. */
 function isDate(text) {
   const [y, m, d] = text.split('-').map(Number);
@@ -66,6 +65,7 @@ function isDate(text) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
+/** The Status value parsed into { kind, ... }, or null when it is not one of the four (FR-026). */
 export function parseStatus(text) {
   if (text === 'Draft') return { kind: 'draft' };
   if (text === 'Spec landed — awaiting fork PR') return { kind: 'spec-landed' };
