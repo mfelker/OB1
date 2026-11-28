@@ -1019,3 +1019,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=313 pass=313 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U89 detects a redirection into .specify/feature.json
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U89 detects a redirection into .specify/feature.json as a write` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U89 detects a redirection into .specify/feature.json as a write"`
+  -> `actual: undefined` (stub `writesActiveFeature`)
+- green: `writesActiveFeature` matches `>`/`>>` followed by a path ending in `.specify/feature.json`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=314 pass=314 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

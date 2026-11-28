@@ -7,3 +7,10 @@ export function ownerOnlyCommand(command) {
   if (m[1] === 'backfill-status' && /\s--dry-run\b/.test(command)) return null;
   return m[1];
 }
+
+/** True when a shell command visibly writes a .specify/feature.json (research R4, FR-011). */
+const ACTIVE = String.raw`(?:^|[\s'"=/])\.specify/feature\.json`;
+
+export function writesActiveFeature(command) {
+  return new RegExp(`>>?\\s*['"]?[^\\s'"]*?${ACTIVE}`).test(command);
+}

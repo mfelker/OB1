@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ownerOnlyCommand } from '../lib/feature-shell.mjs';
+import { ownerOnlyCommand, writesActiveFeature } from '../lib/feature-shell.mjs';
 
 test('U82 classifies node .fork/ci/bin/feature.mjs release as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs release'), 'release');
@@ -30,4 +30,9 @@ test('U88 does not classify feature.mjs new, where, list, set or check-status as
   for (const sub of ['new foo --lane fork', 'where', 'list', 'set 011-foo', 'check-status']) {
     assert.equal(ownerOnlyCommand(`node .fork/ci/bin/feature.mjs ${sub}`), null, sub);
   }
+});
+
+test('U89 detects a redirection into .specify/feature.json as a write', () => {
+  assert.equal(writesActiveFeature(`echo '{}' > .specify/feature.json`), true);
+  assert.equal(writesActiveFeature('printf x >> /repo/.specify/feature.json'), true);
 });
