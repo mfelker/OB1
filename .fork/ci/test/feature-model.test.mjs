@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkName, codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { checkLane, checkName, codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -77,4 +77,8 @@ test('U16 next number is 001 when there are no spec folders', () => {
 
 test('U17 next-number scan ignores entries without a 3-digit prefix', () => {
   assert.equal(nextNumber(['README.md', '004-d', 'notes', '12-short']), '005');
+});
+
+test('U18 rejects an unknown lane', () => {
+  assert.match(checkLane('feature', undefined) ?? '', /lane "feature" is not one of fork, upstream, staged/);
 });

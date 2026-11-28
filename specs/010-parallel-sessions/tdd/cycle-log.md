@@ -168,3 +168,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `nextNumber` keeps only names matching `/^\d{3}-/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=220 pass=219 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U18 rejects an unknown lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U18 rejects an unknown lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U18 rejects an unknown lane"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /lane "feature" is not one of fork, upstream, staged/. Input: ''` (stub `checkLane`)
+- green: `checkLane` rejects a lane outside `LANES`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=221 pass=220 fail=0
+- refactor: none needed
+- commit: (this commit)

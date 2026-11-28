@@ -46,3 +46,11 @@ export function nextNumber(folderNames) {
   const highest = Math.max(0, ...numbers);
   return String(highest + 1).padStart(3, '0');
 }
+
+const LANES = ['fork', 'upstream', 'staged'];
+
+/** null when lane and pr form a valid pair, else a one-line reason (Feature.lane, Feature.pr). */
+export function checkLane(lane, pr) {
+  if (!LANES.includes(lane)) return `lane "${lane}" is not one of ${LANES.join(', ')}`;
+  return null;
+}
