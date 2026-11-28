@@ -57,3 +57,9 @@ export function checkLane(lane, pr) {
   if (lane === 'staged' && !/^[1-9]\d*$/.test(String(pr))) return `PR number "${pr}" is not a positive integer`;
   return null;
 }
+
+/** The Status value parsed into { kind, ... }, or null when it is not one of the four (FR-026). */
+export function parseStatus(text) {
+  if (text === 'Draft') return { kind: 'draft' };
+  return null;
+}

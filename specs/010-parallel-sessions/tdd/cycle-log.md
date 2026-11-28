@@ -204,3 +204,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `checkLane` requires the staged PR to match `/^[1-9]\d*$/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=224 pass=223 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U22 parses Status Draft
+
+- test: `.fork/ci/test/feature-model.test.mjs::U22 parses Status Draft` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U22 parses Status Draft"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` `actual: undefined` (stub `parseStatus`)
+- green: `parseStatus('Draft')` returns `{ kind: 'draft' }`, else `null`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=225 pass=224 fail=0
+- refactor: none needed
+- commit: (this commit)

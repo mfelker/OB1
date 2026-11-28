@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLane, checkName, codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { checkLane, checkName, codeBranch, codeWorktree, featureId, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -97,4 +97,8 @@ test('U21 rejects a PR number that is not a positive integer', () => {
   for (const pr of ['0', '-1', 'abc', '1.5']) {
     assert.match(checkLane('staged', pr) ?? '', /PR number .* is not a positive integer/, pr);
   }
+});
+
+test('U22 parses Status Draft', () => {
+  assert.deepEqual(parseStatus('Draft'), { kind: 'draft' });
 });
