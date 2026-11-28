@@ -29,9 +29,7 @@ function namesBranch(subject, branch) {
 
 /** Whether feature `id` has a spec branch and whether it is merged, from its record and main's merge subjects (research R11). */
 export function specBranchState({ id, hasReservation, subjects }) {
-  const branch = `fork/spec-${id}`;
-  const names = new RegExp(`(^|[\\s'/])${branch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`);
-  const merged = subjects.some(sub => names.test(sub));
+  const merged = subjects.some(sub => namesBranch(sub, `fork/spec-${id}`));
   return { hasSpecBranch: hasReservation || merged, merged };
 }
 
