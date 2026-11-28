@@ -937,3 +937,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: credited to the existing U52 test; the end-to-end check is A20. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=304 pass=304 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U80 no refusal reason tells the agent to run release
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U80 no refusal reason tells the agent to run feature.mjs release` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U80 no refusal reason tells the agent to run feature.mjs release"`
+  -> passed on first run. Deliberate mutant changing the removal reason to "run feature.mjs release to free it" -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=305 pass=305 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

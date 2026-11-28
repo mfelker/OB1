@@ -56,3 +56,17 @@ test('U77 a path outside specs/ and .specify/feature.json is allowed by this gua
 test('U78 a path outside any git checkout is allowed', () => {
   assert.deepEqual(decide({ relPath: null, holder: 'specs/011-foo', folders: FOLDERS }), allowed);
 });
+
+test('U80 no refusal reason tells the agent to run feature.mjs release', () => {
+  const held = 'specs/011-foo';
+  const denials = [
+    decide({ relPath: ACTIVE, holder: held, newActive: 'specs/009-f9', folders: FOLDERS }),
+    decide({ relPath: ACTIVE, holder: held, newActive: null, folders: FOLDERS }),
+    decide({ relPath: 'specs/009-f9/spec.md', holder: held, folders: FOLDERS }),
+    decide({ relPath: 'specs/012-new/spec.md', holder: held, folders: FOLDERS }),
+  ];
+  for (const d of denials) {
+    assert.equal(d.allowed, false);
+    assert.doesNotMatch(d.reason, /feature\.mjs release|\brun release\b/);
+  }
+});
