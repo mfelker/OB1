@@ -69,3 +69,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `featureId` adds `stage-pr-${pr}-` for the staged lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=209 pass=208 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U7 derives spec branch fork/spec-<id>
+
+- test: `.fork/ci/test/feature-model.test.mjs::U7 derives spec branch fork/spec-<id>` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U7 derives spec branch fork/spec-<id>"`
+  -> `actual: undefined, expected: 'fork/spec-011-foo-bar'` (stub `specBranch`)
+- green: `specBranch` returns `fork/spec-${featureId(feature)}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=210 pass=209 fail=0
+- refactor: none needed
+- commit: (this commit)

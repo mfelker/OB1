@@ -15,3 +15,8 @@ export function checkName(name) {
 export function featureId({ number, name, lane, pr }) {
   return lane === 'staged' ? `${number}-stage-pr-${pr}-${name}` : `${number}-${name}`;
 }
+
+/** The spec branch: fork/spec-<id> (Feature.specBranch). */
+export function specBranch(feature) {
+  return `fork/spec-${featureId(feature)}`;
+}
