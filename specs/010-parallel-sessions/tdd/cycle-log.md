@@ -368,3 +368,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `operationInProgress` returns `rebase` for `rebase-merge/` or `rebase-apply/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=242 pass=241 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U40 reports a cherry-pick in progress
+
+- test: `.fork/ci/test/feature-git.test.mjs::U40 reports a cherry-pick in progress` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U40 reports a cherry-pick in progress"`
+  -> `actual: null, expected: 'cherry-pick'`
+- green: `operationInProgress` returns `cherry-pick` for `CHERRY_PICK_HEAD`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=243 pass=242 fail=0
+- refactor: none needed
+- commit: (this commit)

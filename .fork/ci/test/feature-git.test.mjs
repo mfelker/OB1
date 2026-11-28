@@ -53,3 +53,9 @@ test('U39 reports a rebase in progress', () => {
   attempt(repo, ['rebase', 'main']);
   assert.equal(operationInProgress(repo.dir), 'rebase');
 });
+
+test('U40 reports a cherry-pick in progress', () => {
+  const repo = conflictingBranches();
+  attempt(repo, ['cherry-pick', 'side']);
+  assert.equal(operationInProgress(repo.dir), 'cherry-pick');
+});
