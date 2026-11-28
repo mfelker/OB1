@@ -110,12 +110,31 @@ export function cliArgs(name, argv = process.argv.slice(2)) {
 export const FEATURE_USAGE = 'usage: feature.mjs new <name> --lane fork|upstream|staged [--pr <N>] | release [--checkout <path>] | set <id> [--checkout <path>] | land <id> | abandon <id> | check-status [--repo <path>] | backfill-status [--dry-run] [--repo <path>] | where | list';
 
 export const FEATURE_COMMANDS = {
-  new: {}, release: {}, set: {}, land: {}, abandon: {}, 'check-status': {}, 'backfill-status': {}, where: {}, list: {},
+  new: { positional: 'name', options: { lane: { required: true }, pr: {} } },
+  release: {}, set: {}, land: {}, abandon: {}, 'check-status': {}, 'backfill-status': {}, where: {}, list: {},
 };
 
 /** Parse feature.mjs argv into { command, ... }. Throws UsageError. */
 export function parseFeatureArgs(argv) {
   const [command] = argv;
   if (!Object.hasOwn(FEATURE_COMMANDS, command)) throw new UsageError(`unknown subcommand "${command}"`, FEATURE_USAGE);
-  return { command };
+  const spec = FEATURE_COMMANDS[command];
+  const options = spec.options ?? {};
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv.slice(1),
+      options: Object.fromEntries(Object.keys(options).map(k => [k, { type: 'string' }])),
+      strict: true,
+      allowPositionals: true,
+    });
+  } catch (err) {
+    throw new UsageError(err.message, FEATURE_USAGE);
+  }
+  const out = { command, ...parsed.values };
+  if (spec.positional) out[spec.positional] = parsed.positionals[0];
+  for (const [key, rule] of Object.entries(options)) {
+    if (rule.required && out[key] === undefined) throw new UsageError(`missing --${key}`, FEATURE_USAGE);
+  }
+  return out;
 }

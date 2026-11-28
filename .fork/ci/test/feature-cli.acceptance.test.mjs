@@ -216,3 +216,9 @@ test('U153 an unknown subcommand exits 2 with usage', () => {
   assert.match(r.stderr, /unknown subcommand "bogus"/);
   assert.match(r.stderr, /usage: feature\.mjs /);
 });
+
+test('U154 new without --lane exits 2 with usage', () => {
+  const r = feature(forkRepo(), ['new', 'foo-bar']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /missing --lane/);
+});

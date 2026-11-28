@@ -653,3 +653,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `lib/args.mjs` `parseFeatureArgs` rejects a subcommand outside `FEATURE_COMMANDS` with a `UsageError` carrying `FEATURE_USAGE`; `bin/feature.mjs` prints it and exits 2. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=280 pass=271 fail=0 todo=9
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U154 new without --lane exits 2 with usage
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U154 new without --lane exits 2 with usage` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U154 new without --lane exits 2 with usage"`
+  -> `actual: 0, expected: 2`
+- green: `FEATURE_COMMANDS.new` declares positional `name` and options `lane` (required) and `pr`; `parseFeatureArgs` parses them with `parseArgs` and throws "missing --lane". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=281 pass=272 fail=0 todo=9
+- refactor: none needed
+- commit: (this commit)
