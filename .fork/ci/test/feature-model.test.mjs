@@ -11,3 +11,8 @@ test('U2 rejects a name that is not kebab-case (uppercase, underscore, edge or d
     assert.match(checkName(bad) ?? '', /kebab-case/, `"${bad}" must be rejected`);
   }
 });
+
+test('U3 accepts a 40-character name', () => {
+  const name = 'a'.repeat(40);
+  assert.equal(checkName(name), null);
+});

@@ -33,3 +33,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `checkName` tests `/^[a-z0-9]+(-[a-z0-9]+)*$/` and returns a reason naming kebab-case. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=205 pass=204 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U3 accepts a 40-character name
+
+- test: `.fork/ci/test/feature-model.test.mjs::U3 accepts a 40-character name` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U3 accepts a 40-character name"`
+  -> passed on first run (no limit exists yet). Deliberate mutant `if (name.length >= 40) return "too long"` -> `actual: 'too long'` (1 failed); mutant removed, file restored exactly (`git diff` empty), test passes again
+- green: no implementation change (the accept side of the boundary already holds; U4 adds the limit). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=206 pass=205 fail=0
+- refactor: none needed
+- commit: (this commit)
