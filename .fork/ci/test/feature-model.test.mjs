@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkName, codeBranch, codeWorktree, featureId, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { checkName, codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -64,4 +64,9 @@ test('U13 derives code worktree <repo>/.worktrees/stage-pr-<N>-<name> for the st
 
 test('U14 derives no code worktree for the fork lane', () => {
   assert.equal(codeWorktree(REPO, { number: '011', name: 'foo-bar', lane: 'fork' }), null);
+});
+
+test('U15 next number is the highest NNN + 1, zero-padded to 3 digits', () => {
+  assert.equal(nextNumber(['001-a', '010-b', '009-c']), '011');
+  assert.equal(nextNumber(['099-z']), '100');
 });

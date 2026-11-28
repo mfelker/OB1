@@ -39,3 +39,9 @@ export function codeWorktree(repo, feature) {
   if (feature.lane === 'staged') return `${repo}/.worktrees/stage-pr-${feature.pr}-${feature.name}`;
   return `${repo}/.worktrees/contrib-${feature.name}`;
 }
+
+/** The next spec number after the folder names under specs/ (Feature.number). */
+export function nextNumber(folderNames) {
+  const highest = Math.max(...folderNames.map(n => Number(n.slice(0, 3))));
+  return String(highest + 1).padStart(3, '0');
+}

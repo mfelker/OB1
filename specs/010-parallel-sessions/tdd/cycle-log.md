@@ -141,3 +141,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `codeWorktree` returns `null` for the fork lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=217 pass=216 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U15 next number is the highest NNN + 1, zero-padded
+
+- test: `.fork/ci/test/feature-model.test.mjs::U15 next number is the highest NNN + 1, zero-padded to 3 digits` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U15 next number is the highest NNN + 1, zero-padded to 3 digits"`
+  -> `actual: undefined, expected: '011'` (stub `nextNumber`)
+- green: `nextNumber` takes the max of each name's first 3 characters as a number, + 1, padded to 3. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=218 pass=217 fail=0
+- refactor: none needed
+- commit: (this commit)
