@@ -379,3 +379,33 @@ test('U164 new reservation commit passes the commit guard through a single-use g
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
   assert.deepEqual(readdirSync(join(repo.dir, '.git', 'fork-feature', 'grants')), []);
 });
+
+const GUARD = join(CI, 'bin', 'feature-guard.mjs');
+
+/** The file hook's decision for an agent Write of `rel` in `repo` (stdout, empty when allowed). */
+function fileHook(repo, rel) {
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
+  const input = { hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: repo.dir, tool_input: { file_path: join(repo.dir, rel), content: 'x\n' } };
+  return spawnSync('node', [GUARD, '--hook'], { input: JSON.stringify(input), encoding: 'utf8', env: base }).stdout;
+}
+
+test('A14 after release, starting a new feature in that checkout is allowed', () => {
+  const repo = forkRepo();
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  assert.match(fileHook(repo, 'specs/012-next/spec.md'), /held by 009-f9/);
+  assert.equal(feature(repo, ['release']).status, 0);
+  assert.equal(fileHook(repo, 'specs/012-next/spec.md'), '');
+});
+
+test('A21 in the fork-main checkout held by 009 with a 007 file staged, new commits only its reservation and a plain commit of the 007 file is refused', () => {
+  const repo = guardedForkRepo();
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }), 'specs/007-f7/tasks.md': '- [X] T001\n' });
+  git(repo, ['add', 'specs/007-f7/tasks.md']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
+  assert.equal(git(repo, ['status', '--short', '--', 'specs/007-f7/tasks.md']), 'A  specs/007-f7/tasks.md');
+  const plain = spawnSync('git', ['commit', '-q', '-m', 'agent commit'], { cwd: repo.dir, encoding: 'utf8', env: { ...process.env, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
+  assert.equal(plain.status, 1);
+  assert.match(plain.stderr, /feature-guard: commit refused/);
+});

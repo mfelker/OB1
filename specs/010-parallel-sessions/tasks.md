@@ -160,7 +160,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - a commit through a valid grant passes, and one with an extra staged path is refused (research R6);
   - an expired or other-checkout grant is refused;
   - `pre-commit` runs the Principle V guard before the feature guard, and fails if either fails.
-- [ ] T025 [P] [US2] [A14][A18][U165][U166][U167][U168][U169] Acceptance tests for `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T025 [P] [US2] [A14][A18][U165][U166][U167][U168][U169] Acceptance tests for `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - `release` removes `feature.json` and prints `released <id> in <path>`;
   - it says so when the checkout isn't held;
   - it refuses an env-held session (FR-014);
@@ -173,10 +173,10 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [X] T028 [P] [US2] [U82][U83][U84][U85][U86][U87][U88][U89][U90][U91][U92][U93][U94] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-shell.mjs` (pure classifier) until T022 passes.
 - [X] T029 [US2] [A10][A11][A12][A13][A15][A16][A17][A18][A19][A20][U95][U96][U97][U98][U99][U100][U101][U102][U103][U104][U105][U106][U107][U108][U109][U110][U111] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature-guard.mjs`. The modes are `--hook`, `--bash-pre` (snapshot plus refusals), `--bash-post` (compare, restore, message) and `--staged` (cross-feature refusal and grant check), all failing closed, until T023 and T024 pass. The snapshot and grant formats follow data-model.md Shell snapshot.* and Commit grant.*.
 - [X] T030 [US2] [U112][U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.
-- [ ] T031 [US2] [A14][A18][U165][U166][U167][U168][U169] Implement `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T025 passes.
+- [X] T031 [US2] [A14][A18][U165][U166][U167][U168][U169] Implement `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T025 passes.
 - [ ] T032 [US2] [A21][A41][U164] Route the reservation commit of `new` through a single-use grant (`FORK_FEATURE_GRANT`) in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T026 passes, with T012–T015 still green.
 
-- [ ] T070 [US2] [A10][A11][A12][A13][A14][A15][A16][A17][A18][A19][A20][A21] Outer loop green: every acceptance test for US2 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T070 [US2] [A10][A11][A12][A13][A14][A15][A16][A17][A18][A19][A20][A21] Outer loop green: every acceptance test for US2 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: US2 works with a hand-made held worktree. The hooks aren't registered yet (T058).
 

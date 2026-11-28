@@ -1340,3 +1340,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: test-after at the acceptance level for these nine (written after their units); the deliberate mutants are the evidence that each can fail
 - tasks ticked: T023, T029
 - commit: (this commit)
+
+## Cycle: A14 A21 close the US2 outer loop: release frees the checkout; bootstrap in a held fork-main checkout
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A14 after release, starting a new feature in that checkout is allowed`, `.fork/ci/test/feature-cli.acceptance.test.mjs::A21 in the fork-main checkout held by 009 with a 007 file staged, new commits only its reservation and a plain commit of the 007 file is refused` (new)
+- red: `node --test --test-name-pattern="^A(14|21) " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> both passed on first run (written after their units). Deliberate mutants, each restored exactly: A14 `release` no longer clears the active feature -> 1 failed; A21 the reservation commit made without `FORK_FEATURE_GRANT` -> 1 failed
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=356 pass=356 fail=0 todo=0
+- refactor: none needed
+- note: test-after at the acceptance level; the mutants are the evidence
+- tasks ticked: T025, T031, T070
+- commit: (this commit)
