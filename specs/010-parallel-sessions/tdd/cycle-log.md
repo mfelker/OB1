@@ -711,3 +711,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: the first green attempt put the start line after a label on the same line and still failed (`AssertionError: reserved 011-foo-bar`); moved the label to the line above
 - commit: (this commit)
+
+## Cycle: A1 close outer loop: new --lane fork end to end
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A1 new --lane fork reserves 011, creates the spec worktree with its active feature, and prints the start line` (new)
+- red: `node --test .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> recorded when the outer loop opened (commit `54985c27`): `# TODO` with `Cannot find module '…/bin/feature.mjs'`
+- green: passes after U162 (reservation, worktree, active feature) and U163 (output); flipped from `todo` to a plain test. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=285 pass=281 fail=0 todo=4
+- refactor: none needed
+- tasks ticked: T012
+- commit: (this commit)

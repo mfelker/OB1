@@ -91,7 +91,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 ### Tests for User Story 1 (write first, confirm they fail)
 
 - [X] T011 [P] [US1] [U153][U154][U155][U156] CLI usage tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. An unknown subcommand, a missing `--lane`, `--pr` without `staged` and `staged` without `--pr` all exit `2` with usage (contracts/feature-cli.md Common rules).
-- [ ] T012 [P] [US1] [A1][A6][A7][U162][U163] Acceptance tests for `new --lane fork` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T012 [P] [US1] [A1][A6][A7][U162][U163] Acceptance tests for `new --lane fork` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US1 scenario 1: reserves 011, one commit with only `reservation.json`, the worktree on `fork/spec-011-foo-bar` from `main`, its `feature.json`, and no code worktree;
   - scenario 6: other worktrees' active feature and files are unchanged;
   - scenario 7: unrelated staged and unstaged changes in the fork-`main` checkout are untouched;

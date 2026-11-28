@@ -39,7 +39,7 @@ function feature(repo, args, { cwd = repo.dir, env = {} } = {}) {
   });
 }
 
-test('A1 new --lane fork reserves 011, creates the spec worktree with its active feature, and prints the start line', { todo: true }, () => {
+test('A1 new --lane fork reserves 011, creates the spec worktree with its active feature, and prints the start line', () => {
   const repo = forkRepo();
   const before = git(repo, ['rev-parse', 'main']);
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
