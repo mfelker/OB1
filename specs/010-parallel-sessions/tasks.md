@@ -165,7 +165,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - it says so when the checkout isn't held;
   - it refuses an env-held session (FR-014);
   - `set` works in an unheld checkout and is refused in a held one (scenario 8; contracts/feature-cli.md `release`, `set`).
-- [ ] T026 [P] [US2] [A21][A41][U164] Acceptance test for the tool-commit pass in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. With the guard enabled and the fork-`main` fixture checkout held by 009 with a 007 file staged, `new` commits only its `reservation.json` and leaves the 007 file staged. A plain commit of the 007 file is then refused (US2 scenario 12; FR-016).
+- [X] T026 [P] [US2] [A21][A41][U164] Acceptance test for the tool-commit pass in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. With the guard enabled and the fork-`main` fixture checkout held by 009 with a 007 file staged, `new` commits only its `reservation.json` and leaves the 007 file staged. A plain commit of the 007 file is then refused (US2 scenario 12; FR-016).
 
 ### Implementation for User Story 2
 
@@ -174,7 +174,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [X] T029 [US2] [A10][A11][A12][A13][A15][A16][A17][A18][A19][A20][U95][U96][U97][U98][U99][U100][U101][U102][U103][U104][U105][U106][U107][U108][U109][U110][U111] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature-guard.mjs`. The modes are `--hook`, `--bash-pre` (snapshot plus refusals), `--bash-post` (compare, restore, message) and `--staged` (cross-feature refusal and grant check), all failing closed, until T023 and T024 pass. The snapshot and grant formats follow data-model.md Shell snapshot.* and Commit grant.*.
 - [X] T030 [US2] [U112][U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.
 - [X] T031 [US2] [A14][A18][U165][U166][U167][U168][U169] Implement `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T025 passes.
-- [ ] T032 [US2] [A21][A41][U164] Route the reservation commit of `new` through a single-use grant (`FORK_FEATURE_GRANT`) in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T026 passes, with T012–T015 still green.
+- [X] T032 [US2] [A21][A41][U164] Route the reservation commit of `new` through a single-use grant (`FORK_FEATURE_GRANT`) in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T026 passes, with T012–T015 still green.
 
 - [X] T070 [US2] [A10][A11][A12][A13][A14][A15][A16][A17][A18][A19][A20][A21] Outer loop green: every acceptance test for US2 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
@@ -198,7 +198,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - **Format check** for each valid and invalid value, and a missing or duplicated line.
   - **Facts table**: `Draft` merged fails, `Spec landed` unmerged fails, `Landed` unmerged fails, `Abandoned` always passes, and features without a spec branch get the format check only (scenarios 11, 13; FR-031).
   - **Backfill planning** from merge subjects: the earliest merge naming the Feature Branch, the PR number versus a short SHA, and `Draft` when there is no merge (FR-032; research R13).
-- [ ] T035 [P] [US3] [A22][A25][A29][A26][A30][A35][A41][U170][U171] Acceptance tests for `land` on the fork lane in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T035 [P] [US3] [A22][A25][A29][A26][A30][A35][A41][U170][U171] Acceptance tests for `land` on the fork lane in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US3 scenario 1: a `--no-ff` merge with the subject `[fork] Merge fork/spec-<id> (land spec NNN)`, then the worktree and branch removed;
   - scenario 9: Status `Landed <date> via <sha>`;
   - released in every checkout holding it (FR-025);
@@ -213,11 +213,11 @@ description: "Tasks for spec 010: safe parallel sessions"
   - scenario 7: after a simulated fork PR merge on the bare origin, phase 2 fast-forwards, writes `Landed … via fork PR #N`, adds the ledger row as the last commit (FR-019; research R15) and cleans up;
   - a non-fast-forward `origin/main` stops with the merge-commit instruction (FR-018);
   - FR-027: the spec's `Feature Branch` names the code branch.
-- [ ] T037 [P] [US3] [A31][A41][U174][U175][U176] Acceptance tests for `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T037 [P] [US3] [A31][A41][U174][U175][U176] Acceptance tests for `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US3 scenario 10: one path-limited Status commit `Abandoned <date>`, released everywhere, a dirty or unmerged worktree and branch kept and listed, clean merged ones removed, no merge;
   - refused for a `Landed` feature;
   - for a folder holding only `reservation.json`, a minimal `spec.md` with title and Status (contracts/feature-cli.md `abandon`; FR-030).
-- [ ] T038 [P] [US3] [A32][A33][A34][A41][U177][U178][U179] Acceptance tests for `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T038 [P] [US3] [A32][A33][A34][A41][U177][U178][U179] Acceptance tests for `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - `check-status`: exit `0` and `1`, with one line per failing spec (contracts/status.md);
   - `backfill-status --dry-run`: prints old → new with evidence and changes nothing;
   - the real run: one path-limited `[fork] Spec status backfill` commit through a grant, after which `check-status` exits `0` (US3 scenario 12);
@@ -228,7 +228,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 - [X] T040 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-land.mjs` (pure) until T033 passes, reusing the T003 verdict reader.
 - [X] T041 [P] [US3] [U133][U134][U135][U136][U137][U138][U139][U140][U141][U142][U143][U144][U145][U146][U147][U148][U149][U150][U151][U152] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-status.mjs` (pure) until T034 passes.
-- [ ] T042 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A35][A41][U170][U171][U172][U173] Implement `land` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T035 and T036 pass:
+- [X] T042 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A35][A41][U170][U171][U172][U173] Implement `land` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T035 and T036 pass:
   - the gates;
   - phase selection;
   - the merge and Status commits in the fork-`main` checkout under the lock with grants;
@@ -237,11 +237,11 @@ description: "Tasks for spec 010: safe parallel sessions"
   - release in every checkout;
   - cleanup;
   - the report.
-- [ ] T043 [US3] [A31][A41][U174][U175][U176] Implement `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T037 passes.
-- [ ] T044 [US3] [A32][A33][A34][A41][U177][U178][U179] Implement `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T038 passes.
+- [X] T043 [US3] [A31][A41][U174][U175][U176] Implement `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T037 passes.
+- [X] T044 [US3] [A32][A33][A34][A41][U177][U178][U179] Implement `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T038 passes.
 - [ ] T045 [US3] [U194] Add the always-on "Spec Status check" step to the `self-test` job in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.github/workflows/fork-ci.yml`, after checkout and Node setup, with no `if: steps.need…`, until T039 passes. Run the pinned actionlint as in the workflow, or by hand.
 
-- [ ] T071 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A31][A32][A33][A34][A35][A41] Outer loop green: every acceptance test for US3 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T071 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A31][A32][A33][A34][A35][A41] Outer loop green: every acceptance test for US3 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: US3 works on fixtures. Quickstart §7–§8 pass in a scratch clone.
 

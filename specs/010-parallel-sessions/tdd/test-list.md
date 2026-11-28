@@ -63,7 +63,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | A38 | The runbook's fallback section says the fallback fixes the active feature, and does not fix the shared staging area, numbering or the tracker's saved pin | US4-AS3, FR-023 | example | PENDING | |
 | A39 | The runbook keeps the old fork-`main` procedure, marked as applying only to 006, 007 and 009 | US4-AS4, FR-028 | example | PENDING | |
 | A40 | 20 `new` runs started together on one fixture clone produce 20 distinct numbers | SC-002, FR-002 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::A40 20 new runs started together on one clone produce 20 distinct numbers` |
-| A41 | Across the bootstrap, land, abandon and backfill acceptance fixtures, no tool commit contains a file from another feature's spec folder beyond the paths it needs | SC-004, FR-016 | example | PENDING | |
+| A41 | Across the bootstrap, land, abandon and backfill acceptance fixtures, no tool commit contains a file from another feature's spec folder beyond the paths it needs | SC-004, FR-016 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::A41 with another feature's file staged throughout, no tool commit carries a path beyond what that tool needs` |
 
 ## Inner loop: unit behaviors
 

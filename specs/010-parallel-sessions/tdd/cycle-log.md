@@ -1950,3 +1950,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: test-after at the acceptance level; the mutant is the evidence
 - commit: (this commit)
+
+## Cycle: A41 close outer loop: tool commits carry only their own paths
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A41 with another feature's file staged throughout, no tool commit carries a path beyond what that tool needs` (new)
+- red: `node --test --test-name-pattern="^A41 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> passed once its fixture was realistic (written after the tools). Deliberate mutant committing everything staged without `--only` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=422 pass=422 fail=0 todo=0
+- refactor: none needed
+- note: fixture fixes before the passing run: `guardedForkRepo`'s upstream/main now points at an empty commit (it had marked specs/ as upstream-owned, so Principle V refused the setup commit), the setup commit runs before the checkout is held, and the fixture specs carry Status lines like every real spec
+- tasks ticked: T026, T032, T035, T037, T038, T042, T043, T044, T071
+- commit: (this commit)

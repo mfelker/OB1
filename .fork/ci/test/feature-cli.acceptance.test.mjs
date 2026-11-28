@@ -368,7 +368,9 @@ function guardedForkRepo() {
   writeFiles(repo, { '.gitignore': '.specify/feature.json\n' });
   commit(repo, 'fork tooling');
   git(repo, ['config', 'core.hooksPath', '.fork/githooks']);
-  git(repo, ['update-ref', 'refs/remotes/upstream/main', 'HEAD']);
+  // upstream/main: an empty commit, so every fork path (specs/, .fork/) is fork-only, as on the real fork.
+  const emptyTree = git(repo, ['hash-object', '-t', 'tree', '/dev/null']);
+  git(repo, ['update-ref', 'refs/remotes/upstream/main', git(repo, ['commit-tree', emptyTree, '-m', 'upstream'], IDENTITY)]);
   return repo;
 }
 
@@ -799,4 +801,25 @@ test('A31 abandon of a feature with a dirty worktree and an unmerged branch comm
   assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
   assert.ok(existsSync(wt.dir));
   assert.match(r.stdout, /^kept .*spec-011-dropped: uncommitted changes$/m);
+});
+
+test('A41 with another feature\'s file staged throughout, no tool commit carries a path beyond what that tool needs', () => {
+  const repo = guardedForkRepo();
+  // Like every real spec 001-010, each fixture spec has a Status line; only 002 needs the backfill.
+  for (let n = 1; n <= 10; n++) writeFiles(repo, { [`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`]: `# f${n}\n\n**Status**: Draft\n` });
+  writeFiles(repo, { 'specs/007-f7/tasks.md': 'stray\n', 'specs/002-f2/spec.md': '# f2\n\n**Feature Branch**: `stage/pr-532-x`\n\n**Status**: Implemented\n' });
+  commit(repo, 'legacy status');
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  writeFiles(repo, { 'specs/007-f7/tasks.md': 'stray, staged\n' });
+  git(repo, ['add', 'specs/007-f7/tasks.md']);
+  const files = () => git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']).split('\n');
+  assert.equal(feature(repo, ['new', 'dropped', '--lane', 'fork']).status, 0);
+  assert.deepEqual(files(), ['specs/011-dropped/reservation.json']);
+  const ab = feature(repo, ['abandon', '011-dropped']);
+  assert.equal(ab.status, 0, ab.stderr);
+  assert.deepEqual(files(), ['specs/011-dropped/spec.md']);
+  const bf = feature(repo, ['backfill-status']);
+  assert.equal(bf.status, 0, bf.stderr);
+  assert.deepEqual(files(), ['specs/002-f2/spec.md']);
+  assert.equal(git(repo, ['status', '--short', '--', 'specs/007-f7/tasks.md']), 'M  specs/007-f7/tasks.md');
 });
