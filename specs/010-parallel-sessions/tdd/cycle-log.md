@@ -613,3 +613,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `findSnapshot` returns `null` when the session has no snapshot directory. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=269 pass=268 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U67 pruning removes snapshots older than 24 hours
+
+- test: `.fork/ci/test/feature-state.test.mjs::U67 pruning removes snapshots older than 24 hours` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U67 pruning removes snapshots older than 24 hours"`
+  -> `actual: [Object]` (snapshot still found after the stub `pruneSnapshots`)
+- green: `pruneSnapshots` deletes snapshots whose `at` is more than 24 h before `now`, and empty session directories. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=270 pass=269 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -96,3 +96,19 @@ export function findSnapshot(stateDir, { sessionId, toolUseId }) {
   const all = readdirSync(dir).map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')));
   return all.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
 }
+
+const SNAPSHOT_TTL_MS = 24 * 60 * 60_000;
+
+/** Remove snapshots older than 24 hours, keeping younger ones. */
+export function pruneSnapshots(stateDir, now = Date.now()) {
+  const root = join(stateDir, 'snapshots');
+  if (!existsSync(root)) return;
+  for (const session of readdirSync(root)) {
+    const dir = join(root, session);
+    for (const file of readdirSync(dir)) {
+      const { at } = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+      if (now - Date.parse(at) > SNAPSHOT_TTL_MS) rmSync(join(dir, file));
+    }
+    if (readdirSync(dir).length === 0) rmSync(dir, { recursive: true });
+  }
+}

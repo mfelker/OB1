@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clearActive, consumeGrant, createGrant, findSnapshot, holder, readReservation, setActive, validGrant, writeReservation, writeSnapshot } from '../lib/feature-state.mjs';
+import { clearActive, consumeGrant, createGrant, findSnapshot, holder, pruneSnapshots, readReservation, setActive, validGrant, writeReservation, writeSnapshot } from '../lib/feature-state.mjs';
 
 /** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
 function checkout(json) {
@@ -115,4 +115,13 @@ test('U66 no snapshot is found for an unknown session', () => {
   const state = checkout();
   writeSnapshot(state, { ...SNAP, toolUseId: 'tu-1' });
   assert.equal(findSnapshot(state, { sessionId: 'other', toolUseId: 'tu-1' }), null);
+});
+
+const DAY = 24 * 60 * 60_000;
+
+test('U67 pruning removes snapshots older than 24 hours', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'old', now: T0 - DAY - 1 });
+  pruneSnapshots(state, T0);
+  assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'old' }), null);
 });
