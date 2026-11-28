@@ -757,3 +757,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `newFeature` checks `operationInProgress(main)` before anything else and refuses "… has a merge in progress …"; A8 flipped from `todo`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=288 pass=285 fail=0 todo=3
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A2 A9 new --lane upstream: sync check and code worktree
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A2 new --lane upstream also creates contrib/mfelker/<name> from upstream/main with no upstream tracking`, `.fork/ci/test/feature-cli.acceptance.test.mjs::A9 with upstream/main 3 commits ahead of main, new --lane upstream exits 1, reports 3 behind and the sync, and creates nothing` (new)
+- red: `node --test --test-name-pattern="^A(2|9) " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> A2: `Error: spawnSync git ENOENT` (the code worktree did not exist); A9: `actual: 0, expected: 1` (no refusal), both captured before the change
+- green: `newFeature` fetches `upstream`, refuses with the count and the sync procedure when `upstream/main` is ahead of `main`, and after the spec worktree adds `.worktrees/contrib-<name>` on `contrib/mfelker/<name>` from `upstream/main` with `--no-track`; prints the code worktree path; A2 and A9 flipped from `todo`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=288 pass=287 fail=0 todo=1
+- refactor: none needed
+- note: deviation: A2 and A9 were made green in one step (one cycle for two behaviors) because both live in the same upstream-lane branch of `newFeature`; each red was captured separately before the change
+- commit: (this commit)

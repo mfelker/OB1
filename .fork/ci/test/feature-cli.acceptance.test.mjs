@@ -106,7 +106,7 @@ function featureAsync(repo, args, { cwd = repo.dir } = {}) {
 const reservedNumbers = repo =>
   git(repo, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.slice('specs/'.length, 'specs/'.length + 3));
 
-test('A2 new --lane upstream also creates contrib/mfelker/<name> from upstream/main with no upstream tracking', { todo: true }, () => {
+test('A2 new --lane upstream also creates contrib/mfelker/<name> from upstream/main with no upstream tracking', () => {
   const { repo, base } = forkWithUpstream();
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
   assert.equal(r.status, 0, r.stderr);
@@ -185,7 +185,7 @@ test('A8 with the fork-main checkout mid-merge, new exits 1, says why, and reser
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar')));
 });
 
-test('A9 with upstream/main 3 commits ahead of main, new --lane upstream exits 1, reports 3 behind and the sync, and creates nothing', { todo: true }, () => {
+test('A9 with upstream/main 3 commits ahead of main, new --lane upstream exits 1, reports 3 behind and the sync, and creates nothing', () => {
   const { repo, upstream } = forkWithUpstream();
   const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-upwork-'))) };
   git(work, ['clone', '-q', upstream.dir, '.']);

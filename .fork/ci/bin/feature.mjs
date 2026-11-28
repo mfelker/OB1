@@ -4,8 +4,8 @@
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
-import { featureId, nextNumber, specBranch, specWorktree, codeBranch } from '../lib/feature-model.mjs';
-import { acquireLock, commitPaths, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { acquireLock, commitPaths, countAhead, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 import { setActive, writeReservation } from '../lib/feature-state.mjs';
 
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
@@ -28,6 +28,14 @@ function newFeature({ name, lane, pr }) {
     .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
   const occupied = worktrees.find(w => w.endsWith(`-${name}`));
   if (occupied) throw new Refusal(`name "${name}" is already used by worktree ${occupied}`);
+  if (lane === 'upstream') {
+    git(main, ['fetch', '-q', 'upstream']);
+    const behind = countAhead(main, 'upstream/main', 'main');
+    if (behind > 0) {
+      throw new Refusal(`main is ${behind} commits behind upstream/main; sync first (constitution VII): `
+        + 'git switch main && git fetch upstream && git merge --no-ff upstream/main');
+    }
+  }
   let feature;
   const release = acquireLock(main);
   try {
@@ -45,8 +53,11 @@ function newFeature({ name, lane, pr }) {
   const wt = specWorktree(main, feature);
   git(main, ['worktree', 'add', '-q', '-b', specBranch(feature), wt, 'main']);
   setActive(wt, `specs/${id}`);
+  const code = codeWorktree(main, feature);
+  if (lane === 'upstream') git(main, ['worktree', 'add', '-q', '--no-track', '-b', codeBranch(feature), code, 'upstream/main']);
   console.log(`reserved ${id}`);
   console.log(`spec worktree: ${wt}`);
+  if (code) console.log(`code worktree: ${code}`);
   console.log('start the session with:');
   console.log(`cd '${wt}' && claude`);
 }
