@@ -10,5 +10,6 @@ const STATUS_LINE = /^\*\*Status\*\*: (.*)$/gm;
 export function statusProblem({ specText, hasSpecBranch, merged }) {
   const lines = [...specText.matchAll(STATUS_LINE)];
   if (lines.length === 0) return 'no **Status** line';
+  if (lines.length > 1) return 'more than one **Status** line';
   return null;
 }

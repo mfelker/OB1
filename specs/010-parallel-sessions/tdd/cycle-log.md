@@ -1532,3 +1532,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `statusProblem` returns "no **Status** line" when none matches `^**Status**: …$`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=376 pass=376 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U135 a spec with two Status lines fails
+
+- test: `.fork/ci/test/feature-status.test.mjs::U135 a spec with two Status lines fails` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U135 a spec with two Status lines fails"`
+  -> `actual: null`
+- green: `statusProblem` returns "more than one **Status** line". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=377 pass=377 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
