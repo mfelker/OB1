@@ -1662,3 +1662,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `proposeStatus` takes the last (earliest) merge whose subject names the Feature Branch as evidence. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=390 pass=390 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U148 backfill writes via fork PR #N from the PR merge subject
+
+- test: `.fork/ci/test/feature-status.test.mjs::U148 backfill writes via fork PR #N from Merge pull request #N from …` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U148 backfill writes via fork PR #N from Merge pull request #N from …"`
+  -> `actual: undefined`
+- green: `proposeStatus` formats `Landed <merge date> via fork PR #N` (with `formatStatus`) from `Merge pull request #N from …`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=391 pass=391 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

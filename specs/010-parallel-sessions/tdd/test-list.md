@@ -258,7 +258,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U145 | Both the landing subject `[fork] Merge fork/spec-<id> (land spec NNN)` and git's default `Merge branch 'fork/spec-<id>'` count as merged (research R11) | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U145 both the landing subject and git default merge subject count as merged` |
 | U146 | A merge subject for `fork/spec-012-foo-bar` doesn't count as merging `fork/spec-012-foo` | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U146 a merge subject for fork/spec-012-foo-bar does not count as merging fork/spec-012-foo` |
 | U147 | Backfill picks the earliest merge whose subject names the spec's Feature Branch (research R13) | FR-032 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U147 backfill picks the earliest merge whose subject names the spec Feature Branch` |
-| U148 | Backfill writes `via fork PR #N` from `Merge pull request #N from …` | FR-032 | example | PENDING | |
+| U148 | Backfill writes `via fork PR #N` from `Merge pull request #N from …` | FR-032 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U148 backfill writes via fork PR #N from Merge pull request #N from …` |
 | U149 | Backfill writes `via <short SHA>` for a merge without a PR number | FR-032 | example | PENDING | |
 | U150 | Backfill proposes `Draft` when no merge names the Feature Branch | FR-032 | example | PENDING | |
 | U151 | Backfill leaves a spec whose Status is already valid unchanged | FR-032 | example | PENDING | |

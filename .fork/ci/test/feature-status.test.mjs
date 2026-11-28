@@ -77,3 +77,7 @@ const MERGES = [
 test('U147 backfill picks the earliest merge whose subject names the spec Feature Branch', () => {
   assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES }).evidence.sha, 'aaaa111');
 });
+
+test('U148 backfill writes via fork PR #N from Merge pull request #N from …', () => {
+  assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES }).status, 'Landed 2026-11-26 via fork PR #21');
+});

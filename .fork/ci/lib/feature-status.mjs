@@ -1,5 +1,5 @@
 // Spec Status checks and backfill for spec 010 (contracts/status.md). Pure.
-import { parseStatus } from './feature-model.mjs';
+import { formatStatus, parseStatus } from './feature-model.mjs';
 
 /**
  * The problem with one spec's Status, or null when it passes (FR-031). `specText` is the spec.md
@@ -36,5 +36,6 @@ export function specBranchState({ id, hasReservation, subjects }) {
 export function proposeStatus({ featureBranch, merges }) {
   const named = merges.filter(m => m.subject.includes(featureBranch));
   const earliest = named.at(-1);
-  return { evidence: earliest };
+  const pr = Number(/^Merge pull request #(\d+) /.exec(earliest.subject)[1]);
+  return { status: formatStatus({ kind: 'landed', date: earliest.date, pr }), evidence: earliest };
 }
