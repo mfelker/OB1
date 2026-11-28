@@ -15,4 +15,5 @@ export function mainCheckout(dir) {
     if (line.startsWith('worktree ')) path = line.slice('worktree '.length);
     if (line === 'branch refs/heads/main') return path;
   }
+  throw new Error('no worktree has main checked out; check out main in the fork-main checkout');
 }

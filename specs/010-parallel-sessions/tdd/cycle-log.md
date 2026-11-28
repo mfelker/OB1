@@ -341,3 +341,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `mainCheckout` reads `git worktree list --porcelain` and returns the worktree whose branch is `refs/heads/main`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=239 pass=238 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U37 reports an error when no worktree has main checked out
+
+- test: `.fork/ci/test/feature-git.test.mjs::U37 reports an error when no worktree has main checked out` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U37 reports an error when no worktree has main checked out"`
+  -> `AssertionError [ERR_ASSERTION]: Missing expected exception.`
+- green: `mainCheckout` throws "no worktree has main checked out" after the scan. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=240 pass=239 fail=0
+- refactor: none needed
+- commit: (this commit)

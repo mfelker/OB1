@@ -20,3 +20,9 @@ test('U36 finds the fork-main checkout from a linked worktree', () => {
   git(repo, ['worktree', 'add', '-q', '-b', 'fork/spec-011-x', wt, 'main']);
   assert.equal(mainCheckout(wt), repo.dir);
 });
+
+test('U37 reports an error when no worktree has main checked out', () => {
+  const repo = repoWithCommit();
+  git(repo, ['checkout', '-q', '-b', 'other']);
+  assert.throws(() => mainCheckout(repo.dir), /no worktree has main checked out/);
+});
