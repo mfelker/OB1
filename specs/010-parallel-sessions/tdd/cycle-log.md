@@ -1569,3 +1569,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=380 pass=380 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U138 Spec landed with an unmerged spec branch fails
+
+- test: `.fork/ci/test/feature-status.test.mjs::U138 Spec landed — awaiting fork PR with the spec branch unmerged fails` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U138 Spec landed — awaiting fork PR with the spec branch unmerged fails"`
+  -> `actual: null`
+- green: `spec-landed` while unmerged fails. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=381 pass=381 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

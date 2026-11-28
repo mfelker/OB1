@@ -16,5 +16,6 @@ export function statusProblem({ specText, hasSpecBranch, merged }) {
   if (!status) return `Status "${value}" is not one of Draft, Spec landed — awaiting fork PR, Landed <date> via …, Abandoned <date>`;
   if (!hasSpecBranch) return null;
   if (status.kind === 'draft' && merged) return 'Status is Draft but the spec branch is merged into main';
+  if (status.kind === 'spec-landed' && !merged) return 'Status says the spec landed but the spec branch is not merged into main';
   return null;
 }
