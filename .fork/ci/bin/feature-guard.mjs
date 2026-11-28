@@ -54,7 +54,22 @@ async function bashPre() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const { ownerOnlyCommand } = await lib('feature-shell.mjs');
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
-  if (owner) console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
+  if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
+  const { holder, writeSnapshot, activePath } = await lib('feature-state.mjs');
+  const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  const held = holder(root);
+  if (!held) return;
+  const file = activePath(root);
+  writeSnapshot(stateDir(root), {
+    sessionId: input.session_id, toolUseId: input.tool_use_id, checkout: root, holder: held,
+    featureJson: existsSync(file) ? readFileSync(file, 'utf8') : null,
+  });
+}
+
+/** <git-common-dir>/fork-feature: state shared by every worktree of the clone. */
+function stateDir(root) {
+  const common = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
+  return join(common, 'fork-feature');
 }
 
 const BY_HAND = 'fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --hook';

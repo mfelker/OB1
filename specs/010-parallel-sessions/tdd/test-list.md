@@ -195,7 +195,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U97 | `--hook` judges an Edit of `feature.json` by the file content after the edit | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U97 --hook judges an Edit of feature.json by the file content after the edit` |
 | U98 | `--hook` with malformed stdin denies with `feature-guard failed:` | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U98 --hook with malformed stdin denies with feature-guard failed:` |
 | U99 | `--bash-pre` denies an owner-only command in an unheld checkout too | FR-025 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U99 --bash-pre denies an owner-only command in an unheld checkout too` |
-| U100 | `--bash-pre` records a snapshot when it allows a command in a held checkout | FR-011 | example | PENDING | |
+| U100 | `--bash-pre` records a snapshot when it allows a command in a held checkout | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U100 --bash-pre records a snapshot when it allows a command in a held checkout` |
 | U101 | `--bash-post` restores a `feature.json` changed while held, and returns a message | FR-011 | example | PENDING | |
 | U102 | `--bash-post` restores a `feature.json` removed while held | FR-011 | example | PENDING | |
 | U103 | `--bash-post` leaves a change alone when the checkout was unheld before the command | FR-013 | example | PENDING | |

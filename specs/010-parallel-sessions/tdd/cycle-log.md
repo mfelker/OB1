@@ -1119,3 +1119,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--bash-pre` denies a command `ownerOnlyCommand` recognizes, held or not: "only the owner may run feature.mjs <sub>; ask the owner to run it in their own terminal". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=324 pass=324 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U100 --bash-pre records a snapshot of the active feature when held
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U100 --bash-pre records a snapshot when it allows a command in a held checkout` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U100 --bash-pre records a snapshot when it allows a command in a held checkout"`
+  -> `Error: ENOENT: no such file or directory, open '…/.git/fork-feature/snapshots/s1/tu-snap.json'`
+- green: `--bash-pre` writes a snapshot (holder and raw feature.json) under `<git-common-dir>/fork-feature/snapshots/<session>/<tool_use_id>.json` when the checkout is held. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=325 pass=325 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

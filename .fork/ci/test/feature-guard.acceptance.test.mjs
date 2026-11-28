@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
@@ -76,4 +76,13 @@ test('U99 --bash-pre denies an owner-only command in an unheld checkout too', ()
   const r = guard('--bash-pre', bash(repo, 'node .fork/ci/bin/feature.mjs land 011-foo'));
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason,
     /only the owner may run feature\.mjs land; ask the owner to run it in their own terminal/);
+});
+
+test('U100 --bash-pre records a snapshot when it allows a command in a held checkout', () => {
+  const repo = heldRepo('specs/011-foo');
+  const r = guard('--bash-pre', bash(repo, 'ls', 'tu-snap'));
+  assert.equal(r.stdout, '');
+  const snap = JSON.parse(readFileSync(join(repo.dir, '.git', 'fork-feature', 'snapshots', 's1', 'tu-snap.json'), 'utf8'));
+  assert.equal(snap.holder, 'specs/011-foo');
+  assert.equal(JSON.parse(snap.featureJson).feature_directory, 'specs/011-foo');
 });
