@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkName } from '../lib/feature-model.mjs';
+import { checkName, featureId } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -19,4 +19,10 @@ test('U3 accepts a 40-character name', () => {
 
 test('U4 rejects a 41-character name', () => {
   assert.match(checkName('a'.repeat(41)) ?? '', /40 characters/);
+});
+
+test('U5 derives id 011-foo-bar for the fork and upstream lanes', () => {
+  for (const lane of ['fork', 'upstream']) {
+    assert.equal(featureId({ number: '011', name: 'foo-bar', lane }), '011-foo-bar');
+  }
 });

@@ -51,3 +51,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `checkName` rejects names longer than `MAX_NAME = 40`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=207 pass=206 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U5 derives id NNN-name for the fork and upstream lanes
+
+- test: `.fork/ci/test/feature-model.test.mjs::U5 derives id 011-foo-bar for the fork and upstream lanes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U5 derives id 011-foo-bar for the fork and upstream lanes"`
+  -> `actual: undefined, expected: '011-foo-bar'` (stub `featureId`)
+- green: `featureId` returns `${number}-${name}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=208 pass=207 fail=0
+- refactor: none needed
+- commit: (this commit)

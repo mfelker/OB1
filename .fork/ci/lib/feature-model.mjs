@@ -10,3 +10,8 @@ export function checkName(name) {
   if (name.length > MAX_NAME) return `name "${name}" is longer than ${MAX_NAME} characters`;
   return null;
 }
+
+/** The spec folder name under specs/ (Feature.id). */
+export function featureId({ number, name }) {
+  return `${number}-${name}`;
+}
