@@ -238,3 +238,13 @@ test('U112 pre-commit runs the Principle V guard before the feature guard', () =
   const fg = r.stderr.indexOf('feature-guard: commit refused');
   assert.ok(pv >= 0 && fg > pv, r.stderr);
 });
+
+test('U113 pre-commit fails when the feature guard fails and the Principle V guard passes', () => {
+  const repo = hookedRepo('specs/011-foo');
+  writeFiles(repo, { 'specs/009-f9/tasks.md': 'cross\n' });
+  git(repo, ['add', 'specs/009-f9/tasks.md']);
+  const r = tryCommit(repo);
+  assert.equal(r.status, 1);
+  assert.doesNotMatch(r.stderr, /principle-v-guard: commit refused/);
+  assert.match(r.stderr, /feature-guard: commit refused/);
+});

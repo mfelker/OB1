@@ -1256,3 +1256,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `.fork/githooks/pre-commit` sets `root` to the top level, runs `principle-v-guard.mjs --staged`, then `feature-guard.mjs --staged`, and exits 1 if either failed; the amended U29 and the spec 005 commit-guard acceptance tests (A6-A9) stay green. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=337 pass=337 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U113 pre-commit fails when only the feature guard refuses
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U113 pre-commit fails when the feature guard fails and the Principle V guard passes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U113 pre-commit fails when the feature guard fails and the Principle V guard passes"`
+  -> passed on first run (U112's hook already ORs both results). Deliberate mutant dropping `|| status=1` after the feature guard -> the commit went through, 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=338 pass=338 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T024, T030
+- commit: (this commit)

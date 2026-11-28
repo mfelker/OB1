@@ -154,7 +154,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - **`--bash-pre`**: owner-only commands denied in every checkout (scenario 9); a direct write to `feature.json` denied while held (scenario 10).
   - **`--bash-post`**: an indirect change while held is restored and a message returned (scenario 10); with no snapshot, it reports that it couldn't check (research R3).
   - **Fail closed**: malformed JSON, or an unreadable checkout, gives a deny with `feature-guard failed:` (scenario 6; FR-015).
-- [ ] T024 [P] [US2] [U105][U106][U107][U108][U109][U110][U111][U112][U113] Commit-mode acceptance tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.acceptance.test.mjs`. On git fixtures with `core.hooksPath` set to a copy of `.fork/githooks`:
+- [X] T024 [P] [US2] [U105][U106][U107][U108][U109][U110][U111][U112][U113] Commit-mode acceptance tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.acceptance.test.mjs`. On git fixtures with `core.hooksPath` set to a copy of `.fork/githooks`:
   - a held checkout refuses a commit touching another feature's `specs/` folder and names `--no-verify` (FR-016; VP-002);
   - an unheld checkout passes;
   - a commit through a valid grant passes, and one with an extra staged path is refused (research R6);
@@ -172,7 +172,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [X] T027 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-guard.mjs` (pure decision table) until T021 passes.
 - [X] T028 [P] [US2] [U82][U83][U84][U85][U86][U87][U88][U89][U90][U91][U92][U93][U94] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-shell.mjs` (pure classifier) until T022 passes.
 - [ ] T029 [US2] [A10][A11][A12][A13][A15][A16][A17][A18][A19][A20][U95][U96][U97][U98][U99][U100][U101][U102][U103][U104][U105][U106][U107][U108][U109][U110][U111] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature-guard.mjs`. The modes are `--hook`, `--bash-pre` (snapshot plus refusals), `--bash-post` (compare, restore, message) and `--staged` (cross-feature refusal and grant check), all failing closed, until T023 and T024 pass. The snapshot and grant formats follow data-model.md Shell snapshot.* and Commit grant.*.
-- [ ] T030 [US2] [U112][U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.
+- [X] T030 [US2] [U112][U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.
 - [ ] T031 [US2] [A14][A18][U165][U166][U167][U168][U169] Implement `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T025 passes.
 - [ ] T032 [US2] [A21][A41][U164] Route the reservation commit of `new` through a single-use grant (`FORK_FEATURE_GRANT`) in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T026 passes, with T012–T015 still green.
 
