@@ -28,3 +28,8 @@ test('U118 PR lane, spec merged, main 0 ahead, fork PR not merged: stops with me
 test('U119 PR lane, fork PR merged: selects phase 2', () => {
   assert.equal(selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 0 }).action, 'phase2');
 });
+
+test('U120 Status already Landed: selects report only', () => {
+  const landed = { kind: 'landed', date: '2027-01-05', pr: 41 };
+  for (const lane of ['fork', 'staged']) assert.equal(selectPhase({ lane, status: landed, specMerged: true, prMerged: true, ahead: 0 }).action, 'report', lane);
+});

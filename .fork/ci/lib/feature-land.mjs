@@ -6,6 +6,7 @@
  * Returns { action, message? } with action one of 'land' | 'phase1' | 'phase2' | 'stop' | 'report'.
  */
 export function selectPhase(state) {
+  if (state.status?.kind === 'landed') return { action: 'report' };
   if (state.lane === 'fork') return { action: 'land' };
   if (!state.specMerged) return { action: 'phase1' };
   if (state.prMerged) return { action: 'phase2' };

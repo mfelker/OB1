@@ -1396,3 +1396,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: a merged fork PR selects `phase2`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=361 pass=361 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U120 an already Landed feature: report only
+
+- test: `.fork/ci/test/feature-land.test.mjs::U120 Status already Landed: selects report only` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U120 Status already Landed: selects report only"`
+  -> `actual: 'land'`
+- green: a `landed` Status selects `report` before any other rule. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=362 pass=362 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
