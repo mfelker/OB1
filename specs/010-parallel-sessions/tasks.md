@@ -96,7 +96,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - scenario 6: other worktrees' active feature and files are unchanged;
   - scenario 7: unrelated staged and unstaged changes in the fork-`main` checkout are untouched;
   - FR-008: the printed id, the absolute paths and the `cd … && claude` line.
-- [ ] T013 [P] [US1] [A2][A3][A9] Acceptance tests for `new --lane upstream` and `--lane staged --pr <N>` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T013 [P] [US1] [A2][A3][A9] Acceptance tests for `new --lane upstream` and `--lane staged --pr <N>` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - scenario 2: the code worktree on `contrib/mfelker/<name>` from `upstream/main` with no upstream tracking;
   - scenario 3: the `specs/NNN-stage-pr-<N>-<name>` folder, and `stage/pr-<N>-<name>` at the PR head with the author's commits unchanged;
   - scenario 9: refused when `upstream/main` is ahead of `main`, reporting the count and the sync procedure, with nothing reserved.

@@ -117,7 +117,7 @@ test('A2 new --lane upstream also creates contrib/mfelker/<name> from upstream/m
   assert.ok(existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar', '.specify', 'feature.json')));
 });
 
-test('A3 new --lane staged --pr 600 reserves specs/011-stage-pr-600-foo-bar and creates stage/pr-600-foo-bar at the PR head', { todo: true }, () => {
+test('A3 new --lane staged --pr 600 reserves specs/011-stage-pr-600-foo-bar and creates stage/pr-600-foo-bar at the PR head', () => {
   const { repo, prHead } = forkWithUpstream();
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'staged', '--pr', '600']);
   assert.equal(r.status, 0, r.stderr);

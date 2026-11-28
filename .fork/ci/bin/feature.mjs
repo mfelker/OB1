@@ -55,6 +55,10 @@ function newFeature({ name, lane, pr }) {
   setActive(wt, `specs/${id}`);
   const code = codeWorktree(main, feature);
   if (lane === 'upstream') git(main, ['worktree', 'add', '-q', '--no-track', '-b', codeBranch(feature), code, 'upstream/main']);
+  if (lane === 'staged') {
+    git(main, ['fetch', '-q', 'upstream', `pull/${pr}/head:${codeBranch(feature)}`]);
+    git(main, ['worktree', 'add', '-q', code, codeBranch(feature)]);
+  }
   console.log(`reserved ${id}`);
   console.log(`spec worktree: ${wt}`);
   if (code) console.log(`code worktree: ${code}`);

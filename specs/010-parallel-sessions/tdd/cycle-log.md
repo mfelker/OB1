@@ -767,3 +767,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: deviation: A2 and A9 were made green in one step (one cycle for two behaviors) because both live in the same upstream-lane branch of `newFeature`; each red was captured separately before the change
 - commit: (this commit)
+
+## Cycle: A3 new --lane staged creates stage/pr-N-name at the PR head
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A3 new --lane staged --pr 600 reserves specs/011-stage-pr-600-foo-bar and creates stage/pr-600-foo-bar at the PR head` (new)
+- red: `node --test --test-name-pattern="^A3 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> `Error: spawnSync git ENOENT` (the staged code worktree did not exist)
+- green: `newFeature` fetches `upstream pull/<N>/head` into `stage/pr-<N>-<name>` (author commits unchanged) and adds `.worktrees/stage-pr-<N>-<name>` on it; A3 flipped from `todo`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=288 pass=288 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T013
+- commit: (this commit)
