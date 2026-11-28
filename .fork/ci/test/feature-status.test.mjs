@@ -81,3 +81,8 @@ test('U147 backfill picks the earliest merge whose subject names the spec Featur
 test('U148 backfill writes via fork PR #N from Merge pull request #N from …', () => {
   assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES }).status, 'Landed 2026-11-26 via fork PR #21');
 });
+
+test('U149 backfill writes via <short SHA> for a merge without a PR number', () => {
+  const merges = [{ sha: 'abc1234', date: '2026-11-25', subject: "Merge branch 'fork/principle-v-guard'" }];
+  assert.equal(proposeStatus({ featureBranch: 'fork/principle-v-guard', merges }).status, 'Landed 2026-11-25 via abc1234');
+});

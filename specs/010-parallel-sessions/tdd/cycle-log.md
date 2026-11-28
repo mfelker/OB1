@@ -1671,3 +1671,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `proposeStatus` formats `Landed <merge date> via fork PR #N` (with `formatStatus`) from `Merge pull request #N from …`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=391 pass=391 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U149 backfill writes via <short SHA> for a local merge
+
+- test: `.fork/ci/test/feature-status.test.mjs::U149 backfill writes via <short SHA> for a merge without a PR number` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U149 backfill writes via <short SHA> for a merge without a PR number"`
+  -> `TypeError: Cannot read properties of null (reading '1')` thrown by `proposeStatus` (no case for a merge without a PR number)
+- green: without a PR number the Status cites the merge's short SHA. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=392 pass=392 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
