@@ -1727,3 +1727,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: test-after at the acceptance level; the mutant is the evidence
 - commit: (this commit)
+
+## U151 corrected (test was wrong against the spec)
+
+- why: U151 asserted that a valid `Draft` with a merge naming the Feature Branch is left unchanged. FR-032 says each landed spec gets `Landed …` (the stale `Draft` of 004, 006 and 007 is exactly what the backfill fixes), and the contract's expected table agrees; only the contract's first sentence said "fails the format check". Found while writing U177.
+- change: U151 now asserts null for a valid Status that agrees with the merges (`Landed …` with its merge; `Draft` with no merge). `contracts/status.md` Backfill now says "fails the format check, or reads `Draft` although a merge names its Feature Branch".
+- check: `node .fork/ci/bin/tdd.mjs file .fork/ci/test/feature-status.test.mjs` green before any implementation change; the stale-Draft behavior is added as U202.
+- commit: (this commit)

@@ -92,7 +92,9 @@ test('U150 backfill proposes Draft when no merge names the Feature Branch', () =
 });
 
 test('U151 backfill leaves a spec whose Status is already valid unchanged', () => {
-  assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES, current: 'Draft' }), null);
+  // Corrected (cycle-log "U151 corrected"): a valid Status that agrees with the merges, not a stale Draft (FR-032).
+  assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES, current: 'Landed 2026-11-26 via fork PR #21' }), null);
+  assert.equal(proposeStatus({ featureBranch: 'stage/pr-513-mcp-auth-401', merges: MERGES, current: 'Draft' }), null);
 });
 
 test('U152 backfill matches the Feature Branch exactly: fork/fork-ci does not match fork/fork-ci-extra', () => {

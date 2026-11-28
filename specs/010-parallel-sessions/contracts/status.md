@@ -31,7 +31,7 @@ Output on failure: one line per spec, `specs/<id>: Status "<value>" — <rule br
 
 ## Backfill (`feature.mjs backfill-status`, FR-032) {#backfill}
 
-For each spec whose Status fails the format check:
+For each spec whose Status fails the format check, or reads `Draft` although a merge names its Feature Branch (FR-032):
 
 - **Merge found**: the earliest merge commit reachable from `main` whose subject names the spec's `**Feature Branch**` value gives `Landed <commit date> via fork PR #N` (from `Merge pull request #N …`), or `via <short SHA>` for a local merge.
 - **No merge**: `Draft`.
