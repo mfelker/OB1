@@ -171,6 +171,16 @@ Examples of foundational tasks (adjust based on your project):
 
 ---
 
+## Phase N+1: Post-merge recording
+
+**Purpose**: work that happens after the merge. `feature.mjs land` does not count open tasks under this heading as pre-merge (spec 010, FR-017), so the land step above is not blocked by them.
+
+- [ ] TXXX Ledger row in `.fork/staged-prs.md` (staged and upstream-bound lanes; `land` phase 2 writes it)
+- [ ] TXXX Optional upstream comment offering the tests (owner approval)
+- [ ] TXXX Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

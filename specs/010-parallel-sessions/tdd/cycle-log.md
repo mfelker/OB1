@@ -2119,3 +2119,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: plan-template Worktree wording: "none (the feature's spec worktree)", "spec-kit commands run in the feature's spec worktree"; tasks-template `<ROOT>` is the spec worktree for fork features. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=437 pass=437 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U193 the tasks template has a Post-merge recording phase
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U193 the tasks template has a Post-merge recording phase heading` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U193 the tasks template has a Post-merge recording phase heading"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^## Phase N\+1: Post-merge recording/m`
+- green: tasks-template gains "## Phase N+1: Post-merge recording" before Dependencies, explaining that land skips its open tasks. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=438 pass=438 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T049, T053
+- commit: (this commit)

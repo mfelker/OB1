@@ -154,3 +154,7 @@ test('U192 neither template says spec-kit commands run from the fork-main checko
     assert.doesNotMatch(text, /or the fork-`main` checkout for fork features/, name);
   }
 });
+
+test('U193 the tasks template has a Post-merge recording phase heading', () => {
+  assert.match(read('.specify', 'templates', 'tasks-template.md'), /^## Phase N\+1: Post-merge recording/m);
+});

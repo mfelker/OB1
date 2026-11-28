@@ -277,7 +277,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
   (US4 scenarios 2–4; FR-023, FR-028.)
 - [X] T048 [P] [US4] [U190][U191] Docs-drift test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. Every `feature.mjs <subcommand>` and `--option` named in `.fork/README.md`, `.fork/ci/README.md` and the constitution is accepted by `feature.mjs`'s argument spec (FR-024).
-- [ ] T049 [P] [US4] [U192][U193] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for the templates:
+- [X] T049 [P] [US4] [U192][U193] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for the templates:
   - `.specify/templates/plan-template.md` and `tasks-template.md` no longer say spec-kit runs from the fork-`main` checkout;
   - the tasks template has a "Post-merge recording" phase heading (research R10).
 
@@ -286,7 +286,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [X] T050 [US4] [A36][U183][U184] Amend `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/memory/constitution.md` to v1.4.0 (MINOR): rewrite Lanes & Branching, add a Sync Impact Report entry, and update Last Amended. Done when T046 passes.
 - [X] T051 [US4] [A37][A38][A39][U185][U186][U187][U188][U189][U190][U191] Write the "Parallel sessions" section and rewrite "Where spec-kit runs" and "The active feature, per checkout" in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/README.md`, keeping "Stage an upstream PR" step 1 marked for 006/007/009, until T047 and T048 pass.
 - [X] T052 [P] [US4] [U190][U191] Add the `feature.mjs` and `feature-guard.mjs` sections (modes, files under the git common directory, exit codes) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/README.md` until T048 passes.
-- [ ] T053 [P] [US4] [U192][U193] Update `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/plan-template.md` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/tasks-template.md` (the Worktree wording, `<ROOT>` for fork features as the spec worktree, and a Post-merge recording phase) until T049 passes.
+- [X] T053 [P] [US4] [U192][U193] Update `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/plan-template.md` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/tasks-template.md` (the Worktree wording, `<ROOT>` for fork features as the spec worktree, and a Post-merge recording phase) until T049 passes.
 - [ ] T054 [P] [US4] Add the new terms used in the runbook to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/domain-knowledge/CONTEXT.md` if missing, such as spec worktree and code worktree. Keep each to one definition, and don't duplicate the spec.
 
 - [X] T072 [US4] [A36][A37][A38][A39] Outer loop green: every acceptance test for US4 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
