@@ -1809,3 +1809,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: U203 added to the list mid-loop: A30 covers both lanes, so the fork half became its own unit behavior and A30 stays open for the end-to-end test
 - commit: (this commit)
+
+## Cycle: U170 land releases the feature in every checkout holding it
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U170 land removes feature.json in every checkout whose holder is the landed feature` (new)
+- red: `node --test --test-name-pattern="^U170 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> `AssertionError [ERR_ASSERTION]: …` (the fork-main checkout still held the landed feature)
+- green: `land` calls `releaseEverywhere`, clearing feature.json in every worktree whose holder is `specs/<id>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=406 pass=406 fail=0 todo=0
+- refactor: none needed
+- note: first run crashed (`untracked working tree files would be overwritten by merge`) because the fixtures did not ignore `.specify/feature.json` like the real `.specify/.gitignore`; fixtures corrected before the red above
+- commit: (this commit)

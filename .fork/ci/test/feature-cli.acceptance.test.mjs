@@ -18,12 +18,13 @@ const IDENTITY = {
 
 /** The fork's committed .worktrees/.gitignore: everything in .worktrees/ is ignored but this file. */
 const WORKTREES_IGNORE = '*\n!.gitignore\n';
+// The fork's .specify/.gitignore keeps each checkout's feature.json out of git (spec-kit default).
 
 /** A repo on `main` holding specs 001–010, like the fork when 010 was the newest spec. */
 function forkRepo() {
   const repo = makeRepo();
   repo.dir = realpathSync(repo.dir);
-  const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE };
+  const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE, '.specify/.gitignore': 'feature.json\n' };
   for (let n = 1; n <= 10; n++) specs[`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`] = `# f${n}\n`;
   writeFiles(repo, specs);
   commit(repo, 'specs 001-010');
@@ -84,7 +85,7 @@ function forkWithUpstream() {
   git(repo, ['branch', '-q', '-D', 'pr']);
   git(repo, ['remote', 'add', 'upstream', upstream.dir]);
   git(repo, ['fetch', '-q', 'upstream']);
-  const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE };
+  const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE, '.specify/.gitignore': 'feature.json\n' };
   for (let n = 1; n <= 10; n++) specs[`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`] = `# f${n}\n`;
   writeFiles(repo, specs);
   commit(repo, 'specs 001-010');
@@ -548,4 +549,14 @@ test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => 
   const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
   const today = new Date().toISOString().slice(0, 10);
   assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${today} via ${merge}$`, 'm'));
+});
+
+test('U170 land removes feature.json in every checkout whose holder is the landed feature', () => {
+  const { repo, id } = finishedFeature();
+  const other = { dir: join(repo.dir, '.worktrees', 'side') };
+  git(repo, ['worktree', 'add', '-q', '-b', 'side', other.dir, 'main']);
+  for (const r of [repo, other]) writeFiles(r, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
+  const r0 = feature(repo, ['land', id]);
+  assert.equal(r0.status, 0, r0.stderr);
+  for (const r of [repo, other]) assert.ok(!existsSync(join(r.dir, '.specify', 'feature.json')), r.dir);
 });

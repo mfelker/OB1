@@ -98,6 +98,7 @@ function land({ id }) {
   git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
   const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
+  releaseEverywhere(main, id);
   for (const path of worktreePaths(main)) {
     let onBranch = '';
     try {
@@ -109,6 +110,19 @@ function land({ id }) {
     git(main, ['worktree', 'remove', path]);
   }
   git(main, ['branch', '-d', branch]);
+}
+
+/** Remove feature.json in every checkout whose holder is `specs/<id>` (FR-025). */
+function releaseEverywhere(main, id) {
+  for (const path of worktreePaths(main)) {
+    let held = null;
+    try {
+      held = holder(path, {});
+    } catch {
+      continue;
+    }
+    if (held === `specs/${id}`) clearActive(path);
+  }
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
