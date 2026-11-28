@@ -299,3 +299,11 @@ test('U161 new exits 3 when the code worktree fails after the reservation, and a
   assert.equal(git({ dir: join(repo.dir, '.worktrees', 'contrib-foo-bar') }, ['symbolic-ref', '--short', 'HEAD']), 'contrib/mfelker/foo-bar');
   assert.deepEqual(reservedNumbers(repo).filter(n => Number(n) > 10), ['011']);
 });
+
+test('U180 where prints the holder and its source (env, feature.json or none)', () => {
+  const repo = forkRepo();
+  assert.match(feature(repo, ['where']).stdout, /^holder: none$/m);
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  assert.match(feature(repo, ['where']).stdout, /^holder: specs\/009-f9 \(feature\.json\)$/m);
+  assert.match(feature(repo, ['where'], { env: { SPECIFY_FEATURE_DIRECTORY: 'specs/010-f10' } }).stdout, /^holder: specs\/010-f10 \(env\)$/m);
+});

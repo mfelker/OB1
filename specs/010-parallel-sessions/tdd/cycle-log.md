@@ -818,3 +818,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T016, T019
 - commit: (this commit)
+
+## Cycle: U180 where prints the holder and its source
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U180 where prints the holder and its source (env, feature.json or none)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U180 where prints the holder and its source (env, feature.json or none)"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^holder: none$/m. Input: ''`
+- green: `where` prints `holder: <dir> (env|feature.json)` or `holder: none`, then the checkout. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=293 pass=293 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
-import { setActive, writeReservation } from '../lib/feature-state.mjs';
+import { holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
 class Refusal extends Error {}
@@ -47,6 +47,15 @@ function newFeature({ name, lane, pr }) {
   if (code) console.log(`code worktree: ${code}`);
   console.log('start the session with:');
   console.log(`cd '${wt}' && claude`);
+}
+
+/** This session's holder and where it comes from (contracts/feature-cli.md `where`). */
+function where() {
+  const root = git(process.cwd(), ['rev-parse', '--show-toplevel']);
+  const held = holder(root);
+  const source = process.env.SPECIFY_FEATURE_DIRECTORY ? 'env' : 'feature.json';
+  console.log(held ? `holder: ${held} (${source})` : 'holder: none');
+  console.log(`checkout: ${root}`);
 }
 
 /** Add a worktree on `branch`, creating the branch from `start` unless an earlier partial run already did. */
@@ -128,6 +137,7 @@ function reserve(main, { name, lane, pr }) {
 try {
   const args = parseFeatureArgs(process.argv.slice(2));
   if (args.command === 'new') newFeature(args);
+  if (args.command === 'where') where();
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);
