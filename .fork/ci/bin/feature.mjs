@@ -28,6 +28,15 @@ function newFeature({ name, lane, pr }) {
     .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
   const occupied = worktrees.find(w => w.endsWith(`-${name}`));
   if (occupied) throw new Refusal(`name "${name}" is already used by worktree ${occupied}`);
+  let prHead;
+  if (lane === 'staged') {
+    try {
+      git(main, ['fetch', '-q', 'upstream', `pull/${pr}/head`]);
+    } catch (e) {
+      throw new Refusal(`cannot fetch upstream pull/${pr}/head: ${(e.stderr ?? e.message).trim()}`);
+    }
+    prHead = git(main, ['rev-parse', 'FETCH_HEAD']);
+  }
   if (lane === 'upstream') {
     git(main, ['fetch', '-q', 'upstream']);
     const behind = countAhead(main, 'upstream/main', 'main');
@@ -56,8 +65,7 @@ function newFeature({ name, lane, pr }) {
   const code = codeWorktree(main, feature);
   if (lane === 'upstream') git(main, ['worktree', 'add', '-q', '--no-track', '-b', codeBranch(feature), code, 'upstream/main']);
   if (lane === 'staged') {
-    git(main, ['fetch', '-q', 'upstream', `pull/${pr}/head:${codeBranch(feature)}`]);
-    git(main, ['worktree', 'add', '-q', code, codeBranch(feature)]);
+    git(main, ['worktree', 'add', '-q', '-b', codeBranch(feature), code, prHead]);
   }
   console.log(`reserved ${id}`);
   console.log(`spec worktree: ${wt}`);

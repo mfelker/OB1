@@ -777,3 +777,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T013
 - commit: (this commit)
+
+## Cycle: U160 new --lane staged refuses when the PR head cannot be fetched
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U160 new --lane staged refuses when the PR head cannot be fetched, and reserves nothing` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U160 new --lane staged refuses when the PR head cannot be fetched, and reserves nothing"`
+  -> `actual: "…Error: Command failed: git … fetch -q upstream pull/999/head:stage/pr-999-foo-bar\nfatal: couldn't find remote ref pull/999/head…"` (the fetch ran after the reservation and crashed)
+- green: `newFeature` fetches `upstream pull/<N>/head` into `FETCH_HEAD` before reserving, refuses "cannot fetch upstream pull/<N>/head: …" on failure, and later creates `stage/pr-<N>-<name>` from that SHA. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=289 pass=289 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

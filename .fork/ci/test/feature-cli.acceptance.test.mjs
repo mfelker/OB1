@@ -276,3 +276,12 @@ test('U159 new refuses a name already used by a worktree', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by worktree .*\.worktrees\/contrib-foo-bar/m);
 });
+
+test('U160 new --lane staged refuses when the PR head cannot be fetched, and reserves nothing', () => {
+  const { repo } = forkWithUpstream();
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'staged', '--pr', '999']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: cannot fetch upstream pull\/999\/head/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+});

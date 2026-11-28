@@ -275,7 +275,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U157 | `new` refuses a name already used by a spec folder, and reserves nothing | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U157 new refuses a name already used by a spec folder, and reserves nothing` |
 | U158 | `new` refuses a name already used by a branch | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U158 new refuses a name already used by a branch` |
 | U159 | `new` refuses a name already used by a worktree | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U159 new refuses a name already used by a worktree` |
-| U160 | `new --lane staged` refuses when the PR head can't be fetched, and reserves nothing | FR-010 | example | PENDING | |
+| U160 | `new --lane staged` refuses when the PR head can't be fetched, and reserves nothing | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U160 new --lane staged refuses when the PR head cannot be fetched, and reserves nothing` |
 | U161 | `new` exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number | FR-010 | example | PENDING | |
 | U162 | `new` writes the reserved folder into the new spec worktree's `.specify/feature.json` | FR-004 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U162 new writes the reserved folder into the new spec worktree's .specify/feature.json` |
 | U163 | `new` prints the reserved id, the absolute path of every worktree created, and `cd '<specWorktree>' && claude` | FR-008 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U163 new prints the reserved id, every worktree path, and the start line` |
