@@ -8,6 +8,7 @@ import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
+import { gateProblems } from '../lib/feature-land.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -95,6 +96,15 @@ function land({ id }) {
   const main = mainCheckout(process.cwd());
   const record = JSON.parse(git(main, ['show', `main:specs/${id}/reservation.json`]));
   const branch = record.specBranch;
+  const read = file => {
+    try {
+      return git(main, ['show', `${branch}:specs/${id}/${file}`]);
+    } catch {
+      return null;
+    }
+  };
+  const problems = gateProblems({ verification: read('tdd/verification.md'), tasks: read('tasks.md') ?? '' });
+  if (problems.length) throw new Refusal(`${id} is not ready to land:\n  ${problems.join('\n  ')}`);
   git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
   const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));

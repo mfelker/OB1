@@ -590,3 +590,21 @@ test('A26 after land the bare origin is unchanged and the report gives how many 
   const ahead = git(repo, ['rev-list', '--count', 'origin/main..main']);
   assert.match(r.stdout, new RegExp(`^main is ${ahead} commits ahead of origin/main; nothing was pushed$`, 'm'));
 });
+
+test('A29 land with a missing, FAIL or BLOCKED verdict, or an open pre-merge task, merges nothing and names each missing item', () => {
+  const cases = [
+    [{ verification: null }, /tdd\/verification\.md is missing/],
+    [{ verification: PASS_REPORT.replace('PASS', 'FAIL') }, /verdict is FAIL/],
+    [{ verification: PASS_REPORT.replace('PASS', 'BLOCKED') }, /verdict is BLOCKED/],
+    [{ tasks: '## Phase 1\n\n- [ ] T001 open\n\n## Phase 8: Post-merge recording\n\n- [ ] T009 later\n' }, /open pre-merge task T001/],
+  ];
+  for (const [options, reason] of cases) {
+    const { repo, id } = finishedFeature(options);
+    const head = git(repo, ['rev-parse', 'main']);
+    const r = feature(repo, ['land', id]);
+    assert.equal(r.status, 1, JSON.stringify(options));
+    assert.match(r.stderr, reason);
+    assert.doesNotMatch(r.stderr, /T009/);
+    assert.equal(git(repo, ['rev-parse', 'main']), head);
+  }
+});

@@ -1837,3 +1837,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `land` ends with `reportAhead`: "main is N commit(s) ahead of origin/main; nothing was pushed" (or that there is no origin/main). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=408 pass=408 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A29 land refuses until the verdict and pre-merge tasks are done
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A29 land with a missing, FAIL or BLOCKED verdict, or an open pre-merge task, merges nothing and names each missing item` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A29 land with a missing, FAIL or BLOCKED verdict, or an open pre-merge task, merges nothing and names each missing item"`
+  -> `actual: 0` (land merged without checking the gates)
+- green: `land` reads `tdd/verification.md` and `tasks.md` from the spec branch and refuses with every `gateProblems` item before any merge (FR-017). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=409 pass=409 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
