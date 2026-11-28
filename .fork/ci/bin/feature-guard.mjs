@@ -59,7 +59,7 @@ async function bashPre() {
   const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
   const held = holder(root);
   const file = activePath(root);
-  writeSnapshot(stateDir(root), {
+  writeSnapshot(await stateDir(root), {
     sessionId: input.session_id, toolUseId: input.tool_use_id, checkout: root, holder: held,
     featureJson: existsSync(file) ? readFileSync(file, 'utf8') : null,
   });
@@ -70,7 +70,7 @@ async function bashPost() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const { activePath, findSnapshot } = await lib('feature-state.mjs');
   const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-  const snap = findSnapshot(stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
+  const snap = findSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
   if (!snap) {
     return console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse',
       additionalContext: 'feature-guard could not check whether this command changed the active feature (no snapshot from before it); run node .fork/ci/bin/feature.mjs where' } }));
@@ -98,7 +98,7 @@ async function stagedCheck() {
   const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
   const paths = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--no-renames'], { encoding: 'utf8' }).split('\0').filter(Boolean);
   const nonce = process.env.FORK_FEATURE_GRANT;
-  const grant = nonce ? validGrant(stateDir(root), nonce, { checkout: root }) : null;
+  const grant = nonce ? validGrant(await stateDir(root), nonce, { checkout: root }) : null;
   const lines = [];
   if (grant) {
     for (const relPath of paths.filter(p => !grant.paths.includes(p))) lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
@@ -115,10 +115,8 @@ async function stagedCheck() {
   process.exitCode = 1;
 }
 
-/** <git-common-dir>/fork-feature: state shared by every worktree of the clone. */
-function stateDir(root) {
-  const common = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
-  return join(common, 'fork-feature');
+async function stateDir(root) {
+  return (await lib('feature-git.mjs')).featureStateDir(root);
 }
 
 const BY_HAND = 'fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --hook';
