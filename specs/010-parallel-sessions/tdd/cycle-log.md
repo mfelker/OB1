@@ -78,3 +78,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `specBranch` returns `fork/spec-${featureId(feature)}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=210 pass=209 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U8 derives code branch = spec branch for the fork lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U8 derives code branch = spec branch for the fork lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U8 derives code branch = spec branch for the fork lane"`
+  -> `actual: undefined, expected: 'fork/spec-011-foo-bar'` (stub `codeBranch`)
+- green: `codeBranch` returns `specBranch(feature)` (fake it for the other lanes; U9, U10 force them). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=211 pass=210 fail=0
+- refactor: none needed
+- commit: (this commit)

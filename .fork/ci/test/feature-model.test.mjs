@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkName, featureId, specBranch } from '../lib/feature-model.mjs';
+import { checkName, codeBranch, featureId, specBranch } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -34,4 +34,8 @@ test('U6 derives id 011-stage-pr-600-foo-bar for the staged lane', () => {
 test('U7 derives spec branch fork/spec-<id>', () => {
   assert.equal(specBranch({ number: '011', name: 'foo-bar', lane: 'upstream' }), 'fork/spec-011-foo-bar');
   assert.equal(specBranch({ number: '011', name: 'foo-bar', lane: 'staged', pr: 600 }), 'fork/spec-011-stage-pr-600-foo-bar');
+});
+
+test('U8 derives code branch = spec branch for the fork lane', () => {
+  assert.equal(codeBranch({ number: '011', name: 'foo-bar', lane: 'fork' }), 'fork/spec-011-foo-bar');
 });

@@ -78,7 +78,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U5 | Derives id `011-foo-bar` for the fork and upstream lanes | FR-004 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U5 derives id 011-foo-bar for the fork and upstream lanes` |
 | U6 | Derives id `011-stage-pr-600-foo-bar` for the staged lane | FR-006 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U6 derives id 011-stage-pr-600-foo-bar for the staged lane` |
 | U7 | Derives spec branch `fork/spec-<id>` | FR-004 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U7 derives spec branch fork/spec-<id>` |
-| U8 | Derives code branch = spec branch for the fork lane | FR-007 | example | PENDING | |
+| U8 | Derives code branch = spec branch for the fork lane | FR-007 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U8 derives code branch = spec branch for the fork lane` |
 | U9 | Derives code branch `contrib/mfelker/<name>` for the upstream lane | FR-005 | example | PENDING | |
 | U10 | Derives code branch `stage/pr-<N>-<name>` for the staged lane | FR-006 | example | PENDING | |
 | U11 | Derives spec worktree `<repo>/.worktrees/spec-<id>` | FR-004 | example | PENDING | |

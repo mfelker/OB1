@@ -20,3 +20,8 @@ export function featureId({ number, name, lane, pr }) {
 export function specBranch(feature) {
   return `fork/spec-${featureId(feature)}`;
 }
+
+/** The branch the code lives on (Feature.codeBranch). */
+export function codeBranch(feature) {
+  return specBranch(feature);
+}
