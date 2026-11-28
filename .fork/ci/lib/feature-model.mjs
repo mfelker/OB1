@@ -24,5 +24,6 @@ export function specBranch(feature) {
 /** The branch the code lives on (Feature.codeBranch). */
 export function codeBranch(feature) {
   if (feature.lane === 'upstream') return `contrib/mfelker/${feature.name}`;
+  if (feature.lane === 'staged') return `stage/pr-${feature.pr}-${feature.name}`;
   return specBranch(feature);
 }

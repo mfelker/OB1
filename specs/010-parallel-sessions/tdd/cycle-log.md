@@ -96,3 +96,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `codeBranch` returns `contrib/mfelker/${name}` for the upstream lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=212 pass=211 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U10 derives code branch stage/pr-<N>-<name> for the staged lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U10 derives code branch stage/pr-<N>-<name> for the staged lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U10 derives code branch stage/pr-<N>-<name> for the staged lane"`
+  -> `actual: 'fork/spec-011-stage-pr-600-foo-bar', expected: 'stage/pr-600-foo-bar'`
+- green: `codeBranch` returns `stage/pr-${pr}-${name}` for the staged lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=213 pass=212 fail=0
+- refactor: none needed
+- commit: (this commit)
