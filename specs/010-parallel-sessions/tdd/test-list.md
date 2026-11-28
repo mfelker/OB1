@@ -134,7 +134,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | --- | --- | --- | --- | --- | --- |
 | U52 | The holder is `SPECIFY_FEATURE_DIRECTORY` when set, even if `feature.json` names another feature | FR-014 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature` |
 | U53 | The holder is `feature.json`'s `feature_directory` when the variable is unset | FR-014 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U53 the holder is feature.json feature_directory when the variable is unset` |
-| U54 | There is no holder when neither is present | FR-013 | example | PENDING | |
+| U54 | There is no holder when neither is present | FR-013 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U54 there is no holder when neither the variable nor feature.json is present` |
 | U55 | An unreadable or invalid `feature.json` is an error, never "not held" | FR-015 | example | PENDING | |
 | U56 | Writing then removing `feature.json` leaves the checkout unheld | FR-025 | example | PENDING | |
 | U57 | A reservation record written then read returns the same fields | FR-003 | example | PENDING | |

@@ -1,7 +1,10 @@
 // File state for spec 010 (data-model.md): the active feature, reservation records, commit
 // grants and shell snapshots. Every function takes the directory it works in explicitly.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+/** The checkout's active-feature file. */
+export const activePath = root => join(root, '.specify', 'feature.json');
 
 /**
  * The session's holder: SPECIFY_FEATURE_DIRECTORY when set, else the checkout's
@@ -9,5 +12,7 @@ import { join } from 'node:path';
  */
 export function holder(root, env = process.env) {
   if (env.SPECIFY_FEATURE_DIRECTORY) return env.SPECIFY_FEATURE_DIRECTORY;
-  return JSON.parse(readFileSync(join(root, '.specify', 'feature.json'), 'utf8')).feature_directory;
+  const file = activePath(root);
+  if (!existsSync(file)) return null;
+  return JSON.parse(readFileSync(file, 'utf8')).feature_directory;
 }

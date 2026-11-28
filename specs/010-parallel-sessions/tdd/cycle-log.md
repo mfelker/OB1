@@ -496,3 +496,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `holder` reads `.specify/feature.json` `feature_directory`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=256 pass=255 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U54 there is no holder when neither source is present
+
+- test: `.fork/ci/test/feature-state.test.mjs::U54 there is no holder when neither the variable nor feature.json is present` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U54 there is no holder when neither the variable nor feature.json is present"`
+  -> `Error: ENOENT: no such file or directory, open '…/.specify/feature.json'` thrown by `holder` (the missing behavior, not test setup)
+- green: `holder` returns `null` when `.specify/feature.json` does not exist. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=257 pass=256 fail=0
+- refactor: none needed
+- commit: (this commit)
