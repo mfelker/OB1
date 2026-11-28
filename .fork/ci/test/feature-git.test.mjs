@@ -73,3 +73,10 @@ test('U42 a second acquire while the lock is held times out with the holder pid 
   assert.throws(() => acquireLock(repo.dir, { timeoutMs: 200 }),
     new RegExp(`lock is held by pid ${process.pid} since \\d{4}-\\d{2}-\\d{2}T`));
 });
+
+test('U43 after a release, the next acquire succeeds', () => {
+  const repo = repoWithCommit();
+  const release = acquireLock(repo.dir);
+  release();
+  assert.equal(typeof acquireLock(repo.dir, { timeoutMs: 200 }), 'function');
+});

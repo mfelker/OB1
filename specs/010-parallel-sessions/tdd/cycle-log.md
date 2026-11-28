@@ -395,3 +395,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `acquireLock` retries every 100 ms until `timeoutMs`, then throws "lock is held by pid <pid> since <started>". Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=245 pass=244 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U43 after a release, the next acquire succeeds
+
+- test: `.fork/ci/test/feature-git.test.mjs::U43 after a release, the next acquire succeeds` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U43 after a release, the next acquire succeeds"`
+  -> passed on first run (U41's release already removes the lock). Deliberate mutant `return () => {};` -> `Error: lock is held by pid … since …` (1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=246 pass=245 fail=0
+- refactor: none needed
+- commit: (this commit)
