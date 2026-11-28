@@ -176,7 +176,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U83 | Classifies an absolute-path `feature.mjs release` with `node` flags as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U83 classifies an absolute-path feature.mjs release with node flags as owner-only` |
 | U84 | Classifies `feature.mjs land <id>` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U84 classifies feature.mjs land <id> as owner-only` |
 | U85 | Classifies `feature.mjs abandon <id>` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U85 classifies feature.mjs abandon <id> as owner-only` |
-| U86 | Classifies `feature.mjs backfill-status` without `--dry-run` as owner-only | FR-032 | example | PENDING | |
+| U86 | Classifies `feature.mjs backfill-status` without `--dry-run` as owner-only | FR-032 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U86 classifies feature.mjs backfill-status without --dry-run as owner-only` |
 | U87 | Doesn't classify `feature.mjs backfill-status --dry-run` as owner-only | FR-032 | example | PENDING | |
 | U88 | Doesn't classify `feature.mjs new`, `where`, `list`, `set` or `check-status` as owner-only | FR-025 | example | PENDING | |
 | U89 | Detects a redirection (`>`, `>>`) into `.specify/feature.json` as a write (research R4) | FR-011 | example | PENDING | |
