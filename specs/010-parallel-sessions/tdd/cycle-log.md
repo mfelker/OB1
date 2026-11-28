@@ -1616,3 +1616,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: deviation: U141-U143 were written in one step; each was run and mutant-checked on its own
 - commit: (this commit)
+
+## Cycle: U143 specs without a spec branch get the format check only
+
+- test: `.fork/ci/test/feature-status.test.mjs::U143 a spec without a spec branch gets the format check only: Landed unmerged passes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U143 a spec without a spec branch gets the format check only: Landed unmerged passes"`
+  -> passed on first run. Deliberate mutant removing the `!hasSpecBranch` early return -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=386 pass=386 fail=0 todo=0
+- refactor: none needed
+- note: deviation: U141-U143 were written in one step; each was run and mutant-checked on its own
+- commit: (this commit)
