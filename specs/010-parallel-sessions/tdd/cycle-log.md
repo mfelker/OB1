@@ -864,3 +864,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `decide` denies a feature.json write whose new value differs from the holder, naming the holder and "ask the owner to release X, then run feature.mjs set Y". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=297 pass=297 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U72 held by X: removing the active feature is denied
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U72 held by X: removing the feature_directory value is denied` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U72 held by X: removing the feature_directory value is denied"`
+  -> `TypeError: Cannot read properties of null (reading 'replace')` thrown by `decide` (no case for a removed value)
+- green: `decide` denies a removal while held: "held by X; only the owner can release it". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=298 pass=298 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -13,6 +13,7 @@ const name = dir => dir.replace(/^specs\//, '');
 export function decide({ relPath, holder, newActive, folders }) {
   if (holder && relPath === ACTIVE && newActive !== holder) {
     const held = name(holder);
+    if (!newActive) return { allowed: false, reason: `this checkout is held by ${held}; only the owner can release it` };
     return {
       allowed: false,
       reason: `this checkout is held by ${held}; to work on ${name(newActive)}, ask the owner to release ${held}, then run feature.mjs set ${name(newActive)}`,

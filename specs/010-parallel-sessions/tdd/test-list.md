@@ -157,7 +157,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U69 | Unheld: a write of `.specify/feature.json` with any value is allowed | FR-013 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U69 unheld: a write of .specify/feature.json with any value is allowed` |
 | U70 | Held by X: a write of `feature.json` naming X is allowed | FR-013 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U70 held by X: a write of feature.json naming X is allowed` |
 | U71 | Held by X: a write of `feature.json` naming Y is denied, with a reason naming X and the release-then-set steps | FR-011 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U71 held by X: a write of feature.json naming Y is denied, naming X and the release-then-set steps` |
-| U72 | Held by X: removing the `feature_directory` value is denied | FR-011 | example | PENDING | |
+| U72 | Held by X: removing the `feature_directory` value is denied | FR-011 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U72 held by X: removing the feature_directory value is denied` |
 | U73 | Held by X: a write under `specs/X/` is allowed | FR-013 | example | PENDING | |
 | U74 | Held by X: a write under an existing `specs/Y/` is denied, with a reason naming Y | FR-012 | example | PENDING | |
 | U75 | Held by X: a write under a new `specs/Z/` is denied, with the bootstrap command | FR-011 | example | PENDING | |

@@ -20,3 +20,9 @@ test('U71 held by X: a write of feature.json naming Y is denied, naming X and th
   assert.match(d.reason, /held by 011-foo/);
   assert.match(d.reason, /ask the owner to release 011-foo, then run feature\.mjs set 009-f9/);
 });
+
+test('U72 held by X: removing the feature_directory value is denied', () => {
+  const d = decide({ relPath: ACTIVE, holder: 'specs/011-foo', newActive: null, folders: FOLDERS });
+  assert.equal(d.allowed, false);
+  assert.match(d.reason, /held by 011-foo; only the owner can release it/);
+});
