@@ -48,7 +48,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | A23 | `land` phase 1 of a PR-lane feature merges the spec branch, stops with "push `main`, merge the fork PR, run land again", and leaves the code worktree and ledger untouched | US3-AS2, FR-018 | example | PENDING | |
 | A24 | When a PR-lane feature lands, the ledger row is added or updated as the last commit, after the code is on `main` | US3-AS3, FR-019 | example | PENDING | |
 | A25 | `land` keeps a worktree with uncommitted or unmerged work and lists it | US3-AS4, FR-020 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::A25 land keeps a worktree with uncommitted or unmerged work and lists it` |
-| A26 | After any `land`, the bare `origin` is unchanged and the report gives how many commits `main` is ahead | US3-AS5, FR-021 | example | PENDING | |
+| A26 | After any `land`, the bare `origin` is unchanged and the report gives how many commits `main` is ahead | US3-AS5, FR-021 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::A26 after land the bare origin is unchanged and the report gives how many commits main is ahead` |
 | A27 | A `land` rerun after phase 1, with `main` still ahead of `origin`, stops, reports the unpushed count, and says to push before merging the fork PR | US3-AS6, FR-018 | example | PENDING | |
 | A28 | After a simulated fork PR merge on `origin`, `land` phase 2 fast-forwards `main`, adds the ledger row last, releases the feature and removes clean worktrees | US3-AS7, FR-018, FR-019 | example | PENDING | |
 | A29 | `land` with a missing, FAIL or BLOCKED verdict, or an open pre-merge task, merges nothing and names each missing item. Open post-merge tasks don't block | US3-AS8, FR-017 | example | PENDING | |

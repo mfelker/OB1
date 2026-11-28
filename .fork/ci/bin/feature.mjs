@@ -100,6 +100,18 @@ function land({ id }) {
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), sha: mergeSha }));
   releaseEverywhere(main, id);
   cleanUp(main, [branch]);
+  reportAhead(main);
+}
+
+/** FR-021: say how far main is ahead of origin/main; land never pushes. */
+function reportAhead(main) {
+  let ahead;
+  try {
+    ahead = countAhead(main, 'main', 'origin/main');
+  } catch {
+    return console.log('main has no origin/main to compare with; nothing was pushed');
+  }
+  console.log(`main is ${ahead} ${ahead === 1 ? 'commit' : 'commits'} ahead of origin/main; nothing was pushed`);
 }
 
 /** Remove each branch's worktree and the branch when clean and merged into main; keep and list the rest (FR-020). */

@@ -569,3 +569,24 @@ test('A25 land keeps a worktree with uncommitted or unmerged work and lists it',
   assert.ok(existsSync(join(wt.dir, 'notes.txt')));
   assert.match(r.stdout, new RegExp(`^kept ${wt.dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: uncommitted changes$`, 'm'));
 });
+
+/** Give `repo` a local bare `origin` holding its current main. */
+function withOrigin(repo) {
+  const origin = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-origin-'))) };
+  git(origin, ['init', '-q', '--bare', '-b', 'main']);
+  git(repo, ['remote', 'add', 'origin', origin.dir]);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  git(repo, ['fetch', '-q', 'origin']);
+  return origin;
+}
+
+test('A26 after land the bare origin is unchanged and the report gives how many commits main is ahead', () => {
+  const { repo, id } = finishedFeature();
+  const origin = withOrigin(repo);
+  const before = git(origin, ['rev-parse', 'main']);
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(origin, ['rev-parse', 'main']), before);
+  const ahead = git(repo, ['rev-list', '--count', 'origin/main..main']);
+  assert.match(r.stdout, new RegExp(`^main is ${ahead} commits ahead of origin/main; nothing was pushed$`, 'm'));
+});

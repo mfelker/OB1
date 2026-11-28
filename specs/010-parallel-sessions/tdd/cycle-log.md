@@ -1828,3 +1828,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: cleanup moved into `cleanUp`: a worktree with `git status --porcelain` output is kept and printed as `kept <path>: uncommitted changes`, its branch kept too; clean ones are removed. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=407 pass=407 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A26 land never pushes and reports the ahead count
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A26 after land the bare origin is unchanged and the report gives how many commits main is ahead` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A26 after land the bare origin is unchanged and the report gives how many commits main is ahead"`
+  -> `The input did not match the regular expression /^main is 3 commits ahead of origin\/main; nothing was pushed$/m. Input: ''`
+- green: `land` ends with `reportAhead`: "main is N commit(s) ahead of origin/main; nothing was pushed" (or that there is no origin/main). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=408 pass=408 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
