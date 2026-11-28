@@ -29,3 +29,9 @@ test('U53 the holder is feature.json feature_directory when the variable is unse
 test('U54 there is no holder when neither the variable nor feature.json is present', () => {
   assert.equal(holder(checkout(), {}), null);
 });
+
+test('U55 an unreadable or invalid feature.json is an error, never "not held"', () => {
+  for (const bad of ['{not json', '{}', JSON.stringify({ feature_directory: 7 })]) {
+    assert.throws(() => holder(checkout(bad), {}), /\.specify\/feature\.json is not valid/, bad);
+  }
+});

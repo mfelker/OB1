@@ -505,3 +505,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `holder` returns `null` when `.specify/feature.json` does not exist. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=257 pass=256 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U55 an invalid feature.json is an error, never not held
+
+- test: `.fork/ci/test/feature-state.test.mjs::U55 an unreadable or invalid feature.json is an error, never "not held"` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs 'U55 an unreadable or invalid feature.json is an error, never "not held"'`
+  -> `AssertionError [ERR_ASSERTION]: {not json` (the SyntaxError message did not match `/\.specify\/feature\.json is not valid/`)
+- green: `holder` wraps a parse failure, and rejects a missing or non-string `feature_directory`, as "…feature.json is not valid…". Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=258 pass=257 fail=0
+- refactor: none needed
+- commit: (this commit)

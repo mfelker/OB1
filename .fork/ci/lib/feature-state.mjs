@@ -14,5 +14,12 @@ export function holder(root, env = process.env) {
   if (env.SPECIFY_FEATURE_DIRECTORY) return env.SPECIFY_FEATURE_DIRECTORY;
   const file = activePath(root);
   if (!existsSync(file)) return null;
-  return JSON.parse(readFileSync(file, 'utf8')).feature_directory;
+  let dir;
+  try {
+    dir = JSON.parse(readFileSync(file, 'utf8')).feature_directory;
+  } catch (e) {
+    throw new Error(`.specify/feature.json is not valid JSON: ${e.message}`);
+  }
+  if (typeof dir !== 'string' || dir === '') throw new Error('.specify/feature.json is not valid: feature_directory must be a non-empty string');
+  return dir;
 }
