@@ -87,7 +87,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U14 | Derives no code worktree for the fork lane | FR-007 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U14 derives no code worktree for the fork lane` |
 | U15 | Next number is the highest `NNN` + 1, zero-padded to 3 digits (`010` → `011`, `099` → `100`) | FR-002 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U15 next number is the highest NNN + 1, zero-padded to 3 digits` |
 | U16 | Next number is `001` when there are no spec folders | FR-002 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U16 next number is 001 when there are no spec folders` |
-| U17 | Next-number scan ignores entries without a 3-digit prefix (`README.md`, `notes`) | FR-002 | example | PENDING | |
+| U17 | Next-number scan ignores entries without a 3-digit prefix (`README.md`, `notes`) | FR-002 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U17 next-number scan ignores entries without a 3-digit prefix` |
 | U18 | Rejects an unknown lane | FR-001 | example | PENDING | |
 | U19 | Rejects the staged lane without a PR number | FR-006 | example | PENDING | |
 | U20 | Rejects a PR number for the fork or upstream lane | FR-001 | example | PENDING | |

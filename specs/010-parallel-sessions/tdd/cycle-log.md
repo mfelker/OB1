@@ -159,3 +159,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `nextNumber` seeds the max with 0. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=219 pass=218 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U17 next-number scan ignores entries without a 3-digit prefix
+
+- test: `.fork/ci/test/feature-model.test.mjs::U17 next-number scan ignores entries without a 3-digit prefix` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U17 next-number scan ignores entries without a 3-digit prefix"`
+  -> `actual: 'NaN', expected: '005'`
+- green: `nextNumber` keeps only names matching `/^\d{3}-/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=220 pass=219 fail=0
+- refactor: none needed
+- commit: (this commit)

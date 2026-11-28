@@ -42,6 +42,7 @@ export function codeWorktree(repo, feature) {
 
 /** The next spec number after the folder names under specs/ (Feature.number). */
 export function nextNumber(folderNames) {
-  const highest = Math.max(0, ...folderNames.map(n => Number(n.slice(0, 3))));
+  const numbers = folderNames.filter(n => /^\d{3}-/.test(n)).map(n => Number(n.slice(0, 3)));
+  const highest = Math.max(0, ...numbers);
   return String(highest + 1).padStart(3, '0');
 }

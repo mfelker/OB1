@@ -74,3 +74,7 @@ test('U15 next number is the highest NNN + 1, zero-padded to 3 digits', () => {
 test('U16 next number is 001 when there are no spec folders', () => {
   assert.equal(nextNumber([]), '001');
 });
+
+test('U17 next-number scan ignores entries without a 3-digit prefix', () => {
+  assert.equal(nextNumber(['README.md', '004-d', 'notes', '12-short']), '005');
+});
