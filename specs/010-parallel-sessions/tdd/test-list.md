@@ -120,7 +120,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U42 | A second acquire while the lock is held times out with the holder's pid and start time | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U42 a second acquire while the lock is held times out with the holder pid and start time` |
 | U43 | After a release, the next acquire succeeds | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U43 after a release, the next acquire succeeds` |
 | U44 | A lock older than 10 minutes whose pid is gone is reported stale and not removed | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U44 a lock older than 10 minutes whose pid is gone is reported stale and not removed` |
-| U45 | A lock younger than 10 minutes whose pid is gone is not reported stale | FR-002 | example | PENDING | |
+| U45 | A lock younger than 10 minutes whose pid is gone is not reported stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U45 a lock younger than 10 minutes whose pid is gone is not reported stale` |
 | U46 | A path-limited commit contains exactly the named paths | FR-003 | example | PENDING | |
 | U47 | A path-limited commit leaves an unrelated staged change staged | FR-003, VP-007 | example | PENDING | |
 | U48 | A path-limited commit leaves an unrelated unstaged edit in place | FR-003 | example | PENDING | |

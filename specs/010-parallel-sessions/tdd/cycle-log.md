@@ -413,3 +413,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `lockIsStale` reads `owner.json` and returns age > 10 min and pid not alive (clock and pid check injectable); nothing is removed. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=247 pass=246 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U45 a lock exactly 10 minutes old is not reported stale
+
+- test: `.fork/ci/test/feature-git.test.mjs::U45 a lock younger than 10 minutes whose pid is gone is not reported stale` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U45 a lock younger than 10 minutes whose pid is gone is not reported stale"`
+  -> passed on first run (U44 already uses a strict `>`). Deliberate boundary mutant `>=` -> `actual: true` (1 failed); restored exactly, passes again
+- green: no implementation change; U44 and U45 together pin the 10-minute boundary. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=248 pass=247 fail=0
+- refactor: none needed
+- commit: (this commit)
