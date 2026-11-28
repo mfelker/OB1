@@ -662,3 +662,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `FEATURE_COMMANDS.new` declares positional `name` and options `lane` (required) and `pr`; `parseFeatureArgs` parses them with `parseArgs` and throws "missing --lane". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=281 pass=272 fail=0 todo=9
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U155 new --lane fork --pr 5 exits 2
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U155 new --lane fork --pr 5 exits 2` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U155 new --lane fork --pr 5 exits 2"`
+  -> `actual: 0, expected: 2`
+- green: `parseFeatureArgs` runs `checkLane(lane, pr)` for `new` and throws its reason as a `UsageError`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=282 pass=273 fail=0 todo=9
+- refactor: none needed
+- commit: (this commit)

@@ -1,5 +1,6 @@
 // CLI argument contract for fork-ci bin scripts (specs/001-fork-ci/contracts/cli.md).
 import { parseArgs } from 'node:util';
+import { checkLane } from './feature-model.mjs';
 
 export class UsageError extends Error {
   constructor(message, usage) {
@@ -135,6 +136,10 @@ export function parseFeatureArgs(argv) {
   if (spec.positional) out[spec.positional] = parsed.positionals[0];
   for (const [key, rule] of Object.entries(options)) {
     if (rule.required && out[key] === undefined) throw new UsageError(`missing --${key}`, FEATURE_USAGE);
+  }
+  if (command === 'new') {
+    const problem = checkLane(out.lane, out.pr);
+    if (problem) throw new UsageError(problem, FEATURE_USAGE);
   }
   return out;
 }

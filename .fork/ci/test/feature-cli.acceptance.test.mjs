@@ -222,3 +222,9 @@ test('U154 new without --lane exits 2 with usage', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /missing --lane/);
 });
+
+test('U155 new --lane fork --pr 5 exits 2', () => {
+  const r = feature(forkRepo(), ['new', 'foo-bar', '--lane', 'fork', '--pr', '5']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--pr is only for the staged lane/);
+});
