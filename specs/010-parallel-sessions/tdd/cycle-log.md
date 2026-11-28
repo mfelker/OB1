@@ -568,3 +568,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change; U60 and U61 bracket the expiry. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=264 pass=263 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U62 a grant for another checkout is invalid
+
+- test: `.fork/ci/test/feature-state.test.mjs::U62 a grant for another checkout is invalid` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U62 a grant for another checkout is invalid"`
+  -> `actual: [Object]` (expected `null` for checkout `/other`)
+- green: `validGrant` also requires `grant.checkout === checkout`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=265 pass=264 fail=0
+- refactor: none needed
+- commit: (this commit)
