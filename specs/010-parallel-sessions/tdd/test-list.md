@@ -141,7 +141,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U58 | A reservation record whose `pr` doesn't match its lane is rejected on read | FR-006 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U58 a reservation record whose pr does not match its lane is rejected on read` |
 | U59 | A grant for this checkout, before its expiry, is valid (research R6) | FR-016 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U59 a grant for this checkout, before its expiry, is valid` |
 | U60 | A grant past its expiry is invalid | FR-016 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U60 a grant past its expiry is invalid` |
-| U61 | A grant one second before its expiry is valid | FR-016 | example | PENDING | |
+| U61 | A grant one second before its expiry is valid | FR-016 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U61 a grant one second before its expiry is valid` |
 | U62 | A grant for another checkout is invalid | FR-016 | example | PENDING | |
 | U63 | A used grant is gone afterwards (single-use) | FR-016 | example | PENDING | |
 | U64 | A snapshot is found by `session_id` and `tool_use_id` (research R3) | FR-011 | example | PENDING | |

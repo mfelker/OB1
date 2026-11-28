@@ -75,3 +75,9 @@ test('U60 a grant past its expiry is invalid', () => {
   const nonce = createGrant(state, GRANT);
   assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 + 60_001 }), null);
 });
+
+test('U61 a grant one second before its expiry is valid', () => {
+  const state = checkout();
+  const nonce = createGrant(state, GRANT);
+  assert.notEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + 59_000 }), null);
+});

@@ -559,3 +559,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `validGrant` returns `null` when `now` is past `expires`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=263 pass=262 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U61 a grant one second before its expiry is valid
+
+- test: `.fork/ci/test/feature-state.test.mjs::U61 a grant one second before its expiry is valid` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U61 a grant one second before its expiry is valid"`
+  -> passed on first run (U60's strict comparison). Deliberate mutant expiring the grant 2 s early (`now > expires - 2000`) -> 1 failed; restored exactly, passes again
+- green: no implementation change; U60 and U61 bracket the expiry. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=264 pass=263 fail=0
+- refactor: none needed
+- commit: (this commit)
