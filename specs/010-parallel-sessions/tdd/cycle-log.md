@@ -105,3 +105,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `codeBranch` returns `stage/pr-${pr}-${name}` for the staged lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=213 pass=212 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U11 derives spec worktree <repo>/.worktrees/spec-<id>
+
+- test: `.fork/ci/test/feature-model.test.mjs::U11 derives spec worktree <repo>/.worktrees/spec-<id>` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U11 derives spec worktree <repo>/.worktrees/spec-<id>"`
+  -> `actual: undefined, expected: '/home/owner/ob1/.worktrees/spec-011-foo-bar'` (stub `specWorktree`)
+- green: `specWorktree` returns `${repo}/.worktrees/spec-${featureId(feature)}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=214 pass=213 fail=0
+- refactor: none needed
+- commit: (this commit)

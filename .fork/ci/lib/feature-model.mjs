@@ -27,3 +27,8 @@ export function codeBranch(feature) {
   if (feature.lane === 'staged') return `stage/pr-${feature.pr}-${feature.name}`;
   return specBranch(feature);
 }
+
+/** The spec worktree path under the repo (Feature.specWorktree). */
+export function specWorktree(repo, feature) {
+  return `${repo}/.worktrees/spec-${featureId(feature)}`;
+}
