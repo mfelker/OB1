@@ -1046,3 +1046,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `writesActiveFeature` also matches `sed`/`perl` with an option cluster containing `i` (`-i`, `-pi`). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=316 pass=316 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U92 detects inline python, node or deno code naming .specify/feature.json
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U92 detects inline python -c, node -e or deno eval code naming .specify/feature.json as a write` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U92 detects inline python -c, node -e or deno eval code naming .specify/feature.json as a write"`
+  -> `AssertionError [ERR_ASSERTION]: python3 -c "open('.specify/feature.json','w').write('{}')"`
+- green: `writesActiveFeature` also matches `python[3] -c`, `node -e|--eval` and `deno eval`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=317 pass=317 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

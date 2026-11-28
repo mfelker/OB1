@@ -48,3 +48,11 @@ test('U91 detects an in-place sed -i or perl -i on .specify/feature.json as a wr
   assert.equal(writesActiveFeature(`sed -i '' 's/009/011/' .specify/feature.json`), true);
   assert.equal(writesActiveFeature(`perl -pi -e 's/009/011/' .specify/feature.json`), true);
 });
+
+test('U92 detects inline python -c, node -e or deno eval code naming .specify/feature.json as a write', () => {
+  for (const cmd of [
+    `python3 -c "open('.specify/feature.json','w').write('{}')"`,
+    `node -e "require('fs').writeFileSync('.specify/feature.json','{}')"`,
+    `deno eval "Deno.writeTextFileSync('.specify/feature.json','{}')"`,
+  ]) assert.equal(writesActiveFeature(cmd), true, cmd);
+});
