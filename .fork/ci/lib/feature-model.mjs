@@ -53,5 +53,6 @@ const LANES = ['fork', 'upstream', 'staged'];
 export function checkLane(lane, pr) {
   if (!LANES.includes(lane)) return `lane "${lane}" is not one of ${LANES.join(', ')}`;
   if (lane === 'staged' && pr === undefined) return 'the staged lane needs --pr <N>';
+  if (lane !== 'staged' && pr !== undefined) return '--pr is only for the staged lane';
   return null;
 }

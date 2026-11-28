@@ -186,3 +186,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `checkLane` returns "the staged lane needs --pr <N>" when `pr` is undefined. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=222 pass=221 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U20 rejects a PR number for the fork or upstream lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U20 rejects a PR number for the fork or upstream lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U20 rejects a PR number for the fork or upstream lane"`
+  -> `AssertionError [ERR_ASSERTION]: fork` (no reason returned for `checkLane('fork', 5)`)
+- green: `checkLane` returns "--pr is only for the staged lane" for a pr on another lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=223 pass=222 fail=0
+- refactor: none needed
+- commit: (this commit)

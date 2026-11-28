@@ -86,3 +86,9 @@ test('U18 rejects an unknown lane', () => {
 test('U19 rejects the staged lane without a PR number', () => {
   assert.match(checkLane('staged', undefined) ?? '', /staged lane needs --pr/);
 });
+
+test('U20 rejects a PR number for the fork or upstream lane', () => {
+  for (const lane of ['fork', 'upstream']) {
+    assert.match(checkLane(lane, 5) ?? '', /--pr is only for the staged lane/, lane);
+  }
+});

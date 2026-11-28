@@ -90,7 +90,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U17 | Next-number scan ignores entries without a 3-digit prefix (`README.md`, `notes`) | FR-002 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U17 next-number scan ignores entries without a 3-digit prefix` |
 | U18 | Rejects an unknown lane | FR-001 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U18 rejects an unknown lane` |
 | U19 | Rejects the staged lane without a PR number | FR-006 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U19 rejects the staged lane without a PR number` |
-| U20 | Rejects a PR number for the fork or upstream lane | FR-001 | example | PENDING | |
+| U20 | Rejects a PR number for the fork or upstream lane | FR-001 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U20 rejects a PR number for the fork or upstream lane` |
 | U21 | Rejects a PR number that is not a positive integer (`0`, `-1`, `abc`) | FR-006 | example | PENDING | |
 | U22 | Parses Status `Draft` | FR-026 | example | PENDING | |
 | U23 | Parses Status `Spec landed — awaiting fork PR` | FR-026 | example | PENDING | |
