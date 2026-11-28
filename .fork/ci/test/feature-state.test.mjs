@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { holder } from '../lib/feature-state.mjs';
+
+/** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
+function checkout(json) {
+  const root = mkdtempSync(join(tmpdir(), 'fork-state-'));
+  if (json !== undefined) {
+    mkdirSync(join(root, '.specify'));
+    writeFileSync(join(root, '.specify', 'feature.json'), json);
+  }
+  return root;
+}
+
+const active = dir => JSON.stringify({ feature_directory: dir });
+
+test('U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature', () => {
+  const root = checkout(active('specs/009-a'));
+  assert.equal(holder(root, { SPECIFY_FEATURE_DIRECTORY: 'specs/011-b' }), 'specs/011-b');
+});

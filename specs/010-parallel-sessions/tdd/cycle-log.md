@@ -478,3 +478,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T006, T009
 - commit: (this commit)
+
+## Cycle: U52 the holder is SPECIFY_FEATURE_DIRECTORY when set
+
+- test: `.fork/ci/test/feature-state.test.mjs::U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature"`
+  -> `actual: undefined, expected: 'specs/011-b'` (stub `holder`)
+- green: `holder` returns `env.SPECIFY_FEATURE_DIRECTORY` when set. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=255 pass=254 fail=0
+- refactor: none needed
+- commit: (this commit)
