@@ -1311,3 +1311,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `set` asks the guard's `decide` about the feature.json change and refuses with its reason (same wording as the hook). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=343 pass=343 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U164 the reservation commit passes the commit guard through a single-use grant
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U164 new reservation commit passes the commit guard through a single-use grant` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U164 new reservation commit passes the commit guard through a single-use grant"`
+  -> `feature-guard: commit refused (spec 010, parallel sessions)` (the new 011 folder refused as a new feature in a checkout held by 009)
+- green: `reserve` commits through `grantedCommit`: a grant for exactly the reservation path, `FORK_FEATURE_GRANT` in the commit environment, the grant consumed afterwards; `featureStateDir` added to `feature-git.mjs` and reused by `lockPath`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=344 pass=344 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

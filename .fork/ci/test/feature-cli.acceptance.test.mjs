@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -354,4 +354,28 @@ test('U169 set <id> in a checkout held by another feature exits 1', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: this checkout is held by 009-f9; .*release 009-f9/m);
   assert.equal(JSON.parse(readFileSync(join(repo.dir, '.specify', 'feature.json'), 'utf8')).feature_directory, 'specs/009-f9');
+});
+
+const CI = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** forkRepo with this worktree's .fork/ci tools and commit hooks committed and enabled. */
+function guardedForkRepo() {
+  const repo = forkRepo();
+  for (const sub of ['bin', 'lib']) cpSync(join(CI, sub), join(repo.dir, '.fork/ci', sub), { recursive: true });
+  cpSync(join(CI, '..', 'githooks'), join(repo.dir, '.fork/githooks'), { recursive: true });
+  chmodSync(join(repo.dir, '.fork/githooks/pre-commit'), 0o755);
+  writeFiles(repo, { '.gitignore': '.specify/feature.json\n' });
+  commit(repo, 'fork tooling');
+  git(repo, ['config', 'core.hooksPath', '.fork/githooks']);
+  git(repo, ['update-ref', 'refs/remotes/upstream/main', 'HEAD']);
+  return repo;
+}
+
+test('U164 new reservation commit passes the commit guard through a single-use grant', () => {
+  const repo = guardedForkRepo();
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
+  assert.deepEqual(readdirSync(join(repo.dir, '.git', 'fork-feature', 'grants')), []);
 });

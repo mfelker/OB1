@@ -6,8 +6,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
-import { acquireLock, commitPaths, countAhead, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
-import { clearActive, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
+import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
@@ -170,6 +170,17 @@ function refuseBehindUpstream(main) {
   }
 }
 
+/** A path-limited commit in `main` that the commit guard lets through by a single-use grant (FR-016, research R6). */
+function grantedCommit(main, paths, message, tool) {
+  const state = featureStateDir(main);
+  const nonce = createGrant(state, { checkout: main, paths, tool });
+  try {
+    return commitPaths(main, paths, message, { FORK_FEATURE_GRANT: nonce });
+  } finally {
+    consumeGrant(state, nonce);
+  }
+}
+
 /** Under the clone-wide lock: the next number, its record, and a path-limited commit on main. */
 function reserve(main, { name, lane, pr }) {
   const release = acquireLock(main);
@@ -178,7 +189,7 @@ function reserve(main, { name, lane, pr }) {
     const record = { ...base, specBranch: specBranch(base), codeBranch: codeBranch(base), reserved: new Date().toISOString().slice(0, 10) };
     const id = featureId(base);
     writeReservation(join(main, 'specs', id), record);
-    commitPaths(main, [`specs/${id}/reservation.json`], `[fork] Spec ${base.number}: reserve number for ${name}`);
+    grantedCommit(main, [`specs/${id}/reservation.json`], `[fork] Spec ${base.number}: reserve number for ${name}`, 'new');
     return record;
   } finally {
     release();

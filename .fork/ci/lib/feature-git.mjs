@@ -30,9 +30,14 @@ export function operationInProgress(dir) {
   return null;
 }
 
+/** <git-common-dir>/fork-feature: state shared by every worktree of the clone. */
+export function featureStateDir(dir) {
+  return join(gitOut(dir, ['rev-parse', '--path-format=absolute', '--git-common-dir']), 'fork-feature');
+}
+
 /** The clone-wide lock directory, shared by every worktree (data-model.md Lock). */
 export function lockPath(dir) {
-  return join(gitOut(dir, ['rev-parse', '--path-format=absolute', '--git-common-dir']), 'fork-feature', 'lock');
+  return join(featureStateDir(dir), 'lock');
 }
 
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
