@@ -265,7 +265,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - Lanes & Branching states one holding feature per checkout and spec-kit runs in the spec worktree, or in the fork-`main` checkout for at most one feature;
   - code worktrees for PR lanes with the absolute path in the plan;
   - the old rule "Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout" is gone (US4 scenario 1; FR-022).
-- [ ] T047 [P] [US4] [A37][A38][A39][U185][U186][U187][U188][U189] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for `.fork/README.md`. A "Parallel sessions" section with:
+- [X] T047 [P] [US4] [A37][A38][A39][U185][U186][U187][U188][U189] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for `.fork/README.md`. A "Parallel sessions" section with:
   - the start-up recipe (`feature.mjs new`);
   - release-then-set in place of switch-and-switch-back;
   - land with its phases;
@@ -289,7 +289,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [ ] T053 [P] [US4] [U192][U193] Update `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/plan-template.md` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/tasks-template.md` (the Worktree wording, `<ROOT>` for fork features as the spec worktree, and a Post-merge recording phase) until T049 passes.
 - [ ] T054 [P] [US4] Add the new terms used in the runbook to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/domain-knowledge/CONTEXT.md` if missing, such as spec worktree and code worktree. Keep each to one definition, and don't duplicate the spec.
 
-- [ ] T072 [US4] [A36][A37][A38][A39] Outer loop green: every acceptance test for US4 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T072 [US4] [A36][A37][A38][A39] Outer loop green: every acceptance test for US4 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: the docs and the constitution are consistent with the tools.
 

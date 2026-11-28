@@ -88,7 +88,9 @@ The guard holds that session to `<id>` for its whole life. This fixes the active
 
 ## Where spec-kit runs
 
-Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.
+In a feature's own spec worktree (see [Parallel sessions](#parallel-sessions)), made by `feature.mjs new`. Code worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills: the plan records the code worktree's absolute path, and tasks write into it from the spec worktree.
+
+Features started before spec 010 (006, 007 and 009) finish under the old procedure: run their `/speckit-*` commands from the fork-`main` checkout (`~/Projects/ob1`), one feature at a time.
 
 ## TDD workflow
 
@@ -245,7 +247,7 @@ Never rebase or force-push fork `main`.
 
 **Every staged upstream PR is its own spec-kit feature** (constitution v1.2.0, Principle VII): one PR = one `specs/###-stage-pr-<N>-<desc>/` folder, never batched with other PRs. Run all `/speckit-*` commands from the fork-`main` checkout (`~/Projects/ob1`); code changes happen in a worktree cut from the PR head.
 
-### 1. Specify (fork-`main` checkout)
+### 1. Specify (fork-`main` checkout; 006, 007 and 009 only)
 
 ```bash
 N=532; DESC=atomizer-default

@@ -2064,3 +2064,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: Parallel sessions gains "Fallback: a second session without a worktree" with the command and its limits. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=433 pass=433 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A39 the runbook keeps the old procedure for 006, 007 and 009 only
+
+- test: `.fork/ci/test/feature-docs.test.mjs::A39 the runbook keeps the old fork-main procedure, marked as applying only to 006, 007 and 009` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "A39 the runbook keeps the old fork-main procedure, marked as applying only to 006, 007 and 009"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /In a feature's own spec worktree/` (captured above)
+- green: "Where spec-kit runs" now points to the spec worktree and keeps the fork-main procedure only for 006, 007 and 009; staging step 1 is labelled the same way. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=434 pass=434 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T047, T072
+- commit: (this commit)

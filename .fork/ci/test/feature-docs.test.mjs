@@ -121,3 +121,11 @@ test('A38 the runbook fallback says it fixes the active feature, not the shared 
   assert.match(s, /fixes the active feature only/);
   assert.match(s, /not the shared staging area, spec numbering or the tracker's saved pin/);
 });
+
+test('A39 the runbook keeps the old fork-main procedure, marked as applying only to 006, 007 and 009', () => {
+  const text = read('.fork', 'README.md').replace(/\s+/g, ' ');
+  const where = text.split('## Where spec-kit runs')[1].split(' ## ')[0];
+  assert.match(where, /In a feature's own spec worktree/);
+  assert.match(where, /Features started before spec 010 \(006, 007 and 009\) finish under the old procedure: run their `\/speckit-\*` commands from the fork-`main` checkout/);
+  assert.match(text, /### 1\. Specify \(fork-`main` checkout; 006, 007 and 009 only\)/);
+});
