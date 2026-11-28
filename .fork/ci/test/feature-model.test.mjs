@@ -132,3 +132,7 @@ test('U28 rejects a valid Status value followed by trailing text', () => {
 test('U29 rejects Spec landed written with a hyphen instead of the em dash', () => {
   assert.equal(parseStatus('Spec landed - awaiting fork PR'), null);
 });
+
+test('U30 accepts a 7-hex-digit SHA in Landed … via', () => {
+  assert.equal(parseStatus('Landed 2026-11-24 via abcdef1')?.sha, 'abcdef1');
+});

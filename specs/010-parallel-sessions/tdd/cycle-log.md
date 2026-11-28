@@ -276,3 +276,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=232 pass=231 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U30 accepts a 7-hex-digit SHA in Landed … via
+
+- test: `.fork/ci/test/feature-model.test.mjs::U30 accepts a 7-hex-digit SHA in Landed … via` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U30 accepts a 7-hex-digit SHA in Landed … via"`
+  -> passed on first run (no length bound yet). Deliberate mutant `via ([0-9a-f]{8,})$` -> `actual: undefined` (1 failed); restored exactly, passes again
+- green: no implementation change (U31 adds the lower bound). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=233 pass=232 fail=0
+- refactor: none needed
+- commit: (this commit)
