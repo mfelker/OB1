@@ -1913,3 +1913,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: test-after at the acceptance level; the mutants are the evidence
 - tasks ticked: T036
 - commit: (this commit)
+
+## Cycle: U174 abandon refuses a landed feature
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U174 abandon refuses a feature whose Status reads Landed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U174 abandon refuses a feature whose Status reads Landed"`
+  -> `actual: 0` (abandon had no behavior)
+- green: `abandon <id>` reads the Status on main and refuses "… has landed (…)". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=418 pass=418 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

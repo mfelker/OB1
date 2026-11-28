@@ -174,6 +174,19 @@ function remoteState(main, record) {
   };
 }
 
+/** Abandon a feature that has not landed (contracts/feature-cli.md `abandon`; owner only, FR-030). */
+function abandon({ id }) {
+  const main = mainCheckout(process.cwd());
+  let specText = null;
+  try {
+    specText = git(main, ['show', `main:specs/${id}/spec.md`]);
+  } catch {
+    // only the reservation record is on main
+  }
+  const status = specText && statusOf(specText);
+  if (status && parseStatus(status)?.kind === 'landed') throw new Refusal(`${id} has landed (${status}); abandon is only for features that have not`);
+}
+
 /** FR-021: never merge over another session's work in the fork-main checkout. */
 function refuseBusyMain(main, branch) {
   const lines = args => git(main, args).split('\n').filter(Boolean);
@@ -409,6 +422,7 @@ try {
   if (args.command === 'check-status') checkStatus(args);
   if (args.command === 'backfill-status') backfillStatus(args);
   if (args.command === 'land') land(args);
+  if (args.command === 'abandon') abandon(args);
 } catch (e) {
   if (e instanceof Refusal) {
     process.stderr.write(`feature: refused: ${e.message}\n`);

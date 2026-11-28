@@ -751,3 +751,15 @@ test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after 
   feature(staged.repo, ['land', staged.id]);
   assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m);
 });
+
+// ---- US3: abandon ----
+
+test('U174 abandon refuses a feature whose Status reads Landed', () => {
+  const { repo, id } = finishedFeature();
+  feature(repo, ['land', id]);
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['abandon', id]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: .* has landed \(Landed /m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+});
