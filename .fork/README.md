@@ -68,6 +68,10 @@ node .fork/ci/bin/feature.mjs abandon <id>         # owner only
 
 For a feature that has not landed: it commits `Abandoned <date>` on `main`, releases the feature, and removes only worktrees and branches that are clean and fully on `main` (the rest are kept and listed). Nothing is merged, and the number stays taken.
 
+### Tracker panel
+
+The speckit-companion tracker keys its saved pin by the checkout's folder. Open one tracker per worktree and pin it per worktree, or set it to `auto` so it follows that checkout's active feature. Never pin one tracker to another worktree's feature.
+
 ## Where spec-kit runs
 
 Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.

@@ -316,7 +316,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U185 | The runbook's Parallel sessions section names release-then-set in place of switch-and-switch-back | FR-023 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U185 the runbook names release-then-set in place of switch-and-switch-back` |
 | U186 | The runbook describes `land`'s two phases for PR lanes | FR-023 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U186 the runbook describes land and its two phases for PR lanes` |
 | U187 | The runbook describes `abandon` | FR-023 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U187 the runbook describes abandon` |
-| U188 | The runbook gives tracker guidance: pin per worktree, or `auto` | FR-023 | example | PENDING | |
+| U188 | The runbook gives tracker guidance: pin per worktree, or `auto` | FR-023 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U188 the runbook gives tracker guidance: pin per worktree, or auto` |
 | U189 | The runbook says owner-only commands run in the owner's own terminal | FR-025 | example | PENDING | |
 | U190 | Every `feature.mjs <subcommand>` named in the runbook, the CI README or the constitution is a subcommand the CLI accepts | FR-024 | example | PENDING | |
 | U191 | Every `--option` named next to `feature.mjs` in those docs is an option the CLI accepts | FR-024 | example | PENDING | |

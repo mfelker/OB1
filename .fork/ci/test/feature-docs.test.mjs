@@ -103,3 +103,10 @@ test('U187 the runbook describes abandon', () => {
   assert.match(s, /node \.fork\/ci\/bin\/feature\.mjs abandon <id>/);
   assert.match(s, /number stays taken/);
 });
+
+test('U188 the runbook gives tracker guidance: pin per worktree, or auto', () => {
+  const s = parallelSessions();
+  assert.match(s, /tracker/i);
+  assert.match(s, /pin it per worktree/);
+  assert.match(s, /`auto`/);
+});

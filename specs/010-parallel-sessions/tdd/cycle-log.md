@@ -2037,3 +2037,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: Parallel sessions gains "Abandon a feature". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=430 pass=430 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U188 the runbook gives tracker guidance
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U188 the runbook gives tracker guidance: pin per worktree, or auto` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U188 the runbook gives tracker guidance: pin per worktree, or auto"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /pin it per worktree/`
+- green: Parallel sessions gains "Tracker panel": pin it per worktree, or `auto`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=431 pass=431 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
