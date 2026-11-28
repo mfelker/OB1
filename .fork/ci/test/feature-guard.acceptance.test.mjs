@@ -1,0 +1,38 @@
+// Spec 010: the parallel-sessions guard through its real entry point, with hook-shaped JSON on stdin.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+
+const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
+
+/** A repo on main with specs 009 and 011; `held` (a specs/ dir) becomes its active feature. */
+function heldRepo(held) {
+  const repo = makeRepo();
+  repo.dir = realpathSync(repo.dir);
+  writeFiles(repo, { 'specs/009-f9/spec.md': '# f9\n', 'specs/011-foo/spec.md': '# foo\n', '.gitignore': '.specify/feature.json\n' });
+  commit(repo, 'specs');
+  if (held) writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: held }) });
+  return repo;
+}
+
+/** Run the guard in `mode` with `input` as hook JSON; `env` adds to a clean environment. */
+function guard(mode, input, env = {}) {
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
+  return spawnSync('node', [GUARD, mode], { input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...base, ...env } });
+}
+
+const write = (repo, rel, content = 'x\n') => ({
+  hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: repo.dir, session_id: 's1', tool_use_id: 't1',
+  tool_input: { file_path: join(repo.dir, rel), content },
+});
+
+test('U95 --hook prints nothing for an allowed write', () => {
+  const repo = heldRepo('specs/011-foo');
+  const r = guard('--hook', write(repo, 'specs/011-foo/plan.md'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, '');
+});

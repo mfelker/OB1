@@ -1074,3 +1074,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T022, T028
 - commit: (this commit)
+
+## Cycle: U95 --hook prints nothing for an allowed write
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U95 --hook prints nothing for an allowed write` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U95 --hook prints nothing for an allowed write"`
+  -> passed on first run against the empty CLI stub. Deliberate mutant printing a deny JSON for every call -> 1 failed; restored exactly
+- green: no implementation change (the allow path prints nothing). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=320 pass=320 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
