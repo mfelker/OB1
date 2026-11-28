@@ -883,3 +883,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: deviation: the U73 and U74 tests were written in one step; U74's red and green were observed alone, and U73 is closed separately with its own mutant check
 - commit: (this commit)
+
+## Cycle: U73 held by X: a write under its own spec folder is allowed
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U73 held by X: a write under specs/X/ is allowed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U73 held by X: a write under specs/X/ is allowed"`
+  -> passed on first run (written together with U74; the allow side already held). Deliberate mutant denying every `specs/` write while held (`if (holder && folder)`) -> 1 failed; restored to the U74 green exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=300 pass=300 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
