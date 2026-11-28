@@ -1028,3 +1028,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `writesActiveFeature` matches `>`/`>>` followed by a path ending in `.specify/feature.json`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=314 pass=314 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json as a write` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json as a write"`
+  -> `AssertionError [ERR_ASSERTION]: echo x | tee .specify/feature.json`
+- green: `writesActiveFeature` also returns true when the command names the file and runs `tee|cp|mv|rm|ln|truncate`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=315 pass=315 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

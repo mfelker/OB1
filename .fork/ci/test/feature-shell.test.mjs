@@ -36,3 +36,10 @@ test('U89 detects a redirection into .specify/feature.json as a write', () => {
   assert.equal(writesActiveFeature(`echo '{}' > .specify/feature.json`), true);
   assert.equal(writesActiveFeature('printf x >> /repo/.specify/feature.json'), true);
 });
+
+test('U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json as a write', () => {
+  for (const cmd of [
+    'echo x | tee .specify/feature.json', 'cp /tmp/f.json .specify/feature.json', 'mv a .specify/feature.json',
+    'rm -f .specify/feature.json', 'ln -sf ../x .specify/feature.json', 'truncate -s 0 .specify/feature.json',
+  ]) assert.equal(writesActiveFeature(cmd), true, cmd);
+});

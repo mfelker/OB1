@@ -11,6 +11,9 @@ export function ownerOnlyCommand(command) {
 /** True when a shell command visibly writes a .specify/feature.json (research R4, FR-011). */
 const ACTIVE = String.raw`(?:^|[\s'"=/])\.specify/feature\.json`;
 
+const WRITE_TOOLS = /(?:^|[\s|;&(])(?:tee|cp|mv|rm|ln|truncate)\s/;
+
 export function writesActiveFeature(command) {
-  return new RegExp(`>>?\\s*['"]?[^\\s'"]*?${ACTIVE}`).test(command);
+  if (!new RegExp(ACTIVE).test(command)) return false;
+  return new RegExp(`>>?\\s*['"]?[^\\s'"]*?${ACTIVE}`).test(command) || WRITE_TOOLS.test(command);
 }
