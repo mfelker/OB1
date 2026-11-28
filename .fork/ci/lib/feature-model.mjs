@@ -12,6 +12,6 @@ export function checkName(name) {
 }
 
 /** The spec folder name under specs/ (Feature.id). */
-export function featureId({ number, name }) {
-  return `${number}-${name}`;
+export function featureId({ number, name, lane, pr }) {
+  return lane === 'staged' ? `${number}-stage-pr-${pr}-${name}` : `${number}-${name}`;
 }

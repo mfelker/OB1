@@ -60,3 +60,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `featureId` returns `${number}-${name}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=208 pass=207 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U6 derives the staged id NNN-stage-pr-N-name
+
+- test: `.fork/ci/test/feature-model.test.mjs::U6 derives id 011-stage-pr-600-foo-bar for the staged lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U6 derives id 011-stage-pr-600-foo-bar for the staged lane"`
+  -> `actual: '011-foo-bar'` vs `expected '011-stage-pr-600-foo-bar'`
+- green: `featureId` adds `stage-pr-${pr}-` for the staged lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=209 pass=208 fail=0
+- refactor: none needed
+- commit: (this commit)

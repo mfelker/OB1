@@ -26,3 +26,7 @@ test('U5 derives id 011-foo-bar for the fork and upstream lanes', () => {
     assert.equal(featureId({ number: '011', name: 'foo-bar', lane }), '011-foo-bar');
   }
 });
+
+test('U6 derives id 011-stage-pr-600-foo-bar for the staged lane', () => {
+  assert.equal(featureId({ number: '011', name: 'foo-bar', lane: 'staged', pr: 600 }), '011-stage-pr-600-foo-bar');
+});
