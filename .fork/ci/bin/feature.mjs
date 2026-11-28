@@ -114,6 +114,10 @@ function backfillStatus({ 'dry-run': dryRun, repo }) {
     changed.push({ path: `specs/${id}/spec.md`, text: text.replace(/^\*\*Status\*\*: .*$/m, `**Status**: ${proposal.status}`) });
   }
   if (dryRun || changed.length === 0) return;
+  const held = holder(main, {});
+  if (held && changed.some(c => c.path.startsWith(`${held}/`))) {
+    throw new Refusal(`the fork-main checkout is held by ${held.replace(/^specs\//, '')}, which the backfill would change; release it first`);
+  }
   const release = acquireLock(main);
   try {
     for (const c of changed) writeFileSync(join(main, c.path), `${c.text}\n`);

@@ -484,3 +484,13 @@ test('U178 backfill-status makes exactly one commit containing only the changed 
   assert.deepEqual(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']).split('\n').sort(), ['specs/001-f1/spec.md', 'specs/002-f2/spec.md']);
   assert.match(git(repo, ['show', 'main:specs/001-f1/spec.md']), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #9$/m);
 });
+
+test('U179 backfill-status refuses when a target spec folder is held in the fork-main checkout', () => {
+  const repo = backfillRepo();
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/002-f2' }) });
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['backfill-status']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: the fork-main checkout is held by 002-f2, which the backfill would change; release it first/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+});

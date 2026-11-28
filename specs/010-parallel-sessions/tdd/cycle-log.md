@@ -1762,3 +1762,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: without `--dry-run`, `backfillStatus` rewrites each proposed Status line in the fork-main checkout and makes one `[fork] Spec status backfill` commit of exactly those files, under the lock and through a grant. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=400 pass=400 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U179 backfill-status refuses when it would change the held feature
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U179 backfill-status refuses when a target spec folder is held in the fork-main checkout` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U179 backfill-status refuses when a target spec folder is held in the fork-main checkout"`
+  -> `actual: 0` (it committed over the held feature)
+- green: before writing, `backfillStatus` refuses when the fork-main checkout's holder is one of the changed folders (FR-032: run while not held). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=401 pass=401 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
