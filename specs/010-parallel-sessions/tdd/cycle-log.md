@@ -195,3 +195,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `checkLane` returns "--pr is only for the staged lane" for a pr on another lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=223 pass=222 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U21 rejects a PR number that is not a positive integer
+
+- test: `.fork/ci/test/feature-model.test.mjs::U21 rejects a PR number that is not a positive integer` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U21 rejects a PR number that is not a positive integer"`
+  -> `AssertionError [ERR_ASSERTION]: 0` (no reason returned for `checkLane('staged', '0')`)
+- green: `checkLane` requires the staged PR to match `/^[1-9]\d*$/`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=224 pass=223 fail=0
+- refactor: none needed
+- commit: (this commit)

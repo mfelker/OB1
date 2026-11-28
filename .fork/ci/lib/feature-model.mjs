@@ -54,5 +54,6 @@ export function checkLane(lane, pr) {
   if (!LANES.includes(lane)) return `lane "${lane}" is not one of ${LANES.join(', ')}`;
   if (lane === 'staged' && pr === undefined) return 'the staged lane needs --pr <N>';
   if (lane !== 'staged' && pr !== undefined) return '--pr is only for the staged lane';
+  if (lane === 'staged' && !/^[1-9]\d*$/.test(String(pr))) return `PR number "${pr}" is not a positive integer`;
   return null;
 }

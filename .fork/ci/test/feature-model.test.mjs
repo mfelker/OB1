@@ -92,3 +92,9 @@ test('U20 rejects a PR number for the fork or upstream lane', () => {
     assert.match(checkLane(lane, 5) ?? '', /--pr is only for the staged lane/, lane);
   }
 });
+
+test('U21 rejects a PR number that is not a positive integer', () => {
+  for (const pr of ['0', '-1', 'abc', '1.5']) {
+    assert.match(checkLane('staged', pr) ?? '', /PR number .* is not a positive integer/, pr);
+  }
+});

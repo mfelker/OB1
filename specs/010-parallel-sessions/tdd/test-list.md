@@ -91,7 +91,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U18 | Rejects an unknown lane | FR-001 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U18 rejects an unknown lane` |
 | U19 | Rejects the staged lane without a PR number | FR-006 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U19 rejects the staged lane without a PR number` |
 | U20 | Rejects a PR number for the fork or upstream lane | FR-001 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U20 rejects a PR number for the fork or upstream lane` |
-| U21 | Rejects a PR number that is not a positive integer (`0`, `-1`, `abc`) | FR-006 | example | PENDING | |
+| U21 | Rejects a PR number that is not a positive integer (`0`, `-1`, `abc`) | FR-006 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U21 rejects a PR number that is not a positive integer` |
 | U22 | Parses Status `Draft` | FR-026 | example | PENDING | |
 | U23 | Parses Status `Spec landed — awaiting fork PR` | FR-026 | example | PENDING | |
 | U24 | Parses Status `Landed 2026-11-24 via abc1234` | FR-026 | example | PENDING | |
