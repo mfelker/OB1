@@ -318,7 +318,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U187 | The runbook describes `abandon` | FR-023 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U187 the runbook describes abandon` |
 | U188 | The runbook gives tracker guidance: pin per worktree, or `auto` | FR-023 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U188 the runbook gives tracker guidance: pin per worktree, or auto` |
 | U189 | The runbook says owner-only commands run in the owner's own terminal | FR-025 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U189 the runbook says owner-only commands run in the owner own terminal` |
-| U190 | Every `feature.mjs <subcommand>` named in the runbook, the CI README or the constitution is a subcommand the CLI accepts | FR-024 | example | PENDING | |
+| U190 | Every `feature.mjs <subcommand>` named in the runbook, the CI README or the constitution is a subcommand the CLI accepts | FR-024 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U190 every feature.mjs <subcommand> named in the runbook, the CI README or the constitution is one the CLI accepts` |
 | U191 | Every `--option` named next to `feature.mjs` in those docs is an option the CLI accepts | FR-024 | example | PENDING | |
 | U192 | Neither template says spec-kit commands run from the fork-`main` checkout | FR-022 | example | PENDING | |
 | U193 | The tasks template has a "Post-merge recording" phase heading | FR-017 | example | PENDING | |

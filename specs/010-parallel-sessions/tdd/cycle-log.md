@@ -2074,3 +2074,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T047, T072
 - commit: (this commit)
+
+## Cycle: U190 docs drift: every named subcommand exists
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U190 every feature.mjs <subcommand> named in the runbook, the CI README or the constitution is one the CLI accepts` (new)
+- red: `node --test --test-name-pattern="^U190 " .fork/ci/test/feature-docs.test.mjs`
+  -> passed on first run (the docs were written after the CLI). Deliberate mutant removing `abandon` from `FEATURE_COMMANDS` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=435 pass=435 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
