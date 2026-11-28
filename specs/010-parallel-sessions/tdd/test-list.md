@@ -251,7 +251,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U138 | `Spec landed — awaiting fork PR` unmerged fails | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U138 Spec landed — awaiting fork PR with the spec branch unmerged fails` |
 | U139 | `Spec landed — awaiting fork PR` merged passes | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U139 Spec landed — awaiting fork PR with the spec branch merged passes` |
 | U140 | `Landed …` unmerged fails | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U140 Landed with the spec branch unmerged fails` |
-| U141 | `Landed …` merged passes | FR-031 | example | PENDING | |
+| U141 | `Landed …` merged passes | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U141 Landed with the spec branch merged passes` |
 | U142 | `Abandoned …` passes whether merged or not | FR-031 | example | PENDING | |
 | U143 | A spec without a spec branch (no reservation record, no merge subject) gets the format check only: `Landed …` unmerged passes | FR-031 | example | PENDING | |
 | U144 | A spec with a reservation record counts as having a spec branch | FR-031 | example | PENDING | |

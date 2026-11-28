@@ -42,3 +42,15 @@ test('U140 Landed with the spec branch unmerged fails', () => {
   assert.equal(statusProblem({ specText: spec('Landed 2027-01-05 via abc1234'), hasSpecBranch: true, merged: false }),
     'Status says Landed but the spec branch is not merged into main');
 });
+
+test('U141 Landed with the spec branch merged passes', () => {
+  assert.equal(statusProblem({ specText: spec('Landed 2027-01-05 via fork PR #41'), hasSpecBranch: true, merged: true }), null);
+});
+
+test('U142 Abandoned passes whether the spec branch is merged or not', () => {
+  for (const merged of [true, false]) assert.equal(statusProblem({ specText: spec('Abandoned 2027-01-10'), hasSpecBranch: true, merged }), null, String(merged));
+});
+
+test('U143 a spec without a spec branch gets the format check only: Landed unmerged passes', () => {
+  assert.equal(statusProblem({ specText: spec('Landed 2026-11-24 via fork PR #9'), hasSpecBranch: false, merged: false }), null);
+});

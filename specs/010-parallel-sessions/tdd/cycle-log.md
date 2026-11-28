@@ -1596,3 +1596,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `landed` while unmerged fails. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=383 pass=383 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U141 Landed with a merged spec branch passes
+
+- test: `.fork/ci/test/feature-status.test.mjs::U141 Landed with the spec branch merged passes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U141 Landed with the spec branch merged passes"`
+  -> passed on first run. Deliberate mutant failing every `landed` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=386 pass=386 fail=0 todo=0
+- refactor: none needed
+- note: deviation: U141-U143 were written in one step; each was run and mutant-checked on its own
+- commit: (this commit)
