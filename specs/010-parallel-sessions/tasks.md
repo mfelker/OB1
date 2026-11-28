@@ -41,7 +41,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - local stand-ins for `refs/remotes/upstream/main` and `refs/pull/<N>/head` (fetchable from a second bare repository playing upstream).
 
   Add helper tests to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/git-fixture.test.mjs`.
-- [ ] T003 [P] Refactor: export the verification-verdict reader from `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/tdd-status.mjs`, with no behavior change. `tdd-status.test.mjs` stays green, and it becomes reusable by landing (research R10).
+- [X] T003 [P] Refactor: export the verification-verdict reader from `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/tdd-status.mjs`, with no behavior change. `tdd-status.test.mjs` stays green, and it becomes reusable by landing (research R10).
 - [ ] T004 [P] Add 010's reservation record `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/reservation.json` with lane `fork` (data-model.md Reservation record: `number`, `name`, `lane`, `specBranch`, `codeBranch`, `reserved`).
 
 ---
