@@ -294,3 +294,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: the Landed-via-SHA pattern requires `[0-9a-f]{7,}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=234 pass=233 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U32 accepts a 40-hex-digit SHA
+
+- test: `.fork/ci/test/feature-model.test.mjs::U32 accepts a 40-hex-digit SHA` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U32 accepts a 40-hex-digit SHA"`
+  -> passed on first run (no upper bound yet). Deliberate mutant `{7,39}` -> `actual: undefined` (1 failed); restored exactly, passes again
+- green: no implementation change (U33 adds the upper bound). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=235 pass=234 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -140,3 +140,8 @@ test('U30 accepts a 7-hex-digit SHA in Landed … via', () => {
 test('U31 rejects a 6-hex-digit SHA', () => {
   assert.equal(parseStatus('Landed 2026-11-24 via abcdef'), null);
 });
+
+test('U32 accepts a 40-hex-digit SHA', () => {
+  const full = 'a'.repeat(40);
+  assert.equal(parseStatus(`Landed 2026-11-24 via ${full}`)?.sha, full);
+});
