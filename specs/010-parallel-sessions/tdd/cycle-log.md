@@ -514,3 +514,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `holder` wraps a parse failure, and rejects a missing or non-string `feature_directory`, as "…feature.json is not valid…". Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=258 pass=257 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U56 writing then removing the active feature leaves the checkout unheld
+
+- test: `.fork/ci/test/feature-state.test.mjs::U56 writing then removing the active feature leaves the checkout unheld` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U56 writing then removing the active feature leaves the checkout unheld"`
+  -> `actual: null, expected: 'specs/011-b'` (stub `setActive` wrote nothing)
+- green: `setActive` writes `{ "feature_directory": … }` (creating `.specify/`), `clearActive` removes the file. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=259 pass=258 fail=0
+- refactor: none needed
+- commit: (this commit)

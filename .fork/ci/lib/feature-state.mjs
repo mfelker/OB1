@@ -1,7 +1,7 @@
 // File state for spec 010 (data-model.md): the active feature, reservation records, commit
 // grants and shell snapshots. Every function takes the directory it works in explicitly.
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 /** The checkout's active-feature file. */
 export const activePath = root => join(root, '.specify', 'feature.json');
@@ -22,4 +22,16 @@ export function holder(root, env = process.env) {
   }
   if (typeof dir !== 'string' || dir === '') throw new Error('.specify/feature.json is not valid: feature_directory must be a non-empty string');
   return dir;
+}
+
+/** Make `dir` the checkout's active feature. */
+export function setActive(root, dir) {
+  const file = activePath(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify({ feature_directory: dir }, null, 2)}\n`);
+}
+
+/** Remove the checkout's active feature (release). */
+export function clearActive(root) {
+  rmSync(activePath(root), { force: true });
 }

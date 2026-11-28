@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { holder } from '../lib/feature-state.mjs';
+import { clearActive, holder, setActive } from '../lib/feature-state.mjs';
 
 /** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
 function checkout(json) {
@@ -34,4 +34,12 @@ test('U55 an unreadable or invalid feature.json is an error, never "not held"', 
   for (const bad of ['{not json', '{}', JSON.stringify({ feature_directory: 7 })]) {
     assert.throws(() => holder(checkout(bad), {}), /\.specify\/feature\.json is not valid/, bad);
   }
+});
+
+test('U56 writing then removing the active feature leaves the checkout unheld', () => {
+  const root = checkout();
+  setActive(root, 'specs/011-b');
+  assert.equal(holder(root, {}), 'specs/011-b');
+  clearActive(root);
+  assert.equal(holder(root, {}), null);
 });
