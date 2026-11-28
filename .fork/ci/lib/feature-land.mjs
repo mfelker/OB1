@@ -8,6 +8,7 @@
 export function selectPhase(state) {
   if (state.lane === 'fork') return { action: 'land' };
   if (!state.specMerged) return { action: 'phase1' };
+  if (state.prMerged) return { action: 'phase2' };
   if (state.ahead === 0 && !state.prMerged) return { action: 'stop', message: 'merge the fork PR, then run land again' };
   const plural = state.ahead === 1 ? 'commit' : 'commits';
   return { action: 'stop', message: `main is ${state.ahead} ${plural} ahead of origin/main; push main before merging the fork PR` };

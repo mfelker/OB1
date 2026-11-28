@@ -1387,3 +1387,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: with nothing unpushed and the PR unmerged: stop, "merge the fork PR, then run land again". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=360 pass=360 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U119 PR lane, fork PR merged: phase 2
+
+- test: `.fork/ci/test/feature-land.test.mjs::U119 PR lane, fork PR merged: selects phase 2` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U119 PR lane, fork PR merged: selects phase 2"`
+  -> `actual: 'stop'`
+- green: a merged fork PR selects `phase2`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=361 pass=361 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
