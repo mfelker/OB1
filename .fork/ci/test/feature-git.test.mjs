@@ -121,3 +121,11 @@ test('U47 a path-limited commit leaves an unrelated staged change staged', () =>
   commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
   assert.equal(git(repo, ['status', '--short', '--', 'other.txt']), 'A  other.txt');
 });
+
+test('U48 a path-limited commit leaves an unrelated unstaged edit in place', () => {
+  const repo = repoWithCommit();
+  writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'README.md': '# edited, not staged\n' });
+  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
+  assert.equal(git(repo, ['status', '--short', '--', 'README.md']), 'M README.md');
+  assert.equal(readFileSync(join(repo.dir, 'README.md'), 'utf8'), '# edited, not staged\n');
+});

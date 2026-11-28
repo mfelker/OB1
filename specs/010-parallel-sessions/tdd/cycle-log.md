@@ -440,3 +440,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=250 pass=249 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U48 a path-limited commit leaves an unrelated unstaged edit in place
+
+- test: `.fork/ci/test/feature-git.test.mjs::U48 a path-limited commit leaves an unrelated unstaged edit in place` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U48 a path-limited commit leaves an unrelated unstaged edit in place"`
+  -> passed on first run (only the named paths are added). Deliberate mutant `git add -A` -> `actual: 'M  README.md'` (edit staged; 1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=251 pass=250 fail=0
+- refactor: none needed
+- commit: (this commit)
