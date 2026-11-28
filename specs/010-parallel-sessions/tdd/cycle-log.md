@@ -468,3 +468,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `countAhead(dir, a, b)` returns `git rev-list --count b..a`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=253 pass=252 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U51 counts commits origin/main has that main lacks
+
+- test: `.fork/ci/test/feature-git.test.mjs::U51 counts commits origin/main has that main lacks` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U51 counts commits origin/main has that main lacks"`
+  -> passed on first run (same `countAhead` as U50, reversed arguments). Deliberate mutant swapping the range to `a..b` -> `actual: 0` (1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=254 pass=253 fail=0
+- refactor: none needed
+- tasks ticked: T006, T009
+- commit: (this commit)

@@ -59,7 +59,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - branch and worktree derivation for all three lanes (Feature.specBranch, Feature.codeBranch, Feature.specWorktree, Feature.codeWorktree);
   - the next number from a list of spec folder names (Feature.number: 3 digits, never reused);
   - Status parse and format for the four values and rejected variants such as `Implemented` and `Draft (note)` (Feature.status; contracts/status.md Valid values).
-- [ ] T006 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Git-fixture tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-git.test.mjs`:
+- [X] T006 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Git-fixture tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-git.test.mjs`:
   - **Fork-`main` checkout**: found from any worktree, with an error when none has `main`.
   - **Operation in progress**: detected for a merge, a rebase or a cherry-pick.
   - **Lock** (data-model.md Lock.owner.json): acquire, release, a second acquire waits and times out, and a stale lock is reported but never removed.
@@ -75,7 +75,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 ### Implementation
 
 - [X] T008 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-model.mjs` (pure) until T005 passes.
-- [ ] T009 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-git.mjs` until T006 passes.
+- [X] T009 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-git.mjs` until T006 passes.
 - [ ] T010 [P] [U52][U53][U54][U55][U56][U57][U58][U59][U60][U61][U62][U63][U64][U65][U66][U67][U68] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-state.mjs` until T007 passes.
 
 **Checkpoint**: the foundation is green.

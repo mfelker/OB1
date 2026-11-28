@@ -153,3 +153,12 @@ test('U50 counts commits main has that origin/main lacks', () => {
   for (const n of [1, 2]) { writeFiles(repo, { [`f${n}.txt`]: `${n}\n` }); commit(repo, `local ${n}`); }
   assert.equal(countAhead(repo.dir, 'main', 'origin/main'), 2);
 });
+
+test('U51 counts commits origin/main has that main lacks', () => {
+  const repo = repoWithCommit();
+  const base = git(repo, ['rev-parse', 'HEAD']);
+  writeFiles(repo, { 'r.txt': 'r\n' });
+  addRemoteRef(repo, 'origin/main', commit(repo, 'remote work'));
+  git(repo, ['reset', '-q', '--hard', base]);
+  assert.equal(countAhead(repo.dir, 'origin/main', 'main'), 1);
+});
