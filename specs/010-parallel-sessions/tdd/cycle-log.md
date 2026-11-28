@@ -123,3 +123,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `codeWorktree` returns `${repo}/.worktrees/contrib-${name}` (fake it; U13, U14 force the other lanes). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=215 pass=214 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U13 derives code worktree stage-pr-<N>-<name> for the staged lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U13 derives code worktree <repo>/.worktrees/stage-pr-<N>-<name> for the staged lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U13 derives code worktree <repo>/.worktrees/stage-pr-<N>-<name> for the staged lane"`
+  -> `actual: '/home/owner/ob1/.worktrees/contrib-foo-bar', expected: '/home/owner/ob1/.worktrees/stage-pr-600-foo-bar'`
+- green: `codeWorktree` returns `stage-pr-${pr}-${name}` for the staged lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=216 pass=215 fail=0
+- refactor: none needed
+- commit: (this commit)

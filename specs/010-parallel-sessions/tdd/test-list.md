@@ -83,7 +83,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U10 | Derives code branch `stage/pr-<N>-<name>` for the staged lane | FR-006 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U10 derives code branch stage/pr-<N>-<name> for the staged lane` |
 | U11 | Derives spec worktree `<repo>/.worktrees/spec-<id>` | FR-004 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U11 derives spec worktree <repo>/.worktrees/spec-<id>` |
 | U12 | Derives code worktree `<repo>/.worktrees/contrib-<name>` for the upstream lane | FR-005 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U12 derives code worktree <repo>/.worktrees/contrib-<name> for the upstream lane` |
-| U13 | Derives code worktree `<repo>/.worktrees/stage-pr-<N>-<name>` for the staged lane | FR-006 | example | PENDING | |
+| U13 | Derives code worktree `<repo>/.worktrees/stage-pr-<N>-<name>` for the staged lane | FR-006 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U13 derives code worktree <repo>/.worktrees/stage-pr-<N>-<name> for the staged lane` |
 | U14 | Derives no code worktree for the fork lane | FR-007 | example | PENDING | |
 | U15 | Next number is the highest `NNN` + 1, zero-padded to 3 digits (`010` → `011`, `099` → `100`) | FR-002 | example | PENDING | |
 | U16 | Next number is `001` when there are no spec folders | FR-002 | example | PENDING | |
