@@ -1875,3 +1875,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: test-after at the acceptance level; the mutant is the evidence
 - commit: (this commit)
+
+## Cycle: A28 land phase 2 fast-forwards, writes Landed and the ledger row last, cleans up
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds the ledger row last, releases and cleans up` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds the ledger row last, releases and cleans up"`
+  -> `Error: Command failed: git merge-base --is-ancestor origin/main main` (main was not updated)
+- green: `phase2`: busy-main check against origin/main, `git merge --ff-only origin/main`, Status `Landed <today> via fork PR #N` (N from the merge subject), then the ledger row (`ledgerRow`, `upsertLedger` in feature-land) as the last commit through a grant, release everywhere, clean up both branches. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=413 pass=413 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

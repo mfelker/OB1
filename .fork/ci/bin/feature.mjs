@@ -8,7 +8,7 @@ import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
-import { gateProblems, mainBlockers, selectPhase } from '../lib/feature-land.mjs';
+import { gateProblems, ledgerRow, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -124,7 +124,25 @@ function land({ id }) {
       console.log('phase 1 done: push main, then merge the fork PR, then run land again');
     }
   }
+  if (decision.action === 'phase2') phase2(main, id, record, statusText);
   reportAhead(main);
+}
+
+/** Phase 2 for PR lanes, once the fork PR is merged (FR-018, FR-019). */
+function phase2(main, id, record, statusText) {
+  refuseBusyMain(main, 'origin/main');
+  git(main, ['merge', '-q', '--ff-only', 'origin/main']);
+  const forkPr = forkPrNumber(main, record.codeBranch);
+  writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), pr: forkPr }));
+  const ledger = join(main, '.fork', 'staged-prs.md');
+  const row = ledgerRow({
+    record, id, title: statusText.match(/^# (.*)$/m)?.[1] ?? id, headSha: git(main, ['rev-parse', '--short=12', record.codeBranch]),
+    date: today(), forkPr, mergeSha: git(main, ['rev-parse', '--short=8', 'origin/main']),
+  });
+  writeFileSync(ledger, upsertLedger(readFileSync(ledger, 'utf8'), row));
+  grantedCommit(main, ['.fork/staged-prs.md'], `[fork] Ledger: spec ${record.number} landed via fork PR #${forkPr}`, 'land');
+  releaseEverywhere(main, id);
+  cleanUp(main, [record.specBranch, record.codeBranch]);
 }
 
 /** The fork PR number whose merge on origin/main names `codeBranch` (research R9), or null. */

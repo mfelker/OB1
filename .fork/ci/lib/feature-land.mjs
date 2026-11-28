@@ -49,3 +49,17 @@ export function mainBlockers({ staged, modified, touched }) {
     ...modified.filter(p => touched.includes(p)).map(p => `modified in the fork-main checkout and changed by the merge: ${p}`),
   ];
 }
+
+const UPSTREAM_PR = n => `[#${n}](https://github.com/NateBJones-Projects/OB1/pull/${n})`;
+const FORK_PR = n => `[fork #${n}](https://github.com/mfelker/OB1/pull/${n})`;
+
+/** The .fork/staged-prs.md row for a landed PR-lane feature (research R15). */
+export function ledgerRow({ record, id, title, headSha, date, forkPr, mergeSha }) {
+  return `| ${record.lane === 'staged' ? UPSTREAM_PR(record.pr) : 'to be opened'} | ${record.lane === 'staged' ? 'staged' : 'own'} | ${title} | `
+    + `[specs/${id}/](../specs/${id}/) | \`${headSha}\` | — | ${date} via ${FORK_PR(forkPr)} (\`${mergeSha}\`) | staged | — |`;
+}
+
+/** The ledger text with `row` added at the end of its table. */
+export function upsertLedger(text, row) {
+  return `${text.replace(/\n*$/, '')}\n${row}\n`;
+}

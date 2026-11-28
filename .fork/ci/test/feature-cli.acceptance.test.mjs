@@ -675,3 +675,27 @@ test('A27 a land rerun after phase 1 with main still ahead of origin stops, repo
   assert.match(r.stdout, new RegExp(`^main is ${ahead} commits ahead of origin/main; push main before merging the fork PR$`, 'm'));
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
+
+/** Simulate merging fork PR #41 for `codeBranch` on the bare origin, with GitHub's merge subject. */
+function mergeForkPr(origin, codeBranch, number = 41) {
+  const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-gh-'))) };
+  git(work, ['clone', '-q', origin.dir, '.']);
+  git(work, ['merge', '-q', '--no-ff', '-m', `Merge pull request #${number} from mfelker/${codeBranch}`, `origin/${codeBranch}`], IDENTITY);
+  git(work, ['push', '-q', 'origin', 'main']);
+}
+
+test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds the ledger row last, releases and cleans up', () => {
+  const { repo, origin, wt, code, id } = finishedStaged();
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  git(repo, ['merge-base', '--is-ancestor', 'origin/main', 'main']);
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
+  assert.ok(!existsSync(wt.dir));
+  assert.ok(!existsSync(code.dir));
+});
