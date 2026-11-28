@@ -268,3 +268,11 @@ test('U158 new refuses a name already used by a branch', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by branch contrib\/mfelker\/foo-bar/m);
 });
+
+test('U159 new refuses a name already used by a worktree', () => {
+  const repo = forkRepo();
+  git(repo, ['worktree', 'add', '-q', '--detach', join(repo.dir, '.worktrees', 'contrib-foo-bar'), 'main']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by worktree .*\.worktrees\/contrib-foo-bar/m);
+});

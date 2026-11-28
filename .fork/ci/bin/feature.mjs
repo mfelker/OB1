@@ -22,6 +22,10 @@ function newFeature({ name, lane, pr }) {
   const branches = git(main, ['for-each-ref', '--format=%(refname:short)', 'refs/heads/']).split('\n');
   const taken = branches.find(b => b.endsWith(`/${name}`) || b.endsWith(`-${name}`));
   if (taken) throw new Refusal(`name "${name}" is already used by branch ${taken}`);
+  const worktrees = git(main, ['worktree', 'list', '--porcelain']).split('\n')
+    .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
+  const occupied = worktrees.find(w => w.endsWith(`-${name}`));
+  if (occupied) throw new Refusal(`name "${name}" is already used by worktree ${occupied}`);
   let feature;
   const release = acquireLock(main);
   try {
