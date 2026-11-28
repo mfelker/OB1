@@ -166,3 +166,11 @@ test('U108 --staged with a valid grant refuses a commit with one staged path out
   assert.equal(r.status, 1);
   assert.match(r.stderr, /specs\/009-f9\/notes\.md: not in the grant for this tool commit/);
 });
+
+test('U109 --staged refuses a commit with an expired grant', () => {
+  const repo = heldRepo('specs/009-f9');
+  writeFiles(repo, { 'specs/012-new/reservation.json': '{}\n' });
+  git(repo, ['add', 'specs/012-new/reservation.json']);
+  const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new', now: Date.now() - 120_000 });
+  assert.equal(staged(repo, { FORK_FEATURE_GRANT: nonce }).status, 1);
+});

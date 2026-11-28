@@ -1203,3 +1203,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: the first version of the test (stray file in another feature's folder) passed at once, because the normal rules refused it; the test was strengthened before any implementation change so the stray path is one the normal rules allow
 - commit: (this commit)
+
+## Cycle: U109 --staged refuses a commit with an expired grant
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U109 --staged refuses a commit with an expired grant` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U109 --staged refuses a commit with an expired grant"`
+  -> passed on first run (`validGrant` already checks expiry, U60). Deliberate mutant passing `now: 0` to `validGrant` (expiry ignored) -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=334 pass=334 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
