@@ -1275,3 +1275,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `release [--checkout <path>]` clears the checkout's `.specify/feature.json` and prints `released <id> in <top-level>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=339 pass=339 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U166 release in an unheld checkout says so
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U166 release in an unheld checkout says it is not held and changes nothing` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U166 release in an unheld checkout says it is not held and changes nothing"`
+  -> `AssertionError [ERR_ASSERTION]: file:///…/.fork/ci/bin/feature.mjs:57` (crash on `null.replace`: exit 1 with a stack trace)
+- green: `release` prints `not held: <root> has no active feature` and changes nothing when there is no holder. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=340 pass=340 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

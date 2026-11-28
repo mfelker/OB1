@@ -53,6 +53,7 @@ function newFeature({ name, lane, pr }) {
 function release({ checkout }) {
   const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
   const held = holder(root, {});
+  if (!held) return console.log(`not held: ${root} has no active feature`);
   clearActive(root);
   console.log(`released ${held.replace(/^specs\//, '')} in ${root}`);
 }

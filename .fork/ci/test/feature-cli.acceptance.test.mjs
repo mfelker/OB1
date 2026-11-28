@@ -327,3 +327,9 @@ test('U165 release removes the checkout feature.json and prints released <id> in
   assert.match(r.stdout, new RegExp(`^released 009-f9 in ${repo.dir}$`, 'm'));
   assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
 });
+
+test('U166 release in an unheld checkout says it is not held and changes nothing', () => {
+  const r = feature(forkRepo(), ['release']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^not held: .* has no active feature$/m);
+});
