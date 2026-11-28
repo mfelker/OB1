@@ -303,3 +303,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change (U33 adds the upper bound). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=235 pass=234 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U33 rejects a 41-hex-digit SHA
+
+- test: `.fork/ci/test/feature-model.test.mjs::U33 rejects a 41-hex-digit SHA` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U33 rejects a 41-hex-digit SHA"`
+  -> `actual: [Object]` (expected `null`)
+- green: the Landed-via-SHA pattern requires `[0-9a-f]{7,40}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=236 pass=235 fail=0
+- refactor: none needed
+- commit: (this commit)

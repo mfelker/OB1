@@ -145,3 +145,7 @@ test('U32 accepts a 40-hex-digit SHA', () => {
   const full = 'a'.repeat(40);
   assert.equal(parseStatus(`Landed 2026-11-24 via ${full}`)?.sha, full);
 });
+
+test('U33 rejects a 41-hex-digit SHA', () => {
+  assert.equal(parseStatus(`Landed 2026-11-24 via ${'a'.repeat(41)}`), null);
+});
