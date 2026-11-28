@@ -1606,3 +1606,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: deviation: U141-U143 were written in one step; each was run and mutant-checked on its own
 - commit: (this commit)
+
+## Cycle: U142 Abandoned passes whether merged or not
+
+- test: `.fork/ci/test/feature-status.test.mjs::U142 Abandoned passes whether the spec branch is merged or not` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U142 Abandoned passes whether the spec branch is merged or not"`
+  -> passed on first run. Deliberate mutant failing `abandoned` when merged -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=386 pass=386 fail=0 todo=0
+- refactor: none needed
+- note: deviation: U141-U143 were written in one step; each was run and mutant-checked on its own
+- commit: (this commit)
