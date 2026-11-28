@@ -1884,3 +1884,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `phase2`: busy-main check against origin/main, `git merge --ff-only origin/main`, Status `Landed <today> via fork PR #N` (N from the merge subject), then the ledger row (`ledgerRow`, `upsertLedger` in feature-land) as the last commit through a grant, release everywhere, clean up both branches. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=413 pass=413 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U172 the ledger row fills the mechanical cells and leaves the rest to the owner
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —` (new)
+- red: `node --test --test-name-pattern="^U172 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> passed on first run (A28's row). Deliberate mutant writing Kind `own` for a staged PR -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=414 pass=414 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -699,3 +699,17 @@ test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds
   assert.ok(!existsSync(wt.dir));
   assert.ok(!existsSync(code.dir));
 });
+
+test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —', () => {
+  const { repo, origin, id } = finishedStaged();
+  feature(repo, ['land', id]);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  feature(repo, ['land', id]);
+  const row = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').trim().split('\n').at(-1).split('|').map(c => c.trim());
+  const head = git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar']);
+  assert.deepEqual(row.slice(1, 10).map((c, i) => [1, 3, 7].includes(i) ? c : c.replace(/\d{4}-\d{2}-\d{2}/, 'DATE').replace(/`[0-9a-f]{8}`/, '`MERGE`')), [
+    '[#600](https://github.com/NateBJones-Projects/OB1/pull/600)', 'staged', 'foo-bar', `[specs/${id}/](../specs/${id}/)`,
+    `\`${head}\``, '—', 'DATE via [fork #41](https://github.com/mfelker/OB1/pull/41) (`MERGE`)', 'staged', '—',
+  ]);
+});
