@@ -312,3 +312,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: the Landed-via-SHA pattern requires `[0-9a-f]{7,40}`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=236 pass=235 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U34 rejects an invalid date in a Status value
+
+- test: `.fork/ci/test/feature-model.test.mjs::U34 rejects an invalid date in a Status value` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U34 rejects an invalid date in a Status value"`
+  -> `actual: [Object]` for `Landed 2026-13-01 via fork PR #9` (expected `null`)
+- green: `parseStatus` checks each date is a real calendar date (`isDate`, UTC round trip). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=237 pass=236 fail=0
+- refactor: none needed
+- commit: (this commit)

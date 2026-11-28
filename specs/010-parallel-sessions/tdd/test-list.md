@@ -104,7 +104,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U31 | Rejects a 6-hex-digit SHA | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U31 rejects a 6-hex-digit SHA` |
 | U32 | Accepts a 40-hex-digit SHA | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U32 accepts a 40-hex-digit SHA` |
 | U33 | Rejects a 41-hex-digit SHA | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U33 rejects a 41-hex-digit SHA` |
-| U34 | Rejects an invalid date (`2026-13-01`, `26-11-24`) | FR-026 | example | PENDING | |
+| U34 | Rejects an invalid date (`2026-13-01`, `26-11-24`) | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U34 rejects an invalid date in a Status value` |
 | U35 | Formatting then parsing returns the same value for each of the four kinds (sampled round trip) | FR-026 | example | PENDING | |
 
 ### `.fork/ci/lib/feature-git.mjs`

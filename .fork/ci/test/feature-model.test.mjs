@@ -149,3 +149,9 @@ test('U32 accepts a 40-hex-digit SHA', () => {
 test('U33 rejects a 41-hex-digit SHA', () => {
   assert.equal(parseStatus(`Landed 2026-11-24 via ${'a'.repeat(41)}`), null);
 });
+
+test('U34 rejects an invalid date in a Status value', () => {
+  assert.equal(parseStatus('Landed 2026-13-01 via fork PR #9'), null);
+  assert.equal(parseStatus('Abandoned 2026-02-30'), null);
+  assert.equal(parseStatus('Landed 26-11-24 via abc1234'), null);
+});

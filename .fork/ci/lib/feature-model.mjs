@@ -59,14 +59,21 @@ export function checkLane(lane, pr) {
 }
 
 /** The Status value parsed into { kind, ... }, or null when it is not one of the four (FR-026). */
+/** True for a real calendar date written YYYY-MM-DD. */
+function isDate(text) {
+  const [y, m, d] = text.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
 export function parseStatus(text) {
   if (text === 'Draft') return { kind: 'draft' };
   if (text === 'Spec landed — awaiting fork PR') return { kind: 'spec-landed' };
   const sha = /^Landed (\d{4}-\d{2}-\d{2}) via ([0-9a-f]{7,40})$/.exec(text);
-  if (sha) return { kind: 'landed', date: sha[1], sha: sha[2] };
+  if (sha && isDate(sha[1])) return { kind: 'landed', date: sha[1], sha: sha[2] };
   const pr = /^Landed (\d{4}-\d{2}-\d{2}) via fork PR #([1-9]\d*)$/.exec(text);
-  if (pr) return { kind: 'landed', date: pr[1], pr: Number(pr[2]) };
+  if (pr && isDate(pr[1])) return { kind: 'landed', date: pr[1], pr: Number(pr[2]) };
   const abandoned = /^Abandoned (\d{4}-\d{2}-\d{2})$/.exec(text);
-  if (abandoned) return { kind: 'abandoned', date: abandoned[1] };
+  if (abandoned && isDate(abandoned[1])) return { kind: 'abandoned', date: abandoned[1] };
   return null;
 }
