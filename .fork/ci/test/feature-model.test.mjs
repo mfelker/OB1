@@ -128,3 +128,7 @@ test('U28 rejects a valid Status value followed by trailing text', () => {
   assert.equal(parseStatus('Draft (note)'), null);
   assert.equal(parseStatus('Landed 2026-11-24 via fork PR #9 (follow-up #23)'), null);
 });
+
+test('U29 rejects Spec landed written with a hyphen instead of the em dash', () => {
+  assert.equal(parseStatus('Spec landed - awaiting fork PR'), null);
+});

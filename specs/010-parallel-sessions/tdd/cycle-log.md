@@ -267,3 +267,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=231 pass=230 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U29 rejects Spec landed written with a hyphen instead of the em dash
+
+- test: `.fork/ci/test/feature-model.test.mjs::U29 rejects Spec landed written with a hyphen instead of the em dash` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U29 rejects Spec landed written with a hyphen instead of the em dash"`
+  -> passed on first run (exact em-dash match). Deliberate mutant normalizing `" - "` to `" — "` before the comparison -> `actual: [Object]` (1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=232 pass=231 fail=0
+- refactor: none needed
+- commit: (this commit)
