@@ -8,6 +8,7 @@ import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, nextNumber, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import { acquireLock, commitPaths, countAhead, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 import { clearActive, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
+import { decide } from '../lib/feature-guard.mjs';
 
 /** A precondition failed: printed as `feature: refused: …`, exit 1, nothing changed. */
 class Refusal extends Error {}
@@ -65,6 +66,8 @@ function release({ checkout }) {
 /** Set the active feature of an unheld checkout (contracts/feature-cli.md `set`). */
 function set({ id, checkout }) {
   const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  const d = decide({ relPath: '.specify/feature.json', holder: holder(root), newActive: `specs/${id}`, folders: new Set() });
+  if (!d.allowed) throw new Refusal(d.reason);
   setActive(root, `specs/${id}`);
   console.log(`set ${id} in ${root}`);
 }

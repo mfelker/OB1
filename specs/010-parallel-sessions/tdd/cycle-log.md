@@ -1302,3 +1302,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `set <id> [--checkout <path>]` writes `specs/<id>` as the checkout's active feature. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=342 pass=342 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U169 set refuses in a checkout held by another feature
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U169 set <id> in a checkout held by another feature exits 1` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U169 set <id> in a checkout held by another feature exits 1"`
+  -> `actual: 0` (expected 1; the active feature was overwritten)
+- green: `set` asks the guard's `decide` about the feature.json change and refuses with its reason (same wording as the hook). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=343 pass=343 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

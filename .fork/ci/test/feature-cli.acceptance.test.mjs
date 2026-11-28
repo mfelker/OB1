@@ -346,3 +346,12 @@ test('U168 set <id> writes the active feature of an unheld checkout', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(readFileSync(join(repo.dir, '.specify', 'feature.json'), 'utf8')).feature_directory, 'specs/009-f9');
 });
+
+test('U169 set <id> in a checkout held by another feature exits 1', () => {
+  const repo = forkRepo();
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = feature(repo, ['set', '007-f7']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature: refused: this checkout is held by 009-f9; .*release 009-f9/m);
+  assert.equal(JSON.parse(readFileSync(join(repo.dir, '.specify', 'feature.json'), 'utf8')).feature_directory, 'specs/009-f9');
+});
