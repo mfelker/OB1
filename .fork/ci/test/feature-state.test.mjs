@@ -21,3 +21,7 @@ test('U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json
   const root = checkout(active('specs/009-a'));
   assert.equal(holder(root, { SPECIFY_FEATURE_DIRECTORY: 'specs/011-b' }), 'specs/011-b');
 });
+
+test('U53 the holder is feature.json feature_directory when the variable is unset', () => {
+  assert.equal(holder(checkout(active('specs/009-a')), {}), 'specs/009-a');
+});

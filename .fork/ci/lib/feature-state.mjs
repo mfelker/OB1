@@ -9,4 +9,5 @@ import { join } from 'node:path';
  */
 export function holder(root, env = process.env) {
   if (env.SPECIFY_FEATURE_DIRECTORY) return env.SPECIFY_FEATURE_DIRECTORY;
+  return JSON.parse(readFileSync(join(root, '.specify', 'feature.json'), 'utf8')).feature_directory;
 }

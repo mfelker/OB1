@@ -487,3 +487,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `holder` returns `env.SPECIFY_FEATURE_DIRECTORY` when set. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=255 pass=254 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U53 the holder is feature.json feature_directory when the variable is unset
+
+- test: `.fork/ci/test/feature-state.test.mjs::U53 the holder is feature.json feature_directory when the variable is unset` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U53 the holder is feature.json feature_directory when the variable is unset"`
+  -> `actual: undefined, expected: 'specs/009-a'`
+- green: `holder` reads `.specify/feature.json` `feature_directory`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=256 pass=255 fail=0
+- refactor: none needed
+- commit: (this commit)
