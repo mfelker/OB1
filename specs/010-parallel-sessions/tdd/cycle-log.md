@@ -15,3 +15,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   -> `AssertionError [ERR_ASSERTION]: … Error: Cannot find module '…/.fork/ci/bin/feature.mjs'` / `actual: 1, expected: 0` (`# TODO`)
 - green: not yet; closes after the US1 units (U1–U68, U153–U164) are done
 - commit: (this commit)
+
+## Cycle: U1 accepts the kebab-case name foo-bar
+
+- test: `.fork/ci/test/feature-model.test.mjs::U1 accepts the kebab-case name foo-bar` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U1 accepts the kebab-case name foo-bar"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` `actual: undefined, expected: null` (stub `checkName` with an empty body)
+- green: `.fork/ci/lib/feature-model.mjs` `checkName` returns `null` (fake it; U2 forces the rule). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=204 pass=203 fail=0
+- refactor: none needed
+- commit: (this commit)
