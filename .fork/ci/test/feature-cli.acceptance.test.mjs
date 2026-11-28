@@ -3,11 +3,12 @@
 // flipped to a plain test in the commit that makes it pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { commit, git, makeRepo, merge, writeFiles } from './helpers/git-fixture.mjs';
 
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
 const IDENTITY = {
@@ -15,11 +16,14 @@ const IDENTITY = {
   GIT_COMMITTER_NAME: 'Fork Owner', GIT_COMMITTER_EMAIL: 'owner@example.test',
 };
 
+/** The fork's committed .worktrees/.gitignore: everything in .worktrees/ is ignored but this file. */
+const WORKTREES_IGNORE = '*\n!.gitignore\n';
+
 /** A repo on `main` holding specs 001–010, like the fork when 010 was the newest spec. */
 function forkRepo() {
   const repo = makeRepo();
   repo.dir = realpathSync(repo.dir);
-  const specs = {};
+  const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE };
   for (let n = 1; n <= 10; n++) specs[`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`] = `# f${n}\n`;
   writeFiles(repo, specs);
   commit(repo, 'specs 001-010');
@@ -58,4 +62,149 @@ test('A1 new --lane fork reserves 011, creates the spec worktree with its active
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'contrib-foo-bar')));
 
   assert.match(r.stdout, new RegExp(`cd '${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}' && claude`));
+});
+
+/**
+ * forkRepo() plus a local bare `upstream` remote: its main is the fork's first commit (so fork
+ * main is synced), and refs/pull/600/head holds one PR commit by another author.
+ */
+function forkWithUpstream() {
+  const repo = makeRepo();
+  repo.dir = realpathSync(repo.dir);
+  writeFiles(repo, { 'README.md': '# upstream\n' });
+  const base = commit(repo, 'upstream base');
+  const upstream = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-upstream-'))) };
+  git(upstream, ['init', '-q', '--bare', '-b', 'main']);
+  git(repo, ['push', '-q', upstream.dir, 'main:main']);
+  git(repo, ['checkout', '-q', '-b', 'pr']);
+  writeFiles(repo, { 'recipes/x/README.md': '# pr\n' });
+  const prHead = commit(repo, 'PR 600 work', { author: { name: 'Contributor', email: 'c@example.test' } });
+  git(repo, ['push', '-q', upstream.dir, 'pr:refs/pull/600/head']);
+  git(repo, ['checkout', '-q', 'main']);
+  git(repo, ['branch', '-q', '-D', 'pr']);
+  git(repo, ['remote', 'add', 'upstream', upstream.dir]);
+  git(repo, ['fetch', '-q', 'upstream']);
+  const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE };
+  for (let n = 1; n <= 10; n++) specs[`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`] = `# f${n}\n`;
+  writeFiles(repo, specs);
+  commit(repo, 'specs 001-010');
+  return { repo, upstream, base, prHead };
+}
+
+/** Start feature.mjs without waiting; resolves to { status, stdout, stderr }. */
+function featureAsync(repo, args, { cwd = repo.dir } = {}) {
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
+  return new Promise(resolve => {
+    const child = spawn('node', [FEATURE, ...args], { cwd, env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', d => { stdout += d; });
+    child.stderr.on('data', d => { stderr += d; });
+    child.on('close', status => resolve({ status, stdout, stderr }));
+  });
+}
+
+const reservedNumbers = repo =>
+  git(repo, ['ls-tree', '--name-only', 'main', 'specs/']).split('\n').map(p => p.slice('specs/'.length, 'specs/'.length + 3));
+
+test('A2 new --lane upstream also creates contrib/mfelker/<name> from upstream/main with no upstream tracking', { todo: true }, () => {
+  const { repo, base } = forkWithUpstream();
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
+  assert.equal(r.status, 0, r.stderr);
+  const code = { dir: join(repo.dir, '.worktrees', 'contrib-foo-bar') };
+  assert.equal(git(code, ['symbolic-ref', '--short', 'HEAD']), 'contrib/mfelker/foo-bar');
+  assert.equal(git(code, ['rev-parse', 'HEAD']), base);
+  assert.throws(() => git(code, ['rev-parse', '--abbrev-ref', '@{u}']), /no upstream configured/);
+  assert.ok(existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar', '.specify', 'feature.json')));
+});
+
+test('A3 new --lane staged --pr 600 reserves specs/011-stage-pr-600-foo-bar and creates stage/pr-600-foo-bar at the PR head', { todo: true }, () => {
+  const { repo, prHead } = forkWithUpstream();
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'staged', '--pr', '600']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-stage-pr-600-foo-bar/reservation.json');
+  const code = { dir: join(repo.dir, '.worktrees', 'stage-pr-600-foo-bar') };
+  assert.equal(git(code, ['symbolic-ref', '--short', 'HEAD']), 'stage/pr-600-foo-bar');
+  assert.equal(git(code, ['rev-parse', 'HEAD']), prHead);
+  assert.equal(git(code, ['log', '-1', '--format=%an']), 'Contributor');
+});
+
+test('A4 two new runs started together from different checkouts end with two different numbers', { todo: true }, async () => {
+  const repo = forkRepo();
+  const other = join(repo.dir, '.worktrees', 'side');
+  git(repo, ['worktree', 'add', '-q', '-b', 'side', other, 'main']);
+  const [a, b] = await Promise.all([
+    featureAsync(repo, ['new', 'aaa', '--lane', 'fork']),
+    featureAsync(repo, ['new', 'bbb', '--lane', 'fork'], { cwd: other }),
+  ]);
+  assert.equal(a.status, 0, a.stderr);
+  assert.equal(b.status, 0, b.stderr);
+  const ls = git(repo, ['ls-tree', '--name-only', 'main', 'specs/']);
+  assert.ok(/specs\/011-(aaa|bbb)\n?/.test(ls) && /specs\/012-(aaa|bbb)/.test(ls), ls);
+  assert.notEqual(ls.includes('specs/011-aaa'), ls.includes('specs/011-bbb'));
+});
+
+test('A6 new leaves another worktree\'s active feature, staged changes and files unchanged', { todo: true }, () => {
+  const repo = forkRepo();
+  const other = { dir: join(repo.dir, '.worktrees', 'spec-010-f10') };
+  git(repo, ['worktree', 'add', '-q', '-b', 'fork/spec-010-f10', other.dir, 'main']);
+  writeFiles(other, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/010-f10' }), 'specs/010-f10/plan.md': '# wip\n' });
+  git(other, ['add', 'specs/010-f10/plan.md']);
+  writeFiles(other, { 'specs/010-f10/spec.md': '# f10 edited\n' });
+  const before = git(other, ['status', '--short']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(other, ['status', '--short']), before);
+  assert.equal(readFileSync(join(other.dir, '.specify', 'feature.json'), 'utf8'), JSON.stringify({ feature_directory: 'specs/010-f10' }));
+});
+
+test('A7 with unrelated staged and unstaged changes in the fork-main checkout, new adds one commit with only the reservation', { todo: true }, () => {
+  const repo = forkRepo();
+  writeFiles(repo, { 'stray.txt': 'junk\n', 'specs/001-f1/spec.md': '# f1 edited\n' });
+  git(repo, ['add', 'stray.txt']);
+  const before = git(repo, ['status', '--short']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
+  assert.equal(git(repo, ['status', '--short']), before);
+});
+
+test('A8 with the fork-main checkout mid-merge, new exits 1, says why, and reserves nothing', { todo: true }, () => {
+  const repo = forkRepo();
+  git(repo, ['checkout', '-q', '-b', 'side']);
+  writeFiles(repo, { 'specs/001-f1/spec.md': '# side\n' });
+  commit(repo, 'side');
+  git(repo, ['checkout', '-q', 'main']);
+  writeFiles(repo, { 'specs/001-f1/spec.md': '# main\n' });
+  commit(repo, 'main');
+  try { merge(repo, 'side'); } catch { /* conflict expected */ }
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /feature: refused: .*merge in progress/);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar')));
+});
+
+test('A9 with upstream/main 3 commits ahead of main, new --lane upstream exits 1, reports 3 behind and the sync, and creates nothing', { todo: true }, () => {
+  const { repo, upstream } = forkWithUpstream();
+  const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-upwork-'))) };
+  git(work, ['clone', '-q', upstream.dir, '.']);
+  for (const n of [1, 2, 3]) { writeFiles(work, { [`u${n}.txt`]: `${n}\n` }); commit(work, `upstream ${n}`); }
+  git(work, ['push', '-q', 'origin', 'main']);
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /feature: refused: main is 3 commits behind upstream\/main/);
+  assert.match(r.stderr, /git merge --no-ff upstream\/main/);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar')));
+});
+
+test('A40 20 new runs started together on one clone produce 20 distinct numbers', { todo: true }, async () => {
+  const repo = forkRepo();
+  const runs = await Promise.all(Array.from({ length: 20 }, (_, i) => featureAsync(repo, ['new', `n${i}`, '--lane', 'fork'])));
+  for (const r of runs) assert.equal(r.status, 0, r.stderr);
+  const numbers = reservedNumbers(repo).filter(n => Number(n) > 10);
+  assert.equal(numbers.length, 20);
+  assert.equal(new Set(numbers).size, 20);
 });

@@ -632,3 +632,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T007, T010
 - commit: (this commit)
+
+## Outer loop opened: A2, A3, A4, A6, A7, A8, A9, A40 (US1)
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A2`, `A3`, `A4`, `A6`, `A7`, `A8`, `A9`, `A40` (new, each `{ todo: true }`). Fixtures: `forkRepo()` and `forkWithUpstream()` (a local bare `upstream` with `refs/pull/600/head` by another author), both committing the fork's `.worktrees/.gitignore` so `git status` comparisons match the real fork.
+- red: `node --test .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> all eight `# TODO`, each `AssertionError [ERR_ASSERTION]: … Error: Cannot find module '…/.fork/ci/bin/feature.mjs'` (`actual: 1, expected: 0`; for A8 and A9 the refusal-message match fails on the module-not-found stderr)
+- green: not yet; each flips to a plain test in the commit that makes it pass
+- commit: (this commit)

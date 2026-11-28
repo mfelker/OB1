@@ -24,14 +24,14 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
 | A1 | `new foo-bar --lane fork` on a fixture whose highest spec is 010 reserves 011, creates `.worktrees/spec-011-foo-bar` on `fork/spec-011-foo-bar` from `main` with active feature `specs/011-foo-bar`, creates no code worktree, and prints the start line | US1-AS1, FR-004, FR-007, FR-008 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A1` (todo) |
-| A2 | `new foo-bar --lane upstream` also creates a `contrib/mfelker/foo-bar` worktree from `upstream/main` with no upstream tracking | US1-AS2, FR-005 | example | PENDING | |
-| A3 | `new foo-bar --lane staged --pr 600` reserves `specs/011-stage-pr-600-foo-bar` and creates `stage/pr-600-foo-bar` at the PR head | US1-AS3, FR-006 | example | PENDING | |
-| A4 | Two `new` runs started together from different checkouts of one clone end with two different numbers, and neither uses the other's number | US1-AS4, FR-002 | example | PENDING | |
+| A2 | `new foo-bar --lane upstream` also creates a `contrib/mfelker/foo-bar` worktree from `upstream/main` with no upstream tracking | US1-AS2, FR-005 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A2` (todo) |
+| A3 | `new foo-bar --lane staged --pr 600` reserves `specs/011-stage-pr-600-foo-bar` and creates `stage/pr-600-foo-bar` at the PR head | US1-AS3, FR-006 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A3` (todo) |
+| A4 | Two `new` runs started together from different checkouts of one clone end with two different numbers, and neither uses the other's number | US1-AS4, FR-002 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A4` (todo) |
 | A5 | The specify skill's step 3 tells the agent to write into a reserved, still-empty active feature folder instead of taking a new number (docs level; the real entry point is a live session, see quickstart §4) | US1-AS5, FR-009 | example | PENDING | |
-| A6 | Running `new` leaves another worktree's active feature, staged changes and working files unchanged | US1-AS6, FR-003 | example | PENDING | |
-| A7 | With unrelated staged and unstaged changes in the fork-`main` checkout, `new` adds one commit containing only the reservation file, and those changes stay staged and unstaged exactly as before | US1-AS7, FR-003 | example | PENDING | |
-| A8 | With the fork-`main` checkout mid-merge, `new` exits 1, says why, and reserves nothing | US1-AS8, FR-003 | example | PENDING | |
-| A9 | With `upstream/main` 3 commits ahead of `main`, `new --lane upstream` exits 1, reports 3 commits behind and the sync procedure, and creates nothing | US1-AS9, FR-005 | example | PENDING | |
+| A6 | Running `new` leaves another worktree's active feature, staged changes and working files unchanged | US1-AS6, FR-003 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A6` (todo) |
+| A7 | With unrelated staged and unstaged changes in the fork-`main` checkout, `new` adds one commit containing only the reservation file, and those changes stay staged and unstaged exactly as before | US1-AS7, FR-003 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A7` (todo) |
+| A8 | With the fork-`main` checkout mid-merge, `new` exits 1, says why, and reserves nothing | US1-AS8, FR-003 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A8` (todo) |
+| A9 | With `upstream/main` 3 commits ahead of `main`, `new --lane upstream` exits 1, reports 3 commits behind and the sync procedure, and creates nothing | US1-AS9, FR-005 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A9` (todo) |
 | A10 | In a checkout held by X, the file hook denies starting feature Y (writing a new `specs/` folder), with a reason naming X and the bootstrap command | US2-AS1, FR-011 | example | PENDING | |
 | A11 | In a checkout held by X, the file hook allows rewriting the active feature to X (re-specify) | US2-AS2, FR-013 | example | PENDING | |
 | A12 | In a checkout held by X, the file hook denies a write to another feature's `specs/` folder, with a reason naming the owning feature | US2-AS3, FR-012 | example | PENDING | |
@@ -62,7 +62,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | A37 | The runbook's start-up recipe goes from `feature.mjs new` to a running session in the new spec worktree | US4-AS2, FR-023 | example | PENDING | |
 | A38 | The runbook's fallback section says the fallback fixes the active feature, and does not fix the shared staging area, numbering or the tracker's saved pin | US4-AS3, FR-023 | example | PENDING | |
 | A39 | The runbook keeps the old fork-`main` procedure, marked as applying only to 006, 007 and 009 | US4-AS4, FR-028 | example | PENDING | |
-| A40 | 20 `new` runs started together on one fixture clone produce 20 distinct numbers | SC-002, FR-002 | example | PENDING | |
+| A40 | 20 `new` runs started together on one fixture clone produce 20 distinct numbers | SC-002, FR-002 | example | RED | `.fork/ci/test/feature-cli.acceptance.test.mjs::A40` (todo) |
 | A41 | Across the bootstrap, land, abandon and backfill acceptance fixtures, no tool commit contains a file from another feature's spec folder beyond the paths it needs | SC-004, FR-016 | example | PENDING | |
 
 ## Inner loop: unit behaviors
