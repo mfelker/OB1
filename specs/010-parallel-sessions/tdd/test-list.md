@@ -271,7 +271,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U153 | An unknown subcommand exits 2 with usage | FR-001 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U153 an unknown subcommand exits 2 with usage` |
 | U154 | `new` without `--lane` exits 2 with usage | FR-001 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U154 new without --lane exits 2 with usage` |
 | U155 | `new --lane fork --pr 5` exits 2 | FR-001 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U155 new --lane fork --pr 5 exits 2` |
-| U156 | `new --lane staged` without `--pr` exits 2 | FR-006 | example | PENDING | |
+| U156 | `new --lane staged` without `--pr` exits 2 | FR-006 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U156 new --lane staged without --pr exits 2` |
 | U157 | `new` refuses a name already used by a spec folder, and reserves nothing | FR-010 | example | PENDING | |
 | U158 | `new` refuses a name already used by a branch | FR-010 | example | PENDING | |
 | U159 | `new` refuses a name already used by a worktree | FR-010 | example | PENDING | |

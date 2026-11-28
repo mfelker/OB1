@@ -671,3 +671,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `parseFeatureArgs` runs `checkLane(lane, pr)` for `new` and throws its reason as a `UsageError`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=282 pass=273 fail=0 todo=9
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U156 new --lane staged without --pr exits 2
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U156 new --lane staged without --pr exits 2` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U156 new --lane staged without --pr exits 2"`
+  -> passed on first run (U155 already runs `checkLane` for every lane). Deliberate mutant skipping `checkLane` for `--lane staged` -> `actual: 0` (1 failed); restored exactly, passes again
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=283 pass=274 fail=0 todo=9
+- refactor: none needed
+- tasks ticked: T011, T017
+- commit: (this commit)

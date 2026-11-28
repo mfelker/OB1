@@ -228,3 +228,9 @@ test('U155 new --lane fork --pr 5 exits 2', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /--pr is only for the staged lane/);
 });
+
+test('U156 new --lane staged without --pr exits 2', () => {
+  const r = feature(forkRepo(), ['new', 'foo-bar', '--lane', 'staged']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /the staged lane needs --pr <N>/);
+});

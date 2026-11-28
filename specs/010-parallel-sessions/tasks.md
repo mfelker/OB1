@@ -90,7 +90,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 1 (write first, confirm they fail)
 
-- [ ] T011 [P] [US1] [U153][U154][U155][U156] CLI usage tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. An unknown subcommand, a missing `--lane`, `--pr` without `staged` and `staged` without `--pr` all exit `2` with usage (contracts/feature-cli.md Common rules).
+- [X] T011 [P] [US1] [U153][U154][U155][U156] CLI usage tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. An unknown subcommand, a missing `--lane`, `--pr` without `staged` and `staged` without `--pr` all exit `2` with usage (contracts/feature-cli.md Common rules).
 - [ ] T012 [P] [US1] [A1][A6][A7][U162][U163] Acceptance tests for `new --lane fork` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US1 scenario 1: reserves 011, one commit with only `reservation.json`, the worktree on `fork/spec-011-foo-bar` from `main`, its `feature.json`, and no code worktree;
   - scenario 6: other worktrees' active feature and files are unchanged;
@@ -111,7 +111,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] [U153][U154][U155][U156] Add the `feature` argument spec (subcommands, options, usage, exit `2`) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/args.mjs`, and create `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` with the dispatcher, until T011 passes.
+- [X] T017 [US1] [U153][U154][U155][U156] Add the `feature` argument spec (subcommands, options, usage, exit `2`) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/args.mjs`, and create `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` with the dispatcher, until T011 passes.
 - [ ] T018 [US1] [A1][A2][A3][A4][A6][A7][A8][A9][A40][U157][U158][U159][U160][U161][U162][U163] Implement `new` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
   - validation and refusals;
   - the reservation under the lock with a path-limited commit;
