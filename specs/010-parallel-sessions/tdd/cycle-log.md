@@ -2093,3 +2093,20 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T048, T051, T052
 - commit: (this commit)
+
+## Correction: U191 (the entry above is wrong)
+
+- what was wrong: the U191 entry says its deliberate mutant (`--pr` removed from `new`) gave "1 failed". It did not: the run printed `ℹ fail 0`, and the close step used red text written before the run. U191 is reopened (PENDING); T048, T051 and T052, ticked on the strength of it, are unticked.
+- cause: the test's pattern `feature\.mjs (?!<)([a-z][\w-]*)([^\n`|]*)` stopped at the first `|`, so `--lane fork|upstream|staged [--pr <N>]` never showed its `--pr`.
+- fix: the pattern now runs to the closing backtick or the line end (`[^\n`]*`); the cycle is redone below with the mutant run first.
+- commit: (this commit)
+
+## Cycle: U191 docs drift: every named option exists (redone)
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U191 every --option named next to feature.mjs in those docs is one the CLI accepts for that subcommand` (new)
+- red: `node --test --test-name-pattern="^U191 " .fork/ci/test/feature-docs.test.mjs`
+  -> with the corrected pattern, passed on first run; deliberate mutant removing `--pr` from `new` -> `ℹ fail 1` (observed in this run, before closing); restored exactly
+- green: test pattern corrected to read up to the closing backtick (see the correction entry); no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=436 pass=436 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T048, T051, T052
+- commit: (this commit)

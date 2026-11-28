@@ -132,7 +132,7 @@ test('A39 the runbook keeps the old fork-main procedure, marked as applying only
 });
 
 const DOCS = [['.fork', 'README.md'], ['.fork', 'ci', 'README.md'], ['.specify', 'memory', 'constitution.md']];
-const mentions = () => DOCS.flatMap(p => [...read(...p).matchAll(/feature\.mjs (?!<)([a-z][\w-]*)([^\n`|]*)/g)].map(m => ({ doc: p.join('/'), sub: m[1], rest: m[2] })));
+const mentions = () => DOCS.flatMap(p => [...read(...p).matchAll(/feature\.mjs (?!<)([a-z][\w-]*)([^\n`]*)/g)].map(m => ({ doc: p.join('/'), sub: m[1], rest: m[2] })));
 
 test('U190 every feature.mjs <subcommand> named in the runbook, the CI README or the constitution is one the CLI accepts', () => {
   const found = mentions();
