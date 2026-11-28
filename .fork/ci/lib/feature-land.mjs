@@ -6,5 +6,6 @@
  * Returns { action, message? } with action one of 'land' | 'phase1' | 'phase2' | 'stop' | 'report'.
  */
 export function selectPhase(state) {
-  return { action: 'land' };
+  if (state.lane === 'fork') return { action: 'land' };
+  return { action: 'phase1' };
 }

@@ -1360,3 +1360,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `selectPhase` returns `{ action: 'land' }` (fake it; U116-U120 force the table). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=357 pass=357 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U116 PR lane, unmerged spec branch: phase 1
+
+- test: `.fork/ci/test/feature-land.test.mjs::U116 PR lane, spec branch not merged: selects phase 1` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U116 PR lane, spec branch not merged: selects phase 1"`
+  -> `actual: 'land'`
+- green: non-fork lanes select `phase1`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=358 pass=358 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -221,7 +221,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
 | U115 | Fork lane, spec branch not merged: selects merge, then Status `Landed`, release and cleanup | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U115 fork lane, spec branch not merged: selects land (merge, Landed, release, cleanup)` |
-| U116 | PR lane, spec branch not merged: selects phase 1 | FR-018 | example | PENDING | |
+| U116 | PR lane, spec branch not merged: selects phase 1 | FR-018 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U116 PR lane, spec branch not merged: selects phase 1` |
 | U117 | PR lane, spec merged, `main` 1 commit ahead: stops with "push `main`" and the count | FR-018 | example | PENDING | |
 | U118 | PR lane, spec merged, `main` 0 ahead, fork PR not merged: stops with "merge the fork PR" | FR-018 | example | PENDING | |
 | U119 | PR lane, fork PR merged: selects phase 2 | FR-018 | example | PENDING | |
