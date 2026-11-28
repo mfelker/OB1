@@ -9,3 +9,7 @@ test('U82 classifies node .fork/ci/bin/feature.mjs release as owner-only', () =>
 test('U83 classifies an absolute-path feature.mjs release with node flags as owner-only', () => {
   assert.equal(ownerOnlyCommand("node --no-warnings '/Users/me/ob1/.worktrees/spec-010/.fork/ci/bin/feature.mjs'  release --checkout ."), 'release');
 });
+
+test('U84 classifies feature.mjs land <id> as owner-only', () => {
+  assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs land 010-parallel-sessions'), 'land');
+});
