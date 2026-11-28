@@ -125,7 +125,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U47 | A path-limited commit leaves an unrelated staged change staged | FR-003, VP-007 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U47 a path-limited commit leaves an unrelated staged change staged` |
 | U48 | A path-limited commit leaves an unrelated unstaged edit in place | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U48 a path-limited commit leaves an unrelated unstaged edit in place` |
 | U49 | Lists merge subjects reachable from `HEAD`, including merges off the first-parent line (research R13, the 008 case) | FR-031, FR-032 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U49 lists merge subjects reachable from HEAD, including merges off the first-parent line` |
-| U50 | Counts commits `main` has that `origin/main` lacks | FR-021 | example | PENDING | |
+| U50 | Counts commits `main` has that `origin/main` lacks | FR-021 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U50 counts commits main has that origin/main lacks` |
 | U51 | Counts commits `origin/main` has that `main` lacks | FR-018 | example | PENDING | |
 
 ### `.fork/ci/lib/feature-state.mjs`

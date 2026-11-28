@@ -98,3 +98,8 @@ export function commitPaths(dir, paths, message, env = {}) {
 export function mergeSubjects(dir, ref = 'HEAD') {
   return gitOut(dir, ['log', '--merges', '--format=%s', ref]).split('\n').filter(Boolean);
 }
+
+/** How many commits `a` has that `b` lacks (`git rev-list --count b..a`). */
+export function countAhead(dir, a, b) {
+  return Number(gitOut(dir, ['rev-list', '--count', `${b}..${a}`]));
+}

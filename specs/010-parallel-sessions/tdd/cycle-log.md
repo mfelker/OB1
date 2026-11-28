@@ -459,3 +459,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: the first run with an empty stub body gave `TypeError: Cannot read properties of undefined (reading 'sort')`, not a valid red; the stub was changed to return `[]` and rerun for the assertion red above
 - commit: (this commit)
+
+## Cycle: U50 counts commits main has that origin/main lacks
+
+- test: `.fork/ci/test/feature-git.test.mjs::U50 counts commits main has that origin/main lacks` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U50 counts commits main has that origin/main lacks"`
+  -> `actual: undefined, expected: 2` (stub `countAhead`)
+- green: `countAhead(dir, a, b)` returns `git rev-list --count b..a`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=253 pass=252 fail=0
+- refactor: none needed
+- commit: (this commit)

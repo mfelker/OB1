@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { commit, git, makeRepo, merge, writeFiles } from './helpers/git-fixture.mjs';
-import { acquireLock, commitPaths, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
+import { addRemoteRef, commit, git, makeRepo, merge, writeFiles } from './helpers/git-fixture.mjs';
+import { acquireLock, commitPaths, countAhead, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -145,4 +145,11 @@ test('U49 lists merge subjects reachable from HEAD, including merges off the fir
   merge(repo, 'joined', { noFf: true, message: '[fork] Join diverged main' });
   assert.deepEqual(mergeSubjects(repo.dir).sort(),
     ['Merge pull request #33 from mfelker/stage/pr-521-x', '[fork] Join diverged main'].sort());
+});
+
+test('U50 counts commits main has that origin/main lacks', () => {
+  const repo = repoWithCommit();
+  addRemoteRef(repo, 'origin/main', git(repo, ['rev-parse', 'HEAD']));
+  for (const n of [1, 2]) { writeFiles(repo, { [`f${n}.txt`]: `${n}\n` }); commit(repo, `local ${n}`); }
+  assert.equal(countAhead(repo.dir, 'main', 'origin/main'), 2);
 });
