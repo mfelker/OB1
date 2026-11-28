@@ -56,3 +56,9 @@ test('U92 detects inline python -c, node -e or deno eval code naming .specify/fe
     `deno eval "Deno.writeTextFileSync('.specify/feature.json','{}')"`,
   ]) assert.equal(writesActiveFeature(cmd), true, cmd);
 });
+
+test('U93 does not flag reading .specify/feature.json with cat, jq or grep', () => {
+  for (const cmd of ['cat .specify/feature.json', 'jq -r .feature_directory .specify/feature.json', 'grep feature_directory .specify/feature.json']) {
+    assert.equal(writesActiveFeature(cmd), false, cmd);
+  }
+});

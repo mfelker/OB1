@@ -1055,3 +1055,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `writesActiveFeature` also matches `python[3] -c`, `node -e|--eval` and `deno eval`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=317 pass=317 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U93 reading .specify/feature.json is not flagged
+
+- test: `.fork/ci/test/feature-shell.test.mjs::U93 does not flag reading .specify/feature.json with cat, jq or grep` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-shell.test.mjs "U93 does not flag reading .specify/feature.json with cat, jq or grep"`
+  -> passed on first run. Deliberate mutant flagging any mention of the file -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=318 pass=318 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
