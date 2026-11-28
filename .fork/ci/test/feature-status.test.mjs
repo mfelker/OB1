@@ -90,3 +90,7 @@ test('U149 backfill writes via <short SHA> for a merge without a PR number', () 
 test('U150 backfill proposes Draft when no merge names the Feature Branch', () => {
   assert.deepEqual(proposeStatus({ featureBranch: 'stage/pr-513-mcp-auth-401', merges: MERGES }), { status: 'Draft', evidence: null });
 });
+
+test('U151 backfill leaves a spec whose Status is already valid unchanged', () => {
+  assert.equal(proposeStatus({ featureBranch: 'contrib/mfelker/self-hosted-supabase', merges: MERGES, current: 'Draft' }), null);
+});

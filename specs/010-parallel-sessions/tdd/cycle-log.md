@@ -1689,3 +1689,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no matching merge proposes `{ status: 'Draft', evidence: null }`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=393 pass=393 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U151 backfill leaves an already valid Status alone
+
+- test: `.fork/ci/test/feature-status.test.mjs::U151 backfill leaves a spec whose Status is already valid unchanged` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U151 backfill leaves a spec whose Status is already valid unchanged"`
+  -> `actual: [Object]` (expected `null`)
+- green: `proposeStatus` returns `null` when the `current` Status already parses. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=394 pass=394 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
