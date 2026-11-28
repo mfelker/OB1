@@ -1940,3 +1940,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `abandon` releases the feature everywhere and runs `cleanUp` on its branches; `cleanUp` now also keeps (and lists) a branch with commits not on main. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=420 pass=420 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A31 close outer loop: abandon keeps unfinished work and merges nothing
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A31 abandon of a feature with a dirty worktree and an unmerged branch commits Abandoned, releases it, keeps and lists both, and merges nothing` (new)
+- red: `node --test --test-name-pattern="^A31 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> passed on first run (written after U174-U176). Deliberate mutant dropping `releaseEverywhere` from abandon -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=421 pass=421 fail=0 todo=0
+- refactor: none needed
+- note: test-after at the acceptance level; the mutant is the evidence
+- commit: (this commit)

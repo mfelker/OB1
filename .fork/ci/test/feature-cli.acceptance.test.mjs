@@ -782,3 +782,21 @@ test('U176 abandon removes a clean worktree and branch whose commits are all on 
   assert.ok(!existsSync(wt));
   assert.equal(git(repo, ['branch', '--list', 'fork/spec-011-dropped']), '');
 });
+
+test('A31 abandon of a feature with a dirty worktree and an unmerged branch commits Abandoned, releases it, keeps and lists both, and merges nothing', () => {
+  const repo = forkRepo();
+  feature(repo, ['new', 'dropped', '--lane', 'fork']);
+  const wt = { dir: join(repo.dir, '.worktrees', 'spec-011-dropped') };
+  writeFiles(wt, { 'specs/011-dropped/spec.md': '# dropped\n\n**Status**: Draft\n' });
+  commit(wt, 'work that never lands');
+  writeFiles(wt, { 'scratch.txt': 'dirty\n' });
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-dropped' }) });
+  const before = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['abandon', '011-dropped']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(git(repo, ['rev-parse', 'main~1']), before);
+  assert.equal(git(repo, ['log', '--merges', `${before}..main`, '--format=%h']), '');
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
+  assert.ok(existsSync(wt.dir));
+  assert.match(r.stdout, /^kept .*spec-011-dropped: uncommitted changes$/m);
+});
