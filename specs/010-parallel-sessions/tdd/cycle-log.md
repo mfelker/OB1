@@ -177,3 +177,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `checkLane` rejects a lane outside `LANES`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=221 pass=220 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U19 rejects the staged lane without a PR number
+
+- test: `.fork/ci/test/feature-model.test.mjs::U19 rejects the staged lane without a PR number` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U19 rejects the staged lane without a PR number"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /staged lane needs --pr/. Input: ''`
+- green: `checkLane` returns "the staged lane needs --pr <N>" when `pr` is undefined. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=222 pass=221 fail=0
+- refactor: none needed
+- commit: (this commit)

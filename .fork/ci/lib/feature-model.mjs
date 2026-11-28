@@ -52,5 +52,6 @@ const LANES = ['fork', 'upstream', 'staged'];
 /** null when lane and pr form a valid pair, else a one-line reason (Feature.lane, Feature.pr). */
 export function checkLane(lane, pr) {
   if (!LANES.includes(lane)) return `lane "${lane}" is not one of ${LANES.join(', ')}`;
+  if (lane === 'staged' && pr === undefined) return 'the staged lane needs --pr <N>';
   return null;
 }

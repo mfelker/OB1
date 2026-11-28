@@ -82,3 +82,7 @@ test('U17 next-number scan ignores entries without a 3-digit prefix', () => {
 test('U18 rejects an unknown lane', () => {
   assert.match(checkLane('feature', undefined) ?? '', /lane "feature" is not one of fork, upstream, staged/);
 });
+
+test('U19 rejects the staged lane without a PR number', () => {
+  assert.match(checkLane('staged', undefined) ?? '', /staged lane needs --pr/);
+});
