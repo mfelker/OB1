@@ -892,3 +892,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=300 pass=300 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U75 held by X: starting a new spec folder is denied with the bootstrap command
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U75 held by X: a write under a new specs/Z/ is denied, with the bootstrap command` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U75 held by X: a write under a new specs/Z/ is denied, with the bootstrap command"`
+  -> `actual: true` (expected `allowed: false`)
+- green: `decide` denies a write under a `specs/` folder that does not exist yet while held, with "run feature.mjs new <name> --lane fork|upstream|staged". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=301 pass=301 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

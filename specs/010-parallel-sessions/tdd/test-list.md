@@ -160,7 +160,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U72 | Held by X: removing the `feature_directory` value is denied | FR-011 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U72 held by X: removing the feature_directory value is denied` |
 | U73 | Held by X: a write under `specs/X/` is allowed | FR-013 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U73 held by X: a write under specs/X/ is allowed` |
 | U74 | Held by X: a write under an existing `specs/Y/` is denied, with a reason naming Y | FR-012 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U74 held by X: a write under an existing specs/Y/ is denied, naming Y` |
-| U75 | Held by X: a write under a new `specs/Z/` is denied, with the bootstrap command | FR-011 | example | PENDING | |
+| U75 | Held by X: a write under a new `specs/Z/` is denied, with the bootstrap command | FR-011 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U75 held by X: a write under a new specs/Z/ is denied, with the bootstrap command` |
 | U76 | Unheld: a write under any `specs/Y/` is allowed | FR-013 | example | PENDING | |
 | U77 | A path outside `specs/` and `.specify/feature.json` is allowed by this guard | FR-015 | example | PENDING | |
 | U78 | A path outside any git checkout is allowed | FR-015 | example | PENDING | |

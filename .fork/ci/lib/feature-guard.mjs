@@ -20,8 +20,11 @@ export function decide({ relPath, holder, newActive, folders }) {
     };
   }
   const folder = /^specs\/([^/]+)\//.exec(relPath ?? '')?.[1];
-  if (holder && folder && folder !== name(holder) && folders.has(folder)) {
+  if (holder && folder && folder !== name(holder)) {
     const held = name(holder);
+    if (!folders.has(folder)) {
+      return { allowed: false, reason: `starting a new feature in a checkout held by ${held}; run feature.mjs new <name> --lane fork|upstream|staged` };
+    }
     return {
       allowed: false,
       reason: `specs/${folder} belongs to feature ${folder}; this session is held by ${held}; work on ${folder} from its own worktree`,

@@ -36,3 +36,9 @@ test('U74 held by X: a write under an existing specs/Y/ is denied, naming Y', ()
   assert.equal(d.allowed, false);
   assert.match(d.reason, /specs\/009-f9 belongs to feature 009-f9; this session is held by 011-foo; work on 009-f9 from its own worktree/);
 });
+
+test('U75 held by X: a write under a new specs/Z/ is denied, with the bootstrap command', () => {
+  const d = decide({ relPath: 'specs/012-new-thing/spec.md', holder: 'specs/011-foo', folders: FOLDERS });
+  assert.equal(d.allowed, false);
+  assert.match(d.reason, /starting a new feature in a checkout held by 011-foo; run feature\.mjs new <name> --lane fork\|upstream\|staged/);
+});
