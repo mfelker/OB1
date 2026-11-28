@@ -114,3 +114,7 @@ test('U24 parses Status Landed <date> via <sha>', () => {
 test('U25 parses Status Landed <date> via fork PR #N', () => {
   assert.deepEqual(parseStatus('Landed 2026-11-24 via fork PR #9'), { kind: 'landed', date: '2026-11-24', pr: 9 });
 });
+
+test('U26 parses Status Abandoned <date>', () => {
+  assert.deepEqual(parseStatus('Abandoned 2027-01-10'), { kind: 'abandoned', date: '2027-01-10' });
+});

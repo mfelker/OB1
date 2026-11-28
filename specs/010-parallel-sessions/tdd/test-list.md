@@ -96,7 +96,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U23 | Parses Status `Spec landed — awaiting fork PR` | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U23 parses Status Spec landed — awaiting fork PR` |
 | U24 | Parses Status `Landed 2026-11-24 via abc1234` | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U24 parses Status Landed <date> via <sha>` |
 | U25 | Parses Status `Landed 2026-11-24 via fork PR #9` | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U25 parses Status Landed <date> via fork PR #N` |
-| U26 | Parses Status `Abandoned 2027-01-10` | FR-026 | example | PENDING | |
+| U26 | Parses Status `Abandoned 2027-01-10` | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U26 parses Status Abandoned <date>` |
 | U27 | Rejects legacy values `Implemented` and `Complete (landed …)` | FR-026, VP-003 | example | PENDING | |
 | U28 | Rejects a valid value followed by trailing text (`Draft (note)`) | FR-026 | example | PENDING | |
 | U29 | Rejects `Spec landed - awaiting fork PR` written with a hyphen instead of the em dash | FR-026 | example | PENDING | |

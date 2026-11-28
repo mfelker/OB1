@@ -66,5 +66,7 @@ export function parseStatus(text) {
   if (sha) return { kind: 'landed', date: sha[1], sha: sha[2] };
   const pr = /^Landed (\d{4}-\d{2}-\d{2}) via fork PR #([1-9]\d*)$/.exec(text);
   if (pr) return { kind: 'landed', date: pr[1], pr: Number(pr[2]) };
+  const abandoned = /^Abandoned (\d{4}-\d{2}-\d{2})$/.exec(text);
+  if (abandoned) return { kind: 'abandoned', date: abandoned[1] };
   return null;
 }

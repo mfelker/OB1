@@ -240,3 +240,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `parseStatus` matches `Landed <date> via fork PR #<N>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=228 pass=227 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U26 parses Status Abandoned <date>
+
+- test: `.fork/ci/test/feature-model.test.mjs::U26 parses Status Abandoned <date>` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U26 parses Status Abandoned <date>"`
+  -> `actual: null` (expected `{ kind: 'abandoned', date: '2027-01-10' }`)
+- green: `parseStatus` matches `Abandoned <date>`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=229 pass=228 fail=0
+- refactor: none needed
+- commit: (this commit)
