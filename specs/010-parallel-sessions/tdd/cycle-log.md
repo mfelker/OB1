@@ -523,3 +523,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `setActive` writes `{ "feature_directory": … }` (creating `.specify/`), `clearActive` removes the file. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=259 pass=258 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U57 a reservation record round-trips
+
+- test: `.fork/ci/test/feature-state.test.mjs::U57 a reservation record written then read returns the same fields` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U57 a reservation record written then read returns the same fields"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` (stub `readReservation` returned undefined)
+- green: `writeReservation` writes `reservation.json` (pretty JSON), `readReservation` parses it. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=260 pass=259 fail=0
+- refactor: none needed
+- commit: (this commit)

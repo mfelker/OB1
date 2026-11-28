@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clearActive, holder, setActive } from '../lib/feature-state.mjs';
+import { clearActive, holder, readReservation, setActive, writeReservation } from '../lib/feature-state.mjs';
 
 /** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
 function checkout(json) {
@@ -42,4 +42,15 @@ test('U56 writing then removing the active feature leaves the checkout unheld', 
   assert.equal(holder(root, {}), 'specs/011-b');
   clearActive(root);
   assert.equal(holder(root, {}), null);
+});
+
+const STAGED = {
+  number: '011', name: 'foo-bar', lane: 'staged', pr: 600,
+  specBranch: 'fork/spec-011-stage-pr-600-foo-bar', codeBranch: 'stage/pr-600-foo-bar', reserved: '2026-12-01',
+};
+
+test('U57 a reservation record written then read returns the same fields', () => {
+  const dir = join(checkout(), 'specs', '011-stage-pr-600-foo-bar');
+  writeReservation(dir, STAGED);
+  assert.deepEqual(readReservation(dir), STAGED);
 });

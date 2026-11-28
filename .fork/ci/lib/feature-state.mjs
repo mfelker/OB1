@@ -35,3 +35,16 @@ export function setActive(root, dir) {
 export function clearActive(root) {
   rmSync(activePath(root), { force: true });
 }
+
+export const reservationPath = specDir => join(specDir, 'reservation.json');
+
+/** Write a feature's reservation record (data-model.md Reservation record). */
+export function writeReservation(specDir, record) {
+  mkdirSync(specDir, { recursive: true });
+  writeFileSync(reservationPath(specDir), `${JSON.stringify(record, null, 2)}\n`);
+}
+
+/** Read and validate a feature's reservation record; throws when it is invalid. */
+export function readReservation(specDir) {
+  return JSON.parse(readFileSync(reservationPath(specDir), 'utf8'));
+}
