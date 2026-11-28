@@ -35,6 +35,7 @@ export function specWorktree(repo, feature) {
 
 /** The code worktree path, or null when the lane has none (Feature.codeWorktree). */
 export function codeWorktree(repo, feature) {
+  if (feature.lane === 'fork') return null;
   if (feature.lane === 'staged') return `${repo}/.worktrees/stage-pr-${feature.pr}-${feature.name}`;
   return `${repo}/.worktrees/contrib-${feature.name}`;
 }

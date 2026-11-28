@@ -132,3 +132,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `codeWorktree` returns `stage-pr-${pr}-${name}` for the staged lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=216 pass=215 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U14 derives no code worktree for the fork lane
+
+- test: `.fork/ci/test/feature-model.test.mjs::U14 derives no code worktree for the fork lane` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "U14 derives no code worktree for the fork lane"`
+  -> `actual: '/home/owner/ob1/.worktrees/contrib-foo-bar', expected: null`
+- green: `codeWorktree` returns `null` for the fork lane. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=217 pass=216 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -61,3 +61,7 @@ test('U12 derives code worktree <repo>/.worktrees/contrib-<name> for the upstrea
 test('U13 derives code worktree <repo>/.worktrees/stage-pr-<N>-<name> for the staged lane', () => {
   assert.equal(codeWorktree(REPO, { number: '011', name: 'foo-bar', lane: 'staged', pr: 600 }), '/home/owner/ob1/.worktrees/stage-pr-600-foo-bar');
 });
+
+test('U14 derives no code worktree for the fork lane', () => {
+  assert.equal(codeWorktree(REPO, { number: '011', name: 'foo-bar', lane: 'fork' }), null);
+});
