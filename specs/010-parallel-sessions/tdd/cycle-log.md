@@ -640,3 +640,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   -> all eight `# TODO`, each `AssertionError [ERR_ASSERTION]: … Error: Cannot find module '…/.fork/ci/bin/feature.mjs'` (`actual: 1, expected: 0`; for A8 and A9 the refusal-message match fails on the module-not-found stderr)
 - green: not yet; each flips to a plain test in the commit that makes it pass
 - commit: (this commit)
+
+## Notes and deviations
+
+- From the commit that opened A2–A40 on, `node .fork/ci/bin/tdd.mjs suite` prints `tests=? pass=? fail=?`. The adapter parses counts from the last 60 output lines (`lib/exec.mjs` `TAIL_LINES`), and node's diagnostics for the failing `todo` tests come after the summary, pushing it out of that window. The adapter still reports `node-plain .fork/ci: pass`, and `node --test .fork/ci/test/` shows `fail 0` (279 tests, 270 pass, 9 todo). This is a pre-existing limitation of spec 003's adapter, reported rather than fixed here (out of scope). From now on, cycle entries record both the adapter status and the `node --test` counts.
