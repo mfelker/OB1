@@ -1578,3 +1578,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `spec-landed` while unmerged fails. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=381 pass=381 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U139 Spec landed with a merged spec branch passes
+
+- test: `.fork/ci/test/feature-status.test.mjs::U139 Spec landed — awaiting fork PR with the spec branch merged passes` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-status.test.mjs "U139 Spec landed — awaiting fork PR with the spec branch merged passes"`
+  -> passed on first run. Deliberate mutant failing every `spec-landed` -> 1 failed; restored exactly
+- green: no implementation change (Round 4 Q1: phase 1 state passes). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=382 pass=382 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
