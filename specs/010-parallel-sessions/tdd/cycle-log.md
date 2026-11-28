@@ -919,3 +919,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=303 pass=303 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U78 a path outside any checkout is allowed
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U78 a path outside any git checkout is allowed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U78 a path outside any git checkout is allowed"`
+  -> passed on first run. Deliberate mutant denying `relPath === null` -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=304 pass=304 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

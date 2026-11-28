@@ -52,3 +52,7 @@ test('U77 a path outside specs/ and .specify/feature.json is allowed by this gua
     assert.deepEqual(decide({ relPath, holder: 'specs/011-foo', folders: FOLDERS }), allowed, relPath);
   }
 });
+
+test('U78 a path outside any git checkout is allowed', () => {
+  assert.deepEqual(decide({ relPath: null, holder: 'specs/011-foo', folders: FOLDERS }), allowed);
+});
