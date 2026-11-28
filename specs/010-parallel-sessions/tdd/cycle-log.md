@@ -946,3 +946,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=305 pass=305 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U81 the decision ignores the holder Status line
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U81 the decision does not change with the holder Status line (Draft or Landed: same decision)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U81 the decision does not change with the holder Status line (Draft or Landed: same decision)"`
+  -> passed on first run (`decide` takes no Status). Deliberate mutant allowing everything when the holder Status starts with "Landed" -> 1 failed; restored exactly
+- green: no implementation change; pins FR-014 (holds never end through a Status line). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=306 pass=306 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T021, T027
+- commit: (this commit)

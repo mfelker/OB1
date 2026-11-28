@@ -140,7 +140,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 2 (write first, confirm they fail)
 
-- [ ] T021 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Decision-table unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.test.mjs`:
+- [X] T021 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Decision-table unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.test.mjs`:
   - every row of contracts/guard.md File mode, for not held and held (US2 scenarios 1–5, 7, 8);
   - reasons name the holder and give the bootstrap command, or the release-then-set steps;
   - no reason suggests the agent release (FR-025);
@@ -169,7 +169,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Implementation for User Story 2
 
-- [ ] T027 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-guard.mjs` (pure decision table) until T021 passes.
+- [X] T027 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-guard.mjs` (pure decision table) until T021 passes.
 - [ ] T028 [P] [US2] [U82][U83][U84][U85][U86][U87][U88][U89][U90][U91][U92][U93][U94] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-shell.mjs` (pure classifier) until T022 passes.
 - [ ] T029 [US2] [A10][A11][A12][A13][A15][A16][A17][A18][A19][A20][U95][U96][U97][U98][U99][U100][U101][U102][U103][U104][U105][U106][U107][U108][U109][U110][U111] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature-guard.mjs`. The modes are `--hook`, `--bash-pre` (snapshot plus refusals), `--bash-post` (compare, restore, message) and `--staged` (cross-feature refusal and grant check), all failing closed, until T023 and T024 pass. The snapshot and grant formats follow data-model.md Shell snapshot.* and Commit grant.*.
 - [ ] T030 [US2] [U112][U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.

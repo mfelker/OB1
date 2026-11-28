@@ -70,3 +70,12 @@ test('U80 no refusal reason tells the agent to run feature.mjs release', () => {
     assert.doesNotMatch(d.reason, /feature\.mjs release|\brun release\b/);
   }
 });
+
+test('U81 the decision does not change with the holder Status line (Draft or Landed: same decision)', () => {
+  const write = { relPath: 'specs/012-new/spec.md', holder: 'specs/009-f9', folders: FOLDERS };
+  const plain = decide(write);
+  for (const holderStatus of ['Draft', 'Landed 2026-11-24 via fork PR #9']) {
+    assert.deepEqual(decide({ ...write, holderStatus }), plain, holderStatus);
+  }
+  assert.equal(plain.allowed, false);
+});
