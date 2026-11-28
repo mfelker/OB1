@@ -541,3 +541,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `readReservation` validates lane and pr with `checkLane` (feature-model) and throws "reservation.json is not valid: …". Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=261 pass=260 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U59 a grant for this checkout, before its expiry, is valid
+
+- test: `.fork/ci/test/feature-state.test.mjs::U59 a grant for this checkout, before its expiry, is valid` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-state.test.mjs "U59 a grant for this checkout, before its expiry, is valid"`
+  -> `actual: undefined, expected: [Array]` (stub `validGrant`)
+- green: `createGrant` writes `grants/<uuid>.json` {checkout, paths, tool, expires}; `validGrant` reads it (expiry and checkout checks left to U60-U62). Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=262 pass=261 fail=0
+- refactor: none needed
+- commit: (this commit)

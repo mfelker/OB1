@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clearActive, holder, readReservation, setActive, writeReservation } from '../lib/feature-state.mjs';
+import { clearActive, createGrant, holder, readReservation, setActive, validGrant, writeReservation } from '../lib/feature-state.mjs';
 
 /** A checkout-like directory whose .specify/feature.json holds `json` (raw text), or none. */
 function checkout(json) {
@@ -59,4 +59,13 @@ test('U58 a reservation record whose pr does not match its lane is rejected on r
   const dir = join(checkout(), 'specs', '011-foo-bar');
   writeReservation(dir, { ...STAGED, lane: 'fork' });
   assert.throws(() => readReservation(dir), /reservation\.json is not valid: --pr is only for the staged lane/);
+});
+
+const T0 = Date.parse('2026-12-01T12:00:00Z');
+const GRANT = { checkout: '/repo', paths: ['specs/011-foo-bar/reservation.json'], tool: 'new', now: T0 };
+
+test('U59 a grant for this checkout, before its expiry, is valid', () => {
+  const state = checkout();
+  const nonce = createGrant(state, GRANT);
+  assert.deepEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + 1000 })?.paths, GRANT.paths);
 });

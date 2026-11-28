@@ -1,5 +1,6 @@
 // File state for spec 010 (data-model.md): the active feature, reservation records, commit
 // grants and shell snapshots. Every function takes the directory it works in explicitly.
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { checkLane } from './feature-model.mjs';
@@ -51,4 +52,19 @@ export function readReservation(specDir) {
   const problem = checkLane(record.lane, record.pr);
   if (problem) throw new Error(`reservation.json is not valid: ${problem} (${specDir})`);
   return record;
+}
+
+const grantPath = (stateDir, nonce) => join(stateDir, 'grants', `${nonce}.json`);
+
+/** Write a single-use commit grant under `stateDir`; returns its nonce (data-model.md Commit grant, research R6). */
+export function createGrant(stateDir, { checkout, paths, tool, now = Date.now(), ttlMs = 60_000 }) {
+  const nonce = randomUUID();
+  mkdirSync(join(stateDir, 'grants'), { recursive: true });
+  writeFileSync(grantPath(stateDir, nonce), JSON.stringify({ checkout, paths, tool, expires: new Date(now + ttlMs).toISOString() }));
+  return nonce;
+}
+
+/** The grant `nonce` when it exists, has not expired and was issued for `checkout`; else null. */
+export function validGrant(stateDir, nonce, { checkout, now = Date.now() }) {
+  return JSON.parse(readFileSync(grantPath(stateDir, nonce), 'utf8'));
 }
