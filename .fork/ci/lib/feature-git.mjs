@@ -1,7 +1,7 @@
 // git I/O for spec 010's feature tools (plan.md: worktree list, lock, path-limited commit,
 // merge subjects, ahead/behind). Thin wrappers; the rules live in the pure lib/ modules.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -35,11 +35,32 @@ export function lockPath(dir) {
   return join(gitOut(dir, ['rev-parse', '--path-format=absolute', '--git-common-dir']), 'fork-feature', 'lock');
 }
 
+const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+function holder(lock) {
+  try {
+    const { pid, started } = JSON.parse(readFileSync(join(lock, 'owner.json'), 'utf8'));
+    return `pid ${pid} since ${started}`;
+  } catch {
+    return 'an unknown process';
+  }
+}
+
 /** Take the clone-wide lock; returns a function that releases it. */
 export function acquireLock(dir, { timeoutMs = 30_000 } = {}) {
   const lock = lockPath(dir);
   mkdirSync(dirname(lock), { recursive: true });
-  mkdirSync(lock);
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      if (Date.now() >= deadline) throw new Error(`lock is held by ${holder(lock)}: ${lock}`);
+      sleep(100);
+    }
+  }
   writeFileSync(join(lock, 'owner.json'), JSON.stringify({ pid: process.pid, host: hostname(), started: new Date().toISOString() }));
   return () => rmSync(lock, { recursive: true, force: true });
 }

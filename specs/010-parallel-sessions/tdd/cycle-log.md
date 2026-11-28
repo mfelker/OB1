@@ -386,3 +386,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `acquireLock` creates `<git-common-dir>/fork-feature/lock/` with `mkdirSync` (atomic) and writes `owner.json` {pid, host, started}; returns a release function. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=244 pass=243 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U42 a second acquire times out naming the lock holder
+
+- test: `.fork/ci/test/feature-git.test.mjs::U42 a second acquire while the lock is held times out with the holder pid and start time` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U42 a second acquire while the lock is held times out with the holder pid and start time"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /lock is held by pid 53410 since …/. Input: "Error: EEXIST: file already exists, mkdir '…/.git/fork-feature/lock'"`
+- green: `acquireLock` retries every 100 ms until `timeoutMs`, then throws "lock is held by pid <pid> since <started>". Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=245 pass=244 fail=0
+- refactor: none needed
+- commit: (this commit)

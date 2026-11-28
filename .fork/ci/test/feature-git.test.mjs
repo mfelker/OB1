@@ -66,3 +66,10 @@ test('U41 acquires the clone-wide lock when it is free', () => {
   assert.equal(typeof release, 'function');
   assert.equal(JSON.parse(readFileSync(join(lockPath(repo.dir), 'owner.json'), 'utf8')).pid, process.pid);
 });
+
+test('U42 a second acquire while the lock is held times out with the holder pid and start time', () => {
+  const repo = repoWithCommit();
+  acquireLock(repo.dir);
+  assert.throws(() => acquireLock(repo.dir, { timeoutMs: 200 }),
+    new RegExp(`lock is held by pid ${process.pid} since \\d{4}-\\d{2}-\\d{2}T`));
+});
