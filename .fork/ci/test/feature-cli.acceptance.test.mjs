@@ -713,3 +713,18 @@ test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged i
     `\`${head}\``, '—', 'DATE via [fork #41](https://github.com/mfelker/OB1/pull/41) (`MERGE`)', 'staged', '—',
   ]);
 });
+
+test('U173 land replaces the cells of an existing ledger row with the same Spec link instead of adding a second row', () => {
+  const { repo, origin, id } = finishedStaged();
+  const old = `| [#600](https://github.com/NateBJones-Projects/OB1/pull/600) | staged | old title | [specs/${id}/](../specs/${id}/) | \`000000000000\` | — | — | staged | — |`;
+  writeFiles(repo, { '.fork/staged-prs.md': `${LEDGER_HEAD}${old}\n` });
+  commit(repo, 'pre-existing ledger row');
+  git(repo, ['push', '-q', 'origin', 'main']);
+  feature(repo, ['land', id]);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  const rows = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').split('\n').filter(l => l.includes(`[specs/${id}/]`));
+  assert.equal(rows.length, 1);
+  assert.doesNotMatch(rows[0], /000000000000/);
+});

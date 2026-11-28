@@ -1893,3 +1893,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=414 pass=414 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U173 land updates an existing ledger row instead of adding another
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U173 land replaces the cells of an existing ledger row with the same Spec link instead of adding a second row` (new)
+- red: `node --test --test-name-pattern="^U173 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> `actual: 2` (a second row was appended)
+- green: `upsertLedger` replaces the table row carrying the same `[specs/<id>/]` link, else appends. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=415 pass=415 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

@@ -291,7 +291,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U170 | `land` removes `feature.json` in every checkout whose holder is the landed feature | FR-025 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U170 land removes feature.json in every checkout whose holder is the landed feature` |
 | U171 | `land`'s merge commit subject is `[fork] Merge fork/spec-<id> (land spec NNN)` | FR-017, FR-031 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)` |
 | U172 | `land` writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as `—` (research R15) | FR-019 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —` |
-| U173 | `land` replaces the cells of an existing ledger row with the same Spec link instead of adding a second row | FR-019 | example | PENDING | |
+| U173 | `land` replaces the cells of an existing ledger row with the same Spec link instead of adding a second row | FR-019 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U173 land replaces the cells of an existing ledger row with the same Spec link instead of adding a second row` |
 | U174 | `abandon` refuses a feature whose Status reads `Landed …` | FR-030 | example | PENDING | |
 | U175 | `abandon` writes a minimal `spec.md` with the title and the Status when the folder holds only the reservation record | FR-030 | example | PENDING | |
 | U176 | `abandon` removes a clean worktree and branch whose commits are all on `main` | FR-030 | example | PENDING | |

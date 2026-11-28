@@ -59,7 +59,12 @@ export function ledgerRow({ record, id, title, headSha, date, forkPr, mergeSha }
     + `[specs/${id}/](../specs/${id}/) | \`${headSha}\` | — | ${date} via ${FORK_PR(forkPr)} (\`${mergeSha}\`) | staged | — |`;
 }
 
-/** The ledger text with `row` added at the end of its table. */
+/** The ledger text with `row` replacing the row for the same Spec link, or added at the end of the table. */
 export function upsertLedger(text, row) {
-  return `${text.replace(/\n*$/, '')}\n${row}\n`;
+  const spec = /\[specs\/[^\]]+\/\]/.exec(row)[0];
+  const lines = text.replace(/\n*$/, '').split('\n');
+  const at = lines.findIndex(l => l.startsWith('|') && l.includes(spec));
+  if (at >= 0) lines[at] = row;
+  else lines.push(row);
+  return `${lines.join('\n')}\n`;
 }
