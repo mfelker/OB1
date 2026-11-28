@@ -2129,3 +2129,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T049, T053
 - commit: (this commit)
+
+## Cycle: U197 template changes the docs tests read trigger the self-test
+
+- test: `.fork/ci/test/self-test-needed.test.mjs::U197 a change under .specify/templates/ triggers the self-test (spec 010 docs tests read it)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/self-test-needed.test.mjs "U197 a change under .specify/templates/ triggers the self-test (spec 010 docs tests read it)"`
+  -> `actual: false`
+- green: `self-test-needed.mjs` EXACT adds `.specify/templates/plan-template.md` and `tasks-template.md`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=439 pass=439 fail=0 todo=0
+- refactor: none needed
+- note: a first attempt widened the prefix to `.specify/templates/` and broke spec 003's U36 (`spec-template.md` must not trigger); reverted and narrowed to the two templates feature-docs reads, without touching U36
+- commit: (this commit)

@@ -53,3 +53,7 @@ test('U30 true for .fork/githooks/ paths and .claude/settings.json, not look-ali
   for (const p of ['.claude/settings.local.json', '.claude/skills/review-pr.md', '.fork/githooks', '.fork/githooksx/a', 'docs/.claude/settings.json'])
     assert.equal(selfTestNeeded([p]), false, p);
 });
+
+test('U197 a change under .specify/templates/ triggers the self-test (spec 010 docs tests read it)', () => {
+  assert.equal(selfTestNeeded(['.specify/templates/tasks-template.md']), true);
+});
