@@ -377,3 +377,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `operationInProgress` returns `cherry-pick` for `CHERRY_PICK_HEAD`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=243 pass=242 fail=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U41 acquires the clone-wide lock when it is free
+
+- test: `.fork/ci/test/feature-git.test.mjs::U41 acquires the clone-wide lock when it is free` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-git.test.mjs "U41 acquires the clone-wide lock when it is free"`
+  -> `actual: 'undefined', expected: 'function'` (stub `acquireLock`)
+- green: `acquireLock` creates `<git-common-dir>/fork-feature/lock/` with `mkdirSync` (atomic) and writes `owner.json` {pid, host, started}; returns a release function. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=244 pass=243 fail=0
+- refactor: none needed
+- commit: (this commit)

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
-import { mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
+import { acquireLock, lockPath, mainCheckout, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -58,4 +58,11 @@ test('U40 reports a cherry-pick in progress', () => {
   const repo = conflictingBranches();
   attempt(repo, ['cherry-pick', 'side']);
   assert.equal(operationInProgress(repo.dir), 'cherry-pick');
+});
+
+test('U41 acquires the clone-wide lock when it is free', () => {
+  const repo = repoWithCommit();
+  const release = acquireLock(repo.dir);
+  assert.equal(typeof release, 'function');
+  assert.equal(JSON.parse(readFileSync(join(lockPath(repo.dir), 'owner.json'), 'utf8')).pid, process.pid);
 });

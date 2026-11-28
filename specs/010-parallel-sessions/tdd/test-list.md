@@ -116,7 +116,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U38 | Reports a merge in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U38 reports a merge in progress` |
 | U39 | Reports a rebase in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U39 reports a rebase in progress` |
 | U40 | Reports a cherry-pick in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U40 reports a cherry-pick in progress` |
-| U41 | Acquires the clone-wide lock when it is free (research R5) | FR-002 | example | PENDING | |
+| U41 | Acquires the clone-wide lock when it is free (research R5) | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U41 acquires the clone-wide lock when it is free` |
 | U42 | A second acquire while the lock is held times out with the holder's pid and start time | FR-002 | example | PENDING | |
 | U43 | After a release, the next acquire succeeds | FR-002 | example | PENDING | |
 | U44 | A lock older than 10 minutes whose pid is gone is reported stale and not removed | FR-002 | example | PENDING | |

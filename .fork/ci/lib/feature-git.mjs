@@ -1,8 +1,9 @@
 // git I/O for spec 010's feature tools (plan.md: worktree list, lock, path-limited commit,
 // merge subjects, ahead/behind). Thin wrappers; the rules live in the pure lib/ modules.
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
+import { dirname, join } from 'node:path';
 
 function gitOut(dir, args, env = {}) {
   return execFileSync('git', ['-C', dir, ...args], {
@@ -27,4 +28,18 @@ export function operationInProgress(dir) {
   if (existsSync(join(gitDir, 'rebase-merge')) || existsSync(join(gitDir, 'rebase-apply'))) return 'rebase';
   if (existsSync(join(gitDir, 'CHERRY_PICK_HEAD'))) return 'cherry-pick';
   return null;
+}
+
+/** The clone-wide lock directory, shared by every worktree (data-model.md Lock). */
+export function lockPath(dir) {
+  return join(gitOut(dir, ['rev-parse', '--path-format=absolute', '--git-common-dir']), 'fork-feature', 'lock');
+}
+
+/** Take the clone-wide lock; returns a function that releases it. */
+export function acquireLock(dir, { timeoutMs = 30_000 } = {}) {
+  const lock = lockPath(dir);
+  mkdirSync(dirname(lock), { recursive: true });
+  mkdirSync(lock);
+  writeFileSync(join(lock, 'owner.json'), JSON.stringify({ pid: process.pid, host: hostname(), started: new Date().toISOString() }));
+  return () => rmSync(lock, { recursive: true, force: true });
 }
