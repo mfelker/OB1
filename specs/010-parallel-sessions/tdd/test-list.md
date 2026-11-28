@@ -237,7 +237,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U129 | A staged file in the fork-`main` checkout refuses, with the file listed | FR-021 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U129 a staged file in the fork-main checkout refuses, with the file listed` |
 | U130 | An unstaged edit to a file the merge would touch refuses | FR-021 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U130 an unstaged edit to a file the merge would touch refuses` |
 | U131 | An unstaged edit to a file the merge doesn't touch doesn't refuse | FR-021 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U131 an unstaged edit to a file the merge does not touch does not refuse` |
-| U132 | `origin/main` not a fast-forward of `main` in phase 2: stops with "merge with a merge commit, never a rebase" | FR-018 | example | PENDING | |
+| U132 | `origin/main` not a fast-forward of `main` in phase 2: stops with "merge with a merge commit, never a rebase" | FR-018 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U132 phase 2 when origin/main is not a fast-forward of main: stops with merge, never rebase` |
 
 ### `.fork/ci/lib/feature-status.mjs` (contracts/status.md)
 

@@ -190,7 +190,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 3 (write first, confirm they fail)
 
-- [ ] T033 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-land.test.mjs`, over data-model.md Landing state (`gates`, `specMerged`, `prMerged`, `ahead`/`behind`, `mainDirty`, `ledgerRow`):
+- [X] T033 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-land.test.mjs`, over data-model.md Landing state (`gates`, `specMerged`, `prMerged`, `ahead`/`behind`, `mainDirty`, `ledgerRow`):
   - **Phase selection**: every row of the contracts/feature-cli.md `land` table.
   - **Gate failures** listing each missing item: a missing verdict, FAIL, BLOCKED, and open pre-merge tasks. Open tasks under a "Post-merge" heading or tagged `(post-merge)` don't block (research R10; US3 scenario 8).
   - **`mainDirty`**: refuses with the file list (scenario 14).
@@ -226,7 +226,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Implementation for User Story 3
 
-- [ ] T040 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-land.mjs` (pure) until T033 passes, reusing the T003 verdict reader.
+- [X] T040 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-land.mjs` (pure) until T033 passes, reusing the T003 verdict reader.
 - [ ] T041 [P] [US3] [U133][U134][U135][U136][U137][U138][U139][U140][U141][U142][U143][U144][U145][U146][U147][U148][U149][U150][U151][U152] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-status.mjs` (pure) until T034 passes.
 - [ ] T042 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A35][A41][U170][U171][U172][U173] Implement `land` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T035 and T036 pass:
   - the gates;

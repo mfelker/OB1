@@ -1504,3 +1504,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=373 pass=373 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U132 phase 2 without a fast-forward stops with merge, never rebase
+
+- test: `.fork/ci/test/feature-land.test.mjs::U132 phase 2 when origin/main is not a fast-forward of main: stops with merge, never rebase` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U132 phase 2 when origin/main is not a fast-forward of main: stops with merge, never rebase"`
+  -> `actual: 'phase2'`
+- green: with the PR merged and `fastForward === false`: stop, "run git merge --no-ff origin/main (never a rebase), then land again". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=374 pass=374 fail=0 todo=0
+- refactor: none needed
+- tasks ticked: T033, T040
+- commit: (this commit)

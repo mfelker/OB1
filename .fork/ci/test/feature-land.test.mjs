@@ -89,3 +89,9 @@ test('U130 an unstaged edit to a file the merge would touch refuses', () => {
 test('U131 an unstaged edit to a file the merge does not touch does not refuse', () => {
   assert.deepEqual(mainBlockers({ staged: [], modified: ['README.md'], touched: ['specs/011-x/spec.md'] }), []);
 });
+
+test('U132 phase 2 when origin/main is not a fast-forward of main: stops with merge, never rebase', () => {
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 2, fastForward: false });
+  assert.equal(d.action, 'stop');
+  assert.match(d.message, /origin\/main is not a fast-forward of main; run git merge --no-ff origin\/main \(never a rebase\), then land again/);
+});
