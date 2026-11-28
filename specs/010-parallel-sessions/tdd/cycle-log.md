@@ -1495,3 +1495,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `mainBlockers` also lists modified paths that are in `touched`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=372 pass=372 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U131 an unrelated unstaged edit does not block landing
+
+- test: `.fork/ci/test/feature-land.test.mjs::U131 an unstaged edit to a file the merge does not touch does not refuse` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-land.test.mjs "U131 an unstaged edit to a file the merge does not touch does not refuse"`
+  -> passed on first run. Deliberate mutant blocking on every modified file -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=373 pass=373 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

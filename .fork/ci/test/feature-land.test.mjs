@@ -85,3 +85,7 @@ test('U130 an unstaged edit to a file the merge would touch refuses', () => {
   assert.deepEqual(mainBlockers({ staged: [], modified: ['specs/011-x/spec.md'], touched: ['specs/011-x/spec.md'] }),
     ['modified in the fork-main checkout and changed by the merge: specs/011-x/spec.md']);
 });
+
+test('U131 an unstaged edit to a file the merge does not touch does not refuse', () => {
+  assert.deepEqual(mainBlockers({ staged: [], modified: ['README.md'], touched: ['specs/011-x/spec.md'] }), []);
+});
