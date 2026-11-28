@@ -30,6 +30,10 @@ function newFeature({ name, lane, pr }) {
   const wt = specWorktree(main, feature);
   git(main, ['worktree', 'add', '-q', '-b', specBranch(feature), wt, 'main']);
   setActive(wt, `specs/${id}`);
+  console.log(`reserved ${id}`);
+  console.log(`spec worktree: ${wt}`);
+  console.log('start the session with:');
+  console.log(`cd '${wt}' && claude`);
 }
 
 try {

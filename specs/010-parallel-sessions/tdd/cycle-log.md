@@ -701,3 +701,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T015
 - commit: (this commit)
+
+## Cycle: U163 new prints the reserved id, worktree paths and the start line
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U163 new prints the reserved id, every worktree path, and the start line` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U163 new prints the reserved id, every worktree path, and the start line"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^reserved 011-foo-bar$/m. Input: ''`
+- green: `newFeature` prints `reserved <id>`, `spec worktree: <path>`, then the start line `cd '<path>' && claude` on its own line. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=285 pass=280 fail=0 todo=5
+- refactor: none needed
+- note: the first green attempt put the start line after a label on the same line and still failed (`AssertionError: reserved 011-foo-bar`); moved the label to the line above
+- commit: (this commit)

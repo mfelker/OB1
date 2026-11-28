@@ -242,3 +242,12 @@ test('U162 new writes the reserved folder into the new spec worktree\'s .specify
   const file = join(repo.dir, '.worktrees', 'spec-011-foo-bar', '.specify', 'feature.json');
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).feature_directory, 'specs/011-foo-bar');
 });
+
+test('U163 new prints the reserved id, every worktree path, and the start line', () => {
+  const repo = forkRepo();
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  const wt = join(repo.dir, '.worktrees', 'spec-011-foo-bar');
+  assert.match(r.stdout, /^reserved 011-foo-bar$/m);
+  assert.match(r.stdout, new RegExp(`^spec worktree: ${wt}$`, 'm'));
+  assert.ok(r.stdout.split('\n').includes(`cd '${wt}' && claude`), r.stdout);
+});
