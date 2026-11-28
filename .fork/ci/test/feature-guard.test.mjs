@@ -42,3 +42,7 @@ test('U75 held by X: a write under a new specs/Z/ is denied, with the bootstrap 
   assert.equal(d.allowed, false);
   assert.match(d.reason, /starting a new feature in a checkout held by 011-foo; run feature\.mjs new <name> --lane fork\|upstream\|staged/);
 });
+
+test('U76 unheld: a write under any specs/Y/ is allowed', () => {
+  assert.deepEqual(decide({ relPath: 'specs/009-f9/tasks.md', holder: null, folders: FOLDERS }), allowed);
+});

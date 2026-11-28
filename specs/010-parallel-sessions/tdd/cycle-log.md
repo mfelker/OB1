@@ -901,3 +901,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `decide` denies a write under a `specs/` folder that does not exist yet while held, with "run feature.mjs new <name> --lane fork|upstream|staged". Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=301 pass=301 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U76 unheld: a write under any spec folder is allowed
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U76 unheld: a write under any specs/Y/ is allowed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U76 unheld: a write under any specs/Y/ is allowed"`
+  -> passed on first run (the folder rules need a holder). Deliberate mutant dropping the `holder &&` condition -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=302 pass=302 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)
