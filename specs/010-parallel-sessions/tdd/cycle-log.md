@@ -2110,3 +2110,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T048, T051, T052
 - commit: (this commit)
+
+## Cycle: U192 the templates no longer say spec-kit runs from fork main
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U192 neither template says spec-kit commands run from the fork-main checkout` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U192 neither template says spec-kit commands run from the fork-main checkout"`
+  -> `AssertionError [ERR_ASSERTION]: plan-template.md`
+- green: plan-template Worktree wording: "none (the feature's spec worktree)", "spec-kit commands run in the feature's spec worktree"; tasks-template `<ROOT>` is the spec worktree for fork features. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=437 pass=437 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

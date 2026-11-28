@@ -15,14 +15,14 @@
 **Lane**: [fork feature / upstream-bound feature / staged upstream PR #N]
 **Branch / Base**: [`fork/<desc>` from fork `main` | `contrib/mfelker/<desc>` from `upstream/main` | `stage/pr-<N>-<desc>` from `refs/pull/<N>/head`]
 **Contribution folder**: `[category]/[kebab-case-name]/`
-**Worktree**: [`/absolute/path/to/worktree` for upstream-bound and staged lanes, or none (fork-`main` checkout) for a fork feature done in place] — all source paths in this plan and in tasks.md are rooted here; spec-kit commands still run from the fork-`main` checkout
+**Worktree**: [`/absolute/path/to/worktree` for upstream-bound and staged lanes, or none (the feature's spec worktree) for a fork feature done in place] — all source paths in this plan and in tasks.md are rooted here; spec-kit commands run in the feature's spec worktree
 
 <!--
   REQUIRED, read by the TDD adapter (`node .fork/ci/bin/tdd.mjs`, see .fork/ci/README.md):
   - Lane line: starts with one of "fork feature", "upstream-bound feature", "staged upstream PR #N".
   - Worktree line: a real value. Either an absolute path in backticks (required for the
     upstream-bound and staged lanes), or a value starting with "none", e.g.
-    "none (fork-`main` checkout)", for a fork feature done in place.
+    "none (spec worktree)", for a fork feature done in place.
   - Contribution folder line: a real repo-relative path in backticks (no leading "/", no "..").
     A fork-only feature names its main code folder, e.g. `.fork/ci`. A value starting with
     "N/A" is rejected.

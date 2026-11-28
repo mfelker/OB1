@@ -146,3 +146,11 @@ test('U191 every --option named next to feature.mjs in those docs is one the CLI
     for (const [, option] of rest.matchAll(/--([a-z][\w-]*)/g)) assert.ok(allowed.includes(option), `${doc}: feature.mjs ${sub} --${option}`);
   }
 });
+
+test('U192 neither template says spec-kit commands run from the fork-main checkout', () => {
+  for (const name of ['plan-template.md', 'tasks-template.md']) {
+    const text = read('.specify', 'templates', name).replace(/\s+/g, ' ');
+    assert.doesNotMatch(text, /spec-kit commands still run from the fork-`main` checkout/, name);
+    assert.doesNotMatch(text, /or the fork-`main` checkout for fork features/, name);
+  }
+});
