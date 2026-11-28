@@ -1717,3 +1717,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `check-status [--repo <path>]` reads every `specs/<id>/spec.md` at HEAD, the reservation records and the merge subjects, applies `statusProblem` and `specBranchState`, prints one line per failure and exits 1. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=396 pass=396 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: A34 check-status passes the phase-1 state and fails it unmerged
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::A34 after phase 1, check-status passes Spec landed with the branch merged and fails it unmerged` (new)
+- red: `node --test --test-name-pattern="^A34 " .fork/ci/test/feature-cli.acceptance.test.mjs`
+  -> passed on first run (written after A32 and its units). Deliberate mutant inverting the `spec-landed` rule -> 1 failed; restored exactly
+- green: no implementation change. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=397 pass=397 fail=0 todo=0
+- refactor: none needed
+- note: test-after at the acceptance level; the mutant is the evidence
+- commit: (this commit)

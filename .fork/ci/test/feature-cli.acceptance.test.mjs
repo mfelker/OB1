@@ -436,3 +436,11 @@ test('A32 check-status exits 1 naming a Draft spec whose fork/spec branch is mer
   assert.match(r.stdout, /^specs\/012-foo: Status "Draft" — Status is Draft but the spec branch is merged into main$/m);
   assert.match(r.stdout, /^specs\/004-f4: Status "Implemented" — Status "Implemented" is not one of/m);
 });
+
+test('A34 after phase 1, check-status passes Spec landed with the branch merged and fails it unmerged', () => {
+  const good = { status012: 'Spec landed — awaiting fork PR', status004: 'Landed 2026-11-26 via fork PR #20' };
+  assert.equal(feature(statusRepo(good), ['check-status']).status, 0);
+  const r = feature(statusRepo({ ...good, merge012: false }), ['check-status']);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^specs\/012-foo: .*not merged into main$/m);
+});
