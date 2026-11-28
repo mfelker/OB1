@@ -1101,3 +1101,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: `--hook` computes the text a Write, Edit or MultiEdit would leave (`contentAfter`) and passes its `feature_directory` as `newActive`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=322 pass=322 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
+
+## Cycle: U98 --hook fails closed on malformed input
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U98 --hook with malformed stdin denies with feature-guard failed:` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U98 --hook with malformed stdin denies with feature-guard failed:"`
+  -> `actual: 1` (the CLI crashed with exit 1 instead of denying)
+- green: `hookGuarded` wraps `hook`: any error prints a deny "feature-guard failed: <error>. The write was refused; fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --hook" and exits 0. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=323 pass=323 fail=0 todo=0
+- refactor: none needed
+- commit: (this commit)

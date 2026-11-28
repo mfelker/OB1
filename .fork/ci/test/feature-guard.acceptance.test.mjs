@@ -59,3 +59,9 @@ test('U97 --hook judges an Edit of feature.json by the file content after the ed
   const same = guard('--hook', edit(repo, '.specify/feature.json', '"feature_directory"', '"feature_directory"'));
   assert.equal(same.stdout, '');
 });
+
+test('U98 --hook with malformed stdin denies with feature-guard failed:', () => {
+  const r = guard('--hook', '{not json');
+  assert.equal(r.status, 0);
+  assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /^feature-guard failed: .*run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --hook/);
+});

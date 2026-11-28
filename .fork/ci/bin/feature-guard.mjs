@@ -49,4 +49,15 @@ async function hook() {
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
-if (process.argv[2] === '--hook') await hook();
+const BY_HAND = 'fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --hook';
+
+/** FR-015: any failure denies the agent's write. */
+async function hookGuarded() {
+  try {
+    await hook();
+  } catch (e) {
+    console.log(denyJson(`feature-guard failed: ${e.message}. The write was refused; ${BY_HAND}`));
+  }
+}
+
+if (process.argv[2] === '--hook') await hookGuarded();
