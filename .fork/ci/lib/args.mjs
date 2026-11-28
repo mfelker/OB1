@@ -105,3 +105,17 @@ export function cliArgs(name, argv = process.argv.slice(2)) {
     throw err;
   }
 }
+
+// feature.mjs (spec 010, contracts/feature-cli.md): a subcommand, then its options.
+export const FEATURE_USAGE = 'usage: feature.mjs new <name> --lane fork|upstream|staged [--pr <N>] | release [--checkout <path>] | set <id> [--checkout <path>] | land <id> | abandon <id> | check-status [--repo <path>] | backfill-status [--dry-run] [--repo <path>] | where | list';
+
+export const FEATURE_COMMANDS = {
+  new: {}, release: {}, set: {}, land: {}, abandon: {}, 'check-status': {}, 'backfill-status': {}, where: {}, list: {},
+};
+
+/** Parse feature.mjs argv into { command, ... }. Throws UsageError. */
+export function parseFeatureArgs(argv) {
+  const [command] = argv;
+  if (!Object.hasOwn(FEATURE_COMMANDS, command)) throw new UsageError(`unknown subcommand "${command}"`, FEATURE_USAGE);
+  return { command };
+}

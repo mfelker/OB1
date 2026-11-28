@@ -644,3 +644,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 ## Notes and deviations
 
 - From the commit that opened A2–A40 on, `node .fork/ci/bin/tdd.mjs suite` prints `tests=? pass=? fail=?`. The adapter parses counts from the last 60 output lines (`lib/exec.mjs` `TAIL_LINES`), and node's diagnostics for the failing `todo` tests come after the summary, pushing it out of that window. The adapter still reports `node-plain .fork/ci: pass`, and `node --test .fork/ci/test/` shows `fail 0` (279 tests, 270 pass, 9 todo). This is a pre-existing limitation of spec 003's adapter, reported rather than fixed here (out of scope). From now on, cycle entries record both the adapter status and the `node --test` counts.
+
+## Cycle: U153 an unknown subcommand exits 2 with usage
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U153 an unknown subcommand exits 2 with usage` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U153 an unknown subcommand exits 2 with usage"`
+  -> `actual: 0, expected: 2` (stub `bin/feature.mjs` with no body)
+- green: `lib/args.mjs` `parseFeatureArgs` rejects a subcommand outside `FEATURE_COMMANDS` with a `UsageError` carrying `FEATURE_USAGE`; `bin/feature.mjs` prints it and exits 2. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=280 pass=271 fail=0 todo=9
+- refactor: none needed
+- commit: (this commit)

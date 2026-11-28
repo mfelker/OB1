@@ -268,7 +268,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U153 | An unknown subcommand exits 2 with usage | FR-001 | example | PENDING | |
+| U153 | An unknown subcommand exits 2 with usage | FR-001 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U153 an unknown subcommand exits 2 with usage` |
 | U154 | `new` without `--lane` exits 2 with usage | FR-001 | example | PENDING | |
 | U155 | `new --lane fork --pr 5` exits 2 | FR-001 | example | PENDING | |
 | U156 | `new --lane staged` without `--pr` exits 2 | FR-006 | example | PENDING | |

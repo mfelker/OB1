@@ -208,3 +208,11 @@ test('A40 20 new runs started together on one clone produce 20 distinct numbers'
   assert.equal(numbers.length, 20);
   assert.equal(new Set(numbers).size, 20);
 });
+
+test('U153 an unknown subcommand exits 2 with usage', () => {
+  const repo = forkRepo();
+  const r = feature(repo, ['bogus']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /unknown subcommand "bogus"/);
+  assert.match(r.stderr, /usage: feature\.mjs /);
+});
