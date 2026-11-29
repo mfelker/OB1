@@ -2298,3 +2298,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - caveat: the old in-test formula also caught this code-only mutant, since it kept its own `+ 1`. What T071 adds is independence: a mistake made in both the code and the test no longer cancels out, and the time zone now comes from `Intl`, not from the child's `TZ` alone.
 - green: the four tests `tests=1 pass=1` each. Suite green.
 - commit: (this commit)
+
+## Remediation T072: U191 cannot pass on nothing (verification Finding 3)
+
+- change: `.fork/ci/test/feature-docs.test.mjs` U191 first asserts that seven subcommand/option pairs are among those the docs name. `mentions()` is now `prose()` (the old `feature.mjs <sub> …` scan) plus `table()`, which reads the subcommand rows of the CI README's `### \`bin/feature.mjs\`` section. U190 benefits as well.
+- red: with only the guard added, `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U191 every --option named next to feature.mjs in those docs is one the CLI accepts for that subcommand"` -> `AssertionError [ERR_ASSERTION]: expected the docs to name feature.mjs release --checkout`. This is a real gap the audit had not seen: the prose scan found only `new --lane` and `new --pr`, so most documented options had never been checked.
+- green: adding `table()` -> the file `tests=19 pass=19`. Suite tests=457 pass=457.
+- mutants: `release [--chekout <path>]` in the table -> the guard fails (`…release --checkout`). `land <id> [--force]` in the table -> the drift check fails (`.fork/ci/README.md (table): feature.mjs land --force`). Both restored (`git diff --quiet`).
+- commit: (this commit)

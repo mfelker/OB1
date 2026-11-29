@@ -132,7 +132,13 @@ test('A39 the runbook keeps the old fork-main procedure, marked as applying only
 });
 
 const DOCS = [['.fork', 'README.md'], ['.fork', 'ci', 'README.md'], ['.specify', 'memory', 'constitution.md']];
-const mentions = () => DOCS.flatMap(p => [...read(...p).matchAll(/feature\.mjs (?!<)([a-z][\w-]*)([^\n`]*)/g)].map(m => ({ doc: p.join('/'), sub: m[1], rest: m[2] })));
+const prose = () => DOCS.flatMap(p => [...read(...p).matchAll(/feature\.mjs (?!<)([a-z][\w-]*)([^\n`]*)/g)].map(m => ({ doc: p.join('/'), sub: m[1], rest: m[2] })));
+/** The subcommand table rows of the CI README's `bin/feature.mjs` section (`| \`release [--checkout <path>]\` | …`). */
+const table = () => {
+  const section = read('.fork', 'ci', 'README.md').split(/^### `bin\/feature\.mjs`$/m)[1]?.split(/^#{2,3} /m)[0] ?? '';
+  return [...section.matchAll(/^\| `([a-z][\w-]*)([^`]*)` \|/gm)].map(m => ({ doc: '.fork/ci/README.md (table)', sub: m[1], rest: m[2] }));
+};
+const mentions = () => [...prose(), ...table()];
 
 test('U190 every feature.mjs <subcommand> named in the runbook, the CI README or the constitution is one the CLI accepts', () => {
   const found = mentions();
@@ -141,7 +147,13 @@ test('U190 every feature.mjs <subcommand> named in the runbook, the CI README or
 });
 
 test('U191 every --option named next to feature.mjs in those docs is one the CLI accepts for that subcommand', () => {
-  for (const { doc, sub, rest } of mentions()) {
+  const found = mentions();
+  // Audit Finding 3: the loops below must have something to check.
+  const named = new Set(found.flatMap(({ sub, rest }) => [...rest.matchAll(/--([a-z][\w-]*)/g)].map(([, o]) => `${sub} --${o}`)));
+  for (const pair of ['new --lane', 'new --pr', 'release --checkout', 'set --checkout', 'check-status --repo', 'backfill-status --dry-run', 'backfill-status --repo']) {
+    assert.ok(named.has(pair), `expected the docs to name feature.mjs ${pair}`);
+  }
+  for (const { doc, sub, rest } of found) {
     const allowed = Object.keys(FEATURE_COMMANDS[sub]?.options ?? {});
     for (const [, option] of rest.matchAll(/--([a-z][\w-]*)/g)) assert.ok(allowed.includes(option), `${doc}: feature.mjs ${sub} --${option}`);
   }
