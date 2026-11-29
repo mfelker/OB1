@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import { createGrant, writeSnapshot } from '../lib/feature-state.mjs';
 
+/** A path as one POSIX shell word: single-quoted, with embedded quotes escaped. */
+const shQuote = path => `'${path.replace(/'/g, `'\\''`)}'`;
+
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
 
 
@@ -190,7 +193,7 @@ test('U109 --staged refuses a commit with an expired grant', () => {
 function installFeatureHook(repo) {
   const hooks = join(repo.dir, '.hooks');
   mkdirSync(hooks);
-  writeFileSync(join(hooks, 'pre-commit'), `#!/bin/sh\nexec node '${GUARD}' --staged\n`);
+  writeFileSync(join(hooks, 'pre-commit'), `#!/bin/sh\nexec node ${shQuote(GUARD)} --staged\n`);
   chmodSync(join(hooks, 'pre-commit'), 0o755);
   git(repo, ['config', 'core.hooksPath', hooks]);
 }

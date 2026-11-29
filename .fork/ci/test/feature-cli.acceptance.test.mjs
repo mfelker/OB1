@@ -10,6 +10,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bareRemote, branch, checkout, commit, git, hookSafeEnv, identityEnv, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
+/** A path as one POSIX shell word: single-quoted, with embedded quotes escaped. */
+const shQuote = path => `'${path.replace(/'/g, `'\\''`)}'`;
+
 /**
  * The calendar date in `timeZone` (default: the host's), from ICU's time-zone data rather than the
  * Date-getter arithmetic the code uses, so a formatting bug in feature.mjs `today()` is not copied here
@@ -340,9 +343,14 @@ test('U165 release removes the checkout feature.json and prints released <id> in
 });
 
 test('U166 release in an unheld checkout says it is not held and changes nothing', () => {
-  const r = feature(forkRepo(), ['release']);
+  const repo = forkRepo();
+  const head = git(repo, ['rev-parse', 'HEAD']);
+  const r = feature(repo, ['release']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^not held: .* has no active feature$/m);
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'no feature.json created');
+  assert.equal(git(repo, ['rev-parse', 'HEAD']), head, 'no commit');
+  assert.equal(git(repo, ['status', '--short']), '', 'nothing changed in the checkout');
 });
 
 test('U167 release refuses for a session held through SPECIFY_FEATURE_DIRECTORY', () => {
@@ -593,7 +601,7 @@ test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec N
 
 test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => {
   const { repo, id } = finishedFeature();
-  const dates = datesAround(() => feature(repo, ['land', id]));
+  const dates = datesAround(() => mustRun(repo, ['land', id]));
   const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
   assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${anyOf(dates)} via ${merge}$`, 'm'));
 });
@@ -608,7 +616,7 @@ test('U170 land removes feature.json in every checkout whose holder is the lande
   for (const r of [repo, other]) assert.ok(!existsSync(join(r.dir, '.specify', 'feature.json')), r.dir);
 });
 
-test('A25 land keeps a worktree with uncommitted or unmerged work and lists it', () => {
+test('A25 land keeps a worktree with uncommitted work and lists it', () => {
   const { repo, wt, id } = finishedFeature();
   writeFiles(wt, { 'notes.txt': 'wip, not committed\n' });
   const r = feature(repo, ['land', id]);
@@ -780,7 +788,7 @@ test('A24 when a PR-lane feature lands, the ledger row is the last commit, after
   mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   mustRun(repo, ['land', id]);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
-  git(repo, ['merge-base', '--is-ancestor', 'origin/stage/pr-600-foo-bar', 'main~1']);
+  assert.doesNotThrow(() => git(repo, ['merge-base', '--is-ancestor', 'origin/stage/pr-600-foo-bar', 'main~1']), 'the code is on main before the ledger commit');
 });
 
 test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after phase 1 and Landed via fork PR after phase 2 for a staged feature', () => {
@@ -884,11 +892,11 @@ test('A41 with another feature\'s file staged throughout, no tool commit carries
   assert.equal(git(repo, ['status', '--short', '--', 'specs/007-f7/tasks.md']), 'M  specs/007-f7/tasks.md');
 });
 
-test('U204 Status dates written by land and abandon are the local calendar date, not UTC', () => {
+test('U204 Status dates written by abandon are the local calendar date, not UTC', () => {
   // At any instant one of these zones (UTC+14, UTC-11) is on a different calendar date than UTC.
   for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
     const repo = forkRepo();
-    feature(repo, ['new', 'dropped', '--lane', 'fork'], { env: { TZ: tz } });
+    mustRun(repo, ['new', 'dropped', '--lane', 'fork'], { env: { TZ: tz } });
     let status;
     const dates = datesAround(() => { status = feature(repo, ['abandon', '011-dropped'], { env: { TZ: tz } }).status; }, tz);
     assert.equal(status, 0);
@@ -914,7 +922,7 @@ test('U212 an owner-only subcommand run through a shell function in an agent she
   const repo = forkRepo();
   assert.equal(feature(repo, ['set', '009-f9']).status, 0);
   const base = hookSafeEnv();
-  const wrapped = spawnSync('sh', ['-c', `f() { node '${FEATURE}' "$@"; }; f release`],
+  const wrapped = spawnSync('sh', ['-c', `f() { node ${shQuote(FEATURE)} "$@"; }; f release`],
     { cwd: repo.dir, encoding: 'utf8', env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...AGENT } });
   assert.equal(wrapped.status, 1, wrapped.stderr);
   assert.match(wrapped.stderr, AGENT_REFUSAL('release'));

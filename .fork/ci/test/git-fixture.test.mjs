@@ -68,7 +68,7 @@ test('bareRemote with no branches creates an empty remote under the given name',
   commit(repo, 'base');
   const upstream = bareRemote(repo, 'upstream', { branches: [] });
   assert.equal(git(repo, ['remote', 'get-url', 'upstream']), upstream.dir);
-  assert.throws(() => git(upstream, ['rev-parse', '--verify', 'main']), /Needed a single revision|unknown revision|fatal/, 'no main branch on an empty bare remote');
+  assert.throws(() => git(upstream, ['rev-parse', '--verify', 'main']), /Needed a single revision/, 'no main branch on an empty bare remote');
 });
 
 test('worktreeAdd creates a worktree on a new branch, or detached when the branch is null', () => {

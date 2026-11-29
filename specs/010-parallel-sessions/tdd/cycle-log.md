@@ -2637,3 +2637,22 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - red (against a mutant): the test with `installFeatureHook(repo)` skipped -> new U110 `AssertionError [ERR_ASSERTION]: Missing expected exception.`. The old U110, likewise without the hook, passes (`tests=1 pass=1 fail=0`).
 - green: suite tests=468 pass=468.
 - commit: (this commit, with T100, T103, T104)
+
+## Remediation T106: LOW findings (re-audit T094 Findings 12, 13)
+
+- U61 (`feature-state.test.mjs`) is renamed `U61 a grant is valid up to and including its expiry instant, exactly 60 s after it was issued`. It asserts validity at `T0 + GRANT_TTL_MS - 1` and at `T0 + GRANT_TTL_MS`; U60 already pins `+ 1`. Mutants in `lib/feature-state.mjs`:
+  - V2, TTL `60_000` -> `59_500`: `AssertionError [ERR_ASSERTION]: 1 ms before expiry`;
+  - V3, `now > expires` -> `>=`: `AssertionError [ERR_ASSERTION]: at the expiry instant`.
+  The old `feature-state.test.mjs` passes both (`tests=17 pass=17 fail=0`). Restored.
+- names now match what the tests assert:
+  - A25 `land keeps a worktree with uncommitted work and lists it` (unmerged work is A31's);
+  - U204 `Status dates written by abandon are the local calendar date, not UTC` (`land` uses the same `today()`, pinned by U203).
+  The test-list rows match.
+- U166 also asserts no `.specify/feature.json` is created, HEAD is unchanged and `git status --short` is empty. Mutant: `release()` writes `feature.json` when unheld -> new U166 `AssertionError [ERR_ASSERTION]: no feature.json created`; the old U166 passes it. Restored.
+- `mustRun` in U203 (`land`) and U204 (`new`).
+- A24's ancestry check is `assert.doesNotThrow(…, 'the code is on main before the ledger commit')`.
+- `shQuote(path)` (single quotes, embedded `'` escaped) is used in U212's `sh -c` and `installFeatureHook`'s pre-commit script, in both acceptance files.
+- `git-fixture.test.mjs`: the empty-remote matcher `/Needed a single revision|unknown revision|fatal/` -> `/Needed a single revision/` (git's actual message).
+- not done (not in T106): the duplicated `specs/001-010` loop and tooling copy, `realpathSync(makeRepo().dir)` ×5, and Finding 14 (fixtures copy the working tree's `.fork/ci`, not `HEAD`).
+- green: suite tests=468 pass=468; U61, A25, U204, U166 each `tests=1 pass=1` through `single`.
+- commit: (this commit)

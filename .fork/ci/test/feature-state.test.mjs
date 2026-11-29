@@ -79,10 +79,12 @@ test('U60 a grant past its expiry is invalid', () => {
   assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 + GRANT_TTL_MS + 1 }), null);
 });
 
-test('U61 a grant one second before its expiry is valid', () => {
+test('U61 a grant is valid up to and including its expiry instant, exactly 60 s after it was issued', () => {
   const state = checkout();
   const nonce = createGrant(state, GRANT);
-  assert.notEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + GRANT_TTL_MS - 1000 }), null);
+  // Boundaries (re-audit T094 Finding 12): 1 ms before and exactly at T0 + 60 s are valid; U60 pins 1 ms after.
+  assert.notEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + GRANT_TTL_MS - 1 }), null, '1 ms before expiry');
+  assert.notEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + GRANT_TTL_MS }), null, 'at the expiry instant');
 });
 
 test('U62 a grant for another checkout is invalid', () => {
