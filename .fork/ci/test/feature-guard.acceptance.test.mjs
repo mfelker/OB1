@@ -173,7 +173,11 @@ test('U109 --staged refuses a commit with an expired grant', () => {
   writeFiles(repo, { 'specs/012-new/reservation.json': '{}\n' });
   git(repo, ['add', 'specs/012-new/reservation.json']);
   const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new', now: Date.now() - 120_000 });
-  assert.equal(staged(repo, { FORK_FEATURE_GRANT: nonce }).status, 1);
+  const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
+  assert.equal(r.status, 1);
+  // The expired grant is ignored, so the normal rules refuse the path (not a guard failure, U111).
+  assert.match(r.stderr, /^feature-guard: commit refused \(spec 010, parallel sessions\)$/m);
+  assert.match(r.stderr, /^  specs\/012-new\/reservation\.json: specs\/012-new belongs to feature 012-new; this session is held by 009-f9; /m);
 });
 
 /** Point the repo's hooks at a pre-commit that runs only the feature guard (the real chaining is U112). */

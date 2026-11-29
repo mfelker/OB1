@@ -2338,3 +2338,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - change: `tdd/test-list.md` only. Each cell now carries the exact `test('…')` title from the file.
 - check: `single` on each of A10–A13, A15–A18, A20 (and A14) -> `tests=1 pass=1`.
 - commit: (this commit)
+
+## Remediation T076: U109 says why the commit was refused (verification Finding 9)
+
+- change: `.fork/ci/test/feature-guard.acceptance.test.mjs` U109 keeps `status === 1`, and also matches `feature-guard: commit refused (spec 010, parallel sessions)` and `  specs/012-new/reservation.json: specs/012-new belongs to feature 012-new; this session is held by 009-f9; …`. The expired grant is ignored and the normal rules refuse the path. The folder counts as existing because the staged file is on disk. My first expected line ("starting a new feature") was wrong, and the test failed on the unmutated code until it was corrected to the observed output, which matches the contract's folder rule.
+- red (against mutants):
+  - `bin/feature-guard.mjs` `stagedCheck()` gains `if (nonce) throw new Error('grant mutant');` -> the new U109 fails (`…did not match … commit refused`). Run against the same mutant, the old U109 (from `HEAD`) passed (`tests=1 pass=1`), since a crash also exits 1.
+  - `lib/feature-state.mjs` `validGrant()` without its expiry check -> U109 fails (`Expected values to be strictly equal`).
+  - Both restored (`git diff --quiet`).
+- green: U109 `tests=1 pass=1`; suite tests=457 pass=457.
+- commit: (this commit)
