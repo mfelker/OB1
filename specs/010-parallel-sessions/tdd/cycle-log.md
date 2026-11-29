@@ -2896,3 +2896,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `refuseUsedName()` ``b.endsWith(`/${name}`) || b.endsWith(`-${name}`)`` -> ``b.endsWith(`/${name}`)`` -> U158 `AssertionError [ERR_ASSERTION]: a name used only by a fork/spec-<n>-<name> branch is refused`. The old U158 passes it (`tests=1 pass=1`). Restored.
 - green: suite tests=488 pass=488.
 - commit: (this commit)
+
+## Remediation T131: U77 and U93 pin the guard regexes' anchors (re-audit T125 Finding 6)
+
+- change: `.fork/ci/test/feature-guard.test.mjs` U77 adds `docs/specs/009-x/a.md` to its allowed paths (a nested `specs/` is not the top-level folder). `.fork/ci/test/feature-shell.test.mjs` U93 adds `sed -n 1p .specify/feature.json` and `perl -ne print .specify/feature.json` to its read-only commands (no `-i`).
+- first run (against existing code): both `tests=1 pass=1`; the evidence is the mutants (fork first-run rule).
+- red (against mutants), one at a time:
+  - `lib/feature-guard.mjs` `/^specs\/([^/]+)\//` -> `/specs\/([^/]+)\//` -> U77 `AssertionError [ERR_ASSERTION]: docs/specs/009-x/a.md`; U93 passes; the old U77 passes it. Restored.
+  - `lib/feature-shell.mjs` `(?:sed|perl)\s+(?:-\w*\s+)*-\w*i` -> `(?:sed|perl)\s` -> U93 `AssertionError [ERR_ASSERTION]: sed -n 1p .specify/feature.json`; U77 passes; the old U93 passes it. Restored.
+- green: suite tests=488 pass=488.
+- commit: (this commit)

@@ -48,7 +48,8 @@ test('U76 unheld: a write under any specs/Y/ is allowed', () => {
 });
 
 test('U77 a path outside specs/ and .specify/feature.json is allowed by this guard', () => {
-  for (const relPath of ['.fork/ci/lib/x.mjs', 'docs/guide.md', '.specify/memory/constitution.md']) {
+  // A nested specs/ path is not the top-level specs/ folder (re-audit T125 Finding 6).
+  for (const relPath of ['.fork/ci/lib/x.mjs', 'docs/guide.md', '.specify/memory/constitution.md', 'docs/specs/009-x/a.md']) {
     assert.deepEqual(decide({ relPath, holder: 'specs/011-foo', folders: FOLDERS }), allowed, relPath);
   }
 });

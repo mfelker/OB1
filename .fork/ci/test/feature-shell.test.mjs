@@ -59,7 +59,8 @@ test('U92 detects inline python -c, node -e or --eval, or deno eval code naming 
 });
 
 test('U93 does not flag reading .specify/feature.json with cat, jq or grep', () => {
-  for (const cmd of ['cat .specify/feature.json', 'jq -r .feature_directory .specify/feature.json', 'grep feature_directory .specify/feature.json']) {
+  // sed and perl without -i only read (re-audit T125 Finding 6).
+  for (const cmd of ['cat .specify/feature.json', 'jq -r .feature_directory .specify/feature.json', 'grep feature_directory .specify/feature.json', 'sed -n 1p .specify/feature.json', 'perl -ne print .specify/feature.json']) {
     assert.equal(writesActiveFeature(cmd), false, cmd);
   }
 });
