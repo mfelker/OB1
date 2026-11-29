@@ -2574,3 +2574,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - red (against the re-audit's mutant): `bin/feature.mjs:132` `['merge', '-q', '--ff-only', 'origin/main']` -> `['merge', '-q', '--no-ff', '-m', 'mutant merge', 'origin/main']` -> new A28 `AssertionError [ERR_ASSERTION]: phase 2 adds no merge commit`. The old A28 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Source restored.
 - green: suite tests=463 pass=463.
 - commit: (this commit)
+
+## Remediation T099: recorded reds for the split tests A42, A43, A44 (re-audit T094 Finding 5)
+
+- why: T092 split these out of A15, A19 and A35 without a red of their own, so the re-audit graded them `TEST_AFTER`. Under the fork first-run rule each needs a recorded killed mutant of the code it pins.
+- A42 `…the commit hook refuses the commit with feature-guard failed:`: mutant `bin/feature-guard.mjs` `--staged` catch `process.exitCode = 1` -> `= 0` -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (exit 0, not 1).
+- A43 `…the shell post-hook restores an indirect change of feature.json and says so`: mutant `bin/feature-guard.mjs` `bashPost()` `writeFileSync(file, snap.featureJson)` removed -> `AssertionError [ERR_ASSERTION]: feature.json restored`.
+- A44 `land is not blocked by an unrelated unstaged edit…`: mutant `lib/feature-land.mjs` `mainBlockers()` `modified.filter(p => touched.includes(p))` -> `modified` -> `AssertionError [ERR_ASSERTION]: feature: refused: 011-foo-bar is not ready to land; nothing wa…`.
+- each restored (`git checkout`, `git diff --quiet`). Suite tests=463 pass=463.
+- commit: (this commit)
