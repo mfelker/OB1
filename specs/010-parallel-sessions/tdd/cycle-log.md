@@ -2176,3 +2176,8 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - note: before registering, the guard was run by hand on this checkout (own plan allowed, 009 spec denied, `ls` allowed with no post-message, about 0.05 s per call); U28 amended first by owner decision
 - tasks ticked: T057, T058
 - commit: (this commit)
+
+## T058 in-session check (guard live)
+
+- After registration, in this Claude Code session (holder `specs/010-parallel-sessions`): an Edit of `specs/009-stage-pr-513-mcp-auth-401/spec.md` was refused by the PreToolUse hook with "specs/009-stage-pr-513-mcp-auth-401 belongs to feature 009-stage-pr-513-mcp-auth-401; this session is held by 010-parallel-sessions; work on 009-stage-pr-513-mcp-auth-401 from its own worktree"; `git status` stayed clean. This entry itself was written by an Edit inside `specs/010-parallel-sessions/`, which the hook allowed.
+- commit: (this commit)
