@@ -2833,3 +2833,16 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `phase2()` `writeFileSync(ledger, upsertLedger(readFileSync(ledger, 'utf8'), row))` -> `writeFileSync(ledger, readFileSync(ledger, 'utf8') + '\n')` -> new A24 `AssertionError [ERR_ASSERTION]: one ledger row for the spec`. The old A24 passes it (`tests=1 pass=1 fail=0`): the commit still touches only the ledger. Restored.
 - green: suite tests=485 pass=485.
 - commit: (this commit)
+
+## Remediation T123: U125 split into one test per case (re-audit T107 Finding 15)
+
+- change: `.fork/ci/test/feature-land.test.mjs` U125 keeps its first case (an open task under `## Phase 3: User Story 1` -> `['open pre-merge task T011']`). Its two later cases are now tests of their own, with test-list rows (FR-017):
+  - U240 `a pre-merge heading after a post-merge one ends the exemption` (T095's case);
+  - U241 `only the exact (post-merge) marker exempts a task; one that mentions post-merge work does not` (T103's case).
+  No assertion changed; each keeps its input and expected list.
+- mutants replayed (`lib/feature-land.mjs` `gateProblems()`), each failing exactly one test:
+  - V7, `postMerge = /post-merge/i.test(line)` -> `postMerge = postMerge || /post-merge/i.test(line)` -> U240 fails, U125 and U241 pass;
+  - V8, `!line.includes("(post-merge)")` -> `!line.includes("post-merge")` -> U241 fails, U125 and U240 pass.
+  Restored.
+- green: suite tests=487 pass=487.
+- commit: (this commit)

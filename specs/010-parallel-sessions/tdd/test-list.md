@@ -305,6 +305,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U237 | `upsertLedger` replaces the table row with the same Spec link and keeps every other line | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U237 upsertLedger replaces the table row with the same Spec link and keeps every other line` |
 | U238 | `upsertLedger` leaves a non-table line that mentions the Spec link alone | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U238 upsertLedger leaves a non-table line that mentions the Spec link alone` |
 | U239 | A rerun with a different `--pr` after a partial failure is refused as a used name and does not resume the other PR's reservation | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U239 a rerun with a different --pr after a partial failure is refused as a used name and does not resume the other reservation` |
+| U240 | A pre-merge heading after a post-merge one ends the exemption | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U240 a pre-merge heading after a post-merge one ends the exemption` |
+| U241 | Only the exact `(post-merge)` marker exempts a task; one that mentions post-merge work does not | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U241 only the exact (post-merge) marker exempts a task; one that mentions post-merge work does not` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 
