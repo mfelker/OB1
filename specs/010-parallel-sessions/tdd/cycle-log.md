@@ -2186,3 +2186,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 
 - Stream D (T001, T004, T052, T054) and Stream R (T002, T056) ran on Sonnet in isolated worktrees; both worktrees were created from fork `main` (`89bfd059`) instead of this branch and fast-forwarded themselves to `3ddb24ad` first. D merged as a fast-forward (`93d5054c`), R with a merge commit (`64e7fa30`); 447 tests pass (442 + 5 helper tests), no assertion changed.
 - T001 finding (not fixed, owner decision): `core.hooksPath` is the absolute `/Users/mfelker/Projects/ob1/.fork/githooks` (from `.git/config`), so every worktree's commits run that hook. Code worktrees cut from upstream (`contrib-thought-attachments`, `atomizer-tests`) have no `.fork/ci/bin/`, so the hook's `node "$(git rev-parse --show-toplevel)/.fork/ci/bin/…"` cannot start there. This predates spec 010 (spec 005 assumed the relative `.fork/githooks`, which git skips in worktrees that lack it); the chained hook keeps the same assumption.
+
+## Cycle: U204 Status dates are the local calendar date
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U204 Status dates written by land and abandon are the local calendar date, not UTC` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U204 Status dates written by land and abandon are the local calendar date, not UTC"`
+  -> `AssertionError [ERR_ASSERTION]: Pacific/Pago_Pago` (the Status carried the UTC date)
+- green: `today()` in `bin/feature.mjs` builds YYYY-MM-DD from local `getFullYear/getMonth/getDate`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=448 pass=448 fail=0 todo=0
+- refactor: none needed
+- note: found by Stream V (scratch quickstart: 2026-11-29 written at 19:48 EST on 2026-11-28). The first test used only UTC+14 and passed by timing; strengthened to two zones before the fix. The fix turned U175 and U203 red because their expectations were computed in UTC, i.e. they encoded the bug; both now use a local-date helper `localToday` (a test correction, stated here). The reservation record's `reserved` date in `reserve()` still uses UTC: reported, not changed
+- commit: (this commit)

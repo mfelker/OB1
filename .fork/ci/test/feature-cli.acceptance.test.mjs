@@ -10,6 +10,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bareRemote, commit, git, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
+/** Today's local calendar date (U204: Status dates are local, not UTC). */
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
 const IDENTITY = {
   GIT_AUTHOR_NAME: 'Fork Owner', GIT_AUTHOR_EMAIL: 'owner@example.test',
@@ -545,7 +551,7 @@ test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => 
   const { repo, id } = finishedFeature();
   feature(repo, ['land', id]);
   const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${today} via ${merge}$`, 'm'));
 });
 
@@ -749,7 +755,7 @@ test('U175 abandon writes a minimal spec.md with the title and the Status when t
   feature(repo, ['new', 'dropped', '--lane', 'fork']);
   const r = feature(repo, ['abandon', '011-dropped']);
   assert.equal(r.status, 0, r.stderr);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   assert.equal(git(repo, ['show', 'main:specs/011-dropped/spec.md']), `# 011-dropped\n\n**Status**: Abandoned ${today}`);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-dropped/spec.md');
 });
@@ -800,4 +806,16 @@ test('A41 with another feature\'s file staged throughout, no tool commit carries
   assert.equal(bf.status, 0, bf.stderr);
   assert.deepEqual(files(), ['specs/002-f2/spec.md']);
   assert.equal(git(repo, ['status', '--short', '--', 'specs/007-f7/tasks.md']), 'M  specs/007-f7/tasks.md');
+});
+
+test('U204 Status dates written by land and abandon are the local calendar date, not UTC', () => {
+  // At any instant one of these zones (UTC+14, UTC-11) is on a different calendar date than UTC.
+  for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    const local = spawnSync('node', ['-e', "const d=new Date();console.log(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)"],
+      { encoding: 'utf8', env: { ...process.env, TZ: tz } }).stdout.trim();
+    const repo = forkRepo();
+    feature(repo, ['new', 'dropped', '--lane', 'fork'], { env: { TZ: tz } });
+    assert.equal(feature(repo, ['abandon', '011-dropped'], { env: { TZ: tz } }).status, 0);
+    assert.match(git(repo, ['show', 'main:specs/011-dropped/spec.md']), new RegExp(`^\\*\\*Status\\*\\*: Abandoned ${local}$`, 'm'), tz);
+  }
 });

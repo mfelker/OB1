@@ -261,7 +261,11 @@ function releaseEverywhere(main, id) {
   }
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** Today's local calendar date as YYYY-MM-DD (not UTC: a landing at 19:48 EST is still that day). */
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 /** Rewrite specs/<id>/spec.md's Status line in the fork-main checkout and commit it alone, through a grant. */
 function writeStatus(main, id, status) {
