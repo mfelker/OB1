@@ -2565,3 +2565,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: suite tests=463 pass=463.
 - note: one adapter suite run right after the mutant loop reported `pass=462 fail=1` without a name. Five later runs (two adapter, three direct `node --test`) were clean, so the flaky test is not identified. Recorded here so the re-audit can look at determinism.
 - commit: (this commit)
+
+## Remediation T098: A28 proves phase 2 fast-forwards (re-audit T094 Finding 4, HIGH)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` A28 adds, after its ancestry check:
+  - `git rev-list --merges origin/main..main` is `''` (`phase 2 adds no merge commit`);
+  - `main~2` equals `origin/main` (`main is origin/main plus two commits`: the Status commit, then the ledger row).
+- red (against the re-audit's mutant): `bin/feature.mjs:132` `['merge', '-q', '--ff-only', 'origin/main']` -> `['merge', '-q', '--no-ff', '-m', 'mutant merge', 'origin/main']` -> new A28 `AssertionError [ERR_ASSERTION]: phase 2 adds no merge commit`. The old A28 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Source restored.
+- green: suite tests=463 pass=463.
+- commit: (this commit)

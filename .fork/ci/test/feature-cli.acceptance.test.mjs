@@ -709,6 +709,9 @@ test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
   assert.doesNotThrow(() => git(repo, ['merge-base', '--is-ancestor', 'origin/main', 'main']), 'main contains origin/main (fast-forward)');
+  // A fast-forward, not a merge (re-audit T094 Finding 4): main is origin/main plus the Status and ledger commits only.
+  assert.equal(git(repo, ['rev-list', '--merges', 'origin/main..main']), '', 'phase 2 adds no merge commit');
+  assert.equal(git(repo, ['rev-parse', 'main~2']), git(repo, ['rev-parse', 'origin/main']), 'main is origin/main plus two commits');
   assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m, 'Status Landed via the fork PR');
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md', 'the ledger row is the last commit');
   assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'released');
