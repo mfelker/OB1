@@ -10,11 +10,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bareRemote, commit, git, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
-/** Today's local calendar date (U204: Status dates are local, not UTC). */
-const localToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+/**
+ * The calendar date in `timeZone` (default: the host's), from ICU's time-zone data rather than the
+ * Date-getter arithmetic the code uses, so a formatting bug in feature.mjs `today()` is not copied here
+ * (audit Finding 2). en-CA formats as YYYY-MM-DD.
+ */
+const calendarDate = timeZone => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+/** Run `act` and return the dates valid for it: the calendar date before and after, so midnight cannot race the check (Finding 10). */
+function datesAround(act, timeZone) {
+  const before = calendarDate(timeZone);
+  act();
+  return [...new Set([before, calendarDate(timeZone)])];
+}
+const anyOf = dates => `(?:${dates.join('|')})`;
 
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
 const IDENTITY = {
@@ -549,10 +558,9 @@ test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec N
 
 test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => {
   const { repo, id } = finishedFeature();
-  feature(repo, ['land', id]);
+  const dates = datesAround(() => feature(repo, ['land', id]));
   const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
-  const today = localToday();
-  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${today} via ${merge}$`, 'm'));
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${anyOf(dates)} via ${merge}$`, 'm'));
 });
 
 test('U170 land removes feature.json in every checkout whose holder is the landed feature', () => {
@@ -753,10 +761,10 @@ test('U174 abandon refuses a feature whose Status reads Landed', () => {
 test('U175 abandon writes a minimal spec.md with the title and the Status when the folder holds only the reservation record', () => {
   const repo = forkRepo();
   feature(repo, ['new', 'dropped', '--lane', 'fork']);
-  const r = feature(repo, ['abandon', '011-dropped']);
+  let r;
+  const dates = datesAround(() => { r = feature(repo, ['abandon', '011-dropped']); });
   assert.equal(r.status, 0, r.stderr);
-  const today = localToday();
-  assert.equal(git(repo, ['show', 'main:specs/011-dropped/spec.md']), `# 011-dropped\n\n**Status**: Abandoned ${today}`);
+  assert.ok(dates.map(d => `# 011-dropped\n\n**Status**: Abandoned ${d}`).includes(git(repo, ['show', 'main:specs/011-dropped/spec.md'])), dates.join(' or '));
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-dropped/spec.md');
 });
 
@@ -811,12 +819,12 @@ test('A41 with another feature\'s file staged throughout, no tool commit carries
 test('U204 Status dates written by land and abandon are the local calendar date, not UTC', () => {
   // At any instant one of these zones (UTC+14, UTC-11) is on a different calendar date than UTC.
   for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
-    const local = spawnSync('node', ['-e', "const d=new Date();console.log(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)"],
-      { encoding: 'utf8', env: { ...process.env, TZ: tz } }).stdout.trim();
     const repo = forkRepo();
     feature(repo, ['new', 'dropped', '--lane', 'fork'], { env: { TZ: tz } });
-    assert.equal(feature(repo, ['abandon', '011-dropped'], { env: { TZ: tz } }).status, 0);
-    assert.match(git(repo, ['show', 'main:specs/011-dropped/spec.md']), new RegExp(`^\\*\\*Status\\*\\*: Abandoned ${local}$`, 'm'), tz);
+    let status;
+    const dates = datesAround(() => { status = feature(repo, ['abandon', '011-dropped'], { env: { TZ: tz } }).status; }, tz);
+    assert.equal(status, 0);
+    assert.match(git(repo, ['show', 'main:specs/011-dropped/spec.md']), new RegExp(`^\\*\\*Status\\*\\*: Abandoned ${anyOf(dates)}$`, 'm'), tz);
   }
 });
 
@@ -892,11 +900,11 @@ test('U208 backfill-status falls back to any merge naming the branch when none i
 test('U209 the reservation record\'s reserved date is the local calendar date, not UTC', () => {
   // At any instant one of these zones (UTC+14, UTC-11) is on a different calendar date than UTC.
   for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
-    const local = spawnSync('node', ['-e', "const d=new Date();console.log(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)"],
-      { encoding: 'utf8', env: { ...process.env, TZ: tz } }).stdout.trim();
     const repo = forkRepo();
-    assert.equal(feature(repo, ['new', 'dated', '--lane', 'fork'], { env: { TZ: tz } }).status, 0);
-    assert.equal(JSON.parse(git(repo, ['show', 'main:specs/011-dated/reservation.json'])).reserved, local, tz);
+    let status;
+    const dates = datesAround(() => { status = feature(repo, ['new', 'dated', '--lane', 'fork'], { env: { TZ: tz } }).status; }, tz);
+    assert.equal(status, 0);
+    assert.ok(dates.includes(JSON.parse(git(repo, ['show', 'main:specs/011-dated/reservation.json'])).reserved), `${tz}: ${dates.join(' or ')}`);
   }
 });
 

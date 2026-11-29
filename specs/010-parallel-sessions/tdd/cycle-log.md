@@ -2290,3 +2290,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: U206, U212, U213 each `tests=1 pass=1`. Suite green.
 - note: test-strengthening task, not a new production behavior; U212 and U213 are new ids for the two behaviors U206 used to carry (Finding 12, eager test).
 - commit: (this commit)
+
+## Remediation T071: an independent date oracle without a midnight race (verification Findings 2, 10)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs`: `localToday()` and the two inlined `node -e` copies of the `getFullYear/getMonth()+1/getDate` formula are replaced by `calendarDate(timeZone)`, which formats with `Intl.DateTimeFormat('en-CA', { timeZone })` (ICU time-zone data, not the Date getters `today()` uses). `datesAround(act, timeZone)` reads that date before and after the CLI run, and U203, U175, U204 and U209 accept exactly those values, so a run across midnight can't fail them.
+- red (against a mutant): `bin/feature.mjs:271` `getMonth() + 1` -> `getMonth()` -> U203, U204 and U209 each `tests=1 pass=0 fail=1`; restored (`git diff --quiet`).
+- caveat: the old in-test formula also caught this code-only mutant, since it kept its own `+ 1`. What T071 adds is independence: a mistake made in both the code and the test no longer cancels out, and the time zone now comes from `Intl`, not from the child's `TZ` alone.
+- green: the four tests `tests=1 pass=1` each. Suite green.
+- commit: (this commit)
