@@ -457,6 +457,16 @@ test('U231 several --bash-pre processes at once over old snapshots all allow', a
   assert.deepEqual(left, [], 'every old snapshot is removed');
 });
 
+// Re-audit T125 Finding 8: snapshots in a checkout that holds no feature must not pile up until pruning.
+test('U244 --bash-post in an unheld checkout deletes its snapshot too', () => {
+  const repo = heldRepo(null);
+  const snap = join(state(repo), 'snapshots', 's1', 'tu-free.json');
+  guard('--bash-pre', bash(repo, 'ls', 'tu-free'));
+  assert.ok(existsSync(snap), 'the pre-hook wrote a snapshot in an unheld checkout');
+  assert.equal(guard('--bash-post', post(repo, 'ls', 'tu-free')).stdout, '', 'nothing to check');
+  assert.ok(!existsSync(snap), 'the snapshot is deleted');
+});
+
 test('U232 --bash-post deletes the snapshot of its tool call once it has checked', () => {
   // Re-audit T107 Finding 6, data-model Shell snapshot: read and deleted by --bash-post.
   const repo = heldRepo('specs/011-foo');

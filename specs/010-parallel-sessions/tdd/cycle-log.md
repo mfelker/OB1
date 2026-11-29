@@ -2917,3 +2917,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   The old `feature-model.test.mjs` (from `git show HEAD:`) passes under each (`tests=35 pass=35`).
 - green: suite tests=489 pass=489.
 - commit: (this commit)
+
+## Remediation T133: U244, --bash-post deletes an unheld checkout's snapshot (re-audit T125 Finding 8)
+
+- change: new U244 `U244 --bash-post in an unheld checkout deletes its snapshot too` in `.fork/ci/test/feature-guard.acceptance.test.mjs` (FR-011, FR-015). `heldRepo(null)`; `--bash-pre` for `tu-free` writes `snapshots/s1/tu-free.json`; `--bash-post` prints nothing and the file is gone.
+- first run (against existing code): `tests=1 pass=1`; the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `bin/feature-guard.mjs` `bashPost()` moves `deleteSnapshot(...)` after `if (!snap.holder) return;` -> U244 `AssertionError [ERR_ASSERTION]: the snapshot is deleted`. U232 passes it, and so does the old acceptance file from `git show HEAD:` (`tests=39 pass=39`). Restored.
+- green: suite tests=490 pass=490.
+- commit: (this commit)
