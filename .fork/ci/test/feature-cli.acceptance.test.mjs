@@ -610,10 +610,13 @@ test('U179 backfill-status refuses when a target spec folder is held in the fork
 
 test('A33 after backfill-status, check-status exits 0 on a fixture shaped like specs 001-009', () => {
   const repo = backfillRepo();
+  // A reserved feature whose spec.md is still on its spec branch, as spec 010 is on main (re-audit T125 Finding 3).
+  writeFiles(repo, { 'specs/010-reserved/reservation.json': JSON.stringify({ number: '010', name: 'reserved', lane: 'fork' }) });
+  commit(repo, '[fork] Reserve spec 010');
   assert.equal(feature(repo, ['check-status']).status, 1);
   assert.equal(feature(repo, ['backfill-status']).status, 0);
   const r = feature(repo, ['check-status']);
-  assert.equal(r.status, 0, r.stdout);
+  assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
 });
 
 // ---- US3: land ----

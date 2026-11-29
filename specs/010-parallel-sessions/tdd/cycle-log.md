@@ -2872,3 +2872,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `lib/feature-state.mjs` `deleteSnapshot()` ``rmSync(join(snapshotDir(stateDir, sessionId), `${toolUseId}.json`), { force: true })`` -> `rmSync(snapshotDir(stateDir, sessionId), { recursive: true, force: true })` -> U232 `AssertionError [ERR_ASSERTION]: the snapshot of a parallel call in the same session is kept`. The old U232 (from `git show HEAD:`) passes it (`tests=1 pass=1`). Restored.
 - green: suite tests=488 pass=488.
 - commit: (this commit)
+
+## Remediation T128: A33 holds a reservation-only spec folder (re-audit T125 Finding 3)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` A33 commits `specs/010-reserved/reservation.json` (no `spec.md`) before running `check-status` and `backfill-status`, so the fixture has the shape main has while a feature is in flight. The final `check-status` must still exit 0; its failure message now includes stderr.
+- first run (against existing code): `tests=1 pass=1`; the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `bin/feature.mjs` `checkStatus()` drop ``if (!files.includes(`specs/${id}/spec.md`)) continue;`` -> A33 fails, `Command failed: git ... show HEAD:specs/010-reserved/spec.md`. The old A33 passes it (`tests=1 pass=1`). Restored.
+- green: suite tests=488 pass=488.
+- commit: (this commit)
