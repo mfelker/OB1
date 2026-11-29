@@ -2266,3 +2266,19 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: the split into `busyMain()` and `refuseBusyMain()` is the refactor
 - also (doc only, owner decision 2026-11-28, open item 6): contracts/guard.md says `--bash-post` falls back to the session's newest snapshot; contracts/feature-cli.md lists `backfill-status --repo` and says land lists all problems in one refusal
 - commit: (this commit)
+
+## U35 amended (spec 003 test, owner decision)
+
+- why: T069 (owner, 2026-11-28) puts a fork-wide grading rule in the rubric override as a second fork section. Spec 003's U35 required exactly one fork section, so the rule turned it red (`AssertionError [ERR_ASSERTION]: stray fork start delimiter`). The owner chose to amend U35 rather than move the rule out of the rubric.
+- change: `.fork/ci/test/tdd-overrides.test.mjs::U35` still requires exactly one `staged-pr evidence` section with its text, and still requires the override to equal the base once every fork section is removed (the upgrade-safety property). It now allows further named `<!-- fork: … -->` sections, provided every start and end delimiter belongs to a matched section. Renamed "…adds only delimited fork sections".
+- check: with the new rule present the file passes (4 pass). Mutant: an unmatched `<!-- fork: stray -->` at the end -> `stray fork start delimiter` (killed). Mutant: extra text outside the sections -> `override diverges from base outside the fork sections` (killed). Both restored (`cmp` equal).
+
+## Cycle: U211 the rubric's first-run fork rule
+
+- test: `.fork/ci/test/tdd-overrides.test.mjs::U211 rubric override: a first-run pass whose red is a recorded killed mutant is LIKELY; without one it stays TEST_AFTER` (new)
+- red: the rubric override restored to HEAD (`git show HEAD:… >`), then `node .fork/ci/bin/tdd.mjs file .fork/ci/test/tdd-overrides.test.mjs`
+  -> `AssertionError [ERR_ASSERTION]: first-run fork section missing`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md` gains the section `<!-- fork: first-run pass with a recorded mutant (owner rule 2026-11-28, spec 010 T069) -->`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=455 pass=455 fail=0
+- refactor: none needed
+- note: T069 owner decisions (a) LIKELY by fork rule, (b) spec 005 U28/U29 accepted as superseded; both recorded in `tdd/verification.md` "Owner decisions"
+- commit: (this commit)

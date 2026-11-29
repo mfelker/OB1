@@ -14,9 +14,11 @@ const NAMES = ['tdd-test-quality-rubric.md', 'tdd-loop-playbook.md'];
 const HEADER = /^<!-- fork-override\nbase: (.+)\nbase_sha256: ([0-9a-f]{64})\n-->\n/;
 // Fork section: start delimiter through end delimiter plus the blank line after it.
 const SECTION = /<!-- fork: staged-pr evidence -->\n[\s\S]*?\n<!-- \/fork -->\n\n/g;
+// Any named fork section (amended by spec 010, owner decision, cycle-log "U35 amended").
+const ANY_SECTION = /<!-- fork: [^>\n]+ -->\n[\s\S]*?\n<!-- \/fork -->\n\n/g;
 
 for (const name of NAMES) {
-  test(`U35 ${name} override pins its base and adds only the fork section`, () => {
+  test(`U35 ${name} override pins its base and adds only delimited fork sections`, () => {
     const overridePath = join(OVERRIDE_DIR, name);
     assert.ok(existsSync(overridePath), `override file missing: ${overridePath}`);
     const base = readFileSync(join(BASE_DIR, name));
@@ -29,13 +31,15 @@ for (const name of NAMES) {
 
     const body = text.slice(header[0].length);
     const sections = body.match(SECTION) ?? [];
-    assert.equal(sections.length, 1, 'exactly one fork section expected');
-    assert.equal(body.split('<!-- fork:').length - 1, 1, 'stray fork start delimiter');
-    assert.equal(body.split('<!-- /fork -->').length - 1, 1, 'stray fork end delimiter');
+    assert.equal(sections.length, 1, 'exactly one staged-pr fork section expected');
+    // Amended by spec 010 (owner decision): further named fork sections may follow, each delimited.
+    const all = body.match(ANY_SECTION) ?? [];
+    assert.equal(body.split('<!-- fork:').length - 1, all.length, 'stray fork start delimiter');
+    assert.equal(body.split('<!-- /fork -->').length - 1, all.length, 'stray fork end delimiter');
     assert.match(sections[0], /applies\s+only\s+when[\s\S]*`staged upstream PR`/);
     assert.match(sections[0], /does\s+not\s+apply/);
 
-    assert.equal(body.replace(SECTION, ''), base.toString('utf8'), 'override diverges from base outside the fork section');
+    assert.equal(body.replace(ANY_SECTION, ''), base.toString('utf8'), 'override diverges from base outside the fork sections');
   });
 }
 
@@ -44,4 +48,12 @@ test('U38 rubric override: S4 (code the PR did not change) takes precedence over
   const [section] = text.match(SECTION) ?? [];
   assert.ok(section, 'fork section missing');
   assert.match(section, /S4\s+takes\s+precedence\s+over\s+S2/, 'fork section must state that S4 wins over S2');
+});
+
+test('U211 rubric override: a first-run pass whose red is a recorded killed mutant is LIKELY; without one it stays TEST_AFTER', () => {
+  const text = readFileSync(join(OVERRIDE_DIR, 'tdd-test-quality-rubric.md'), 'utf8');
+  const [section] = text.match(/<!-- fork: first-run pass with a recorded mutant[^>]*-->\n[\s\S]*?\n<!-- \/fork -->/) ?? [];
+  assert.ok(section, 'first-run fork section missing');
+  assert.match(section, /classify the behavior\s+`LIKELY`,\s+not\s+`TEST_AFTER`/);
+  assert.match(section, /Without a recorded\s+killed mutant, the base rule stands:\s+`TEST_AFTER`/);
 });

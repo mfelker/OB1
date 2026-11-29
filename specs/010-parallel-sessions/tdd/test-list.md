@@ -273,6 +273,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U208 | Backfill falls back to any merge naming the branch when none is on main's first-parent line | FR-032 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U208 backfill-status falls back to any merge naming the branch when none is on main's first-parent line (a PR merged on GitHub while local main was ahead)` |
 | U209 | The reservation record's reserved date is the local calendar date, not UTC | FR-003 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U209 the reservation record's reserved date is the local calendar date, not UTC` |
 | U210 | One land refusal lists every problem: the gates and the fork-main checkout together | FR-017 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U210 one land refusal lists every problem: the gates and the fork-main checkout together` |
+| U211 | The rubric override classes a first-run pass whose red is a recorded killed mutant as LIKELY, and one without as TEST_AFTER | T069 (owner rule) | example | DONE | `.fork/ci/test/tdd-overrides.test.mjs::U211 rubric override: a first-run pass whose red is a recorded killed mutant is LIKELY; without one it stays TEST_AFTER` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

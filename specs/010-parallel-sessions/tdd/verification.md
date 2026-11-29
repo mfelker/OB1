@@ -40,6 +40,11 @@ The failure is about ordering evidence and a few weak assertions, not missing co
 
 The rubric defines `LIKELY` as "history cannot corroborate the order". Here history *does* show the order: the code landed first. This audit therefore follows the rubric's text, as spec 005 did. If the owner adopts spec 007's reading as a fork rule, the 61 become `LIKELY`. The verdict would then still be `FAIL` until the HIGH findings are cleared, and `PASS_WITH_GAPS` once they are (task T069 records the choice).
 
+## Owner decisions (T069, 2026-11-28)
+
+1. **First-run passes (Finding 5).** The owner adopted spec 007's reading as a fork rule, now written in the rubric override (`fork: first-run pass with a recorded mutant`). The 61 behaviors each have a killed mutant recorded, so the next audit classes them `LIKELY`. This audit's grades below stay as run; the rule takes effect at the re-audit (T082).
+2. **Spec 005 U28 and U29 (Finding 6).** Accepted as superseded behavior changes, not weakening: spec 005's hooks now chain the feature guard after Principle V. U28's removed counts are covered by U195, which pins the full hook lists. U29 is covered once T073 pins the chained pre-commit form unconditionally. The re-audit grades them "amended with a compensating test".
+
 ## Test-first evidence
 
 | Class | Count | Behaviors | Evidence |

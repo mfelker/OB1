@@ -87,6 +87,20 @@ base-red"; check S4 first (diff the behavior's source between the base and the
 head) and apply S2 only to behaviors whose code the PR changed.
 <!-- /fork -->
 
+<!-- fork: first-run pass with a recorded mutant (owner rule 2026-11-28, spec 010 T069) -->
+**Fork rule: a first-run pass whose red is a recorded mutant.** Sometimes a
+behavior's test passes on its first run because an earlier cycle's minimal code
+already covers it: the second side of a boundary pair, the accept side of a
+validator, or an outer-loop test written after its units. When the cycle log
+records, for that behavior, a deliberate mutant of the code it pins, the mutant's
+failure output and the exact restore, classify the behavior `LIKELY`, not
+`TEST_AFTER`, even though history shows the code landed first. Without a recorded
+killed mutant, the base rule stands: `TEST_AFTER`. The audit replays a sample of
+these mutants and reports the count of behaviors classified by this rule. The
+earlier audits graded this pattern inconsistently (spec 005 `TEST_AFTER`, spec 007
+`LIKELY`); this rule settles it for every fork-lane feature from spec 010 on.
+<!-- /fork -->
+
 Useful history checks, adapted to the repository's actual layout from the stack
 profile's `test_glob`:
 
