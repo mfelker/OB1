@@ -131,3 +131,11 @@ Dry-run values against `status.md`:
 5. **Backfill for 003 and 005** uses the earlier local stream merge instead of the fork PR number (#16, #19) the contract table expects. The backfill rule says "earliest merge commit ... whose subject names the Feature Branch", so the code follows the rule and the table needs updating, or the rule needs to prefer `Merge pull request` merges.
 6. **Owner-only classification is by command text** (see the finding under §5); a shell function or alias is not caught, and prose that merely mentions an owner-only invocation inside a Bash command is refused.
 7. `backfill-status --dry-run` accepts `--repo`, which the CLI contract lists only for `check-status`.
+
+## §6 on the owner's machine (T062, 2026-11-28)
+
+1. **Hook environment: PASS.** The owner started `SPECIFY_FEATURE_DIRECTORY=specs/009-stage-pr-513-mcp-auth-401 SPECIFY_FEATURE_NO_PERSIST=1 claude` in the spec-010 worktree and asked for `specs/010-parallel-sessions/probe.md`. Refused before the write:
+   `PreToolUse:Write hook error: specs/010-parallel-sessions belongs to feature 010-parallel-sessions; this session is held by 009-stage-pr-513-mcp-auth-401; work on 010-parallel-sessions from its own worktree`.
+   The hook sees the session's environment, so FR-014's session hold stands. No `probe.md` exists afterwards.
+2. **`!` commands: they skip the agent hooks, but carry `CLAUDECODE`.** In this session the owner typed `! env | grep -c CLAUDECODE`, which printed `1`, then `! node .fork/ci/bin/feature.mjs release --checkout /nonexistent`, which printed `feature: refused: only the owner may run feature.mjs release; this is an agent shell (CLAUDECODE is set). Ask the owner to run it in their own terminal`. That is U206's message, not the Bash hook's (`…ask the owner to run it in their own terminal`, without the CLAUDECODE clause), so the PreToolUse Bash hook did not run for a `!` command. Result (research R2): owner-only commands run from a separate terminal only, as `.fork/README.md` "Who runs what" already says. The text-match guard alone would not have stopped them through `!`; U206 does.
+3. **Hook latency: PASS.** Measured with `/usr/bin/time -p`, five runs each: `--hook` for a Write 0.05 s; `--hook`, `--bash-pre` and `--bash-post` for a Bash call 0.04–0.06 s. All under the 300 ms limit.
