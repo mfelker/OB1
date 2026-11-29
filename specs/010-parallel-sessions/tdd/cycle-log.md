@@ -2384,3 +2384,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   That is 8 calls in `feature-git.test.mjs` and 17 in `feature-cli.acceptance.test.mjs`; afterwards a grep finds none left. `helpers/git-fixture.mjs` now exports `identityEnv()`: `feature-cli.acceptance`'s `IDENTITY` is `identityEnv()` instead of a copied block, and `feature-guard.acceptance` `tryCommit` uses it instead of its separate `'O'` / `o@e.t` identity. `git(repo, ['branch', '-q', '-D', 'pr'])` stays, as there is no delete helper.
 - check: no assertion changed. Suite tests=456 pass=456 before and after.
 - commit: (this commit)
+
+## Remediation T080: FR-027 coverage, owner decision (verification Finding 15)
+
+- decision (owner, 2026-11-28): accept U182's text pin. No script writes the `**Feature Branch**` line (`grep` over `.specify/scripts`, `.fork/ci/lib`, `.fork/ci/bin` finds only its readers: `lib/tdd-status.mjs` and `bin/feature.mjs` backfill). The model writes it, following `.claude/skills/speckit-specify/SKILL.md` step 3, so there is no code path to run in a fixture. The readers are tested.
+- declined alternative: a `check-status` rule failing a staged or upstream spec whose Feature Branch differs from its reservation's `codeBranch`.
+- no code or test change.
+- commit: (this commit)
