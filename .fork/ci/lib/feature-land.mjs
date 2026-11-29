@@ -59,7 +59,7 @@ export function ledgerRow({ record, id, title, headSha, date, forkPr, mergeSha }
     + `[specs/${id}/](../specs/${id}/) | \`${headSha}\` | — | ${date} via ${FORK_PR(forkPr)} (\`${mergeSha}\`) | staged | — |`;
 }
 
-/** The ledger text with `row` replacing the row for the same Spec link, or added at the end of the table. */
+/** The ledger text with `row` replacing the table row for the same Spec link, or else appended as the last line (the ledger ends with its table). */
 export function upsertLedger(text, row) {
   const spec = /\[specs\/[^\]]+\/\]/.exec(row)[0];
   const lines = text.replace(/\n*$/, '').split('\n');

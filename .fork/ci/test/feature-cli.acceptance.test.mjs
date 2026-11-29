@@ -451,6 +451,7 @@ test('U221 new on a stale clone-wide lock refuses at once, names it stale and ho
   const repo = forkRepo();
   // A pid that has exited, and a start time well past the 10-minute staleness bound.
   const dead = spawnSync('node', ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }).stdout;
+  assert.throws(() => process.kill(Number(dead), 0), { code: 'ESRCH' }, `pid ${dead} has exited (the OS has not reused it)`);
   const lock = join(repo.dir, '.git', 'fork-feature', 'lock');
   writeFiles({ dir: lock }, { 'owner.json': JSON.stringify({ pid: Number(dead), host: 'h', started: new Date(Date.now() - 60 * 60_000).toISOString() }) });
   const started = Date.now();
@@ -549,6 +550,10 @@ test('A34 after phase 1, check-status passes Spec landed with the branch merged 
 
 /** The day fork PR #9 merged in `backfillRepo()`: a fixed past date, so the backfill's evidence date is told apart from today (re-audit T094 Finding 3). */
 const PR9_DATE = '2026-11-24T12:00:00+00:00';
+// U207 and U208's merges: a stream merge on the feature branch, then the fork PRs that land it (re-audit T107 Finding 16).
+const STREAM_DATE = '2026-11-24T12:00:00+00:00';
+const PR16_DATE = '2026-11-25T12:00:00+00:00';
+const PR33_DATE = '2026-11-27T12:00:00+00:00';
 
 /** A fork shaped like 001–009 on 2026-11-28: 001 landed through fork PR #9, 002 reads Implemented with no merge, 009 Draft. */
 function backfillRepo() {
@@ -1069,12 +1074,12 @@ test('U207 backfill-status takes its evidence from merges on main\'s first-paren
   writeFiles(repo, { '.fork/ci/adapter.mjs': '//\n' });
   commit(repo, 'adapter work');
   checkout(repo, 'fork/tdd-extension');
-  merge(repo, 'stream-adapter', { noFf: true, message: '[fork] Merge stream adapter into fork/tdd-extension (T022)', date: '2026-11-24T12:00:00+00:00' });
+  merge(repo, 'stream-adapter', { noFf: true, message: '[fork] Merge stream adapter into fork/tdd-extension (T022)', date: STREAM_DATE });
   checkout(repo, 'main');
-  merge(repo, 'fork/tdd-extension', { noFf: true, message: 'Merge pull request #16 from mfelker/fork/tdd-extension', date: '2026-11-25T12:00:00+00:00' });
+  merge(repo, 'fork/tdd-extension', { noFf: true, message: 'Merge pull request #16 from mfelker/fork/tdd-extension', date: PR16_DATE });
   const r = feature(repo, ['backfill-status', '--dry-run']);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^specs\/003-f3: "Draft" → "Landed 2026-11-25 via fork PR #16"  \(evidence: [0-9a-f]{7,} Merge pull request #16 from mfelker\/fork\/tdd-extension\)$/m);
+  assert.match(r.stdout, new RegExp(`^specs/003-f3: "Draft" → "Landed ${PR16_DATE.slice(0, 10)} via fork PR #16"  \\(evidence: [0-9a-f]{7,} Merge pull request #16 from mfelker/fork/tdd-extension\\)$`, 'm'));
 });
 
 test('U208 backfill-status falls back to any merge naming the branch when none is on main\'s first-parent line (a PR merged on GitHub while local main was ahead)', () => {
@@ -1087,14 +1092,14 @@ test('U208 backfill-status falls back to any merge naming the branch when none i
   writeFiles(repo, { 'integrations/x.ts': '//\n' });
   commit(repo, 'staged work');
   checkout(repo, 'remote-main');
-  merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x', date: '2026-11-27T12:00:00+00:00' });
+  merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x', date: PR33_DATE });
   checkout(repo, 'main');
   writeFiles(repo, { 'specs/007-f7/notes.md': 'local work\n' });
   commit(repo, 'local main ahead');
   merge(repo, 'remote-main', { noFf: true, message: "Merge remote-tracking branch 'origin/main'" });
   const r = feature(repo, ['backfill-status', '--dry-run']);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^specs\/008-f8: "Draft" → "Landed 2026-11-27 via fork PR #33"  \(evidence: [0-9a-f]{7,} Merge pull request #33 from mfelker\/stage\/pr-521-x\)$/m);
+  assert.match(r.stdout, new RegExp(`^specs/008-f8: "Draft" → "Landed ${PR33_DATE.slice(0, 10)} via fork PR #33"  \\(evidence: [0-9a-f]{7,} Merge pull request #33 from mfelker/stage/pr-521-x\\)$`, 'm'));
 });
 
 test('U209 the reservation record\'s reserved date is the local calendar date, not UTC', () => {

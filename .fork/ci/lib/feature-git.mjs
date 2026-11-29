@@ -79,7 +79,12 @@ export function acquireLock(dir, { timeoutMs = 30_000 } = {}) {
       if (e.code !== 'EEXIST') throw e;
       // A stale lock (data-model: reported, never removed automatically) is refused at once: its pid is gone, so waiting can't help (U221).
       if (lockIsStale(dir)) {
-        const { pid } = JSON.parse(readFileSync(join(lock, 'owner.json'), 'utf8'));
+        let pid;
+        try {
+          ({ pid } = JSON.parse(readFileSync(join(lock, 'owner.json'), 'utf8')));
+        } catch {
+          continue; // removed since lockIsStale read it: try to take it again
+        }
         throw new LockBusy(`lock is held by ${holder(lock)}: ${lock}; it looks stale (older than 10 minutes and pid ${pid} is gone). `
           + `It is never removed automatically: check that no feature.mjs command is running, then remove it by hand: rm -r '${lock}'`);
       }

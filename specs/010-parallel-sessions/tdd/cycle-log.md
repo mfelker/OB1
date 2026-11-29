@@ -2846,3 +2846,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   Restored.
 - green: suite tests=487 pass=487.
 - commit: (this commit)
+
+## Remediation T124: LOW findings (re-audit T107 Finding 16)
+
+- U207 and U208 (`feature-cli.acceptance.test.mjs`): their merge dates are named constants beside `PR9_DATE` (`STREAM_DATE` 2026-11-24, `PR16_DATE` 2026-11-25, `PR33_DATE` 2026-11-27), and the expected `Landed <date> via fork PR #…` lines are built from them (`PR16_DATE.slice(0, 10)`), so a date is written once.
+- U221: right after spawning the short-lived process, `assert.throws(() => process.kill(Number(dead), 0), { code: 'ESRCH' })`, so a reused pid fails the setup visibly instead of making the lock look live. The `< 10_000` ms check is unchanged (the 30 s timeout it guards against is far beyond it).
+- `lib/feature-git.mjs` `acquireLock()`: in the stale path, reading `owner.json` again is wrapped; if the lock was removed since `lockIsStale()` read it, the loop `continue`s and tries `mkdirSync` again, instead of throwing a raw `ENOENT`. Not covered by a test: it needs the lock removed between two reads in the same call.
+- `lib/feature-land.mjs` `upsertLedger()`'s comment now says the row is appended as the last line (the ledger ends with its table), which is what it does.
+- not done: U217's `existsSync(log) ? … : []` (the audit judged it not vacuous).
+- green: U207, U208, U221 each `tests=1 pass=1`; suite tests=487 pass=487.
+- commit: (this commit)
