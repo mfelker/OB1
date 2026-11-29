@@ -325,6 +325,13 @@ function where() {
   const source = process.env.SPECIFY_FEATURE_DIRECTORY ? 'env' : 'feature.json';
   console.log(held ? `holder: ${held} (${source})` : 'holder: none');
   console.log(`checkout: ${root}`);
+  let lane = '-';
+  try {
+    if (held) lane = JSON.parse(git(mainCheckout(root), ['show', `main:${held.replace(/\/$/, '')}/reservation.json`])).lane ?? '-';
+  } catch {
+    // no reservation record on main (a feature from before spec 010): no lane
+  }
+  console.log(`lane: ${lane}`);
 }
 
 /** Every feature on main with its Status, lane and holding checkouts (contracts/feature-cli.md `list`). */

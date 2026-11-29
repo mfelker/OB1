@@ -77,5 +77,5 @@ Prints, for each spec without a valid Status, the proposed value and its evidenc
 
 ## `where` / `list` (anyone)
 
-- `where` prints this session's holder and its source (`env`, `feature.json` or `none`), plus the checkout and the lane.
+- `where` prints this session's holder and its source (`env`, `feature.json` or `none`), plus the checkout and the lane, one per line: `holder: …`, `checkout: <path>`, `lane: <lane>` (from the holder's reservation record on `main`; `-` when unheld or there is none).
 - `list` prints every feature on `main` with its Status, its lane and any worktrees and checkouts where it is the holder.

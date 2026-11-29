@@ -314,12 +314,15 @@ test('U161 new exits 3 when the code worktree fails after the reservation, and a
   assert.deepEqual(reservedNumbers(repo).filter(n => Number(n) > 10), ['011']);
 });
 
-test('U180 where prints the holder and its source (env, feature.json or none)', () => {
+test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {
+  // Re-audit T107 Finding 10 (owner: print the lane, 2026-11-29): the whole output, line for line.
   const repo = forkRepo();
-  assert.match(feature(repo, ['where']).stdout, /^holder: none$/m);
+  const where = (env = {}) => feature(repo, ['where'], { env }).stdout;
+  assert.equal(where(), `holder: none\ncheckout: ${repo.dir}\nlane: -\n`);
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
-  assert.match(feature(repo, ['where']).stdout, /^holder: specs\/009-f9 \(feature\.json\)$/m);
-  assert.match(feature(repo, ['where'], { env: { SPECIFY_FEATURE_DIRECTORY: 'specs/010-f10' } }).stdout, /^holder: specs\/010-f10 \(env\)$/m);
+  assert.equal(where(), `holder: specs/009-f9 (feature.json)\ncheckout: ${repo.dir}\nlane: -\n`, 'no reservation record: lane -');
+  mustRun(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.equal(where({ SPECIFY_FEATURE_DIRECTORY: 'specs/011-foo-bar' }), `holder: specs/011-foo-bar (env)\ncheckout: ${repo.dir}\nlane: fork\n`, 'the lane from the reservation record on main');
 });
 
 test('U181 list prints each feature on main with its Status, lane and the checkouts holding it', () => {

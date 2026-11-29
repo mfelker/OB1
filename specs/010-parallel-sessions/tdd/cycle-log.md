@@ -2782,3 +2782,14 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   At any instant one of the two zones is on a different date than UTC, so these fail at any hour. Restored.
 - green: suite tests=479 pass=479.
 - commit: (this commit)
+
+## T118: where prints the checkout and the lane (re-audit T107 Finding 10)
+
+- owner decision (2026-11-29): print the lane, as `contracts/feature-cli.md` says, rather than drop it from the contract.
+- red (test first): U180 (`feature-cli.acceptance.test.mjs`, renamed `… the checkout and the lane`) asserts the whole `where` output: unheld -> `holder: none`, `checkout: <repo>`, `lane: -`; held through `feature.json` by `specs/009-f9`, which has no reservation record -> `lane: -`; after `new foo-bar --lane fork`, held through `SPECIFY_FEATURE_DIRECTORY` by `specs/011-foo-bar` -> `lane: fork`. Against the code at `61af5754`: `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal` (no lane line).
+- green: `bin/feature.mjs` `where()` prints `lane: <lane>`, read from `main:<holder>/reservation.json` in the fork-main checkout, `-` when unheld or there is no record. `contracts/feature-cli.md` `where` names the three lines.
+- mutants (each killed, restored to the fixed code):
+  - W1, no `checkout:` line (the task's mutant) -> U180 `Expected values to be strictly equal`; the old U180 passes it (`tests=1 pass=1 fail=0`);
+  - W2, `lane: -` always -> U180 `the lane from the reservation record on main`.
+- green: suite tests=479 pass=479.
+- commit: (this commit)
