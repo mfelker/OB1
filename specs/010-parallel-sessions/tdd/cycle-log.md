@@ -2437,3 +2437,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: the file `tests=4 pass=4`; suite tests=456 pass=456.
 - amendment record: this narrows the owner-approved T069 amendment back to exactly what T069 needed (one extra, named section). It tightens spec 003's test and loosens nothing.
 - commit: (this commit)
+
+## Cycle: U214 prefix-named feature folders are distinct (re-audit Finding 4, T086)
+
+- test: `.fork/ci/test/feature-guard.test.mjs::U214 a feature folder whose name is a prefix of the holder's (or the other way round) is another feature's folder` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "U214 a feature folder whose name is a prefix of the holder's (or the other way round) is another feature's folder"` -> passed on first run: `lib/feature-guard.mjs:23` compares `folder !== name(holder)` exactly.
+- deliberate mutants (fork first-run rule):
+  - `!name(holder).startsWith(folder)` -> `AssertionError [ERR_ASSERTION]: specs/011-foo-bar writing specs/011-foo`;
+  - `!folder.startsWith(name(holder))` -> `AssertionError [ERR_ASSERTION]: specs/011-foo writing specs/011-foo-bar`.
+  Each restored (`git checkout`, `git diff --quiet`).
+- green: no implementation change. Suite green.
+- commit: (this commit)

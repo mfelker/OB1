@@ -79,3 +79,12 @@ test('U81 the decision does not change with the holder Status line (Draft or Lan
   }
   assert.equal(plain.allowed, false);
 });
+
+test('U214 a feature folder whose name is a prefix of the holder\'s (or the other way round) is another feature\'s folder', () => {
+  const folders = new Set(['011-foo', '011-foo-bar']);
+  for (const [holder, other] of [['specs/011-foo-bar', '011-foo'], ['specs/011-foo', '011-foo-bar']]) {
+    const d = decide({ relPath: `specs/${other}/spec.md`, holder, folders });
+    assert.equal(d.allowed, false, `${holder} writing specs/${other}`);
+    assert.match(d.reason, new RegExp(`^specs/${other} belongs to feature ${other}; `), holder);
+  }
+});
