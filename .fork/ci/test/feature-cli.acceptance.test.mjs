@@ -102,6 +102,13 @@ function forkWithUpstream() {
   return { repo, upstream, base, prHead };
 }
 
+/** Run feature.mjs for a setup step that must succeed; a failed setup fails here, not later (re-audit Finding 16). */
+function mustRun(repo, args, opts) {
+  const r = feature(repo, args, opts);
+  assert.equal(r.status, 0, `feature.mjs ${args.join(' ')}: ${r.stderr}`);
+  return r;
+}
+
 /** Start feature.mjs without waiting; resolves to { status, stdout, stderr }. */
 function featureAsync(repo, args, { cwd = repo.dir } = {}) {
   const base = hookSafeEnv();
@@ -252,7 +259,7 @@ test('U163 new prints the reserved id, every worktree path, and the start line',
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
   const wt = join(repo.dir, '.worktrees', 'spec-011-foo-bar');
   assert.match(r.stdout, /^reserved 011-foo-bar$/m);
-  assert.match(r.stdout, new RegExp(`^spec worktree: ${wt}$`, 'm'));
+  assert.match(r.stdout, new RegExp(`^spec worktree: ${escape(wt)}$`, 'm'));
   assert.ok(r.stdout.split('\n').includes(`cd '${wt}' && claude`), r.stdout);
 });
 
@@ -320,7 +327,7 @@ test('U181 list prints each feature on main with its Status, lane and the checko
   assert.equal(r.status, 0, r.stderr);
   const out = feature(repo, ['list']).stdout;
   assert.match(out, /^009-f9\s+Draft\s+-/m);
-  assert.match(out, new RegExp(`^011-foo-bar\\s+\\(reserved\\)\\s+fork\\s+held in ${join(repo.dir, '.worktrees', 'spec-011-foo-bar')}$`, 'm'));
+  assert.match(out, new RegExp(`^011-foo-bar\\s+\\(reserved\\)\\s+fork\\s+held in ${escape(join(repo.dir, '.worktrees', 'spec-011-foo-bar'))}$`, 'm'));
 });
 
 test('U165 release removes the checkout feature.json and prints released <id> in <path>', () => {
@@ -328,7 +335,7 @@ test('U165 release removes the checkout feature.json and prints released <id> in
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
   const r = feature(repo, ['release']);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, new RegExp(`^released 009-f9 in ${repo.dir}$`, 'm'));
+  assert.match(r.stdout, new RegExp(`^released 009-f9 in ${escape(repo.dir)}$`, 'm'));
   assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
 });
 
@@ -549,7 +556,7 @@ test('A22 land of a finished fork-lane feature merges its spec branch with a mer
 
 test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)', () => {
   const { repo, id } = finishedFeature();
-  feature(repo, ['land', id]);
+  mustRun(repo, ['land', id]);
   assert.equal(git(repo, ['log', '--merges', '-1', '--format=%s', 'main']), `[fork] Merge fork/spec-${id} (land spec 011)`);
 });
 
@@ -576,7 +583,7 @@ test('A25 land keeps a worktree with uncommitted or unmerged work and lists it',
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(wt.dir, 'notes.txt')));
-  assert.match(r.stdout, new RegExp(`^kept ${wt.dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: uncommitted changes$`, 'm'));
+  assert.match(r.stdout, new RegExp(`^kept ${escape(wt.dir)}: uncommitted changes$`, 'm'));
 });
 
 test('A26 after land the bare origin is unchanged and the report gives how many commits main is ahead', () => {
@@ -695,7 +702,7 @@ test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds
 
 test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —', () => {
   const { repo, origin, id } = finishedStaged();
-  feature(repo, ['land', id]);
+  mustRun(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
   mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   let r;
@@ -718,7 +725,7 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
   writeFiles(repo, { '.fork/staged-prs.md': `${LEDGER_HEAD}${old}\n` });
   commit(repo, 'pre-existing ledger row');
   git(repo, ['push', '-q', 'origin', 'main']);
-  feature(repo, ['land', id]);
+  mustRun(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
   mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   assert.equal(feature(repo, ['land', id]).status, 0);
@@ -734,10 +741,10 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
 
 test('A24 when a PR-lane feature lands, the ledger row is the last commit, after the code is on main', () => {
   const { repo, origin, id } = finishedStaged();
-  feature(repo, ['land', id]);
+  mustRun(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
   mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
-  feature(repo, ['land', id]);
+  mustRun(repo, ['land', id]);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
   git(repo, ['merge-base', '--is-ancestor', 'origin/stage/pr-600-foo-bar', 'main~1']);
 });
@@ -770,7 +777,7 @@ test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after 
 
 test('U174 abandon refuses a feature whose Status reads Landed', () => {
   const { repo, id } = finishedFeature();
-  feature(repo, ['land', id]);
+  mustRun(repo, ['land', id]);
   const head = git(repo, ['rev-parse', 'main']);
   const r = feature(repo, ['abandon', id]);
   assert.equal(r.status, 1);
@@ -780,7 +787,7 @@ test('U174 abandon refuses a feature whose Status reads Landed', () => {
 
 test('U175 abandon writes a minimal spec.md with the title and the Status when the folder holds only the reservation record', () => {
   const repo = forkRepo();
-  feature(repo, ['new', 'dropped', '--lane', 'fork']);
+  mustRun(repo, ['new', 'dropped', '--lane', 'fork']);
   let r;
   const dates = datesAround(() => { r = feature(repo, ['abandon', '011-dropped']); });
   assert.equal(r.status, 0, r.stderr);
@@ -790,7 +797,7 @@ test('U175 abandon writes a minimal spec.md with the title and the Status when t
 
 test('U176 abandon removes a clean worktree and branch whose commits are all on main', () => {
   const repo = forkRepo();
-  feature(repo, ['new', 'dropped', '--lane', 'fork']);
+  mustRun(repo, ['new', 'dropped', '--lane', 'fork']);
   const wt = join(repo.dir, '.worktrees', 'spec-011-dropped');
   assert.equal(feature(repo, ['abandon', '011-dropped']).status, 0);
   assert.ok(!existsSync(wt));

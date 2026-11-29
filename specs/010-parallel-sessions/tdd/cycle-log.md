@@ -2522,3 +2522,15 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - slip, fixed before commit: A42's title `checkout's` first broke the file (`SyntaxError: missing ) after argument list`, the suite dropped to 431 tests); it is now escaped in the source.
 - check: `single` on A15, A19, A35, A42, A43, A44 -> `tests=1 pass=1` each. Suite tests=462 pass=462. No assertion was weakened: every assertion of the three old tests is in exactly one of the six.
 - commit: (this commit)
+
+## Remediation T093: LOW findings (re-audit Findings 13, 14, 16)
+
+- U197 (`self-test-needed.test.mjs`), renamed `U197 a change to the plan or tasks template triggers the self-test (spec 010 docs tests read them)`, asserts both `.specify/templates/tasks-template.md` and `plan-template.md` with labels. The old name claimed all of `.specify/templates/`; U36 rightly keeps `spec-template.md` out. Mutant: `plan-template.md` dropped from `lib/self-test-needed.mjs` -> `AssertionError [ERR_ASSERTION]: plan template` (the old U197 passed it); restored.
+- unescaped regex paths in `feature-cli.acceptance.test.mjs` (U163 `spec worktree:`, U181 `held in …`, U165 `released … in`, A31-era kept line) now use the shared `escape()`.
+- `mustRun(repo, args)` asserts a setup step's exit 0 with the stderr as message. It replaces 8 unchecked `feature(repo, […])` statements in U171, U172, U173, U174, U175, U176 and A24. A30's were already checked in T090.
+- `git-fixture.test.mjs`: the empty-bare-remote `rev-parse` throw now has a matcher (`/Needed a single revision|unknown revision|fatal/`), and the detached-HEAD `symbolic-ref` throw `{ status: 1 }`, each with a message.
+- U68 is renamed `…keeps a snapshot exactly 24 hours old (the boundary is not stale)`, which is what its `now: T0 - DAY` tests. The test-list rows of U197 and U68 match.
+- process (Finding 13): from this point on, every mutant line in the cycle log records the decisive failure line (as T083–T093 do), not only `1 failed`. The earlier first-run entries stay as written. The re-audit's 9 replays of them all killed.
+- green: suite tests=462 pass=462; U197 and U68 `tests=1 pass=1` through `single`.
+- not done: `realpathSync(makeRepo().dir)` repeated in 5 places (Finding 16, duplicated setup) is left as is; T093 did not name it.
+- commit: (this commit)

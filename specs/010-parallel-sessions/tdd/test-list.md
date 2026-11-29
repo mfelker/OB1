@@ -151,7 +151,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U65 | With no matching `tool_use_id`, the newest snapshot of the same session is used | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U65 with no matching tool_use_id, the newest snapshot of the same session is used` |
 | U66 | No snapshot is found for an unknown session | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U66 no snapshot is found for an unknown session` |
 | U67 | Pruning removes snapshots older than 24 hours | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U67 pruning removes snapshots older than 24 hours` |
-| U68 | Pruning keeps snapshots younger than 24 hours | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U68 pruning keeps snapshots younger than 24 hours` |
+| U68 | Pruning keeps a snapshot exactly 24 hours old (the boundary is not stale) | FR-011 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U68 pruning keeps a snapshot exactly 24 hours old (the boundary is not stale)` |
 
 ### `.fork/ci/lib/feature-guard.mjs` (decision table, contracts/guard.md)
 
@@ -341,7 +341,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U194 | fork-ci's `self-test` job has a "Spec Status check" step running `feature.mjs check-status` with no `needed` condition (research R12) | FR-031 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U194 the fork-ci self-test job runs feature.mjs check-status in an always-on Spec Status check step` |
 | U195 | `.claude/settings.json` registers the file hook with both guards, Bash PreToolUse `--bash-pre` and Bash PostToolUse `--bash-post`, each with a 30 s timeout | FR-011, FR-025 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::U195 .claude/settings.json registers the file hook with both guards, Bash PreToolUse --bash-pre and Bash PostToolUse --bash-post, each with a 30 s timeout` |
 | U196 | `.claude/settings.json` still registers the Principle V PreToolUse guard (existing behavior) | FR-015 | characterization | BASELINE | `test/principle-v-docs.test.mjs::U28 .claude/settings.json registers the PreToolUse guard` |
-| U197 | A change under `.specify/templates/` triggers fork-ci's self-test | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U197 a change under .specify/templates/ triggers the self-test (spec 010 docs tests read it)` |
+| U197 | A change to the plan or tasks template triggers fork-ci's self-test | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U197 a change to the plan or tasks template triggers the self-test (spec 010 docs tests read them)` |
 | U198 | A change to `.claude/skills/speckit-specify/` triggers the self-test | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U198 a change to .claude/skills/speckit-specify/ triggers the self-test` |
 | U199 | A change to another skill, such as `.claude/skills/speckit-plan/`, doesn't trigger it | FR-024 | example | DONE | `.fork/ci/test/self-test-needed.test.mjs::U199 a change to another skill, such as .claude/skills/speckit-plan/, does not trigger it` |
 | U200 | The verification-verdict reader keeps its results after being exported for reuse (existing behavior) | FR-017 | characterization | BASELINE | `test/tdd-status.test.mjs::U28 tddStatus reports per-feature cycle log, audit report and verdict` |

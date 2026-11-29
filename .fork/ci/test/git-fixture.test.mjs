@@ -68,7 +68,7 @@ test('bareRemote with no branches creates an empty remote under the given name',
   commit(repo, 'base');
   const upstream = bareRemote(repo, 'upstream', { branches: [] });
   assert.equal(git(repo, ['remote', 'get-url', 'upstream']), upstream.dir);
-  assert.throws(() => git(upstream, ['rev-parse', '--verify', 'main']));
+  assert.throws(() => git(upstream, ['rev-parse', '--verify', 'main']), /Needed a single revision|unknown revision|fatal/, 'no main branch on an empty bare remote');
 });
 
 test('worktreeAdd creates a worktree on a new branch, or detached when the branch is null', () => {
@@ -79,7 +79,7 @@ test('worktreeAdd creates a worktree on a new branch, or detached when the branc
   assert.equal(git(side, ['symbolic-ref', '--short', 'HEAD']), 'side');
   const loose = worktreeAdd(repo, join(repo.dir, '.worktrees', 'loose'), null, 'main');
   assert.equal(git(loose, ['rev-parse', 'HEAD']), sha);
-  assert.throws(() => git(loose, ['symbolic-ref', '-q', 'HEAD']));
+  assert.throws(() => git(loose, ['symbolic-ref', '-q', 'HEAD']), { status: 1 }, 'a detached worktree has no symbolic HEAD');
 });
 
 test('pushPullHead publishes a ref as refs/pull/<n>/head on the remote', () => {
