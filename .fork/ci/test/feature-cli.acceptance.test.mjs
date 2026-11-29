@@ -393,6 +393,21 @@ test('U164 new reservation commit passes the commit guard through a single-use g
   assert.deepEqual(readdirSync(join(repo.dir, '.git', 'fork-feature', 'grants')), []);
 });
 
+test('U221 new on a stale clone-wide lock refuses at once, names it stale and how to remove it by hand, and leaves it in place', () => {
+  const repo = forkRepo();
+  // A pid that has exited, and a start time well past the 10-minute staleness bound.
+  const dead = spawnSync('node', ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }).stdout;
+  const lock = join(repo.dir, '.git', 'fork-feature', 'lock');
+  writeFiles({ dir: lock }, { 'owner.json': JSON.stringify({ pid: Number(dead), host: 'h', started: new Date(Date.now() - 60 * 60_000).toISOString() }) });
+  const started = Date.now();
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
+  assert.ok(Date.now() - started < 10_000, 'refused without waiting out the 30 s lock timeout');
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, new RegExp(`lock is held by pid ${dead} since .*: ${escape(lock)}; it looks stale \\(older than 10 minutes and pid ${dead} is gone\\)\\. It is never removed automatically: check that no feature\\.mjs command is running, then remove it by hand: rm -r '${escape(lock)}'`));
+  assert.ok(existsSync(join(lock, 'owner.json')), 'the stale lock is left in place');
+  assert.equal(git(repo, ['rev-list', '--count', 'main']), '1', 'nothing was reserved');
+});
+
 test('U217 a tool commit runs the commit hooks: both guards check the reservation commit with --staged', () => {
   // Observed, not assumed (re-audit T094 Finding 2): a preload logs every guard process the commit hook starts.
   const repo = guardedForkRepo();

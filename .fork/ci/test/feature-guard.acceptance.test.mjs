@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
-import { createGrant } from '../lib/feature-state.mjs';
+import { createGrant, writeSnapshot } from '../lib/feature-state.mjs';
 
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
 
@@ -384,4 +384,18 @@ test('U219 --bash-post fails closed: on input it cannot read it returns a block 
   const out = JSON.parse(r.stdout);
   assert.equal(out.decision, 'block');
   assert.match(out.reason, /^feature-guard failed: .*could not check whether the command changed the active feature; run node \.fork\/ci\/bin\/feature\.mjs where, and fix the guard or run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --bash-post/);
+});
+
+test('U222 --bash-pre removes snapshots older than 24 hours and keeps younger ones (data-model Shell snapshot)', () => {
+  const repo = heldRepo('specs/011-foo');
+  const HOUR = 60 * 60_000;
+  const old = { sessionId: 's-old', toolUseId: 'tu-old', checkout: repo.dir, holder: 'specs/011-foo', featureJson: null, now: Date.now() - 25 * HOUR };
+  const young = { ...old, sessionId: 's-young', toolUseId: 'tu-young', now: Date.now() - 23 * HOUR };
+  writeSnapshot(state(repo), old);
+  writeSnapshot(state(repo), young);
+  assertAllowed(guard('--bash-pre', bash(repo, 'ls', 'tu-now')));
+  const snapshots = join(state(repo), 'snapshots');
+  assert.ok(!existsSync(join(snapshots, 's-old', 'tu-old.json')), 'the 25 h old snapshot is removed');
+  assert.ok(existsSync(join(snapshots, 's-young', 'tu-young.json')), 'the 23 h old snapshot is kept');
+  assert.ok(existsSync(join(snapshots, 's1', 'tu-now.json')), "this call's own snapshot is written");
 });

@@ -55,7 +55,7 @@ async function bashPre() {
   const { ownerOnlyCommand, writesActiveFeature } = await lib('feature-shell.mjs');
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
   if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
-  const { holder, writeSnapshot, activePath } = await lib('feature-state.mjs');
+  const { holder, writeSnapshot, activePath, pruneSnapshots } = await lib('feature-state.mjs');
   const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const held = holder(root);
   if (held && writesActiveFeature(input.tool_input?.command ?? '')) {
@@ -63,6 +63,7 @@ async function bashPre() {
     return console.log(denyJson(`this checkout is held by ${name}; a shell command may not change .specify/feature.json. For a new feature run feature.mjs new; to switch, ask the owner to release ${name}, then run feature.mjs set <id>`));
   }
   const file = activePath(root);
+  pruneSnapshots(await stateDir(root)); // data-model Shell snapshot: older than 24 h, removed by the next pre-hook (U222)
   writeSnapshot(await stateDir(root), {
     sessionId: input.session_id, toolUseId: input.tool_use_id, checkout: root, holder: held,
     featureJson: existsSync(file) ? readFileSync(file, 'utf8') : null,

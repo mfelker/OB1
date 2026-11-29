@@ -108,6 +108,13 @@ test('U45 a lock younger than 10 minutes whose pid is gone is not reported stale
   assert.equal(lockIsStale(repo.dir, { now, isAlive: () => false }), false);
 });
 
+test('U220 a lock older than 10 minutes whose pid is still alive is not reported stale', () => {
+  const repo = repoWithCommit();
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  leftLock(repo, { pid: 999_999, ageMs: 10 * MINUTE + 1, now });
+  assert.equal(lockIsStale(repo.dir, { now, isAlive: () => true }), false);
+});
+
 test('U46 a path-limited commit contains exactly the named paths', () => {
   const repo = repoWithCommit();
   writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'other.txt': 'o\n' });

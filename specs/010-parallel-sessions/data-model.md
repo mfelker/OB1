@@ -67,7 +67,7 @@ Draft | Spec landed ──abandon──────► Abandoned …
 
 ## Lock: `<git-common-dir>/fork-feature/lock/`
 
-A directory created atomically, holding `owner.json` `{pid, host, started}`. The bootstrap, landing, abandon and backfill commands hold it while they commit in the fork-`main` checkout. A stale lock is reported and never removed automatically (research R5).
+A directory created atomically, holding `owner.json` `{pid, host, started}`. The bootstrap, landing, abandon and backfill commands hold it while they commit in the fork-`main` checkout. A stale lock (older than 10 minutes, its pid gone) is reported and never removed automatically: the command refuses at once, naming the lock stale and how to remove it by hand (research R5, U221).
 
 ## Commit grant: `<git-common-dir>/fork-feature/grants/<nonce>.json`
 

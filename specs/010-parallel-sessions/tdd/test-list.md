@@ -285,6 +285,9 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U217 | A tool commit runs the commit hooks: both guards check the reservation commit with `--staged`, in order | FR-016 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U217 a tool commit runs the commit hooks: both guards check the reservation commit with --staged` |
 | U218 | `--bash-pre` fails closed: on input it can't read, it denies the command with `feature-guard failed:` and how to run it by hand | FR-015, FR-025 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U218 --bash-pre fails closed: on input it cannot read it denies the command with feature-guard failed: and how to run it by hand` |
 | U219 | `--bash-post` fails closed: on input it can't read, it returns a block reason saying it could not check | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U219 --bash-post fails closed: on input it cannot read it returns a block reason saying it could not check` |
+| U220 | A lock older than 10 minutes whose pid is still alive is not reported stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U220 a lock older than 10 minutes whose pid is still alive is not reported stale` |
+| U221 | `new` on a stale clone-wide lock refuses at once, names it stale and how to remove it by hand, and leaves it in place | FR-002 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U221 new on a stale clone-wide lock refuses at once, names it stale and how to remove it by hand, and leaves it in place` |
+| U222 | `--bash-pre` removes snapshots older than 24 hours and keeps younger ones | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U222 --bash-pre removes snapshots older than 24 hours and keeps younger ones (data-model Shell snapshot)` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

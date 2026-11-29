@@ -2596,3 +2596,19 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - check: the T083 crash mutant (`if (!snap.holder) throw`) now produces the block message instead of a crash, and U103 still fails on it (`Expected values to be strictly equal`, since stdout is no longer empty). The mutant was reverted by exact text, so the wrappers were kept; `grep -c mutant` is 0.
 - refactor: none needed.
 - commit: (this commit)
+
+## Cycle: U220–U222 the stale-lock report and snapshot pruning are wired in (re-audit T094 Finding 8, owner decision T102)
+
+- decision (owner, 2026-11-29): wire both, so the code does what data-model.md promises. A stale lock "is reported and never removed automatically" (line 70). "Snapshots older than 24 h are removed by the next pre-hook" (line 82).
+- U221 (CLI, new): a fork repo with `.git/fork-feature/lock/owner.json` naming an exited pid, started 60 min ago. `new` must refuse within 10 s with `…; it looks stale (older than 10 minutes and pid <pid> is gone). It is never removed automatically: check that no feature.mjs command is running, then remove it by hand: rm -r '<lock>'`, keep the lock, and reserve nothing.
+  - red: `AssertionError [ERR_ASSERTION]: refused without waiting out the 30 s lock timeout`.
+  - green: `lib/feature-git.mjs` `acquireLock()` checks `lockIsStale(dir)` on each `EEXIST` and throws that message.
+  - mutant `if (false && lockIsStale(dir))` -> the same red line (killed).
+- U220 (unit, new): an old lock whose pid is alive is not stale. It passed on first run, because `lockIsStale()` already had `&& !isAlive(owner.pid)`. Deliberate mutant `&& true` -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (fork first-run rule). A CLI form would have to wait out the 30 s timeout, so this case stays a unit test.
+- U222 (acceptance, new): a 25 h old and a 23 h old snapshot are written, then `--bash-pre` runs for a new tool call. The old one must be gone, the young one kept, and the new one written.
+  - red: `AssertionError [ERR_ASSERTION]: the 25 h old snapshot is removed`.
+  - green: `bin/feature-guard.mjs` `bashPre()` calls `pruneSnapshots(await stateDir(root))` before `writeSnapshot()`.
+  - mutant: the call commented out -> the same red line (killed).
+- every mutant restored (`cmp`). `git grep -n 'lockIsStale\|pruneSnapshots' -- .fork/ci/bin .fork/ci/lib` shows a caller for each. Suite tests=468 pass=468.
+- docs: `data-model.md` line 70 now says the command refuses at once, naming the lock stale and how to remove it by hand.
+- commit: (this commit)
