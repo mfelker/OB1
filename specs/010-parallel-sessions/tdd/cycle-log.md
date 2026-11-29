@@ -2818,3 +2818,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   The audit (T107, Finding 12) recorded both surviving the suite at `ffb5a469`; with them applied, the only failing tests are the new ones. Restored.
 - green: suite tests=484 pass=484.
 - commit: (this commit)
+
+## Remediation T121: a different --pr does not resume a reservation (re-audit T107 Finding 13)
+
+- change: new U239 in `.fork/ci/test/feature-cli.acceptance.test.mjs` (FR-010). A file blocks `.worktrees/stage-pr-600-foo-bar`, so `new foo-bar --lane staged --pr 600` exits 3 after reserving 011. Then `new foo-bar --lane staged --pr 601` must exit 1 with `feature: refused: name "foo-bar" is already used by specs/011-stage-pr-600-foo-bar`, leave `main` where it was, and create no `stage-pr-601-foo-bar` worktree.
+- first draft wrong: it expected the 601 rerun to take number 012. The real code refuses it (feature names are unique, FR-010), which is the behavior to pin. Corrected before committing.
+- red (against a mutant): `bin/feature.mjs` `resumableReservation()` without `&& samePr` resumes 600's reservation for the 601 run -> U239 `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^feature: refused: name …/`. The old test file passes it (`tests=71 pass=71 fail=0`). Restored.
+- green: suite tests=485 pass=485.
+- commit: (this commit)

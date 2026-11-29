@@ -314,6 +314,20 @@ test('U161 new exits 3 when the code worktree fails after the reservation, and a
   assert.deepEqual(reservedNumbers(repo).filter(n => Number(n) > 10), ['011']);
 });
 
+test('U239 a rerun with a different --pr after a partial failure is refused as a used name and does not resume the other reservation', () => {
+  // Re-audit T107 Finding 13: only the same name, lane and PR resume a reservation (FR-010 refuses a used name otherwise).
+  const { repo } = forkWithUpstream();
+  writeFiles(repo, { '.worktrees/stage-pr-600-foo-bar': 'in the way\n' });
+  const first = feature(repo, ['new', 'foo-bar', '--lane', 'staged', '--pr', '600']);
+  assert.equal(first.status, 3, first.stderr);
+  const head = git(repo, ['rev-parse', 'main']);
+  const again = feature(repo, ['new', 'foo-bar', '--lane', 'staged', '--pr', '601']);
+  assert.equal(again.status, 1, `refused, not resumed: ${again.stderr}`);
+  assert.match(again.stderr, /^feature: refused: name "foo-bar" is already used by specs\/011-stage-pr-600-foo-bar$/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'nothing reserved');
+  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'stage-pr-601-foo-bar')), 'no PR 601 worktree');
+});
+
 test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {
   // Re-audit T107 Finding 10 (owner: print the lane, 2026-11-29): the whole output, line for line.
   const repo = forkRepo();
