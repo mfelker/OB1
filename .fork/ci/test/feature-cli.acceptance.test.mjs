@@ -885,3 +885,15 @@ test('U209 the reservation record\'s reserved date is the local calendar date, n
     assert.equal(JSON.parse(git(repo, ['show', 'main:specs/011-dated/reservation.json'])).reserved, local, tz);
   }
 });
+
+test('U210 one land refusal lists every problem: the gates and the fork-main checkout together', () => {
+  const { repo, id } = finishedFeature({ verification: null });
+  writeFiles(repo, { 'specs/009-f9/spec.md': '# other session\n' });
+  git(repo, ['add', 'specs/009-f9/spec.md']);
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /tdd\/verification\.md is missing/);
+  assert.match(r.stderr, /staged in the fork-main checkout: specs\/009-f9\/spec\.md/);
+  assert.equal(git(repo, ['rev-parse', 'main']), head);
+});

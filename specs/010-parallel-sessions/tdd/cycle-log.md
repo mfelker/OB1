@@ -2255,3 +2255,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: owner decision 2026-11-28 (open item 6, minor finding reported in the U204 cycle)
 - commit: (this commit)
+
+## Cycle: U210 one land refusal lists every problem
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U210 one land refusal lists every problem: the gates and the fork-main checkout together` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U210 one land refusal lists every problem: the gates and the fork-main checkout together"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /staged in the fork-main checkout: specs\/009-f9\/spec\.md/` (the refusal stopped at the gates)
+- green: `busyMain()` in `bin/feature.mjs` returns the fork-main checkout's blockers; `land` joins them to `gateProblems()` in one refusal `<id> is not ready to land; nothing was changed:`. Phase 2 keeps `refuseBusyMain()`, which now calls `busyMain()`. Suite -> tests=454 pass=454 fail=0
+- mutant: leaving `busyMain()` out of the joined list -> the same AssertionError as red (killed; file restored)
+- refactor: the split into `busyMain()` and `refuseBusyMain()` is the refactor
+- also (doc only, owner decision 2026-11-28, open item 6): contracts/guard.md says `--bash-post` falls back to the session's newest snapshot; contracts/feature-cli.md lists `backfill-status --repo` and says land lists all problems in one refusal
+- commit: (this commit)

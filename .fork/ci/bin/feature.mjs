@@ -109,9 +109,8 @@ function land({ id }) {
         return null;
       }
     };
-    const problems = gateProblems({ verification: read('tdd/verification.md'), tasks: read('tasks.md') ?? '' });
-    if (problems.length) throw new Refusal(`${id} is not ready to land:\n  ${problems.join('\n  ')}`);
-    refuseBusyMain(main, branch);
+    const problems = [...gateProblems({ verification: read('tdd/verification.md'), tasks: read('tasks.md') ?? '' }), ...busyMain(main, branch)];
+    if (problems.length) throw new Refusal(`${id} is not ready to land; nothing was changed:\n  ${problems.join('\n  ')}`);
     git(main, ['merge', '-q', '--no-ff', '-m', `[fork] Merge ${branch} (land spec ${record.number})`, branch]);
     const mergeSha = git(main, ['rev-parse', '--short', 'HEAD']);
     if (decision.action === 'land') {
@@ -201,13 +200,18 @@ function abandon({ id }) {
 }
 
 /** FR-021: never merge over another session's work in the fork-main checkout. */
-function refuseBusyMain(main, branch) {
+/** What in the fork-main checkout stands in the way of merging `branch` (FR-017; U210 lists it with the gates). */
+function busyMain(main, branch) {
   const lines = args => git(main, args).split('\n').filter(Boolean);
-  const blockers = mainBlockers({
+  return mainBlockers({
     staged: lines(['diff', '--cached', '--name-only']),
     modified: lines(['diff', '--name-only']),
     touched: lines(['diff', '--name-only', `main...${branch}`]),
   });
+}
+
+function refuseBusyMain(main, branch) {
+  const blockers = busyMain(main, branch);
   if (blockers.length) throw new Refusal(`the fork-main checkout has work in the way; nothing was changed:\n  ${blockers.join('\n  ')}`);
 }
 

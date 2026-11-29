@@ -31,7 +31,7 @@ Input: the hook JSON (`tool_input.file_path` or `notebook_path`, plus `cwd`). Ou
 
 ## Shell post-mode: `--bash-post` (PostToolUse, matcher `Bash`)
 
-If the checkout was held before the command, and its active feature afterwards differs from the snapshot (changed, removed or added), the post-mode restores the snapshot's `feature.json` exactly. It then returns a message to the model (`additionalContext`, or `decision: "block"` with a `reason`): "the command changed the active feature of a checkout held by X; it was restored; …". With no snapshot to compare, it returns a message saying it couldn't check, rather than staying silent.
+If the checkout was held before the command, and its active feature afterwards differs from the snapshot (changed, removed or added), the post-mode restores the snapshot's `feature.json` exactly. It then returns a message to the model (`additionalContext`, or `decision: "block"` with a `reason`): "the command changed the active feature of a checkout held by X; it was restored; …". It compares against the snapshot the pre-mode took for the same tool-use id; when that id is unknown, it uses the newest snapshot of the same session. Only with no snapshot for the session at all does it return a message saying it couldn't check, rather than staying silent.
 
 ## Commit mode: `--staged` (git `pre-commit`, after `principle-v-guard.mjs --staged`)
 

@@ -36,7 +36,7 @@ Sets the active feature of an **unheld** checkout. In a held checkout it is refu
 
 ## `land <id>` (owner only) {#land}
 
-Gates, checked first, every phase; any failure is exit `1` with each missing item listed:
+Gates, checked first, every phase; any failure is exit `1` with each missing item listed, all of them in one refusal (U210):
 
 - the `tdd/verification.md` verdict is PASS or PASS_WITH_GAPS;
 - no open pre-merge task in `tasks.md`;
@@ -71,9 +71,9 @@ Nothing is merged, and the number stays taken.
 
 Applies [status.md](status.md) to every `specs/*/spec.md` at `HEAD`. Exit `0` when all pass; exit `1` listing each failing spec, its Status and the rule it breaks.
 
-## `backfill-status [--dry-run]` (owner only)
+## `backfill-status [--dry-run] [--repo <path>]` (owner only, except `--dry-run`)
 
-Prints, for each spec without a valid Status, the proposed value and its evidence (the merge commit, its date and PR number), per [status.md](status.md#backfill). Without `--dry-run`, it writes them in the fork-`main` checkout as one path-limited `[fork] Spec status backfill` commit. It refuses if any proposed spec folder is held in that checkout.
+Prints, for each spec without a valid Status, the proposed value and its evidence (the merge commit, its date and PR number), per [status.md](status.md#backfill). Without `--dry-run`, it writes them in the fork-`main` checkout as one path-limited `[fork] Spec status backfill` commit. It refuses if any proposed spec folder is held in that checkout. `--repo` names any checkout of the clone to start from (default: the current directory), as for `check-status`.
 
 ## `where` / `list` (anyone)
 
