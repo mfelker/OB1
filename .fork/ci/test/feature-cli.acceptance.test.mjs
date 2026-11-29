@@ -731,16 +731,27 @@ test('A24 when a PR-lane feature lands, the ledger row is the last commit, after
 });
 
 test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after phase 1 and Landed via fork PR after phase 2 for a staged feature', () => {
+  // US3-AS9 end to end, both lanes, with every land call's exit and the exact Status values (re-audit Finding 8, T090).
+  const status = (repo, id) => git(repo, ['show', `main:specs/${id}/spec.md`]).match(/^\*\*Status\*\*: (.*)$/m)?.[1];
+  const landed = (repo, id) => {
+    let r;
+    const dates = datesAround(() => { r = feature(repo, ['land', id]); });
+    assert.equal(r.status, 0, `land ${id}: ${r.stderr}`);
+    return dates;
+  };
+
   const fork = finishedFeature();
-  feature(fork.repo, ['land', fork.id]);
-  assert.match(git(fork.repo, ['show', `main:specs/${fork.id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via [0-9a-f]{7,}$/m);
+  const forkDates = landed(fork.repo, fork.id);
+  const merge = git(fork.repo, ['log', '--merges', '-1', '--format=%h', 'main']);
+  assert.ok(forkDates.map(d => `Landed ${d} via ${merge}`).includes(status(fork.repo, fork.id)), `fork lane: ${status(fork.repo, fork.id)}`);
+
   const staged = finishedStaged();
-  feature(staged.repo, ['land', staged.id]);
-  assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m);
+  landed(staged.repo, staged.id);
+  assert.equal(status(staged.repo, staged.id), 'Spec landed — awaiting fork PR', 'staged phase 1');
   git(staged.repo, ['push', '-q', 'origin', 'main']);
   mergeRemotePr(staged.origin, 'stage/pr-600-foo-bar', 41);
-  feature(staged.repo, ['land', staged.id]);
-  assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m);
+  const phase2Dates = landed(staged.repo, staged.id);
+  assert.ok(phase2Dates.map(d => `Landed ${d} via fork PR #41`).includes(status(staged.repo, staged.id)), `staged phase 2: ${status(staged.repo, staged.id)}`);
 });
 
 // ---- US3: abandon ----

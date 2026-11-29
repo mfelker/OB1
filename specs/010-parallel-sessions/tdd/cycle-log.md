@@ -2482,3 +2482,17 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - slip, fixed before commit: the import helper first put `import { hookSafeEnv }` inside `tdd-cli.test.mjs`'s `ENV_PROBE` template string (the last `import` line in the file), giving `ReferenceError: hookSafeEnv is not defined` in 12 tests. The import moved to the module header, and the template is byte-identical to before.
 - check: suite tests=459 pass=459. With `SPECIFY_FEATURE_DIRECTORY=specs/010-parallel-sessions CLAUDECODE=1 FORK_FEATURE_GRANT=bogus`: tests=459 pass=459.
 - commit: (this commit)
+
+## Remediation T090: A30 pins US3-AS9 exactly, in both lanes (re-audit Finding 8)
+
+- decision (owner, 2026-11-29): keep and strengthen A30, so every acceptance scenario keeps its own A test (A1–A39). The re-audit had judged it redundant with U203, A23 and A28.
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` A30. A `landed()` helper runs `land` inside `datesAround()` and asserts exit 0 for each of the three calls. The Status is compared exactly:
+  - fork lane: `Landed <date> via <git log --merges -1 %h>`;
+  - staged phase 1: `Spec landed — awaiting fork PR`;
+  - staged phase 2: `Landed <date> via fork PR #41`.
+  The old regexes accepted any date and any 7+ hex SHA.
+- mutants on `bin/feature.mjs` phase 2 (each restored, `git checkout`):
+  - `pr: forkPr + 1` -> new A30 fails (`staged phase 2: Landed … #42`); the old A30 failed too.
+  - `date: '2000-01-01'` -> new A30 fails (`staged phase 2: Landed 2000-01-01 …`); the old A30 (from `HEAD`) passed (`tests=1 pass=1`).
+- green: A30 `tests=1 pass=1`; suite tests=459 pass=459.
+- commit: (this commit)
