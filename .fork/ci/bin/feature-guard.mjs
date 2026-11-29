@@ -135,9 +135,30 @@ async function hookGuarded() {
   }
 }
 
+/** FR-015, FR-025: a shell pre-hook that fails denies the command (U218). */
+async function bashPreGuarded() {
+  try {
+    await bashPre();
+  } catch (e) {
+    console.log(denyJson(`feature-guard failed: ${e.message}. The command was refused; fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --bash-pre`));
+  }
+}
+
+/** FR-015: a shell post-hook that fails can't undo the command, so it says it could not check (U219). */
+async function bashPostGuarded() {
+  try {
+    await bashPost();
+  } catch (e) {
+    console.log(JSON.stringify({
+      decision: 'block',
+      reason: `feature-guard failed: ${e.message}. It could not check whether the command changed the active feature; run node .fork/ci/bin/feature.mjs where, and fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --bash-post`,
+    }));
+  }
+}
+
 if (process.argv[2] === '--hook') await hookGuarded();
-if (process.argv[2] === '--bash-pre') await bashPre();
-if (process.argv[2] === '--bash-post') await bashPost();
+if (process.argv[2] === '--bash-pre') await bashPreGuarded();
+if (process.argv[2] === '--bash-post') await bashPostGuarded();
 if (process.argv[2] === '--staged') {
   try {
     await stagedCheck();

@@ -369,3 +369,19 @@ test('U205 pre-commit skips, with a one-line note, a checkout that has no .fork/
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout + r.stderr, /fork guards: no \.fork\/ci in this checkout \(not a fork checkout\), skipped/);
 });
+
+test('U218 --bash-pre fails closed: on input it cannot read it denies the command with feature-guard failed: and how to run it by hand', () => {
+  const r = guard('--bash-pre', '{not json');
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(out.permissionDecision, 'deny');
+  assert.match(out.permissionDecisionReason, /^feature-guard failed: .*The command was refused; fix the guard or run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --bash-pre/);
+});
+
+test('U219 --bash-post fails closed: on input it cannot read it returns a block reason saying it could not check', () => {
+  const r = guard('--bash-post', '{not json');
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.decision, 'block');
+  assert.match(out.reason, /^feature-guard failed: .*could not check whether the command changed the active feature; run node \.fork\/ci\/bin\/feature\.mjs where, and fix the guard or run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --bash-post/);
+});

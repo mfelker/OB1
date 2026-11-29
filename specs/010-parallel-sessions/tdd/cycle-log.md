@@ -2583,3 +2583,16 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - A44 `land is not blocked by an unrelated unstaged edit…`: mutant `lib/feature-land.mjs` `mainBlockers()` `modified.filter(p => touched.includes(p))` -> `modified` -> `AssertionError [ERR_ASSERTION]: feature: refused: 011-foo-bar is not ready to land; nothing wa…`.
 - each restored (`git checkout`, `git diff --quiet`). Suite tests=463 pass=463.
 - commit: (this commit)
+
+## Cycle: U218, U219 the shell hook modes fail closed (re-audit T094 Finding 7, owner decision T101)
+
+- decision (owner, 2026-11-29): wrap `--bash-pre` and `--bash-post` so a failure fails closed, as `contracts/guard.md:5` ("Every mode fails closed") and FR-015/FR-025 say. Accepted cost: a broken guard blocks every Bash command in a held checkout until it is fixed, as `--hook` already does for file writes.
+- tests: `.fork/ci/test/feature-guard.acceptance.test.mjs`:
+  - `::U218 --bash-pre fails closed: on input it cannot read it denies the command with feature-guard failed: and how to run it by hand`;
+  - `::U219 --bash-post fails closed: on input it cannot read it returns a block reason saying it could not check`.
+  Both are new; each sends `{not json`.
+- red: each `node .fork/ci/bin/tdd.mjs single …` -> `AssertionError [ERR_ASSERTION]: <anonymous_script>:1`. The guard exited 1 with a raw `JSON.parse` error on stderr, and Claude Code treats that as a non-blocking hook error, so the command would have run.
+- green: `bin/feature-guard.mjs` adds `bashPreGuarded()`, which catches into `denyJson('feature-guard failed: <msg>. The command was refused; fix the guard or run it by hand: node .fork/ci/bin/feature-guard.mjs --bash-pre')`, and `bashPostGuarded()`, which catches into `{ decision: 'block', reason: 'feature-guard failed: <msg>. It could not check whether the command changed the active feature; run node .fork/ci/bin/feature.mjs where, and fix the guard or run it by hand: … --bash-post' }`. The dispatch calls them. U218, U219 `tests=1 pass=1`; suite tests=465 pass=465.
+- check: the T083 crash mutant (`if (!snap.holder) throw`) now produces the block message instead of a crash, and U103 still fails on it (`Expected values to be strictly equal`, since stdout is no longer empty). The mutant was reverted by exact text, so the wrappers were kept; `grep -c mutant` is 0.
+- refactor: none needed.
+- commit: (this commit)
