@@ -922,13 +922,19 @@ test('U253 land phase 2 refuses while the fork-main checkout has a staged file, 
 
 // Re-audit T125 Finding 9: when the fetch fails, land must not treat the fork PR as merged.
 test('U245 a PR-lane land rerun with origin unreachable stops and changes nothing', () => {
-  const { repo, wt, code, id } = finishedStaged();
+  const { repo, origin, wt, code, id } = finishedStaged();
   assert.equal(feature(repo, ['land', id]).status, 0);
   git(repo, ['push', '-q', 'origin', 'main']);
+  // Re-audit T139 Finding 7: the PR merge is already in the local origin/main, so only the failed fetch can stop phase 2.
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  git(repo, ['fetch', '-q', 'origin']);
   git(repo, ['remote', 'set-url', 'origin', join(repo.dir, 'no-such-remote.git')]);
   const head = git(repo, ['rev-parse', 'main']);
   const ledger = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8');
-  feature(repo, ['land', id]);
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^merge the fork PR, then run land again$/m, 'the stop line');
+  assert.doesNotMatch(`${r.stdout}${r.stderr}`, /^\s+at /m, 'no stack trace');
   assert.equal(git(repo, ['rev-parse', 'main']), head, 'main unchanged');
   assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m, 'Status unchanged');
   assert.equal(readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8'), ledger, 'ledger unchanged');

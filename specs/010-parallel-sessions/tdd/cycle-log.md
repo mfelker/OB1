@@ -3065,3 +3065,14 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-cli.acceptance.test.mjs` under that mutant: 76 of 76 pass (the gap was real).
 - green: suite tests=499 pass=499.
 - commit: (this commit)
+
+## Remediation T146 U245: a failed fetch stops phase 2 even when the PR merge is already fetched (re-audit T139 Finding 7)
+
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` U245: after phase 1 and the push, `mergeRemotePr` #41 and `git fetch origin` run before `origin`'s URL is broken, so the local `origin/main` already holds the merge. New asserts: exit 0, `^merge the fork PR, then run land again$`, and no `^\s+at ` line in stdout or stderr. The unchanged-state asserts stay.
+- first run: pass against the existing code (fork first-run rule).
+- mutant (`remoteState`'s `try`/`catch` around `fetch` removed): U245 fails, `actual: 1, expected: 0`, `Error: Command failed: git -C … fetch -q origin`. Restored.
+- mutant RS11 (the catch returns `prMerged: true`): U245 fails, `the stop line`, `actual: 'main is 2 commits ahead of origin/main; nothing was pushed'` (phase 2 ran from the stale `origin/main`). Restored.
+- HEAD's `feature-cli.acceptance.test.mjs` under each: 77 of 77 pass (the gaps were real).
+- noted, not changed: the stop line names the PR merge, not the failed fetch; the contract has no line for a fetch failure.
+- green: suite tests=499 pass=499.
+- commit: (this commit)
