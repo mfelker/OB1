@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   makeRepo, writeFiles, commit, branch, checkout, merge, addRemoteRef, git,
-  bareRemote, worktreeAdd, pushPullHead, mergeRemotePr,
+  bareRemote, worktreeAdd, pushPullHead, mergeRemotePr, hookSafeEnv, identityEnv,
 } from './helpers/git-fixture.mjs';
 
 test('makeRepo creates an empty git repo with a main branch', () => {
@@ -104,4 +104,29 @@ test('mergeRemotePr no-ff merges a remote branch into main with the hosting merg
   mergeRemotePr(origin, 'feat', 41);
   assert.equal(git(origin, ['log', '-1', '--format=%s', 'main']), 'Merge pull request #41 from mfelker/feat');
   assert.equal(git(origin, ['rev-list', '--parents', '-n', '1', 'main']).split(' ').length, 3);
+});
+
+test('U215 hookSafeEnv drops the variables that steer the fork hooks and node:test, and keeps the rest', () => {
+  const saved = { ...process.env };
+  Object.assign(process.env, { SPECIFY_FEATURE_DIRECTORY: 'specs/010-x', CLAUDECODE: '1', FORK_FEATURE_GRANT: 'nonce', NODE_TEST_CONTEXT: 'child', FORK_KEEP_ME: 'kept' });
+  try {
+    const env = hookSafeEnv();
+    for (const name of ['SPECIFY_FEATURE_DIRECTORY', 'CLAUDECODE', 'FORK_FEATURE_GRANT', 'NODE_TEST_CONTEXT']) assert.ok(!(name in env), name);
+    assert.equal(env.FORK_KEEP_ME, 'kept');
+    assert.equal(env.PATH, process.env.PATH);
+  } finally {
+    for (const name of Object.keys(process.env)) if (!(name in saved)) delete process.env[name];
+    Object.assign(process.env, saved);
+  }
+});
+
+test('U216 identityEnv gives the fixture owner as author and committer, or the identities passed', () => {
+  assert.deepEqual(identityEnv(), {
+    GIT_AUTHOR_NAME: 'Fork Owner', GIT_AUTHOR_EMAIL: 'owner@example.test',
+    GIT_COMMITTER_NAME: 'Fork Owner', GIT_COMMITTER_EMAIL: 'owner@example.test',
+  });
+  const bot = { name: 'Bot', email: 'bot@example.test' };
+  assert.equal(identityEnv(bot).GIT_AUTHOR_NAME, 'Bot');
+  assert.equal(identityEnv(undefined, bot).GIT_COMMITTER_EMAIL, 'bot@example.test');
+  assert.equal(identityEnv(undefined, bot).GIT_AUTHOR_NAME, 'Fork Owner');
 });

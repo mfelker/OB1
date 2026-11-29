@@ -6,6 +6,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, realpathSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hookSafeEnv } from './helpers/git-fixture.mjs';
 
 const CI_SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,7 +49,7 @@ function cliRepo(planOpts = {}, files = {}) {
 
 /** Run the copied adapter from the repo root, as the extension would. */
 function tdd(root, args, extraEnv = {}, nodeArgs = []) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...env } = process.env;
+  const env = hookSafeEnv();
   const r = spawnSync(process.execPath, [...nodeArgs, join(root, '.fork/ci/bin/tdd.mjs'), ...args], { cwd: root, env: { ...env, ...extraEnv }, encoding: 'utf8' });
   return { ...r, lastLine: r.stdout.trimEnd().split('\n').at(-1) ?? '' };
 }
@@ -258,7 +259,7 @@ describe('acceptance', () => {
   // contracts/tdd-profile.md `single`, verbatim, expanded the way the extension does and run by a shell from the repo root.
   const PROFILE_SINGLE = 'node .fork/ci/bin/tdd.mjs single {file} "{name}"';
   const profile = (repo, template, vars) => {
-    const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...env } = process.env;
+    const env = hookSafeEnv();
     const command = template.replace('{file}', vars.file).replace('{name}', vars.name);
     const r = spawnSync(command, { shell: true, cwd: repo, encoding: 'utf8', env: { ...env, PATH: `${dirname(process.execPath)}${delimiter}${env.PATH}` } });
     return { ...r, lastLine: r.stdout.trimEnd().split('\n').at(-1) ?? '' };

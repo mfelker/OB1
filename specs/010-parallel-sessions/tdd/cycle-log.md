@@ -2468,3 +2468,17 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   - A load-time crash: `throw new Error('load-time mutant')` before `bin/feature-guard.mjs`'s dispatch -> new A11 `expected an allow: exit 1: …`. The old A11 (from `HEAD`) passes it (`tests=1 pass=1`). U95 already checked status, so it caught this before too.
 - green: the file `tests=30 pass=30`; suite tests=457 pass=457.
 - commit: (this commit)
+
+## Cycle: U215, U216 the shared spawn env and identity (re-audit Findings 7, 12, T089)
+
+- tests: `.fork/ci/test/git-fixture.test.mjs::U215 hookSafeEnv drops the variables that steer the fork hooks and node:test, and keeps the rest` and `::U216 identityEnv gives the fixture owner as author and committer, or the identities passed` (new). U215 sets the variables on `process.env` for the call and restores the original env in `finally`.
+- red: U215 -> `AssertionError [ERR_ASSERTION]: NODE_TEST_CONTEXT` (`hookSafeEnv()` kept it). U216 passed on its first run (`identityEnv()` existed since T079); deliberate mutant `GIT_COMMITTER_EMAIL: author.email` in `helpers/git-fixture.mjs` -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal` (fork first-run rule); restored.
+- green: `hookSafeEnv()` also drops `NODE_TEST_CONTEXT`. These hand-rolled strips are replaced by `hookSafeEnv()`, with no assertion changed:
+  - `feature-cli.acceptance.test.mjs`: `feature()`, `featureAsync()`, `fileHook()` and U212's wrapped spawn;
+  - `feature-guard.acceptance.test.mjs`: `guard()`;
+  - `tdd-cli.test.mjs`: two spawns;
+  - `principle-v-guard.acceptance.test.mjs` (spec 005): `gitCommit`.
+  Spec 005's two copies of the owner identity become `...identityEnv()`.
+- slip, fixed before commit: the import helper first put `import { hookSafeEnv }` inside `tdd-cli.test.mjs`'s `ENV_PROBE` template string (the last `import` line in the file), giving `ReferenceError: hookSafeEnv is not defined` in 12 tests. The import moved to the module header, and the template is byte-identical to before.
+- check: suite tests=459 pass=459. With `SPECIFY_FEATURE_DIRECTORY=specs/010-parallel-sessions CLAUDECODE=1 FORK_FEATURE_GRANT=bogus`: tests=459 pass=459.
+- commit: (this commit)

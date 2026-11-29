@@ -46,7 +46,7 @@ function forkRepo() {
 
 /** Run feature.mjs with `args` from `cwd`; returns { status, stdout, stderr }. */
 function feature(repo, args, { cwd = repo.dir, env = {} } = {}) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
+  const base = hookSafeEnv();
   return spawnSync('node', [FEATURE, ...args], {
     cwd, encoding: 'utf8',
     env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...env },
@@ -104,7 +104,7 @@ function forkWithUpstream() {
 
 /** Start feature.mjs without waiting; resolves to { status, stdout, stderr }. */
 function featureAsync(repo, args, { cwd = repo.dir } = {}) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
+  const base = hookSafeEnv();
   return new Promise(resolve => {
     const child = spawn('node', [FEATURE, ...args], { cwd, env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
     let stdout = '', stderr = '';
@@ -390,7 +390,7 @@ const GUARD = join(CI, 'bin', 'feature-guard.mjs');
 
 /** The file hook's decision for an agent Write of `rel` in `repo` (stdout, empty when allowed). */
 function fileHook(repo, rel) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
+  const base = hookSafeEnv();
   const input = { hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: repo.dir, tool_input: { file_path: join(repo.dir, rel), content: 'x\n' } };
   return spawnSync('node', [GUARD, '--hook'], { input: JSON.stringify(input), encoding: 'utf8', env: base });
 }
@@ -849,7 +849,7 @@ test('U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set)', ()
 test('U212 an owner-only subcommand run through a shell function in an agent shell is refused too', () => {
   const repo = forkRepo();
   assert.equal(feature(repo, ['set', '009-f9']).status, 0);
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
+  const base = hookSafeEnv();
   const wrapped = spawnSync('sh', ['-c', `f() { node '${FEATURE}' "$@"; }; f release`],
     { cwd: repo.dir, encoding: 'utf8', env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...AGENT } });
   assert.equal(wrapped.status, 1, wrapped.stderr);

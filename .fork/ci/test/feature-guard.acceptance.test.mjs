@@ -26,7 +26,7 @@ function heldRepo(held) {
 
 /** Run the guard in `mode` with `input` as hook JSON; `env` adds to a clean environment. */
 function guard(mode, input, env = {}, cwd = undefined) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
+  const base = hookSafeEnv();
   return spawnSync('node', [GUARD, mode], { cwd, input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...base, ...env } });
 }
 

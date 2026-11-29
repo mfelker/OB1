@@ -19,10 +19,11 @@ export function identityEnv(author = OWNER, committer = OWNER) {
 /**
  * process.env without the variables that steer the fork's commit hooks and feature tools, so a
  * suite run from a held session (`SPECIFY_FEATURE_DIRECTORY=specs/<id> … claude`, CLAUDECODE set)
- * behaves as in a plain terminal (spec 010 audit Finding 7). A test passes them back explicitly.
+ * behaves as in a plain terminal (spec 010 audit Finding 7), and a spawned `node --test` is not a
+ * node:test child. A test passes any of them back explicitly.
  */
 export function hookSafeEnv() {
-  const { SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, FORK_FEATURE_GRANT: _g, ...env } = process.env;
+  const { SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, FORK_FEATURE_GRANT: _g, NODE_TEST_CONTEXT: _n, ...env } = process.env;
   return env;
 }
 

@@ -8,7 +8,7 @@ import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, realpathSync,
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addRemoteRef, branch, checkout, commit, git, hookSafeEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, branch, checkout, commit, git, hookSafeEnv, identityEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 
 const CI = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = join(CI, '..', '..');
@@ -104,10 +104,10 @@ function assertGuardRan(trace, label) {
 
 /** `git commit` with the repo's own hooks; returns the spawn result. `trace` (from gitTrace) is a test-only observation. */
 function gitCommit(repo, dir, message, extra = [], trace = null) {
-  const { NODE_TEST_CONTEXT: _n, ...env } = hookSafeEnv();
+  const env = hookSafeEnv();
   return spawnSync('git', ['commit', '-q', ...extra, '-m', message], {
     cwd: dir, encoding: 'utf8',
-    env: { ...env, ...(trace ? { NODE_OPTIONS: `--require ${trace.preload}` } : {}), HOME: repo.dir, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Fork Owner', GIT_AUTHOR_EMAIL: 'owner@example.test', GIT_COMMITTER_NAME: 'Fork Owner', GIT_COMMITTER_EMAIL: 'owner@example.test' },
+    env: { ...env, ...(trace ? { NODE_OPTIONS: `--require ${trace.preload}` } : {}), HOME: repo.dir, GIT_CONFIG_NOSYSTEM: '1', ...identityEnv() },
   });
 }
 
@@ -206,7 +206,7 @@ test('A8 commit guard allows committing a conflicted merge that touches upstream
   git(repo, ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-am', 'fork side']);
   const m = spawnSync('git', ['merge', 'incoming'], {
     cwd: repo.dir, encoding: 'utf8',
-    env: { ...hookSafeEnv(), HOME: repo.dir, GIT_AUTHOR_NAME: 'Fork Owner', GIT_AUTHOR_EMAIL: 'owner@example.test', GIT_COMMITTER_NAME: 'Fork Owner', GIT_COMMITTER_EMAIL: 'owner@example.test' },
+    env: { ...hookSafeEnv(), HOME: repo.dir, ...identityEnv() },
   });
   assert.notEqual(m.status, 0, 'fixture: the merge must conflict');
   // A failed merge is not enough: without an identity git can refuse before merging (Linux CI), leaving no MERGE_HEAD.
