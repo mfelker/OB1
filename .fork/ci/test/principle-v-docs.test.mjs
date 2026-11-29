@@ -25,18 +25,17 @@ test('U28 .claude/settings.json registers the PreToolUse guard', () => {
   assert.equal(hook.timeout, 30);
 });
 
-test('U29 .fork/githooks/pre-commit is an executable sh script that execs the staged guard', () => {
+test('U29 .fork/githooks/pre-commit is an executable sh script that runs the staged guard from the top level', () => {
   const text = readRequired('.fork', 'githooks', 'pre-commit');
   assert.ok(statSync(path('.fork', 'githooks', 'pre-commit')).mode & 0o100, 'pre-commit must be executable');
   assert.ok(text.startsWith('#!/bin/sh\n'), 'first line must be #!/bin/sh');
-  // Amended by spec 010 (owner decision, cycle-log "U29 amended"): the hook may chain further guards,
-  // so it must run the Principle V guard with --staged from the top level, not necessarily as an exec.
-  assert.match(
-    text,
-    /^(exec )?node "\$(\(git rev-parse --show-toplevel\)|root)\/\.fork\/ci\/bin\/principle-v-guard\.mjs" --staged/m,
-    'must run the guard with --staged from the top-level',
-  );
-  if (!text.includes('exec node')) assert.match(text, /^root="\$\(git rev-parse --show-toplevel\)"$/m, '$root must be the top-level');
+  // Amended by spec 010 (owner decisions, cycle-log "U29 amended" and remediation T073): the hook chains
+  // further guards, so it no longer execs. It sets $root to the top level and runs the Principle V guard
+  // with --staged from there, failing the commit when the guard fails.
+  const lines = text.split('\n');
+  assert.ok(lines.includes('root="$(git rev-parse --show-toplevel)"'), '$root must be the top level');
+  assert.ok(lines.includes('node "$root/.fork/ci/bin/principle-v-guard.mjs" --staged || status=1'), 'must run the guard with --staged from $root and record its failure');
+  assert.match(text, /\nexit \$status\n?$/, 'must exit with the recorded status');
 });
 
 /** Whitespace-collapsed text of the section whose heading starts with `heading`, up to the next heading of the same or higher level. */

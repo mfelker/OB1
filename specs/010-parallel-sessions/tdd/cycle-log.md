@@ -2306,3 +2306,19 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: adding `table()` -> the file `tests=19 pass=19`. Suite tests=457 pass=457.
 - mutants: `release [--chekout <path>]` in the table -> the guard fails (`…release --checkout`). `land <id> [--force]` in the table -> the drift check fails (`.fork/ci/README.md (table): feature.mjs land --force`). Both restored (`git diff --quiet`).
 - commit: (this commit)
+
+## Remediation T073: spec 005 U29 pins the chained hook (verification Findings 4, 6, 16)
+
+- change: `.fork/ci/test/principle-v-docs.test.mjs` U29. The `if (!text.includes('exec node'))` branch and the loose regex are replaced by three unconditional checks:
+  - the exact line `root="$(git rev-parse --show-toplevel)"`;
+  - the exact line `node "$root/.fork/ci/bin/principle-v-guard.mjs" --staged || status=1`;
+  - the hook ends with `exit $status`.
+  Renamed from "…execs the staged guard", since the hook no longer execs. Only spec 005's historical cycle log names the old title; its test list doesn't trace it.
+- red (against mutants of `.fork/githooks/pre-commit`):
+  - `root=` line removed -> `$root must be the top level`;
+  - `|| status=1` removed -> `must run the guard with --staged from $root and record its failure`;
+  - `exit $status` -> `exit 0` -> `must exit with the recorded status`.
+  The old U29 passed the last two, because its regex anchored only the start of the line. Each restored (`git diff --quiet`; mode still 755).
+- green: U29 `tests=1 pass=1`; suite tests=457 pass=457.
+- note: completes owner decision T069(b). The spec 005 amendments are superseded behavior changes, and U29 is now at least as strict as the original exact-line pin, against the chained form.
+- commit: (this commit)
