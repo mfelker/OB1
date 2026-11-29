@@ -69,6 +69,11 @@ test('U146 a merge subject for fork/spec-012-foo-bar does not count as merging f
   assert.equal(specBranchState({ id: '012-foo', hasReservation: true, subjects: ["Merge branch 'fork/spec-012-foo-bar'"] }).merged, false);
 });
 
+// Negative control (T138 sweep, mutant B8): the branch name must start at a word boundary, not inside a longer name.
+test('U248 a merge subject for oldfork/spec-012-foo does not count as merging fork/spec-012-foo', () => {
+  assert.equal(specBranchState({ id: '012-foo', hasReservation: true, subjects: ["Merge branch 'oldfork/spec-012-foo'"] }).merged, false);
+});
+
 const MERGES = [
   { sha: 'eeee222', date: '2026-11-27', subject: 'Merge pull request #23 from mfelker/contrib/mfelker/self-hosted-supabase' },
   { sha: 'aaaa111', date: '2026-11-26', subject: 'Merge pull request #21 from mfelker/contrib/mfelker/self-hosted-supabase' },

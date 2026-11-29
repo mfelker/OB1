@@ -290,6 +290,18 @@ test('U158 new refuses a name already used by a branch', () => {
   assert.equal(git(repo, ['rev-parse', 'main']), head, 'nothing reserved');
 });
 
+// Negative control (T138 sweep, mutants B3-B5): "used" means the whole name, not a substring of another one.
+test('U247 new accepts a name that is only part of a used name (folder, branch and worktree contain foo-bar; new foo is allowed)', () => {
+  const repo = forkRepo();
+  writeFiles(repo, { 'specs/010-foo-bar/spec.md': '# foo-bar\n\n**Status**: Draft\n' });
+  commit(repo, 'a feature named foo-bar');
+  branch(repo, 'contrib/mfelker/foo-bar');
+  worktreeAdd(repo, join(repo.dir, '.worktrees', 'contrib-foo-bar'), null, 'main');
+  const r = feature(repo, ['new', 'foo', '--lane', 'fork']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^reserved 011-foo$/m);
+});
+
 test('U159 new refuses a name already used by a worktree', () => {
   const repo = forkRepo();
   worktreeAdd(repo, join(repo.dir, '.worktrees', 'contrib-foo-bar'), null, 'main');

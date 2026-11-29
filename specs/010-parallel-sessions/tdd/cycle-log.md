@@ -2964,3 +2964,37 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - not done: trimming A24's cell regex (optional in the finding). A24 is the one check on the committed ledger file; U172/U173 read the working tree.
 - green: suite tests=492 pass=492.
 - commit: (this commit)
+
+## Remediation T138: bystander sweep by data (re-audit T125, replacing T112's keyword sweep)
+
+- method: for each function that selects among several items, one over-selection mutant (it also selects items it should skip), applied alone, the whole suite run (`node --test --test-isolation=none test/`, 492 tests), then the file restored byte for byte. A kill means some test's fixture holds an item that must not be selected and asserts it is not. The source tree was checked clean after each batch. Scripts: the session scratchpad's `sweep.mjs` and `sweep.json`.
+- results:
+
+| Mutant | Items | Function | Result | Control (first failing test) |
+|---|---|---|---|---|
+| B1 | worktrees | `cleanUp (bin/feature.mjs)` | killed | A22 |
+| B2 | holders | `releaseEverywhere (bin/feature.mjs)` | killed | U170 |
+| B3 | spec folders | `refuseUsedName, folders (bin/feature.mjs)` | survived -> killed | U247 (added) |
+| B4 | branches | `refuseUsedName, branches (bin/feature.mjs)` | survived -> killed | U247 (added) |
+| B5 | worktrees | `refuseUsedName, worktrees (bin/feature.mjs)` | survived -> killed | U247 (added) |
+| B6 | spec folders | `backfillStatus held check (bin/feature.mjs)` | killed | A41 |
+| B7 | merge subjects | `namesBranch suffix (lib/feature-status.mjs)` | killed | U146 |
+| B8 | merge subjects | `namesBranch prefix (lib/feature-status.mjs)` | survived -> killed | U248 (added) |
+| B9 | PR merges | `proposeStatus first-parent preference (lib/feature-status.mjs)` | killed | U207 |
+| B10 | PR merges | `proposeStatus earliest (lib/feature-status.mjs)` | killed | U147 |
+| B11 | paths | `mainBlockers modified and touched (lib/feature-land.mjs)` | killed | A44 |
+| B12 | ledger rows | `upsertLedger table row (lib/feature-land.mjs)` | killed | U238 |
+| B13 | paths | `stagedCheck grant paths (bin/feature-guard.mjs)` | killed | U108 |
+| B14 | spec folders | `nextNumber numbered folders (lib/feature-model.mjs)` | killed | U17 |
+| B15 | snapshots | `findSnapshot newest fallback (lib/feature-state.mjs)` | killed | U65 |
+| B16 | snapshots | `pruneSnapshots age (lib/feature-state.mjs)` | killed | U222 |
+| B17 | holders | `list holders (bin/feature.mjs)` | killed | U181 |
+| B18 | PR merges | `forkPrNumber (bin/feature.mjs)` | killed | U242 |
+
+- controls added for the survivors:
+  - U247 `U247 new accepts a name that is only part of a used name (folder, branch and worktree contain foo-bar; new foo is allowed)` (FR-010): `specs/010-foo-bar`, branch `contrib/mfelker/foo-bar` and worktree `.worktrees/contrib-foo-bar` exist; `new foo --lane fork` exits 0 and prints `reserved 011-foo`. Each of B3, B4, B5 (`.endsWith(...)` -> `.includes(name)` for folders, branches, worktrees) fails it alone.
+  - U248 `U248 a merge subject for oldfork/spec-012-foo does not count as merging fork/spec-012-foo` (FR-031): `specBranchState` with the subject `Merge branch 'oldfork/spec-012-foo'` is not merged. B8 (`namesBranch` without `(^|[\s'/])`) fails it.
+- first run (against existing code): U247 and U248 each `tests=1 pass=1`; the evidence is the replayed mutants, each killed (`fail=1`, the new test).
+- not swept: functions that select one item by an exact key already pinned (`lock`, grant nonce, `decide`'s folder name, covered by earlier audits), and `existingFolders`, which unions rather than selects.
+- green: suite tests=494 pass=494.
+- commit: (this commit)

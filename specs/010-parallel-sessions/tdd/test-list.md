@@ -312,6 +312,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U244 | `--bash-post` in a checkout that holds no feature deletes its snapshot too | FR-011, FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U244 --bash-post in an unheld checkout deletes its snapshot too` |
 | U245 | A PR-lane `land` rerun with `origin` unreachable stops and changes nothing: no fast-forward, Status and ledger unchanged, worktrees kept | FR-018 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U245 a PR-lane land rerun with origin unreachable stops and changes nothing` |
 | U246 | Pruning tolerates an old snapshot that another session removes between its read and its delete | FR-015 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U246 pruning tolerates an old snapshot that another session removes between its read and its delete` |
+| U247 | `new` accepts a name that is only part of a used one: a folder, branch and worktree containing `foo-bar` do not block `new foo` | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U247 new accepts a name that is only part of a used name (folder, branch and worktree contain foo-bar; new foo is allowed)` |
+| U248 | A merge subject naming `oldfork/spec-012-foo` does not count as merging `fork/spec-012-foo` | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U248 a merge subject for oldfork/spec-012-foo does not count as merging fork/spec-012-foo` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 
