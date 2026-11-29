@@ -15,12 +15,22 @@ function identityEnv(author = OWNER, committer = OWNER) {
   };
 }
 
+/**
+ * process.env without the variables that steer the fork's commit hooks and feature tools, so a
+ * suite run from a held session (`SPECIFY_FEATURE_DIRECTORY=specs/<id> … claude`, CLAUDECODE set)
+ * behaves as in a plain terminal (spec 010 audit Finding 7). A test passes them back explicitly.
+ */
+export function hookSafeEnv() {
+  const { SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, FORK_FEATURE_GRANT: _g, ...env } = process.env;
+  return env;
+}
+
 /** Run git in the repo and return trimmed stdout. */
 export function git(repo, args, env = {}) {
   return execFileSync('git', args, {
     cwd: repo.dir,
     encoding: 'utf8',
-    env: { ...process.env, ...identityEnv(), GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...env },
+    env: { ...hookSafeEnv(), ...identityEnv(), GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
 }

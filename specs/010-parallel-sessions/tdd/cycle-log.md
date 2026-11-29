@@ -2322,3 +2322,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: U29 `tests=1 pass=1`; suite tests=457 pass=457.
 - note: completes owner decision T069(b). The spec 005 amendments are superseded behavior changes, and U29 is now at least as strict as the original exact-line pin, against the chained form.
 - commit: (this commit)
+
+## Remediation T074: commit spawns no longer inherit the session's feature env (verification Finding 7)
+
+- red: `SPECIFY_FEATURE_DIRECTORY=specs/010-parallel-sessions node --test --test-isolation=none .fork/ci/test/` -> `fail 3` (U110, A41, and spec 005's A7 `principle-v-guard.acceptance.test.mjs`); with `=specs/009-f9` -> `fail 4` (A41, A7, U112, U113). The leak was wider than the audit found (U110, U112, U113): A41 and spec 005's A7 also broke, because the commit hook read the session's holder.
+- green: `.fork/ci/test/helpers/git-fixture.mjs` exports `hookSafeEnv()` (process.env without `SPECIFY_FEATURE_DIRECTORY`, `CLAUDECODE`, `FORK_FEATURE_GRANT`), and `git()` uses it. It is also used by `feature-guard.acceptance` `tryCommit`, `feature-cli.acceptance` A21's plain commit, and `principle-v-guard.acceptance` `gitCommit` and A8's merge spawn. Only the env changed, no assertion. Results:
+  - both values with `CLAUDECODE=1 FORK_FEATURE_GRANT=bogus`: `pass 457 fail 0`;
+  - `SPECIFY_FEATURE_DIRECTORY=specs/010-parallel-sessions node .fork/ci/bin/tdd.mjs suite`: tests=457 pass=457.
+- note: test-environment fix. A test that needs one of these variables passes it explicitly, as U167, U180 and A20 already do.
+- commit: (this commit)

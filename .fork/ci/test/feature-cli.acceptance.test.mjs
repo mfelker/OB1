@@ -8,7 +8,7 @@ import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bareRemote, commit, git, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
+import { bareRemote, commit, git, hookSafeEnv, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
 /**
  * The calendar date in `timeZone` (default: the host's), from ICU's time-zone data rather than the
@@ -419,7 +419,7 @@ test('A21 in the fork-main checkout held by 009 with a 007 file staged, new comm
   assert.equal(r.status, 0, r.stderr);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
   assert.equal(git(repo, ['status', '--short', '--', 'specs/007-f7/tasks.md']), 'A  specs/007-f7/tasks.md');
-  const plain = spawnSync('git', ['commit', '-q', '-m', 'agent commit'], { cwd: repo.dir, encoding: 'utf8', env: { ...process.env, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
+  const plain = spawnSync('git', ['commit', '-q', '-m', 'agent commit'], { cwd: repo.dir, encoding: 'utf8', env: { ...hookSafeEnv(), ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
   assert.equal(plain.status, 1);
   assert.match(plain.stderr, /feature-guard: commit refused/);
 });
