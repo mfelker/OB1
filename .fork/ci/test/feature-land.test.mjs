@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gateProblems, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
+import { gateProblems, ledgerTitle, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
 
 const DRAFT = { kind: 'draft' };
 const SPEC_LANDED = { kind: 'spec-landed' };
@@ -133,4 +133,12 @@ test('U238 upsertLedger leaves a non-table line that mentions the Spec link alon
   const prose = 'Notes: [specs/011-foo/](../specs/011-foo/) waits on upstream.';
   const text = `${prose}\n\n${LEDGER}`;
   assert.equal(upsertLedger(text, ROW_011), `${prose}\n\n${LEDGER}${ROW_011}\n`);
+});
+
+test("U250 ledgerTitle is the fork PR title, or else the spec heading without 'Feature Specification: ', or else the id", () => {
+  const spec = '# Feature Specification: Foo bar (one feature per worktree)\n\n**Status**: Draft\n';
+  assert.equal(ledgerTitle({ prTitle: '[recipes] Foo bar', specText: spec, id: '011-foo-bar' }), '[recipes] Foo bar');
+  assert.equal(ledgerTitle({ prTitle: '', specText: spec, id: '011-foo-bar' }), 'Foo bar (one feature per worktree)');
+  assert.equal(ledgerTitle({ prTitle: '', specText: '# foo-bar\n', id: '011-foo-bar' }), 'foo-bar');
+  assert.equal(ledgerTitle({ prTitle: '', specText: '**Status**: Draft\n', id: '011-foo-bar' }), '011-foo-bar');
 });

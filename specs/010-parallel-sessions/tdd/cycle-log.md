@@ -3007,3 +3007,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - green: `bin/feature.mjs` `forkPrNumber` becomes `forkPrMerge`, which returns `{ number, sha }` from one `git log --merges --format=%h%x09%s --abbrev=8 origin/main` scan; phase 2 uses both, and `remoteState` tests it for null. `feature-cli.acceptance.test.mjs` 76 of 76.
 - green: suite tests=495 pass=495.
 - commit: (this commit)
+
+## Remediation T155 (part): the ledger Title is the fork PR title (research R15, owner's call)
+
+- Owner decision (2026-11-29): the code follows R15. The Title cell is the fork PR title, which GitHub writes as the first line of the merge commit's body; failing that, the spec's `# ` heading without the template's `Feature Specification: `; failing that, the id. R15 now says so, and that the merge SHA is the PR's own merge commit.
+- `.fork/ci/test/helpers/git-fixture.mjs`: `mergeRemotePr` takes an optional `title`, written as the merge message body.
+- red (U172, PR title `[recipes] Foo bar (staged #600)`): `actual` Title cell `foo-bar`, the spec heading.
+- red (U250, new, `feature-land.test.mjs`): `does not provide an export named 'ledgerTitle'`. Its prefix case was then shown live: with the regex `/^# (.*)$/m` (no prefix strip) it fails with `actual: 'Feature Specification: Foo bar (one feature per worktree)'`. Restored.
+- green: `lib/feature-land.mjs` new `ledgerTitle({ prTitle, specText, id })`; phase 2 reads `git log -1 --format=%b <merge>`'s first line. U173 (no PR title) still gets `foo-bar` from the heading.
+- green: suite tests=496 pass=496.
+- commit: (this commit)

@@ -918,7 +918,8 @@ test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged i
   const { repo, origin, id } = finishedStaged();
   mustRun(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
-  const merged = mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  // Title is the fork PR title, from the merge commit's body (research R15).
+  const merged = mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41, { title: '[recipes] Foo bar (staged #600)' });
   let r;
   const dates = datesAround(() => { r = feature(repo, ['land', id]); });
   assert.equal(r.status, 0, r.stderr);
@@ -927,7 +928,7 @@ test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged i
   const head = git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar']);
   const mergeSha = merged.slice(0, 8);
   const expected = date => [
-    '[#600](https://github.com/NateBJones-Projects/OB1/pull/600)', 'staged', 'foo-bar', `[specs/${id}/](../specs/${id}/)`,
+    '[#600](https://github.com/NateBJones-Projects/OB1/pull/600)', 'staged', '[recipes] Foo bar (staged #600)', `[specs/${id}/](../specs/${id}/)`,
     `\`${head}\``, '—', `${date} via [fork #41](https://github.com/mfelker/OB1/pull/41) (\`${mergeSha}\`)`, 'staged', '—',
   ];
   assert.ok(dates.some(d => JSON.stringify(row.slice(1, 10)) === JSON.stringify(expected(d))), `${JSON.stringify(row.slice(1, 10))}\nexpected ${JSON.stringify(expected(dates[0]))}`);

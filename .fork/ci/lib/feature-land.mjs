@@ -53,6 +53,11 @@ export function mainBlockers({ staged, modified, touched }) {
 const UPSTREAM_PR = n => `[#${n}](https://github.com/NateBJones-Projects/OB1/pull/${n})`;
 const FORK_PR = n => `[fork #${n}](https://github.com/mfelker/OB1/pull/${n})`;
 
+/** The ledger's Title cell (research R15): the fork PR title, or else the spec's `# ` heading without its template prefix, or else the id. */
+export function ledgerTitle({ prTitle, specText, id }) {
+  return prTitle || specText.match(/^# (?:Feature Specification: )?(.*)$/m)?.[1] || id;
+}
+
 /** The .fork/staged-prs.md row for a landed PR-lane feature (research R15). */
 export function ledgerRow({ record, id, title, headSha, date, forkPr, mergeSha }) {
   return `| ${record.lane === 'staged' ? UPSTREAM_PR(record.pr) : 'to be opened'} | ${record.lane === 'staged' ? 'staged' : 'own'} | ${title} | `

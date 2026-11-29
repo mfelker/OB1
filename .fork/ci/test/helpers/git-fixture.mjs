@@ -115,11 +115,11 @@ export function pushPullHead(repo, remote, ref, number) {
   git(repo, ['push', '-q', remote, `${ref}:refs/pull/${number}/head`]);
 }
 
-/** Simulate merging PR `number` for `branch` on the bare `remote`, with the hosting service's merge subject; returns the merge commit's SHA. */
-export function mergeRemotePr(remote, branch, number, { user = 'mfelker', into = 'main' } = {}) {
+/** Simulate merging PR `number` for `branch` on the bare `remote`, with the hosting service's merge subject and, given a `title`, the PR title as the message body as GitHub writes it; returns the merge commit's SHA. */
+export function mergeRemotePr(remote, branch, number, { user = 'mfelker', into = 'main', title = null } = {}) {
   const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-gh-'))) };
   git(work, ['clone', '-q', remote.dir, '.']);
-  git(work, ['merge', '-q', '--no-ff', '-m', `Merge pull request #${number} from ${user}/${branch}`, `origin/${branch}`]);
+  git(work, ['merge', '-q', '--no-ff', '-m', `Merge pull request #${number} from ${user}/${branch}`, ...(title ? ['-m', title] : []), `origin/${branch}`]);
   git(work, ['push', '-q', 'origin', into]);
   return git(work, ['rev-parse', 'HEAD']);
 }

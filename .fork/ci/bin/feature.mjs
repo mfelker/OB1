@@ -9,7 +9,7 @@ import {
   LockBusy, acquireLock, commitPaths, countAhead, featureStateDir, git, mainCheckout, mergeSubjects, operationInProgress, toplevel, worktreePaths,
 } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
-import { gateProblems, ledgerRow, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
+import { gateProblems, ledgerRow, ledgerTitle, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
 import { decide } from '../lib/feature-guard.mjs';
 
@@ -140,7 +140,7 @@ function phase2(main, id, record, statusText) {
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), pr: forkPr }));
   const ledger = join(main, '.fork', 'staged-prs.md');
   const row = ledgerRow({
-    record, id, title: statusText.match(/^# (.*)$/m)?.[1] ?? id, headSha: git(main, ['rev-parse', '--short=12', record.codeBranch]),
+    record, id, title: ledgerTitle({ prTitle: git(main, ['log', '-1', '--format=%b', mergeSha]).split('\n')[0].trim(), specText: statusText, id }), headSha: git(main, ['rev-parse', '--short=12', record.codeBranch]),
     date: today(), forkPr, mergeSha,
   });
   writeFileSync(ledger, upsertLedger(readFileSync(ledger, 'utf8'), row));

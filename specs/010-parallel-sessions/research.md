@@ -117,6 +117,6 @@ Phase 0 for [plan.md](plan.md). Every Technical Context unknown is resolved here
 
 ## R15. Ledger row written by landing (FR-019)
 
-- **Decision**: landing phase 2 adds a row to `.fork/staged-prs.md`, or replaces the cells of an existing row with the same Spec link. It fills PR (or `to be opened`), Kind (`staged` or `own`), Title (the fork PR subject), Spec, Head SHA, and Merged into fork (date via fork PR merge SHA). Status is `staged`. "Fork test commit(s)" and Notes are left `—` for the owner. The row goes in as its own path-limited commit, the last thing landing commits.
+- **Decision**: landing phase 2 adds a row to `.fork/staged-prs.md`, or replaces the cells of an existing row with the same Spec link. It fills PR (or `to be opened`), Kind (`staged` or `own`), Title (the fork PR title: the first line of its merge commit's body, where GitHub writes it; failing that, the spec's `# ` heading without `Feature Specification: `), Spec, Head SHA, and Merged into fork (date via the fork PR's own merge commit SHA, not `origin/main`'s tip). Status is `staged`. "Fork test commit(s)" and Notes are left `—` for the owner. The row goes in as its own path-limited commit, the last thing landing commits.
 - **Rationale**: matches the existing columns. The tool fills only what it can know mechanically.
 - **Alternatives considered**: no automatic row (the issue explicitly asks for "ledger row last").
