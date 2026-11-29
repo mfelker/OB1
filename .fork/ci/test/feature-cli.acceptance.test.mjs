@@ -336,10 +336,15 @@ test('U181 list prints each feature on main with its Status, lane and the checko
 test('U165 release removes the checkout feature.json and prints released <id> in <path>', () => {
   const repo = forkRepo();
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  // Negative control (T112): release is per checkout; another checkout holding the same feature keeps its hold.
+  const side = { dir: join(repo.dir, '.worktrees', 'side') };
+  worktreeAdd(repo, side.dir, 'side', 'main');
+  writeFiles(side, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
   const r = feature(repo, ['release']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(`^released 009-f9 in ${escape(repo.dir)}$`, 'm'));
   assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
+  assert.ok(existsSync(join(side.dir, '.specify', 'feature.json')), 'another checkout holding the same feature keeps its hold');
 });
 
 test('U166 release in an unheld checkout says it is not held and changes nothing', () => {
@@ -570,6 +575,16 @@ const PASS_REPORT = '---\nfeature: x\nverdict: PASS\n---\n\n# Verification\n';
  * A fork with feature `name` bootstrapped by `new` and finished on its spec branch: spec.md
  * (Status Draft), every task ticked, and a PASS verification. Returns { repo, wt, id }.
  */
+/** Negative control (T112): another feature's clean worktree, all of whose commits are on main. Returns a check that it is kept. */
+function bystanderWorktree(repo) {
+  const dir = join(repo.dir, '.worktrees', 'spec-012-other');
+  worktreeAdd(repo, dir, 'fork/spec-012-other', 'main');
+  return () => {
+    assert.ok(existsSync(dir), "another feature's clean worktree is kept");
+    assert.notEqual(git(repo, ['branch', '--list', 'fork/spec-012-other']), '', "another feature's branch is kept");
+  };
+}
+
 function finishedFeature({ name = 'foo-bar', tasks = '## Phase 1\n\n- [X] T001 done\n', verification = PASS_REPORT } = {}) {
   const repo = forkRepo();
   const r = feature(repo, ['new', name, '--lane', 'fork']);
@@ -585,12 +600,14 @@ function finishedFeature({ name = 'foo-bar', tasks = '## Phase 1\n\n- [X] T001 d
 
 test('A22 land of a finished fork-lane feature merges its spec branch with a merge commit and removes its clean worktree and branch', () => {
   const { repo, wt, id } = finishedFeature();
+  const bystanderKept = bystanderWorktree(repo);
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
   const merge = git(repo, ['log', '--merges', '-1', '--format=%P', 'main']).split(' ');
   assert.equal(merge.length, 2);
   assert.ok(!existsSync(wt.dir));
   assert.equal(git(repo, ['branch', '--list', `fork/spec-${id}`]), '');
+  bystanderKept();
 });
 
 test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec NNN)', () => {
@@ -849,9 +866,11 @@ test('U176 abandon removes a clean worktree and branch whose commits are all on 
   const repo = forkRepo();
   mustRun(repo, ['new', 'dropped', '--lane', 'fork']);
   const wt = join(repo.dir, '.worktrees', 'spec-011-dropped');
+  const bystanderKept = bystanderWorktree(repo);
   assert.equal(feature(repo, ['abandon', '011-dropped']).status, 0);
   assert.ok(!existsSync(wt));
   assert.equal(git(repo, ['branch', '--list', 'fork/spec-011-dropped']), '');
+  bystanderKept();
 });
 
 test('A31 abandon of a feature with a dirty worktree and an unmerged branch commits Abandoned, releases it, keeps and lists both, and merges nothing', () => {

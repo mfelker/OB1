@@ -2691,3 +2691,24 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   The old `feature-git.test.mjs` passes both (`tests=17 pass=17 fail=0`), and so does U221. Restored.
 - green: suite tests=472 pass=472.
 - commit: (this commit)
+
+## Remediation T112: negative-control sweep (re-audit T107 verdict paragraph)
+
+Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* or *keep(s)* (53 rows) was checked: does the fixture hold something the command must leave alone, and does the test assert it was left alone?
+
+- changed (3), each with a killed over-applying mutant the old file passed (`tests=68 pass=68 fail=0`):
+  - A22 and U176 add `bystanderWorktree(repo)`: a clean `.worktrees/spec-012-other` on `fork/spec-012-other`, all of whose commits are on main. After `land` (A22) and `abandon` (U176), it and its branch must remain. Mutant C1, `bin/feature.mjs` `cleanUp()` iterating `[...branches, ...every fork/spec-* branch]` -> both `AssertionError [ERR_ASSERTION]: another feature's clean worktree is kept`.
+  - U165 adds a worktree `side` holding the same feature (`specs/009-f9`); after `release` in fork-main, its hold must remain. Mutant R1, `release()` `clearActive(root)` -> `releaseEverywhere(mainCheckout(root), <id>)` -> `AssertionError [ERR_ASSERTION]: another checkout holding the same feature keeps its hold`.
+  Restored after each.
+- already controlled (checked, no change):
+  - holds: U170 (T108), U223 (T109), A31 (kept worktrees and branches, nothing merged), U166 (no `feature.json`, no commit, clean status), U167 (refusal), A28 (releases via `releaseEverywhere`, pinned by U170 and U223);
+  - commits: A7 and A21 (unrelated staged and unstaged changes stay put), U178 (exact `diff-tree` file list), U224 (T110), A41 (exact file list per tool commit);
+  - removals: A25 and A31 (dirty or unmerged work kept and listed), U44 and U221 (stale lock left in place), U225 and U226 (T111), U67/U68/U222 (younger snapshots and the 24 h boundary kept), U102 (restored byte for byte), U175 (minimal stub only when no `spec.md` exists; U224 covers the other branch).
+- not state-changing (no negative control applies):
+  - decisions on one checkout: A14, A16, A17, U43, U71;
+  - owner-only classification and refusal: A18, U80, U82–U88, U99, U206, U212;
+  - classification and phase selection: U110, U115, U120, U143;
+  - refusal listing: U210; env filter (asserts the kept keys): U215; output: U163;
+  - docs: A36, A39, U185, U189, U190, U191; existing behavior: U200.
+- green: suite tests=472 pass=472.
+- commit: (this commit)
