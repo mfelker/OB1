@@ -2331,3 +2331,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   - `SPECIFY_FEATURE_DIRECTORY=specs/010-parallel-sessions node .fork/ci/bin/tdd.mjs suite`: tests=457 pass=457.
 - note: test-environment fix. A test that needs one of these variables passes it explicitly, as U167, U180 and A20 already do.
 - commit: (this commit)
+
+## Remediation T075: full test names in the A10–A20 trace cells (verification Finding 8)
+
+- before: the cells read `…feature-guard.acceptance.test.mjs::A10` (id only), and `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "A10"` matched 0 tests (exit 3).
+- change: `tdd/test-list.md` only. Each cell now carries the exact `test('…')` title from the file.
+- check: `single` on each of A10–A13, A15–A18, A20 (and A14) -> `tests=1 pass=1`.
+- commit: (this commit)
