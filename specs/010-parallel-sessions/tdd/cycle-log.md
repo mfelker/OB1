@@ -2663,3 +2663,18 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - red (against a mutant): F7, `bin/feature.mjs` `releaseEverywhere()` `if (held === `specs/${id}`) clearActive(path);` -> `if (held) clearActive(path);` -> new U170 `AssertionError [ERR_ASSERTION]: a checkout holding another feature keeps its feature.json`. The old U170 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Restored.
 - green: suite tests=468 pass=468.
 - commit: (this commit)
+
+## Remediation T109: abandon releases the feature's holders and only them (re-audit T107 Finding 2)
+
+- change: new U223 in `.fork/ci/test/feature-cli.acceptance.test.mjs` (FR-030). A fork-lane `new dropped`; fork-main's `.specify/feature.json` holds `specs/009-f9`; a worktree `.worktrees/side` holds `specs/011-dropped`. After `abandon 011-dropped`, the side worktree's `feature.json` is gone, and fork-main's exists and is byte-identical. A31 is unchanged: its fork-main checkout holds the abandoned feature, which keeps that case covered.
+- red (against a mutant): AB, `bin/feature.mjs` `abandon()` `releaseEverywhere(main, id);` -> `clearActive(main);` -> U223 `AssertionError [ERR_ASSERTION]: the worktree holding the abandoned feature is released`. The old test file passes it (`tests=66 pass=66 fail=0`). Restored.
+- green: suite tests=470 pass=470.
+- commit: (this commit, with T110)
+
+## Remediation T110: abandon keeps the rest of spec.md (re-audit T107 Finding 3)
+
+- deviation from the task text: the task asked for the check in A31. A31's fixture has `spec.md` only on the spec branch, so `git show main:specs/<id>/spec.md` fails, `specText` is null and `abandon` writes the 3-line stub. The F6 mutant is in the `if (specText)` branch, which A31 never reaches. A numstat check added to A31 fails on the real code (`3\t0`) and says nothing about F6.
+- change: new U224 in `.fork/ci/test/feature-cli.acceptance.test.mjs` (FR-030). A fork-lane `new dropped`, then a 9-line `specs/011-dropped/spec.md` (Feature Branch, Status, a Requirements section) committed to main. After `abandon`, the Status line reads `Abandoned <date>` and `git diff --numstat <before> main -- <spec.md>` is `1\t1\t<spec.md>`.
+- red (against a mutant): F6, `bin/feature.mjs` `abandon()` `if (specText)` branch writes `# ${id}\n\n**Status**: ${abandoned}\n` -> U224 `AssertionError [ERR_ASSERTION]: only the Status line of spec.md changed`. The old test file passes it (`tests=66 pass=66 fail=0`). Restored.
+- green: suite tests=470 pass=470.
+- commit: (this commit, with T109)

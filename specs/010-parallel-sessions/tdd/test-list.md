@@ -288,6 +288,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U220 | A lock older than 10 minutes whose pid is still alive is not reported stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U220 a lock older than 10 minutes whose pid is still alive is not reported stale` |
 | U221 | `new` on a stale clone-wide lock refuses at once, names it stale and how to remove it by hand, and leaves it in place | FR-002 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U221 new on a stale clone-wide lock refuses at once, names it stale and how to remove it by hand, and leaves it in place` |
 | U222 | `--bash-pre` removes snapshots older than 24 hours and keeps younger ones | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U222 --bash-pre removes snapshots older than 24 hours and keeps younger ones (data-model Shell snapshot)` |
+| U223 | `abandon` releases every checkout holding the feature and leaves fork-main, held by another feature, byte-identical | FR-030 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U223 abandon releases every checkout holding the feature and leaves fork-main, held by another feature, alone` |
+| U224 | `abandon` of a feature whose `spec.md` is on main changes only its Status line | FR-030 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U224 abandon of a feature whose spec.md is on main changes only its Status line` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

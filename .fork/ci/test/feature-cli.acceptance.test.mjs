@@ -879,6 +879,35 @@ test('A31 abandon of a feature with a dirty worktree and an unmerged branch comm
   assert.match(r.stdout, new RegExp(`^kept ${escape(code.dir)}: stage/pr-600-foo-bar has commits that are not on main$`, 'm'));
 });
 
+test('U223 abandon releases every checkout holding the feature and leaves fork-main, held by another feature, alone', () => {
+  // Re-audit T107 Finding 2: the hold is released wherever it is, and only there.
+  const repo = forkRepo();
+  mustRun(repo, ['new', 'dropped', '--lane', 'fork']);
+  const side = { dir: join(repo.dir, '.worktrees', 'side') };
+  worktreeAdd(repo, side.dir, 'side', 'main');
+  const otherHold = JSON.stringify({ feature_directory: 'specs/009-f9' });
+  writeFiles(repo, { '.specify/feature.json': otherHold });
+  writeFiles(side, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-dropped' }) });
+  mustRun(repo, ['abandon', '011-dropped']);
+  assert.ok(!existsSync(join(side.dir, '.specify', 'feature.json')), 'the worktree holding the abandoned feature is released');
+  const mainHold = join(repo.dir, '.specify', 'feature.json');
+  assert.ok(existsSync(mainHold), 'fork-main, held by another feature, keeps its feature.json');
+  assert.equal(readFileSync(mainHold, 'utf8'), otherHold, 'fork-main, held by another feature, is left alone');
+});
+
+test('U224 abandon of a feature whose spec.md is on main changes only its Status line', () => {
+  // Re-audit T107 Finding 3. A31's spec.md is only on the spec branch, so abandon writes a stub there;
+  // here spec.md is on main (its spec PR merged), and everything but the Status line must be kept.
+  const repo = forkRepo();
+  mustRun(repo, ['new', 'dropped', '--lane', 'fork']);
+  const path = 'specs/011-dropped/spec.md';
+  writeFiles(repo, { [path]: '# dropped\n\n**Feature Branch**: `fork/spec-011-dropped`\n\n**Status**: Draft\n\n## Requirements\n\n- FR-001 keep this line\n' });
+  const before = commit(repo, 'spec merged to main');
+  mustRun(repo, ['abandon', '011-dropped']);
+  assert.match(git(repo, ['show', `main:${path}`]), /^\*\*Status\*\*: Abandoned \d{4}-\d{2}-\d{2}$/m);
+  assert.equal(git(repo, ['diff', '--numstat', before, 'main', '--', path]), `1\t1\t${path}`, 'only the Status line of spec.md changed');
+});
+
 test('A41 with another feature\'s file staged throughout, no tool commit carries a path beyond what that tool needs', () => {
   const repo = guardedForkRepo();
   // Like every real spec 001-010, each fixture spec has a Status line; only 002 needs the backfill.
