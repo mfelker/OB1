@@ -311,8 +311,8 @@ description: "Tasks for spec 010: safe parallel sessions"
   - `.specify/templates/*.md`;
   - `.claude/skills/speckit-specify/SKILL.md`;
   - `specs/010-parallel-sessions/**`.
-- [ ] T060 [P] Secret, binary and profanity scan of the diff `git -C /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions diff --stat main...HEAD`. Confirm that every changed path is fork-only (Principle V).
-- [ ] T061 Run quickstart §2–§5 and §7–§8 in a scratch clone (`mktemp -d`; never the real clone), and record the outputs in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/evidence/quickstart.md`.
+- [X] T060 [P] Secret, binary and profanity scan of the diff `git -C /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions diff --stat main...HEAD`. Confirm that every changed path is fork-only (Principle V).
+- [X] T061 Run quickstart §2–§5 and §7–§8 in a scratch clone (`mktemp -d`; never the real clone), and record the outputs in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/evidence/quickstart.md`.
 - [ ] T062 Run quickstart §6 (the session environment seen by hooks, whether `!` commands reach the hooks, hook latency) on the owner's machine with the owner. Record the results in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/evidence/quickstart.md`. If the environment is not visible, stop and return FR-014's session hold to the owner as a decision (spec Assumptions).
 - [ ] T063 TDD audit: `/speckit-tdd-verify` writes `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/tdd/verification.md` with the verdict PASS or PASS_WITH_GAPS (Quality Gate 1). `land`'s own gate reads this file.
 
