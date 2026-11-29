@@ -899,6 +899,27 @@ test('U249 the ledger names the feature PR merge commit even when another fork P
   assert.doesNotMatch(row[0], new RegExp(later.slice(0, 8)), 'not the later merge on origin/main');
 });
 
+// Re-audit T139 Finding 6: phase 2 fast-forwards main, so it too must stop for a staged file (FR-021).
+test('U253 land phase 2 refuses while the fork-main checkout has a staged file, listing it and changing nothing', () => {
+  const { repo, origin, wt, code, id } = finishedStaged();
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  writeFiles(repo, { 'notes.md': '# another session\n' });
+  git(repo, ['add', 'notes.md']);
+  const head = git(repo, ['rev-parse', 'main']);
+  const ledger = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8');
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /^feature: refused: the fork-main checkout has work in the way; nothing was changed:$/m);
+  assert.match(r.stderr, /^  staged in the fork-main checkout: notes\.md$/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'main not fast-forwarded');
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m, 'Status unchanged');
+  assert.equal(readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8'), ledger, 'ledger unchanged');
+  assert.equal(git(repo, ['status', '--short']), 'A  notes.md', 'the staged file is left staged');
+  assert.ok(existsSync(wt.dir) && existsSync(code.dir), 'worktrees kept');
+});
+
 // Re-audit T125 Finding 9: when the fetch fails, land must not treat the fork PR as merged.
 test('U245 a PR-lane land rerun with origin unreachable stops and changes nothing', () => {
   const { repo, wt, code, id } = finishedStaged();

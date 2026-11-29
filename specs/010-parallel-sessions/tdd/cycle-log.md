@@ -3056,3 +3056,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-state.test.mjs` under the early-return mutant: 20 of 20 pass (the gap was real).
 - green: suite tests=498 pass=498.
 - commit: (this commit)
+
+## Remediation T145 U253: phase 2 refuses for a staged file in the fork-main checkout (re-audit T139 Finding 6)
+
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` new U253: `finishedStaged`, phase 1, push, `mergeRemotePr` #41, then `notes.md` staged in the fork-main checkout. `land` exits 1 with `feature: refused: the fork-main checkout has work in the way; nothing was changed:` and `  staged in the fork-main checkout: notes.md`; `main`, the Status (`Spec landed — awaiting fork PR`), the ledger, `git status --short` (`A  notes.md`) and both worktrees are unchanged.
+- first run: pass against the existing code (fork first-run rule).
+- mutant (`bin/feature.mjs` phase 2: `refuseBusyMain(main, 'origin/main');` removed): U253 fails, `actual: 0, expected: 1` (stdout `main is 2 commits ahead of origin/main`: phase 2 ran). Restored.
+- HEAD's `feature-cli.acceptance.test.mjs` under that mutant: 76 of 76 pass (the gap was real).
+- green: suite tests=499 pass=499.
+- commit: (this commit)
