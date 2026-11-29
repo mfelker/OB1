@@ -15,7 +15,13 @@ const HEADER = /^<!-- fork-override\nbase: (.+)\nbase_sha256: ([0-9a-f]{64})\n--
 // Fork section: start delimiter through end delimiter plus the blank line after it.
 const SECTION = /<!-- fork: staged-pr evidence -->\n[\s\S]*?\n<!-- \/fork -->\n\n/g;
 // Any named fork section (amended by spec 010, owner decision, cycle-log "U35 amended").
-const ANY_SECTION = /<!-- fork: [^>\n]+ -->\n[\s\S]*?\n<!-- \/fork -->\n\n/g;
+const ANY_SECTION = /<!-- fork: ([^>\n]+) -->\n[\s\S]*?\n<!-- \/fork -->\n\n/g;
+// The reviewed fork sections, by name and in order (spec 010 re-audit Finding 3, T085): a new section is
+// a change to the grading standard, so it must be added here as well as in the override.
+const REVIEWED = {
+  'tdd-test-quality-rubric.md': ['staged-pr evidence', 'first-run pass with a recorded mutant (owner rule 2026-11-28, spec 010 T069)'],
+  'tdd-loop-playbook.md': ['staged-pr evidence'],
+};
 
 for (const name of NAMES) {
   test(`U35 ${name} override pins its base and adds only delimited fork sections`, () => {
@@ -32,8 +38,10 @@ for (const name of NAMES) {
     const body = text.slice(header[0].length);
     const sections = body.match(SECTION) ?? [];
     assert.equal(sections.length, 1, 'exactly one staged-pr fork section expected');
-    // Amended by spec 010 (owner decision): further named fork sections may follow, each delimited.
+    // Amended by spec 010 (owner decision): further named fork sections may follow, each delimited and
+    // each one of the reviewed sections listed in REVIEWED.
     const all = body.match(ANY_SECTION) ?? [];
+    assert.deepEqual([...body.matchAll(ANY_SECTION)].map(m => m[1]), REVIEWED[name], 'fork sections must be exactly the reviewed ones');
     assert.equal(body.split('<!-- fork:').length - 1, all.length, 'stray fork start delimiter');
     assert.equal(body.split('<!-- /fork -->').length - 1, all.length, 'stray fork end delimiter');
     assert.match(sections[0], /applies\s+only\s+when[\s\S]*`staged upstream PR`/);
