@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -391,6 +391,19 @@ test('U164 new reservation commit passes the commit guard through a single-use g
   assert.equal(r.status, 0, r.stderr);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
   assert.deepEqual(readdirSync(join(repo.dir, '.git', 'fork-feature', 'grants')), []);
+});
+
+test('U217 a tool commit runs the commit hooks: both guards check the reservation commit with --staged', () => {
+  // Observed, not assumed (re-audit T094 Finding 2): a preload logs every guard process the commit hook starts.
+  const repo = guardedForkRepo();
+  const traceDir = realpathSync(mkdtempSync(join(tmpdir(), 'fork-hook-trace-')));
+  const log = join(traceDir, 'guards.log');
+  const preload = join(traceDir, 'trace.cjs');
+  writeFileSync(preload, `if (/(principle-v|feature)-guard\\.mjs$/.test(process.argv[1] ?? '')) require('node:fs').appendFileSync(${JSON.stringify(log)}, process.argv.slice(1).join(' ') + '\\n');\n`);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork'], { env: { NODE_OPTIONS: `--require ${preload}` } });
+  assert.equal(r.status, 0, r.stderr);
+  const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
+  assert.deepEqual(calls.map(c => c.replace(/^.*\/\.fork\/ci\/bin\//, '')), ['principle-v-guard.mjs --staged', 'feature-guard.mjs --staged'], 'the pre-commit hook ran both guards, in order');
 });
 
 const GUARD = join(CI, 'bin', 'feature-guard.mjs');

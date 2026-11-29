@@ -282,6 +282,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U214 | A feature folder whose name is a prefix of the holder's, or the other way round, is another feature's folder | FR-012 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::U214 a feature folder whose name is a prefix of the holder's (or the other way round) is another feature's folder` |
 | U215 | hookSafeEnv drops SPECIFY_FEATURE_DIRECTORY, CLAUDECODE, FORK_FEATURE_GRANT and NODE_TEST_CONTEXT and keeps the rest | T089 (test infrastructure) | example | DONE | `.fork/ci/test/git-fixture.test.mjs::U215 hookSafeEnv drops the variables that steer the fork hooks and node:test, and keeps the rest` |
 | U216 | identityEnv gives the fixture owner as author and committer, or the identities passed | T089 (test infrastructure) | example | DONE | `.fork/ci/test/git-fixture.test.mjs::U216 identityEnv gives the fixture owner as author and committer, or the identities passed` |
+| U217 | A tool commit runs the commit hooks: both guards check the reservation commit with `--staged`, in order | FR-016 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U217 a tool commit runs the commit hooks: both guards check the reservation commit with --staged` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

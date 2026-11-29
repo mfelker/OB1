@@ -2542,3 +2542,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - why it matters: under that mutant, this feature's own open T082/T094/T107 would stop blocking `land`.
 - green: suite tests=462 pass=462.
 - commit: (this commit)
+
+## Cycle: U217 a tool commit is seen running both commit guards (re-audit T094 Finding 2, HIGH, T096)
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U217 a tool commit runs the commit hooks: both guards check the reservation commit with --staged` (new).
+- method: `new` runs with `NODE_OPTIONS=--require <trace.cjs>`. The preload appends `process.argv.slice(1)` to a log, but only in a process whose script is `principle-v-guard.mjs` or `feature-guard.mjs`, i.e. the guards the fixture's real `.fork/githooks/pre-commit` starts. The test asserts the log is exactly those two, with `--staged`, in that order.
+- why not the task's first idea: a tool commit is `git commit --only <paths>`, so a separately staged upstream path never reaches the hook's index, and a refusal through it can't be provoked.
+- red: passed on first run (the hooks do run). Deliberate mutant (fork first-run rule): `lib/feature-git.mjs` `commitPaths()` with `'--no-verify'` -> `AssertionError [ERR_ASSERTION]: the pre-commit hook ran both guards, in order`. Restored (`git diff --quiet`). The re-audit found no earlier test that fails this mutant.
+- green: suite green.
+- commit: (this commit)
