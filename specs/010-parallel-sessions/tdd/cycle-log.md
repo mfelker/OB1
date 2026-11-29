@@ -2933,3 +2933,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `remoteState()` catch `return { prMerged: false, ahead: 0, fastForward: true };` -> `prMerged: true` -> U245 `AssertionError [ERR_ASSERTION]: main unchanged`. The old acceptance file from `git show HEAD:` passes it (`tests=73 pass=73`). Restored.
 - green: suite tests=491 pass=491.
 - commit: (this commit)
+
+## Remediation T135: the --dry-run exemption reads only backfill-status's own arguments (re-audit T125 Finding 10)
+
+- test: `.fork/ci/test/feature-shell.test.mjs` U86 adds two commands that must classify as `backfill-status`: `node .fork/ci/bin/feature.mjs backfill-status && git push --dry-run origin x` and `node .fork/ci/bin/feature.mjs backfill-status; echo --dry-run`.
+- red (against the real code at `d6a66ea3`): U86 `AssertionError [ERR_ASSERTION]: node .fork/ci/bin/feature.mjs backfill-status && git push --dry-run origin x`. Checked separately: the old `ownerOnlyCommand` returns `null` for both new commands.
+- green: `lib/feature-shell.mjs` `ownerOnlyCommand()` captures the subcommand's arguments as `([^;&|\n)]*)` and tests `--dry-run` against that capture instead of the whole command. `feature-shell.test.mjs` 13 of 13; U213 passes (`backfill-status --dry-run` still runs in an agent shell).
+- observed: once the fix was in the tree, this session's own Bash guard (which loads the worktree's `lib/`) refused a command whose text held `feature.mjs backfill-status && git push --dry-run`, which is the intended behavior.
+- green: suite tests=491 pass=491.
+- commit: (this commit)

@@ -20,6 +20,10 @@ test('U85 classifies feature.mjs abandon <id> as owner-only', () => {
 
 test('U86 classifies feature.mjs backfill-status without --dry-run as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs backfill-status --repo /Users/me/ob1'), 'backfill-status');
+  // A --dry-run that belongs to another command does not exempt it (re-audit T125 Finding 10).
+  for (const cmd of ['node .fork/ci/bin/feature.mjs backfill-status && git push --dry-run origin x', 'node .fork/ci/bin/feature.mjs backfill-status; echo --dry-run']) {
+    assert.equal(ownerOnlyCommand(cmd), 'backfill-status', cmd);
+  }
 });
 
 test('U87 does not classify feature.mjs backfill-status --dry-run as owner-only', () => {
