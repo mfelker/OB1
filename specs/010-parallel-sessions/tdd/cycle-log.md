@@ -2761,3 +2761,10 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - not covered end to end: the timeout refusal through the CLI, which would wait out the 30 s timeout. U226 pins its class; the handler mapping is the one U221 pins.
 - green: suite tests=478 pass=478.
 - commit: (this commit)
+
+## Remediation T116: list names every holder (re-audit T107 Finding 8)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` U181, after `new foo-bar`, makes the fork-main checkout hold `specs/011-foo-bar` as well as the spec worktree, and asserts the exact line `011-foo-bar  (reserved)  fork  held in <fork-main>, <spec worktree>` (worktree-list order, fork-main first).
+- red (against a mutant): L1, `bin/feature.mjs` `list()` `held.join(', ')` -> `held[0]` -> new U181 `AssertionError [ERR_ASSERTION]: both holders, fork-main first`. The old U181 passes it (`tests=1 pass=1 fail=0`). Restored.
+- green: suite tests=478 pass=478.
+- commit: (this commit)

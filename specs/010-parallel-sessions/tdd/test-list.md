@@ -331,7 +331,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U178 | `backfill-status` makes exactly one commit containing only the changed spec files | FR-032 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U178 backfill-status makes exactly one commit containing only the changed spec files` |
 | U179 | `backfill-status` refuses when a target spec folder is held in the fork-`main` checkout | FR-032 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U179 backfill-status refuses when a target spec folder is held in the fork-main checkout` |
 | U180 | `where` prints the holder and its source (`env`, `feature.json` or `none`) | FR-014 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U180 where prints the holder and its source (env, feature.json or none)` |
-| U181 | `list` prints each feature on `main` with its Status, its lane and the checkouts holding it | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U181 list prints each feature on main with its Status, lane and the checkouts holding it` |
+| U181 | `list` prints each feature on main with its Status, lane and every checkout holding it (two holders: fork-main, then the spec worktree) | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U181 list prints each feature on main with its Status, lane and the checkouts holding it` |
 
 ### `.claude/skills/speckit-specify/SKILL.md`
 
