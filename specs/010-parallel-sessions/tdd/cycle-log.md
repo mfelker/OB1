@@ -2950,3 +2950,17 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `lib/feature-state.mjs` `pruneSnapshots()` `rmSync(join(dir, file), { force: true })` -> `rmSync(join(dir, file))` -> U246 `Got unwanted exception: a snapshot gone before its delete does not stop the prune` / `ENOENT: no such file or directory, lstat '…/snapshots/s1/old.json'`, on 3 of 3 runs. The old file from `git show HEAD:` passes it (`tests=19 pass=19`). Restored.
 - green: suite tests=492 pass=492.
 - commit: (this commit)
+
+## Remediation T137: LOW batch, and set's refusal in an env-held session (re-audit T125 Findings 12-13)
+
+- `.fork/ci/test/feature-cli.acceptance.test.mjs`:
+  - `finishedFeature`'s JSDoc moved from above `bystanderWorktree` to above `finishedFeature`.
+  - new `heldCheckout(repo, name, id = null)`: a worktree `.worktrees/<name>` on branch `<name>` from main, holding `specs/<id>` when given. Used by U165 (`side`, 009), U170 (`side` holding the landed feature; `bystander` holding 009, whose bytes are read back for the byte-for-byte check), U223 (`side`, 011-dropped) and U234 (`side`, unheld). No assertion changed.
+  - U235 now matches the whole refusal line: `feature: refused: this session is held by 010-f10 through SPECIFY_FEATURE_DIRECTORY for its whole life; start a session without it to change features`.
+- red (U235, against the real code at `058f3cd6`): `actual: 'feature: refused: this checkout is held by 010-f10; to work on 009-f9, ask the owner to release 010-f10, then run feature.mjs set 009-f9'`. The old `/^feature: refused: .*010-f10/m` accepted the generic hold refusal, whose advice cannot work there: `release` refuses for an env-held session.
+- green: `bin/feature.mjs` new `refuseEnvHold()`, called first by `release` (unchanged text) and by `set`. `contracts/feature-cli.md` `set` says it gives `release`'s refusal in such a session (FR-014).
+- `.fork/ci/test/feature-git.test.mjs` U226: `assert.throws(() => acquireLock(…), { constructor: LockBusy, message: /^lock is held by pid <pid> since [^;]*: <lock path>$/ })`, replacing the captured-error pattern; the stale refusal continues `; it looks stale`, so the anchored message still rules it out. Replayed: S3 (`lockIsStale` ignores `isAlive`) fails U226; a timeout thrown as a plain `Error` fails U226. Restored.
+- `tasks.md`: each `Done` note now carries the local date of the spec 010 commit that ticked its task (script-checked against `git log`): 33 notes, T090–T106 and T108–T124, 2026-11-28 -> 2026-11-29; 31 already matched. Cause: the record helper wrote a fixed date; it now writes the day it runs.
+- not done: trimming A24's cell regex (optional in the finding). A24 is the one check on the committed ledger file; U172/U173 read the working tree.
+- green: suite tests=492 pass=492.
+- commit: (this commit)

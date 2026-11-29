@@ -51,12 +51,17 @@ function newFeature({ name, lane, pr }) {
   console.log(`cd '${wt}' && claude`);
 }
 
-/** End the hold of a checkout (contracts/feature-cli.md `release`; owner only, FR-025). */
-function release({ checkout }) {
+/** A session held through SPECIFY_FEATURE_DIRECTORY keeps that feature for its whole life (FR-014): neither release nor set changes it. */
+function refuseEnvHold() {
   const fromEnv = process.env.SPECIFY_FEATURE_DIRECTORY;
   if (fromEnv) {
     throw new Refusal(`this session is held by ${fromEnv.replace(/^specs\//, '')} through SPECIFY_FEATURE_DIRECTORY for its whole life; start a session without it to change features`);
   }
+}
+
+/** End the hold of a checkout (contracts/feature-cli.md `release`; owner only, FR-025). */
+function release({ checkout }) {
+  refuseEnvHold();
   const root = toplevel(checkout ?? process.cwd());
   const held = holder(root, {});
   if (!held) return console.log(`not held: ${root} has no active feature`);
@@ -66,6 +71,7 @@ function release({ checkout }) {
 
 /** Set the active feature of an unheld checkout (contracts/feature-cli.md `set`). */
 function set({ id, checkout }) {
+  refuseEnvHold();
   const root = toplevel(checkout ?? process.cwd());
   const d = decide({ relPath: '.specify/feature.json', holder: holder(root), newActive: `specs/${id}`, folders: new Set() });
   if (!d.allowed) throw new Refusal(d.reason);

@@ -32,7 +32,7 @@ Ends the hold of the given checkout (default: the current one) by removing its `
 
 ## `set <id> [--checkout <path>]` (agents allowed in unheld checkouts)
 
-Sets the active feature of an **unheld** checkout. In a held checkout it is refused, like any change of active feature (the guard's rule, FR-011).
+Sets the active feature of an **unheld** checkout. In a held checkout it is refused, like any change of active feature (the guard's rule, FR-011). In a session held through `SPECIFY_FEATURE_DIRECTORY` it gives `release`'s refusal, since neither command can end that hold (FR-014).
 
 ## `land <id>` (owner only) {#land}
 

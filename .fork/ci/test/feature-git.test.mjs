@@ -137,11 +137,12 @@ test('U225 with the real liveness check, an hour-old lock is stale only when its
 test('U226 acquireLock on an hour-old lock whose pid is alive waits out its timeout and does not call it stale', () => {
   const repo = repoWithCommit();
   const lock = leftLock(repo, { pid: process.pid, ageMs: 60 * MINUTE, now: Date.now() });
-  let err;
-  assert.throws(() => acquireLock(repo.dir, { timeoutMs: 300 }), e => (err = e, true));
-  assert.ok(err instanceof LockBusy, 'the timeout refusal is a LockBusy, which feature.mjs reports as feature: refused:');
-  assert.match(err.message, new RegExp(`^lock is held by pid ${process.pid} since `), 'the timeout refusal');
-  assert.doesNotMatch(err.message, /stale/, 'a live session\'s lock is never called stale');
+  // A LockBusy, which feature.mjs reports as feature: refused:. The message is the timeout refusal, which ends
+  // at the lock path; the stale refusal goes on with "; it looks stale", so a live session's lock is never called stale.
+  assert.throws(() => acquireLock(repo.dir, { timeoutMs: 300 }), {
+    constructor: LockBusy,
+    message: new RegExp(`^lock is held by pid ${process.pid} since [^;]*: ${lock.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
+  });
   assert.ok(existsSync(lock), 'the lock is left in place');
 });
 

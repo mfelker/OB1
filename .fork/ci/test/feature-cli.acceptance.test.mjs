@@ -361,13 +361,19 @@ test('U181 list prints each feature on main with its Status, lane and the checko
   assert.match(out, new RegExp(`^011-foo-bar\\s+\\(reserved\\)\\s+fork\\s+held in ${escape(repo.dir)}, ${escape(spec)}$`, 'm'), 'both holders, fork-main first');
 });
 
+/** A worktree `.worktrees/<name>` on a new branch `<name>` from main, holding feature `id` when given. Returns { dir }. */
+function heldCheckout(repo, name, id = null) {
+  const wt = { dir: join(repo.dir, '.worktrees', name) };
+  worktreeAdd(repo, wt.dir, name, 'main');
+  if (id) writeFiles(wt, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
+  return wt;
+}
+
 test('U165 release removes the checkout feature.json and prints released <id> in <path>', () => {
   const repo = forkRepo();
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
   // Negative control (T112): release is per checkout; another checkout holding the same feature keeps its hold.
-  const side = { dir: join(repo.dir, '.worktrees', 'side') };
-  worktreeAdd(repo, side.dir, 'side', 'main');
-  writeFiles(side, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const side = heldCheckout(repo, 'side', '009-f9');
   const r = feature(repo, ['release']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(`^released 009-f9 in ${escape(repo.dir)}$`, 'm'));
@@ -411,8 +417,7 @@ test('U169 set <id> in a checkout held by another feature exits 1', () => {
 test('U234 set <id> --checkout <path> writes that checkout only', () => {
   // Re-audit T107 Finding 11.
   const repo = forkRepo();
-  const side = { dir: join(repo.dir, '.worktrees', 'side') };
-  worktreeAdd(repo, side.dir, 'side', 'main');
+  const side = heldCheckout(repo, 'side');
   const r = feature(repo, ['set', '009-f9', '--checkout', side.dir]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(`^set 009-f9 in ${escape(side.dir)}$`, 'm'));
@@ -425,7 +430,7 @@ test('U235 set <id> in a session held through SPECIFY_FEATURE_DIRECTORY exits 1 
   const repo = forkRepo();
   const r = feature(repo, ['set', '009-f9'], { env: { SPECIFY_FEATURE_DIRECTORY: 'specs/010-f10' } });
   assert.equal(r.status, 1, r.stderr);
-  assert.match(r.stderr, /^feature: refused: .*010-f10/m);
+  assert.match(r.stderr, /^feature: refused: this session is held by 010-f10 through SPECIFY_FEATURE_DIRECTORY for its whole life; start a session without it to change features$/m);
   assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'nothing written');
 });
 
@@ -631,10 +636,6 @@ test('A33 after backfill-status, check-status exits 0 on a fixture shaped like s
 
 const PASS_REPORT = '---\nfeature: x\nverdict: PASS\n---\n\n# Verification\n';
 
-/**
- * A fork with feature `name` bootstrapped by `new` and finished on its spec branch: spec.md
- * (Status Draft), every task ticked, and a PASS verification. Returns { repo, wt, id }.
- */
 /** Negative control (T112): another feature's clean worktree, all of whose commits are on main. Returns a check that it is kept. */
 function bystanderWorktree(repo) {
   const dir = join(repo.dir, '.worktrees', 'spec-012-other');
@@ -645,6 +646,10 @@ function bystanderWorktree(repo) {
   };
 }
 
+/**
+ * A fork with feature `name` bootstrapped by `new` and finished on its spec branch: spec.md
+ * (Status Draft), every task ticked, and a PASS verification. Returns { repo, wt, id }.
+ */
 function finishedFeature({ name = 'foo-bar', tasks = '## Phase 1\n\n- [X] T001 done\n', verification = PASS_REPORT } = {}) {
   const repo = forkRepo();
   const r = feature(repo, ['new', name, '--lane', 'fork']);
@@ -700,14 +705,11 @@ test('U233 a staged phase-2 land writes the local calendar date, not UTC, in the
 
 test('U170 land removes feature.json in every checkout whose holder is the landed feature', () => {
   const { repo, id } = finishedFeature();
-  const other = { dir: join(repo.dir, '.worktrees', 'side') };
-  worktreeAdd(repo, other.dir, 'side', 'main');
-  for (const r of [repo, other]) writeFiles(r, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
+  const other = heldCheckout(repo, 'side', id);
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
   // Negative control (re-audit T107 Finding 1): a checkout holding another feature keeps its hold, byte for byte.
-  const bystander = { dir: join(repo.dir, '.worktrees', 'bystander') };
-  worktreeAdd(repo, bystander.dir, 'bystander', 'main');
-  const bystanderJson = JSON.stringify({ feature_directory: 'specs/009-f9' });
-  writeFiles(bystander, { '.specify/feature.json': bystanderJson });
+  const bystander = heldCheckout(repo, 'bystander', '009-f9');
+  const bystanderJson = readFileSync(join(bystander.dir, '.specify', 'feature.json'), 'utf8');
   const r0 = feature(repo, ['land', id]);
   assert.equal(r0.status, 0, r0.stderr);
   for (const r of [repo, other]) assert.ok(!existsSync(join(r.dir, '.specify', 'feature.json')), r.dir);
@@ -1024,11 +1026,9 @@ test('U223 abandon releases every checkout holding the feature and leaves fork-m
   // Re-audit T107 Finding 2: the hold is released wherever it is, and only there.
   const repo = forkRepo();
   mustRun(repo, ['new', 'dropped', '--lane', 'fork']);
-  const side = { dir: join(repo.dir, '.worktrees', 'side') };
-  worktreeAdd(repo, side.dir, 'side', 'main');
+  const side = heldCheckout(repo, 'side', '011-dropped');
   const otherHold = JSON.stringify({ feature_directory: 'specs/009-f9' });
   writeFiles(repo, { '.specify/feature.json': otherHold });
-  writeFiles(side, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-dropped' }) });
   mustRun(repo, ['abandon', '011-dropped']);
   assert.ok(!existsSync(join(side.dir, '.specify', 'feature.json')), 'the worktree holding the abandoned feature is released');
   const mainHold = join(repo.dir, '.specify', 'feature.json');
