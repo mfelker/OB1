@@ -5,16 +5,28 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 
-function gitOut(dir, args, env = {}) {
+/** Run git in `dir` and return trimmed stdout; a failure throws with git's stderr on the error. */
+export function git(dir, args, env = {}) {
   return execFileSync('git', ['-C', dir, ...args], {
     encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
 }
 
+/** The top-level directory of the checkout containing `dir`. */
+export function toplevel(dir) {
+  return git(dir, ['rev-parse', '--show-toplevel']);
+}
+
+/** Absolute paths of every worktree of the clone `dir` belongs to (the main one first). */
+export function worktreePaths(dir) {
+  return git(dir, ['worktree', 'list', '--porcelain']).split('\n')
+    .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
+}
+
 /** Absolute path of the worktree that has `main` checked out (the fork-main checkout). */
 export function mainCheckout(dir) {
   let path;
-  for (const line of gitOut(dir, ['worktree', 'list', '--porcelain']).split('\n')) {
+  for (const line of git(dir, ['worktree', 'list', '--porcelain']).split('\n')) {
     if (line.startsWith('worktree ')) path = line.slice('worktree '.length);
     if (line === 'branch refs/heads/main') return path;
   }
@@ -23,7 +35,7 @@ export function mainCheckout(dir) {
 
 /** 'merge' | 'rebase' | 'cherry-pick' when that operation is in progress in the checkout at `dir`, else null. */
 export function operationInProgress(dir) {
-  const gitDir = gitOut(dir, ['rev-parse', '--absolute-git-dir']);
+  const gitDir = git(dir, ['rev-parse', '--absolute-git-dir']);
   if (existsSync(join(gitDir, 'MERGE_HEAD'))) return 'merge';
   if (existsSync(join(gitDir, 'rebase-merge')) || existsSync(join(gitDir, 'rebase-apply'))) return 'rebase';
   if (existsSync(join(gitDir, 'CHERRY_PICK_HEAD'))) return 'cherry-pick';
@@ -32,7 +44,7 @@ export function operationInProgress(dir) {
 
 /** <git-common-dir>/fork-feature: state shared by every worktree of the clone. */
 export function featureStateDir(dir) {
-  return join(gitOut(dir, ['rev-parse', '--path-format=absolute', '--git-common-dir']), 'fork-feature');
+  return join(git(dir, ['rev-parse', '--path-format=absolute', '--git-common-dir']), 'fork-feature');
 }
 
 /** The clone-wide lock directory, shared by every worktree (data-model.md Lock). */
@@ -94,17 +106,17 @@ function pidAlive(pid) {
 
 /** Commit exactly `paths` in the checkout at `dir`, leaving every other staged and unstaged change alone (research R5). */
 export function commitPaths(dir, paths, message, env = {}) {
-  gitOut(dir, ['add', '--', ...paths], env);
-  gitOut(dir, ['commit', '-q', '--only', '-m', message, '--', ...paths], env);
-  return gitOut(dir, ['rev-parse', 'HEAD']);
+  git(dir, ['add', '--', ...paths], env);
+  git(dir, ['commit', '-q', '--only', '-m', message, '--', ...paths], env);
+  return git(dir, ['rev-parse', 'HEAD']);
 }
 
 /** Subjects of every merge commit reachable from `ref`, not only first-parent ones (research R13). */
 export function mergeSubjects(dir, ref = 'HEAD') {
-  return gitOut(dir, ['log', '--merges', '--format=%s', ref]).split('\n').filter(Boolean);
+  return git(dir, ['log', '--merges', '--format=%s', ref]).split('\n').filter(Boolean);
 }
 
 /** How many commits `a` has that `b` lacks (`git rev-list --count b..a`). */
 export function countAhead(dir, a, b) {
-  return Number(gitOut(dir, ['rev-list', '--count', `${b}..${a}`]));
+  return Number(git(dir, ['rev-list', '--count', `${b}..${a}`]));
 }
