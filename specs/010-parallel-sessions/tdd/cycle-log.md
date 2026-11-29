@@ -2864,3 +2864,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `forkPrNumber()` ``/^Merge pull request #\d+ /.test(sub) && sub.endsWith(`/${codeBranch}`)`` -> `/^Merge pull request #\d+ /.test(sub)` -> U242 `AssertionError [ERR_ASSERTION]: another PR merge does not count as the feature PR` (actual: phase 2 ran, `main is 2 commits ahead of origin/main`). The old A28 passes it (`tests=1 pass=1`). Restored.
 - green: suite tests=488 pass=488.
 - commit: (this commit)
+
+## Remediation T127: U232 keeps a parallel call's snapshot (re-audit T125 Finding 2)
+
+- change: `.fork/ci/test/feature-guard.acceptance.test.mjs` U232 first runs `--bash-pre` for `tu-other` (`sleep 5`, standing for a parallel Bash call in the same session `s1`), then the existing `tu-same` pair. After `tu-same`'s `--bash-post`, `snapshots/s1/tu-other.json` must still exist (`the snapshot of a parallel call in the same session is kept`); `tu-other`'s own `--bash-post` then prints nothing and deletes it. The row now says "and only that one".
+- first run (against existing code): `tests=1 pass=1`; the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `lib/feature-state.mjs` `deleteSnapshot()` ``rmSync(join(snapshotDir(stateDir, sessionId), `${toolUseId}.json`), { force: true })`` -> `rmSync(snapshotDir(stateDir, sessionId), { recursive: true, force: true })` -> U232 `AssertionError [ERR_ASSERTION]: the snapshot of a parallel call in the same session is kept`. The old U232 (from `git show HEAD:`) passes it (`tests=1 pass=1`). Restored.
+- green: suite tests=488 pass=488.
+- commit: (this commit)
