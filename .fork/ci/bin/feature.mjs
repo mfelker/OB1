@@ -136,12 +136,12 @@ function land({ id }) {
 function phase2(main, id, record, statusText) {
   refuseBusyMain(main, 'origin/main');
   git(main, ['merge', '-q', '--ff-only', 'origin/main']);
-  const forkPr = forkPrNumber(main, record.codeBranch);
+  const { number: forkPr, sha: mergeSha } = forkPrMerge(main, record.codeBranch);
   writeStatus(main, id, formatStatus({ kind: 'landed', date: today(), pr: forkPr }));
   const ledger = join(main, '.fork', 'staged-prs.md');
   const row = ledgerRow({
     record, id, title: statusText.match(/^# (.*)$/m)?.[1] ?? id, headSha: git(main, ['rev-parse', '--short=12', record.codeBranch]),
-    date: today(), forkPr, mergeSha: git(main, ['rev-parse', '--short=8', 'origin/main']),
+    date: today(), forkPr, mergeSha,
   });
   writeFileSync(ledger, upsertLedger(readFileSync(ledger, 'utf8'), row));
   grantedCommit(main, ['.fork/staged-prs.md'], `[fork] Ledger: spec ${record.number} landed via fork PR #${forkPr}`, 'land');
@@ -149,10 +149,11 @@ function phase2(main, id, record, statusText) {
   cleanUp(main, [record.specBranch, record.codeBranch]);
 }
 
-/** The fork PR number whose merge on origin/main names `codeBranch` (research R9), or null. */
-function forkPrNumber(main, codeBranch) {
-  const subject = mergeSubjects(main, 'origin/main').find(sub => /^Merge pull request #\d+ /.test(sub) && sub.endsWith(`/${codeBranch}`));
-  return subject ? Number(/#(\d+)/.exec(subject)[1]) : null;
+/** The fork PR whose merge on origin/main names `codeBranch` (research R9): its number and its merge commit's short SHA (R15), or null. */
+function forkPrMerge(main, codeBranch) {
+  const merges = git(main, ['log', '--merges', '--format=%h%x09%s', '--abbrev=8', 'origin/main']).split('\n').filter(Boolean).map(l => l.split('\t'));
+  const found = merges.find(([, sub]) => /^Merge pull request #\d+ /.test(sub) && sub.endsWith(`/${codeBranch}`));
+  return found ? { number: Number(/#(\d+)/.exec(found[1])[1]), sha: found[0] } : null;
 }
 
 /** For PR lanes after `git fetch origin`: is the fork PR merged, how far ahead is main, can it fast-forward. */
@@ -172,7 +173,7 @@ function remoteState(main, record) {
     }
   };
   return {
-    prMerged: forkPrNumber(main, record.codeBranch) !== null,
+    prMerged: forkPrMerge(main, record.codeBranch) !== null,
     ahead: countAhead(main, 'main', 'origin/main'),
     fastForward: ancestor('main', 'origin/main'),
   };

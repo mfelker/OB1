@@ -314,6 +314,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U246 | Pruning tolerates an old snapshot that another session removes between its read and its delete | FR-015 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U246 pruning tolerates an old snapshot that another session removes between its read and its delete` |
 | U247 | `new` accepts a name that is only part of a used one: a folder, branch and worktree containing `foo-bar` do not block `new foo` | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U247 new accepts a name that is only part of a used name (folder, branch and worktree contain foo-bar; new foo is allowed)` |
 | U248 | A merge subject naming `oldfork/spec-012-foo` does not count as merging `fork/spec-012-foo` | FR-031 | example | DONE | `.fork/ci/test/feature-status.test.mjs::U248 a merge subject for oldfork/spec-012-foo does not count as merging fork/spec-012-foo` |
+| U249 | The ledger's Merged into fork cell names the feature PR's merge commit even when another fork PR merged on `origin/main` after it | FR-019 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U249 the ledger names the feature PR merge commit even when another fork PR merged after it` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

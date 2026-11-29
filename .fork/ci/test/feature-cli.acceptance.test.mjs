@@ -882,6 +882,23 @@ test('U242 land ignores another fork PR merge on origin/main: it waits for the f
   assert.doesNotMatch(row[0], /#52/, 'ledger row does not name the other PR');
 });
 
+// Re-audit T139 Finding 1: the cell is the feature PR's merge commit (research R15), not origin/main's tip.
+test('U249 the ledger names the feature PR merge commit even when another fork PR merged after it', () => {
+  const { repo, origin, id } = finishedStaged();
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  const merged = mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  const other = git(repo, ['commit-tree', 'main^{tree}', '-p', 'main', '-m', 'other staged PR']);
+  git(repo, ['push', '-q', 'origin', `${other}:refs/heads/stage/pr-700-other`]);
+  const later = mergeRemotePr(origin, 'stage/pr-700-other', 52);
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  const row = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').split('\n').filter(l => l.includes(`[specs/${id}/]`));
+  assert.equal(row.length, 1);
+  assert.match(row[0], new RegExp(`via \\[fork #41\\]\\(https://github\\.com/mfelker/OB1/pull/41\\) \\(\`${merged.slice(0, 8)}\`\\) \\|`), 'the feature PR merge commit');
+  assert.doesNotMatch(row[0], new RegExp(later.slice(0, 8)), 'not the later merge on origin/main');
+});
+
 // Re-audit T125 Finding 9: when the fetch fails, land must not treat the fork PR as merged.
 test('U245 a PR-lane land rerun with origin unreachable stops and changes nothing', () => {
   const { repo, wt, code, id } = finishedStaged();
@@ -901,14 +918,14 @@ test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged i
   const { repo, origin, id } = finishedStaged();
   mustRun(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
-  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  const merged = mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   let r;
   const dates = datesAround(() => { r = feature(repo, ['land', id]); });
   assert.equal(r.status, 0, r.stderr);
   const row = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').trim().split('\n').at(-1).split('|').map(c => c.trim());
-  // The real values, not placeholders (re-audit Finding 9): the PR head, and the fork PR's merge commit on origin/main.
+  // The real values, not placeholders (re-audit Finding 9): the PR head, and the fork PR's own merge commit (T139 Finding 1).
   const head = git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar']);
-  const mergeSha = git(repo, ['rev-parse', '--short=8', 'origin/main']);
+  const mergeSha = merged.slice(0, 8);
   const expected = date => [
     '[#600](https://github.com/NateBJones-Projects/OB1/pull/600)', 'staged', 'foo-bar', `[specs/${id}/](../specs/${id}/)`,
     `\`${head}\``, '—', `${date} via [fork #41](https://github.com/mfelker/OB1/pull/41) (\`${mergeSha}\`)`, 'staged', '—',
@@ -924,7 +941,7 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
   git(repo, ['push', '-q', 'origin', 'main']);
   mustRun(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
-  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  const merged = mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   assert.equal(feature(repo, ['land', id]).status, 0);
   const rows = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').split('\n').filter(l => l.includes(`[specs/${id}/]`));
   assert.equal(rows.length, 1);
@@ -933,7 +950,7 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
   const cells = rows[0].split('|').map(c => c.trim());
   assert.equal(cells[3], 'foo-bar', 'Title replaced');
   assert.equal(cells[5], `\`${git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar'])}\``, 'Head SHA replaced');
-  assert.match(cells[7], new RegExp(`via \\[fork #41\\]\\(https://github\\.com/mfelker/OB1/pull/41\\) \\(\`${git(repo, ['rev-parse', '--short=8', 'origin/main'])}\`\\)$`), 'Merged into fork replaced');
+  assert.match(cells[7], new RegExp(`via \\[fork #41\\]\\(https://github\\.com/mfelker/OB1/pull/41\\) \\(\`${merged.slice(0, 8)}\`\\)$`), 'Merged into fork replaced');
 });
 
 test('A24 when a PR-lane feature lands, the ledger row is the last commit, after the code is on main', () => {

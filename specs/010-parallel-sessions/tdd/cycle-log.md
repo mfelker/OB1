@@ -2998,3 +2998,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - not swept: functions that select one item by an exact key already pinned (`lock`, grant nonce, `decide`'s folder name, covered by earlier audits), and `existingFolders`, which unions rather than selects.
 - green: suite tests=494 pass=494.
 - commit: (this commit)
+
+## Remediation T140 U249: the ledger merge SHA is the feature PR's merge commit (re-audit T139 Finding 1)
+
+- `.fork/ci/test/helpers/git-fixture.mjs`: `mergeRemotePr` returns the SHA of the merge commit it makes.
+- `.fork/ci/test/feature-cli.acceptance.test.mjs`: U172 and U173 take the expected Merged into fork SHA from that return value instead of `rev-parse --short=8 origin/main` (the same rule as the code). New U249: #41 merges, then #52 merges after it, then phase 2; the row names #41's merge commit and not #52's.
+- red (U249, against `b0afb276`'s `bin/feature.mjs`): `actual: '... 2026-11-29 via [fork #41](https://github.com/mfelker/OB1/pull/41) (`a96d63a4`) | staged | — |'`, `expected: /via \[fork #41\]\(...\) \(`78f363d5`\) \|/`. The cell held `origin/main`'s tip, the later #52 merge.
+- green: `bin/feature.mjs` `forkPrNumber` becomes `forkPrMerge`, which returns `{ number, sha }` from one `git log --merges --format=%h%x09%s --abbrev=8 origin/main` scan; phase 2 uses both, and `remoteState` tests it for null. `feature-cli.acceptance.test.mjs` 76 of 76.
+- green: suite tests=495 pass=495.
+- commit: (this commit)
