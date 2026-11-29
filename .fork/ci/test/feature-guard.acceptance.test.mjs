@@ -225,7 +225,7 @@ function hookedRepo(held) {
 function tryCommit(repo) {
   const r = spawnSync('git', ['commit', '-q', '-m', 'try'], { cwd: repo.dir, encoding: 'utf8',
     env: { ...process.env, GIT_AUTHOR_NAME: 'O', GIT_AUTHOR_EMAIL: 'o@e.t', GIT_COMMITTER_NAME: 'O', GIT_COMMITTER_EMAIL: 'o@e.t', GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
-  return { status: r.status, stderr: r.stderr };
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
 test('U112 pre-commit runs the Principle V guard before the feature guard', () => {
@@ -327,4 +327,15 @@ test('A20 for sessions held through SPECIFY_FEATURE_DIRECTORY 011 and 012 in one
   const target = write(repo, 'specs/012-bar/plan.md');
   assert.match(reasonOf(guard('--hook', target, { SPECIFY_FEATURE_DIRECTORY: 'specs/011-foo' })), /belongs to feature 012-bar/);
   assert.equal(guard('--hook', target, { SPECIFY_FEATURE_DIRECTORY: 'specs/012-bar' }).stdout, '');
+});
+
+test('U205 pre-commit skips, with a one-line note, a checkout that has no .fork/ci (an upstream-cut code worktree)', () => {
+  const code = makeRepo();
+  code.dir = realpathSync(code.dir);
+  writeFiles(code, { 'recipes/x/README.md': '# upstream code\n' });
+  git(code, ['add', 'recipes/x/README.md']);
+  git(code, ['config', 'core.hooksPath', join(FORK, 'githooks')]); // absolute, as the clone had it
+  const r = tryCommit(code);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout + r.stderr, /fork guards: no \.fork\/ci in this checkout \(not a fork checkout\), skipped/);
 });

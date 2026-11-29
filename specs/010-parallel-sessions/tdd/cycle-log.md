@@ -2196,3 +2196,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: found by Stream V (scratch quickstart: 2026-11-29 written at 19:48 EST on 2026-11-28). The first test used only UTC+14 and passed by timing; strengthened to two zones before the fix. The fix turned U175 and U203 red because their expectations were computed in UTC, i.e. they encoded the bug; both now use a local-date helper `localToday` (a test correction, stated here). The reservation record's `reserved` date in `reserve()` still uses UTC: reported, not changed
 - commit: (this commit)
+
+## Cycle: U205 pre-commit skips a checkout without .fork/ci
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::U205 pre-commit skips, with a one-line note, a checkout that has no .fork/ci (an upstream-cut code worktree)` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "U205 pre-commit skips, with a one-line note, a checkout that has no .fork/ci (an upstream-cut code worktree)"`
+  -> `Error: Cannot find module '…/.fork/ci/bin/principle-v-guard.mjs'` (and the same for feature-guard.mjs): the commit was refused
+- green: `.fork/githooks/pre-commit` exits 0 with "fork guards: no .fork/ci in this checkout (not a fork checkout), skipped" when the top level has no `.fork/ci`. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=449 pass=449 fail=0 todo=0
+- refactor: none needed
+- note: owner decision 2026-11-28 (core.hooksPath finding): restore the relative `.fork/githooks` and harden the hook. The live clone had an absolute hooksPath, so code worktrees (contrib-thought-attachments, atomizer-tests) could not commit
+- commit: (this commit)
