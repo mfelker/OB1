@@ -301,6 +301,9 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U233 | A staged phase-2 `land` writes the local calendar date, not UTC, in the Status and the ledger row (TZ `Pacific/Kiritimati` and `Pacific/Pago_Pago`) | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U233 a staged phase-2 land writes the local calendar date, not UTC, in the Status and the ledger row` |
 | U234 | `set <id> --checkout <path>` writes that checkout only | FR-011 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U234 set <id> --checkout <path> writes that checkout only` |
 | U235 | `set <id>` in a session held through `SPECIFY_FEATURE_DIRECTORY` exits 1 and writes nothing | FR-014 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U235 set <id> in a session held through SPECIFY_FEATURE_DIRECTORY exits 1 and writes nothing` |
+| U236 | `upsertLedger` appends a new row with no blank line before it, however many newlines the ledger ends with | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U236 upsertLedger appends a new row with no blank line before it, however many newlines the ledger ends with` |
+| U237 | `upsertLedger` replaces the table row with the same Spec link and keeps every other line | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U237 upsertLedger replaces the table row with the same Spec link and keeps every other line` |
+| U238 | `upsertLedger` leaves a non-table line that mentions the Spec link alone | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U238 upsertLedger leaves a non-table line that mentions the Spec link alone` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

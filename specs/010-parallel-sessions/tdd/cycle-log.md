@@ -2805,3 +2805,16 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   The old test file passes both (`tests=69 pass=69 fail=0`). Restored.
 - green: suite tests=481 pass=481.
 - commit: (this commit)
+
+## Remediation T120: upsertLedger unit tests (re-audit T107 Finding 12)
+
+- change: `.fork/ci/test/feature-land.test.mjs` imports `upsertLedger` and adds three exact-text tests over a small ledger (`LEDGER`, a heading and a two-column-header table with one row):
+  - U236: appending `ROW_011` to the ledger ending in `\n`, `\n\n\n` or nothing gives `LEDGER + ROW_011 + '\n'`, with no blank line that would end the table;
+  - U237: a ledger with an old `specs/011-foo/` row and a later `specs/012-b/` row: the 011 row is replaced in place, the 012 row kept;
+  - U238: a prose line mentioning `[specs/011-foo/]` above the table is kept, and the row is appended.
+- red (against mutants, `lib/feature-land.mjs` `upsertLedger()`):
+  - UP1, `text.replace(/\n*$/, '').split('\n')` -> `text.split('\n')` -> U236 `AssertionError [ERR_ASSERTION]: "\n"` (and U237, U238);
+  - UP2, `l.startsWith('|') && l.includes(spec)` -> `l.includes(spec)` -> U238 `Expected values to be strictly equal` (the prose line was replaced).
+  The audit (T107, Finding 12) recorded both surviving the suite at `ffb5a469`; with them applied, the only failing tests are the new ones. Restored.
+- green: suite tests=484 pass=484.
+- commit: (this commit)

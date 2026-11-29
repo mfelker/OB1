@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gateProblems, mainBlockers, selectPhase } from '../lib/feature-land.mjs';
+import { gateProblems, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
 
 const DRAFT = { kind: 'draft' };
 const SPEC_LANDED = { kind: 'spec-landed' };
@@ -104,4 +104,27 @@ test('U132 phase 2 when origin/main is not a fast-forward of main: stops with me
   const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 2, fastForward: false });
   assert.equal(d.action, 'stop');
   assert.match(d.message, /origin\/main is not a fast-forward of main; run git merge --no-ff origin\/main \(never a rebase\), then land again/);
+});
+
+// Re-audit T107 Finding 12: upsertLedger had no unit tests of its own.
+const LEDGER = '# Staged PRs\n\n| Upstream | Lane | Title | Spec |\n|---|---|---|---|\n| #1 | staged | a | [specs/002-a/](../specs/002-a/) |\n';
+const ROW_011 = '| #600 | staged | foo | [specs/011-foo/](../specs/011-foo/) |';
+
+test('U236 upsertLedger appends a new row with no blank line before it, however many newlines the ledger ends with', () => {
+  for (const ending of ['\n', '\n\n\n', '']) {
+    const text = LEDGER.replace(/\n$/, ending);
+    assert.equal(upsertLedger(text, ROW_011), `${LEDGER}${ROW_011}\n`, JSON.stringify(ending));
+  }
+});
+
+test('U237 upsertLedger replaces the table row with the same Spec link and keeps every other line', () => {
+  const old = '| #600 | staged | foo (old) | [specs/011-foo/](../specs/011-foo/) |';
+  const text = `${LEDGER}${old}\n| #2 | staged | b | [specs/012-b/](../specs/012-b/) |\n`;
+  assert.equal(upsertLedger(text, ROW_011), `${LEDGER}${ROW_011}\n| #2 | staged | b | [specs/012-b/](../specs/012-b/) |\n`);
+});
+
+test('U238 upsertLedger leaves a non-table line that mentions the Spec link alone', () => {
+  const prose = 'Notes: [specs/011-foo/](../specs/011-foo/) waits on upstream.';
+  const text = `${prose}\n\n${LEDGER}`;
+  assert.equal(upsertLedger(text, ROW_011), `${prose}\n\n${LEDGER}${ROW_011}\n`);
 });
