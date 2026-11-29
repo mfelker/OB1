@@ -290,6 +290,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U222 | `--bash-pre` removes snapshots older than 24 hours and keeps younger ones | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U222 --bash-pre removes snapshots older than 24 hours and keeps younger ones (data-model Shell snapshot)` |
 | U223 | `abandon` releases every checkout holding the feature and leaves fork-main, held by another feature, byte-identical | FR-030 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U223 abandon releases every checkout holding the feature and leaves fork-main, held by another feature, alone` |
 | U224 | `abandon` of a feature whose `spec.md` is on main changes only its Status line | FR-030 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U224 abandon of a feature whose spec.md is on main changes only its Status line` |
+| U225 | With the real liveness check (`pidAlive`, no stub), an hour-old lock is stale only when its pid has exited | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U225 with the real liveness check, an hour-old lock is stale only when its pid has exited` |
+| U226 | `acquireLock` on an hour-old lock whose pid is alive waits out its timeout and never calls it stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U226 acquireLock on an hour-old lock whose pid is alive waits out its timeout and does not call it stale` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

@@ -2678,3 +2678,16 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - red (against a mutant): F6, `bin/feature.mjs` `abandon()` `if (specText)` branch writes `# ${id}\n\n**Status**: ${abandoned}\n` -> U224 `AssertionError [ERR_ASSERTION]: only the Status line of spec.md changed`. The old test file passes it (`tests=66 pass=66 fail=0`). Restored.
 - green: suite tests=470 pass=470.
 - commit: (this commit, with T109)
+
+## Remediation T111: the lock's liveness check is pinned without a stub (re-audit T107 Finding 4)
+
+- change: `.fork/ci/test/feature-git.test.mjs` adds `exitedPid()` (spawns a node process, returns its pid after asserting `process.kill(pid, 0)` throws `ESRCH`) and two tests:
+  - U225: `lockIsStale()` with the default `isAlive` on a 60-minute-old lock: owned by `process.pid` -> `false`; owned by `exitedPid()` -> `true`;
+  - U226: `acquireLock(dir, { timeoutMs: 300 })` on a 60-minute-old lock owned by `process.pid` throws `^lock is held by pid <pid> since `, does not match `/stale/`, and leaves the lock in place.
+  U44, U45 and U220 stub `isAlive`, so before this nothing ran `pidAlive`'s live branch.
+- red (against mutants):
+  - S3, `lib/feature-git.mjs` `acquireLock()` `if (lockIsStale(dir)) {` -> `if (lockIsStale(dir, { isAlive: () => false })) {` -> U226 `AssertionError [ERR_ASSERTION]: a live session's lock is never called stale` (U225 passes: it calls `lockIsStale` directly);
+  - S3b, `pidAlive()` `return true;` -> `return false;` -> U225 `AssertionError [ERR_ASSERTION]: a lock owned by a live pid is not stale`, and U226 as above.
+  The old `feature-git.test.mjs` passes both (`tests=17 pass=17 fail=0`), and so does U221. Restored.
+- green: suite tests=472 pass=472.
+- commit: (this commit)

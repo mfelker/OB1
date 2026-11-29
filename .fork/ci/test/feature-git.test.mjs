@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addRemoteRef, branch, checkout, commit, git, makeRepo, merge, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
@@ -113,6 +114,34 @@ test('U220 a lock older than 10 minutes whose pid is still alive is not reported
   const now = Date.parse('2026-12-01T12:00:00Z');
   leftLock(repo, { pid: 999_999, ageMs: 10 * MINUTE + 1, now });
   assert.equal(lockIsStale(repo.dir, { now, isAlive: () => true }), false);
+});
+
+/** The pid of a process that has exited, checked to be gone. */
+function exitedPid() {
+  const pid = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }).stdout;
+  assert.throws(() => process.kill(Number(pid), 0), { code: 'ESRCH' }, `pid ${pid} has exited`);
+  return Number(pid);
+}
+
+test('U225 with the real liveness check, an hour-old lock is stale only when its pid has exited', () => {
+  // Re-audit T107 Finding 4: U44, U45 and U220 stub isAlive; these use pidAlive itself.
+  const now = Date.now();
+  const live = repoWithCommit();
+  leftLock(live, { pid: process.pid, ageMs: 60 * MINUTE, now });
+  assert.equal(lockIsStale(live.dir, { now }), false, 'a lock owned by a live pid is not stale');
+  const dead = repoWithCommit();
+  leftLock(dead, { pid: exitedPid(), ageMs: 60 * MINUTE, now });
+  assert.equal(lockIsStale(dead.dir, { now }), true, 'a lock owned by an exited pid is stale');
+});
+
+test('U226 acquireLock on an hour-old lock whose pid is alive waits out its timeout and does not call it stale', () => {
+  const repo = repoWithCommit();
+  const lock = leftLock(repo, { pid: process.pid, ageMs: 60 * MINUTE, now: Date.now() });
+  let err;
+  assert.throws(() => acquireLock(repo.dir, { timeoutMs: 300 }), e => (err = e, true));
+  assert.match(err.message, new RegExp(`^lock is held by pid ${process.pid} since `), 'the timeout refusal');
+  assert.doesNotMatch(err.message, /stale/, 'a live session\'s lock is never called stale');
+  assert.ok(existsSync(lock), 'the lock is left in place');
 });
 
 test('U46 a path-limited commit contains exactly the named paths', () => {
