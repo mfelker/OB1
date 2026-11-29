@@ -122,6 +122,9 @@ test('U103 --bash-post leaves a change alone when the checkout was unheld before
   guard('--bash-pre', bash(repo, 'echo', 'tu-6'));
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-foo' }) });
   const r = guard('--bash-post', post(repo, 'echo', 'tu-6'));
+  // Silent and clean, not merely silent: a crash also leaves stdout empty (re-audit Finding 1).
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, '');
   assert.equal(r.stdout, '');
   assert.equal(JSON.parse(readFileSync(activeFile(repo), 'utf8')).feature_directory, 'specs/011-foo');
 });

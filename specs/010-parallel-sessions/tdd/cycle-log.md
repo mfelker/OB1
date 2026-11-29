@@ -2410,3 +2410,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   Restored (`git checkout`, `git diff --quiet`).
 - green: suite tests=456 pass=456.
 - commit: (this commit)
+
+## Remediation T083: U103 catches a crashing --bash-post (re-audit Finding 1)
+
+- change: `.fork/ci/test/feature-guard.acceptance.test.mjs` U103 asserts `r.status === 0` (the message is the stderr) and `r.stderr === ''`, before its existing `stdout === ''` and feature.json checks.
+- red (against a mutant): `bin/feature-guard.mjs` `bashPost()`'s `if (!snap.holder) return;` -> `throw new Error("mutant")` -> new U103 fails (the assertion message is the crash's stack). The old U103 (from `HEAD`) passes that mutant (`tests=1 pass=1`). Restored (`git checkout`, `git diff --quiet`).
+- green: suite tests=456 pass=456.
+- note: the re-audit also observes that `--bash-post` is the only hook mode without an error wrapper. T083 pins the test. The wrapper itself is not in scope here and is noted for the owner (a crash there surfaces to the agent as a hook error rather than failing closed).
+- commit: (this commit)
