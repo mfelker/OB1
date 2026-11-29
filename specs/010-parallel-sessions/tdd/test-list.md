@@ -308,6 +308,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U240 | A pre-merge heading after a post-merge one ends the exemption | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U240 a pre-merge heading after a post-merge one ends the exemption` |
 | U241 | Only the exact `(post-merge)` marker exempts a task; one that mentions post-merge work does not | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U241 only the exact (post-merge) marker exempts a task; one that mentions post-merge work does not` |
 | U242 | A staged `land` ignores another fork PR merge on `origin/main`: it waits for the feature PR, changing nothing, then records only that PR's number | FR-018, FR-019 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U242 land ignores another fork PR merge on origin/main: it waits for the feature PR, then records #41, not the other number` |
+| U243 | `parseStatus` rejects fork PR `#0` and a PR number with a leading zero | FR-026 | example | DONE | `.fork/ci/test/feature-model.test.mjs::U243 rejects fork PR #0 and a PR number with a leading zero` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

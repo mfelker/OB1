@@ -152,8 +152,15 @@ test('U33 rejects a 41-hex-digit SHA', () => {
 
 test('U34 rejects an invalid date in a Status value', () => {
   assert.equal(parseStatus('Landed 2026-13-01 via fork PR #9'), null);
+  assert.equal(parseStatus('Landed 2026-13-01 via abc1234'), null, 'the SHA form checks its date too (re-audit T125 Finding 7)');
   assert.equal(parseStatus('Abandoned 2026-02-30'), null);
   assert.equal(parseStatus('Landed 26-11-24 via abc1234'), null);
+});
+
+// Re-audit T125 Finding 7 (FM8): a fork PR number is a positive integer, as in contracts/status.md.
+test('U243 rejects fork PR #0 and a PR number with a leading zero', () => {
+  assert.equal(parseStatus('Landed 2026-11-24 via fork PR #0'), null, '#0');
+  assert.equal(parseStatus('Landed 2026-11-24 via fork PR #09'), null, '#09');
 });
 
 test('U35 formatting then parsing returns the same value for each of the four kinds', () => {

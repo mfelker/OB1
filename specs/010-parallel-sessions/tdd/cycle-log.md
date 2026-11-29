@@ -2906,3 +2906,14 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   - `lib/feature-shell.mjs` `(?:sed|perl)\s+(?:-\w*\s+)*-\w*i` -> `(?:sed|perl)\s` -> U93 `AssertionError [ERR_ASSERTION]: sed -n 1p .specify/feature.json`; U77 passes; the old U93 passes it. Restored.
 - green: suite tests=488 pass=488.
 - commit: (this commit)
+
+## Remediation T132: parseStatus checks the SHA form's date and rejects PR #0 (re-audit T125 Finding 7, FM8)
+
+- change: `.fork/ci/test/feature-model.test.mjs` U34 adds `parseStatus('Landed 2026-13-01 via abc1234') === null`. New U243 `U243 rejects fork PR #0 and a PR number with a leading zero` (FR-026): `#0` and `#09` are rejected.
+- first run (against existing code): both `tests=1 pass=1`; the evidence is the mutants (fork first-run rule).
+- red (against mutants), one at a time:
+  - `lib/feature-model.mjs` `if (sha && isDate(sha[1]))` -> `if (sha)` -> U34 `AssertionError [ERR_ASSERTION]: the SHA form checks its date too`; U243 passes. Restored.
+  - `via fork PR #([1-9]\d*)$` -> `via fork PR #(\d+)$` -> U243 `AssertionError [ERR_ASSERTION]: #0`; U34 passes. Restored.
+  The old `feature-model.test.mjs` (from `git show HEAD:`) passes under each (`tests=35 pass=35`).
+- green: suite tests=489 pass=489.
+- commit: (this commit)
