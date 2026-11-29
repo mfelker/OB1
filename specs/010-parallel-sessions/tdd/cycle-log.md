@@ -2925,3 +2925,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature-guard.mjs` `bashPost()` moves `deleteSnapshot(...)` after `if (!snap.holder) return;` -> U244 `AssertionError [ERR_ASSERTION]: the snapshot is deleted`. U232 passes it, and so does the old acceptance file from `git show HEAD:` (`tests=39 pass=39`). Restored.
 - green: suite tests=490 pass=490.
 - commit: (this commit)
+
+## Remediation T134: U245, land with origin unreachable changes nothing (re-audit T125 Finding 9)
+
+- change: new U245 `U245 a PR-lane land rerun with origin unreachable stops and changes nothing` in `.fork/ci/test/feature-cli.acceptance.test.mjs` (FR-018). After phase 1 and `git push origin main`, `git remote set-url origin <repo>/no-such-remote.git`; `land` again must leave main, the Status, the ledger and both worktrees as they were. Its exit status and message are not pinned (on a failed fetch `remoteState` reports `ahead: 0`, so the message is today's `merge the fork PR, then run land again`).
+- first run (against existing code): `tests=1 pass=1`; the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `bin/feature.mjs` `remoteState()` catch `return { prMerged: false, ahead: 0, fastForward: true };` -> `prMerged: true` -> U245 `AssertionError [ERR_ASSERTION]: main unchanged`. The old acceptance file from `git show HEAD:` passes it (`tests=73 pass=73`). Restored.
+- green: suite tests=491 pass=491.
+- commit: (this commit)

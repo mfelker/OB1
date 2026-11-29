@@ -868,6 +868,21 @@ test('U242 land ignores another fork PR merge on origin/main: it waits for the f
   assert.doesNotMatch(row[0], /#52/, 'ledger row does not name the other PR');
 });
 
+// Re-audit T125 Finding 9: when the fetch fails, land must not treat the fork PR as merged.
+test('U245 a PR-lane land rerun with origin unreachable stops and changes nothing', () => {
+  const { repo, wt, code, id } = finishedStaged();
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  git(repo, ['remote', 'set-url', 'origin', join(repo.dir, 'no-such-remote.git')]);
+  const head = git(repo, ['rev-parse', 'main']);
+  const ledger = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8');
+  feature(repo, ['land', id]);
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'main unchanged');
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m, 'Status unchanged');
+  assert.equal(readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8'), ledger, 'ledger unchanged');
+  assert.ok(existsSync(wt.dir) && existsSync(code.dir), 'worktrees kept');
+});
+
 test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —', () => {
   const { repo, origin, id } = finishedStaged();
   mustRun(repo, ['land', id]);
