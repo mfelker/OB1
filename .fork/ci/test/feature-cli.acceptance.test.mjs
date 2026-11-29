@@ -347,6 +347,30 @@ test('U239 a rerun with a different --pr after a partial failure is refused as a
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'stage-pr-601-foo-bar')), 'no PR 601 worktree');
 });
 
+// Re-audit T139 Finding 8: the lane is part of the match too, not only the PR.
+test('U254 a rerun with a different --lane after a partial failure is refused as a used name and does not resume the other reservation', () => {
+  const { repo } = forkWithUpstream();
+  const worktrees = join(repo.dir, '.worktrees');
+  chmodSync(worktrees, 0o555);
+  let first;
+  let again;
+  let head;
+  try {
+    first = feature(repo, ['new', 'foo', '--lane', 'fork']);
+    head = git(repo, ['rev-parse', 'main']);
+    again = feature(repo, ['new', 'foo', '--lane', 'upstream']);
+  } finally {
+    chmodSync(worktrees, 0o755);
+  }
+  assert.equal(first.status, 3, first.stderr);
+  assert.match(first.stderr, /^feature: partial: reserved 011-foo and created no worktree/m);
+  assert.equal(again.status, 1, `refused, not resumed: ${again.stderr}`);
+  assert.match(again.stderr, /^feature: refused: name "foo" is already used by specs\/011-foo$/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'nothing reserved');
+  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'contrib-foo')), 'no code worktree');
+  assert.equal(git(repo, ['branch', '--list', 'contrib/*']), '', 'no code branch');
+});
+
 test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {
   // Re-audit T107 Finding 10 (owner: print the lane, 2026-11-29): the whole output, line for line.
   const repo = forkRepo();

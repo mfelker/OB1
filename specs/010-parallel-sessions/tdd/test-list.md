@@ -319,6 +319,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U251 | `--hook` judges a MultiEdit of `.specify/feature.json` by the file after all its edits: a switch is denied, an edit set that keeps the holder is allowed | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U251 --hook judges a MultiEdit of feature.json by the file after all its edits` |
 | U252 | `ledgerRow` for an upstream-bound feature reads `to be opened` and `own`, then the fork PR cells | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U252 ledgerRow for an upstream-bound feature reads to be opened and own, then the fork PR cells` |
 | U253 | `land` phase 2 refuses while the fork-main checkout has a staged file, listing it and changing nothing | FR-021 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U253 land phase 2 refuses while the fork-main checkout has a staged file, listing it and changing nothing` |
+| U254 | A rerun of `new` with a different `--lane` after a partial failure is refused as a used name and does not resume the other reservation | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U254 a rerun with a different --lane after a partial failure is refused as a used name and does not resume the other reservation` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

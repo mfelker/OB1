@@ -3076,3 +3076,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - noted, not changed: the stop line names the PR merge, not the failed fetch; the contract has no line for a fetch failure.
 - green: suite tests=499 pass=499.
 - commit: (this commit)
+
+## Remediation T147 U254: a rerun with a different --lane is refused, not resumed (re-audit T139 Finding 8)
+
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` new U254, next to U239: with `.worktrees` made read-only (restored in a `finally`), `new foo --lane fork` exits 3 (`feature: partial: reserved 011-foo and created no worktree`); `new foo --lane upstream` then exits 1 with `feature: refused: name "foo" is already used by specs/011-foo`, `main` unchanged, no `contrib-foo` worktree and no `contrib/*` branch. (A file in the worktree's place does not make a fork-lane `new` partial: `existsSync(wt)` skips the add.)
+- first run: pass against the existing code (fork first-run rule).
+- mutant (`bin/feature.mjs` `resumableReservation`: `record.name === name && record.lane === lane && samePr` → without the lane): U254 fails, `refused, not resumed: feature: partial: reserved 011-foo …`, `actual: 3, expected: 1`. Restored.
+- HEAD's `feature-cli.acceptance.test.mjs` under that mutant: 77 of 77 pass (the gap was real).
+- noted, not changed: a fork-lane spec worktree failure reports `code worktree failed`, though the fork lane has no code worktree.
+- green: suite tests=500 pass=500.
+- commit: (this commit)
