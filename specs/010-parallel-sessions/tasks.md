@@ -52,20 +52,20 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests (write first, confirm they fail)
 
-- [X] T005 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-model.test.mjs`, covering every Feature field in data-model.md:
+- [X] T005 [P] [U1] [U2] [U3] [U4] [U5] [U6] [U7] [U8] [U9] [U10] [U11] [U12] [U13] [U14] [U15] [U16] [U17] [U18] [U19] [U20] [U21] [U22] [U23] [U24] [U25] [U26] [U27] [U28] [U29] [U30] [U31] [U32] [U33] [U34] [U35] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-model.test.mjs`, covering every Feature field in data-model.md:
   - name validation (Feature.name);
   - `id` derivation, including the staged form (Feature.id);
   - lane enum and the `pr` rule (Feature.lane, Feature.pr; Reservation record validation);
   - branch and worktree derivation for all three lanes (Feature.specBranch, Feature.codeBranch, Feature.specWorktree, Feature.codeWorktree);
   - the next number from a list of spec folder names (Feature.number: 3 digits, never reused);
   - Status parse and format for the four values and rejected variants such as `Implemented` and `Draft (note)` (Feature.status; contracts/status.md Valid values).
-- [X] T006 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Git-fixture tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-git.test.mjs`:
+- [X] T006 [P] [U36] [U37] [U38] [U39] [U40] [U41] [U42] [U43] [U44] [U45] [U46] [U47] [U48] [U49] [U50] [U51] Git-fixture tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-git.test.mjs`:
   - **Fork-`main` checkout**: found from any worktree, with an error when none has `main`.
   - **Operation in progress**: detected for a merge, a rebase or a cherry-pick.
   - **Lock** (data-model.md Lock.owner.json): acquire, release, a second acquire waits and times out, and a stale lock is reported but never removed.
   - **Path-limited commit**: commits exactly the given paths and leaves unrelated staged and unstaged changes unchanged (research R5; VP-007).
   - **History reads**: merge subjects reachable from `HEAD`, and the ahead/behind counts against `origin/main`.
-- [X] T007 [P] [U52][U53][U54][U55][U56][U57][U58][U59][U60][U61][U62][U63][U64][U65][U66][U67][U68] Unit and fixture tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-state.test.mjs`:
+- [X] T007 [P] [U52] [U53] [U54] [U55] [U56] [U57] [U58] [U59] [U60] [U61] [U62] [U63] [U64] [U65] [U66] [U67] [U68] Unit and fixture tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-state.test.mjs`:
   - **Holder resolution**: env, then `feature.json`, then none (data-model.md Active feature; research R7).
   - **Active feature**: read, write and remove `feature.json`.
   - **Reservation record**: read and write (Reservation record.*).
@@ -74,9 +74,9 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Implementation
 
-- [X] T008 [P] [U1][U2][U3][U4][U5][U6][U7][U8][U9][U10][U11][U12][U13][U14][U15][U16][U17][U18][U19][U20][U21][U22][U23][U24][U25][U26][U27][U28][U29][U30][U31][U32][U33][U34][U35] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-model.mjs` (pure) until T005 passes.
-- [X] T009 [P] [U36][U37][U38][U39][U40][U41][U42][U43][U44][U45][U46][U47][U48][U49][U50][U51] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-git.mjs` until T006 passes.
-- [X] T010 [P] [U52][U53][U54][U55][U56][U57][U58][U59][U60][U61][U62][U63][U64][U65][U66][U67][U68] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-state.mjs` until T007 passes.
+- [X] T008 [P] [U1] [U2] [U3] [U4] [U5] [U6] [U7] [U8] [U9] [U10] [U11] [U12] [U13] [U14] [U15] [U16] [U17] [U18] [U19] [U20] [U21] [U22] [U23] [U24] [U25] [U26] [U27] [U28] [U29] [U30] [U31] [U32] [U33] [U34] [U35] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-model.mjs` (pure) until T005 passes.
+- [X] T009 [P] [U36] [U37] [U38] [U39] [U40] [U41] [U42] [U43] [U44] [U45] [U46] [U47] [U48] [U49] [U50] [U51] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-git.mjs` until T006 passes.
+- [X] T010 [P] [U52] [U53] [U54] [U55] [U56] [U57] [U58] [U59] [U60] [U61] [U62] [U63] [U64] [U65] [U66] [U67] [U68] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-state.mjs` until T007 passes.
 
 **Checkpoint**: the foundation is green.
 
@@ -90,29 +90,29 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 1 (write first, confirm they fail)
 
-- [X] T011 [P] [US1] [U153][U154][U155][U156] CLI usage tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. An unknown subcommand, a missing `--lane`, `--pr` without `staged` and `staged` without `--pr` all exit `2` with usage (contracts/feature-cli.md Common rules).
-- [X] T012 [P] [US1] [A1][A6][A7][U162][U163] Acceptance tests for `new --lane fork` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T011 [P] [US1] [U153] [U154] [U155] [U156] CLI usage tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. An unknown subcommand, a missing `--lane`, `--pr` without `staged` and `staged` without `--pr` all exit `2` with usage (contracts/feature-cli.md Common rules).
+- [X] T012 [P] [US1] [A1] [A6] [A7] [U162] [U163] Acceptance tests for `new --lane fork` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US1 scenario 1: reserves 011, one commit with only `reservation.json`, the worktree on `fork/spec-011-foo-bar` from `main`, its `feature.json`, and no code worktree;
   - scenario 6: other worktrees' active feature and files are unchanged;
   - scenario 7: unrelated staged and unstaged changes in the fork-`main` checkout are untouched;
   - FR-008: the printed id, the absolute paths and the `cd … && claude` line.
-- [X] T013 [P] [US1] [A2][A3][A9] Acceptance tests for `new --lane upstream` and `--lane staged --pr <N>` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T013 [P] [US1] [A2] [A3] [A9] Acceptance tests for `new --lane upstream` and `--lane staged --pr <N>` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - scenario 2: the code worktree on `contrib/mfelker/<name>` from `upstream/main` with no upstream tracking;
   - scenario 3: the `specs/NNN-stage-pr-<N>-<name>` folder, and `stage/pr-<N>-<name>` at the PR head with the author's commits unchanged;
   - scenario 9: refused when `upstream/main` is ahead of `main`, reporting the count and the sync procedure, with nothing reserved.
-- [X] T014 [P] [US1] [A8][U157][U158][U159][U160][U161] Acceptance tests for the refusals and the retry in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T014 [P] [US1] [A8] [U157] [U158] [U159] [U160] [U161] Acceptance tests for the refusals and the retry in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - scenario 8: the fork-`main` checkout mid-merge;
   - FR-010: an invalid name, and a name used by a folder, a branch or a worktree;
   - staged PR head not fetchable;
   - FR-010 partial failure: the code worktree fails, exit `3`, and a rerun finishes with the same number;
   - in every refusal, nothing is reserved.
-- [X] T015 [P] [US1] [A4][A40] Concurrency acceptance test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. 20 `new` processes started together on one fixture clone all get distinct numbers, and no folder or branch uses another's number (US1 scenario 4; SC-002).
-- [X] T016 [P] [US1] [A5][U182] Docs test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/skills/speckit-specify/SKILL.md` step 3 contains the reserved-folder rule: an active feature naming a folder that holds only `reservation.json` is used as-is, with no new number (FR-009; research R14).
+- [X] T015 [P] [US1] [A4] [A40] Concurrency acceptance test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. 20 `new` processes started together on one fixture clone all get distinct numbers, and no folder or branch uses another's number (US1 scenario 4; SC-002).
+- [X] T016 [P] [US1] [A5] [U182] Docs test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/skills/speckit-specify/SKILL.md` step 3 contains the reserved-folder rule: an active feature naming a folder that holds only `reservation.json` is used as-is, with no new number (FR-009; research R14).
 
 ### Implementation for User Story 1
 
-- [X] T017 [US1] [U153][U154][U155][U156] Add the `feature` argument spec (subcommands, options, usage, exit `2`) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/args.mjs`, and create `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` with the dispatcher, until T011 passes.
-- [X] T018 [US1] [A1][A2][A3][A4][A6][A7][A8][A9][A40][U157][U158][U159][U160][U161][U162][U163] Implement `new` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
+- [X] T017 [US1] [U153] [U154] [U155] [U156] Add the `feature` argument spec (subcommands, options, usage, exit `2`) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/args.mjs`, and create `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` with the dispatcher, until T011 passes.
+- [X] T018 [US1] [A1] [A2] [A3] [A4] [A6] [A7] [A8] [A9] [A40] [U157] [U158] [U159] [U160] [U161] [U162] [U163] Implement `new` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
   - validation and refusals;
   - the reservation under the lock with a path-limited commit;
   - the spec worktree and its `feature.json`;
@@ -120,13 +120,13 @@ description: "Tasks for spec 010: safe parallel sessions"
   - printed output;
   - retry after a partial failure.
 
-  Done when T012–T015 pass. It uses Feature.* and Reservation record.* from data-model.md through `feature-model.mjs`.
-- [X] T019 [US1] [A5][U182] Add the reserved-folder rule to step 3 of `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/skills/speckit-specify/SKILL.md`, as one paragraph before the numbering rules, until T016 passes.
-- [X] T020 [P] [US1] [U180][U181] Tests, then implementation, of `where` and `list` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
+  Done when T012–T015 pass. It uses `Feature.*` and `Reservation record.*` from data-model.md through `feature-model.mjs`.
+- [X] T019 [US1] [A5] [U182] Add the reserved-folder rule to step 3 of `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/skills/speckit-specify/SKILL.md`, as one paragraph before the numbering rules, until T016 passes.
+- [X] T020 [P] [US1] [U180] [U181] Tests, then implementation, of `where` and `list` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs`:
   - `where` prints the holder and its source (`env`, `feature.json` or `none`);
   - `list` prints the features on `main` with Status, lane and the checkouts holding them (contracts/feature-cli.md `where`/`list`).
 
-- [X] T069 [US1] [A1][A2][A3][A4][A5][A6][A7][A8][A9][A40] Outer loop green: every acceptance test for US1 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T069 [US1] [A1] [A2] [A3] [A4] [A5] [A6] [A7] [A8] [A9] [A40] Outer loop green: every acceptance test for US1 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: US1 works on its own. Quickstart §2–§4 pass in a scratch clone.
 
@@ -140,43 +140,43 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 2 (write first, confirm they fail)
 
-- [X] T021 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Decision-table unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.test.mjs`:
+- [X] T021 [P] [US2] [U69] [U70] [U71] [U72] [U73] [U74] [U75] [U76] [U77] [U78] [U79] [U80] [U81] Decision-table unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.test.mjs`:
   - every row of contracts/guard.md File mode, for not held and held (US2 scenarios 1–5, 7, 8);
   - reasons name the holder and give the bootstrap command, or the release-then-set steps;
   - no reason suggests the agent release (FR-025);
   - an env holder overrides `feature.json` (scenario 11; data-model.md Active feature).
-- [X] T022 [P] [US2] [U82][U83][U84][U85][U86][U87][U88][U89][U90][U91][U92][U93][U94] Shell-classifier unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-shell.test.mjs`:
+- [X] T022 [P] [US2] [U82] [U83] [U84] [U85] [U86] [U87] [U88] [U89] [U90] [U91] [U92] [U93] [U94] Shell-classifier unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-shell.test.mjs`:
   - owner-only commands (`release`, `land`, `abandon`, non-dry-run `backfill-status`) are detected however `feature.mjs` is invoked (relative or absolute path, `node` flags);
   - each write form against `.specify/feature.json` is detected (research R4);
   - read-only uses (`cat`, `jq`, `grep`, `tdd.mjs where`) and `feature.mjs new`/`where`/`list`/`check-status`/`backfill-status --dry-run` are not.
-- [X] T023 [P] [US2] [A10][A11][A12][A13][A15][A16][A17][A18][A19][A20][U95][U96][U97][U98][U99][U100][U101][U102][U103][U104] Hook acceptance tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.acceptance.test.mjs`. Hook-shaped JSON on stdin of the real `bin/feature-guard.mjs`:
+- [X] T023 [P] [US2] [A10] [A11] [A12] [A13] [A15] [A16] [A17] [A18] [A19] [A20] [U95] [U96] [U97] [U98] [U99] [U100] [U101] [U102] [U103] [U104] Hook acceptance tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.acceptance.test.mjs`. Hook-shaped JSON on stdin of the real `bin/feature-guard.mjs`:
   - **`--hook`**: allow prints nothing; deny prints PreToolUse deny JSON.
   - **`--bash-pre`**: owner-only commands denied in every checkout (scenario 9); a direct write to `feature.json` denied while held (scenario 10).
   - **`--bash-post`**: an indirect change while held is restored and a message returned (scenario 10); with no snapshot, it reports that it couldn't check (research R3).
   - **Fail closed**: malformed JSON, or an unreadable checkout, gives a deny with `feature-guard failed:` (scenario 6; FR-015).
-- [X] T024 [P] [US2] [U105][U106][U107][U108][U109][U110][U111][U112][U113] Commit-mode acceptance tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.acceptance.test.mjs`. On git fixtures with `core.hooksPath` set to a copy of `.fork/githooks`:
+- [X] T024 [P] [US2] [U105] [U106] [U107] [U108] [U109] [U110] [U111] [U112] [U113] Commit-mode acceptance tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-guard.acceptance.test.mjs`. On git fixtures with `core.hooksPath` set to a copy of `.fork/githooks`:
   - a held checkout refuses a commit touching another feature's `specs/` folder and names `--no-verify` (FR-016; VP-002);
   - an unheld checkout passes;
   - a commit through a valid grant passes, and one with an extra staged path is refused (research R6);
   - an expired or other-checkout grant is refused;
   - `pre-commit` runs the Principle V guard before the feature guard, and fails if either fails.
-- [X] T025 [P] [US2] [A14][A18][U165][U166][U167][U168][U169] Acceptance tests for `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T025 [P] [US2] [A14] [A18] [U165] [U166] [U167] [U168] [U169] Acceptance tests for `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - `release` removes `feature.json` and prints `released <id> in <path>`;
   - it says so when the checkout isn't held;
   - it refuses an env-held session (FR-014);
   - `set` works in an unheld checkout and is refused in a held one (scenario 8; contracts/feature-cli.md `release`, `set`).
-- [X] T026 [P] [US2] [A21][A41][U164] Acceptance test for the tool-commit pass in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. With the guard enabled and the fork-`main` fixture checkout held by 009 with a 007 file staged, `new` commits only its `reservation.json` and leaves the 007 file staged. A plain commit of the 007 file is then refused (US2 scenario 12; FR-016).
+- [X] T026 [P] [US2] [A21] [A41] [U164] Acceptance test for the tool-commit pass in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`. With the guard enabled and the fork-`main` fixture checkout held by 009 with a 007 file staged, `new` commits only its `reservation.json` and leaves the 007 file staged. A plain commit of the 007 file is then refused (US2 scenario 12; FR-016).
 
 ### Implementation for User Story 2
 
-- [X] T027 [P] [US2] [U69][U70][U71][U72][U73][U74][U75][U76][U77][U78][U79][U80][U81] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-guard.mjs` (pure decision table) until T021 passes.
-- [X] T028 [P] [US2] [U82][U83][U84][U85][U86][U87][U88][U89][U90][U91][U92][U93][U94] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-shell.mjs` (pure classifier) until T022 passes.
-- [X] T029 [US2] [A10][A11][A12][A13][A15][A16][A17][A18][A19][A20][U95][U96][U97][U98][U99][U100][U101][U102][U103][U104][U105][U106][U107][U108][U109][U110][U111] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature-guard.mjs`. The modes are `--hook`, `--bash-pre` (snapshot plus refusals), `--bash-post` (compare, restore, message) and `--staged` (cross-feature refusal and grant check), all failing closed, until T023 and T024 pass. The snapshot and grant formats follow data-model.md Shell snapshot.* and Commit grant.*.
-- [X] T030 [US2] [U112][U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.
-- [X] T031 [US2] [A14][A18][U165][U166][U167][U168][U169] Implement `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T025 passes.
-- [X] T032 [US2] [A21][A41][U164] Route the reservation commit of `new` through a single-use grant (`FORK_FEATURE_GRANT`) in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T026 passes, with T012–T015 still green.
+- [X] T027 [P] [US2] [U69] [U70] [U71] [U72] [U73] [U74] [U75] [U76] [U77] [U78] [U79] [U80] [U81] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-guard.mjs` (pure decision table) until T021 passes.
+- [X] T028 [P] [US2] [U82] [U83] [U84] [U85] [U86] [U87] [U88] [U89] [U90] [U91] [U92] [U93] [U94] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-shell.mjs` (pure classifier) until T022 passes.
+- [X] T029 [US2] [A10] [A11] [A12] [A13] [A15] [A16] [A17] [A18] [A19] [A20] [U95] [U96] [U97] [U98] [U99] [U100] [U101] [U102] [U103] [U104] [U105] [U106] [U107] [U108] [U109] [U110] [U111] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature-guard.mjs`. The modes are `--hook`, `--bash-pre` (snapshot plus refusals), `--bash-post` (compare, restore, message) and `--staged` (cross-feature refusal and grant check), all failing closed, until T023 and T024 pass. The snapshot and grant formats follow data-model.md `Shell snapshot.*` and `Commit grant.*`.
+- [X] T030 [US2] [U112] [U113] Chain the feature guard after the Principle V guard in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/githooks/pre-commit`. Both run in order, and a failure of either fails the commit. T024's chaining assertions must pass.
+- [X] T031 [US2] [A14] [A18] [U165] [U166] [U167] [U168] [U169] Implement `release` and `set` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T025 passes.
+- [X] T032 [US2] [A21] [A41] [U164] Route the reservation commit of `new` through a single-use grant (`FORK_FEATURE_GRANT`) in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T026 passes, with T012–T015 still green.
 
-- [X] T070 [US2] [A10][A11][A12][A13][A14][A15][A16][A17][A18][A19][A20][A21] Outer loop green: every acceptance test for US2 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T070 [US2] [A10] [A11] [A12] [A13] [A14] [A15] [A16] [A17] [A18] [A19] [A20] [A21] Outer loop green: every acceptance test for US2 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: US2 works with a hand-made held worktree. The hooks aren't registered yet (T058).
 
@@ -190,15 +190,15 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 3 (write first, confirm they fail)
 
-- [X] T033 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-land.test.mjs`, over data-model.md Landing state (`gates`, `specMerged`, `prMerged`, `ahead`/`behind`, `mainDirty`, `ledgerRow`):
+- [X] T033 [P] [US3] [U115] [U116] [U117] [U118] [U119] [U120] [U121] [U122] [U123] [U124] [U125] [U126] [U127] [U128] [U129] [U130] [U131] [U132] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-land.test.mjs`, over data-model.md Landing state (`gates`, `specMerged`, `prMerged`, `ahead`/`behind`, `mainDirty`, `ledgerRow`):
   - **Phase selection**: every row of the contracts/feature-cli.md `land` table.
   - **Gate failures** listing each missing item: a missing verdict, FAIL, BLOCKED, and open pre-merge tasks. Open tasks under a "Post-merge" heading or tagged `(post-merge)` don't block (research R10; US3 scenario 8).
   - **`mainDirty`**: refuses with the file list (scenario 14).
-- [X] T034 [P] [US3] [U133][U134][U135][U136][U137][U138][U139][U140][U141][U142][U143][U144][U145][U146][U147][U148][U149][U150][U151][U152] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-status.test.mjs`, applying contracts/status.md:
+- [X] T034 [P] [US3] [U133] [U134] [U135] [U136] [U137] [U138] [U139] [U140] [U141] [U142] [U143] [U144] [U145] [U146] [U147] [U148] [U149] [U150] [U151] [U152] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-status.test.mjs`, applying contracts/status.md:
   - **Format check** for each valid and invalid value, and a missing or duplicated line.
   - **Facts table**: `Draft` merged fails, `Spec landed` unmerged fails, `Landed` unmerged fails, `Abandoned` always passes, and features without a spec branch get the format check only (scenarios 11, 13; FR-031).
   - **Backfill planning** from merge subjects: the earliest merge naming the Feature Branch (first-parent line first, then the full history), the PR number versus a short SHA, and `Draft` when there is no merge (FR-032; research R13).
-- [X] T035 [P] [US3] [A22][A25][A29][A26][A30][A35][A41][U170][U171] Acceptance tests for `land` on the fork lane in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T035 [P] [US3] [A22] [A25] [A29] [A26] [A30] [A35] [A41] [U170] [U171] Acceptance tests for `land` on the fork lane in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US3 scenario 1: a `--no-ff` merge with the subject `[fork] Merge fork/spec-<id> (land spec NNN)`, then the worktree and branch removed;
   - scenario 9: Status `Landed <date> via <sha>`;
   - released in every checkout holding it (FR-025);
@@ -206,18 +206,18 @@ description: "Tasks for spec 010: safe parallel sessions"
   - scenario 5: nothing pushed (the bare origin unchanged), and the report gives the ahead count;
   - scenario 14: staged work in the fork-`main` checkout refuses, with nothing changed;
   - a second run when the Status is already `Landed` reports only.
-- [X] T036 [P] [US3] [A23][A24][A27][A28][A30][U172][U173] Acceptance tests for `land` on the staged and upstream lanes in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T036 [P] [US3] [A23] [A24] [A27] [A28] [A30] [U172] [U173] Acceptance tests for `land` on the staged and upstream lanes in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - scenario 2: phase 1 merges the spec branch, writes `Spec landed — awaiting fork PR`, stops with instructions, and leaves the ledger and the code worktree alone;
   - scenario 6: a rerun while `main` is ahead stops with the count;
   - research R9: a rerun with the fork PR unmerged stops;
   - scenario 7: after a simulated fork PR merge on the bare origin, phase 2 fast-forwards, writes `Landed … via fork PR #N`, adds the ledger row as the last commit (FR-019; research R15) and cleans up;
   - a non-fast-forward `origin/main` stops with the merge-commit instruction (FR-018);
   - FR-027: the spec's `Feature Branch` names the code branch.
-- [X] T037 [P] [US3] [A31][A41][U174][U175][U176] Acceptance tests for `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T037 [P] [US3] [A31] [A41] [U174] [U175] [U176] Acceptance tests for `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US3 scenario 10: one path-limited Status commit `Abandoned <date>`, released everywhere, a dirty or unmerged worktree and branch kept and listed, clean merged ones removed, no merge;
   - refused for a `Landed` feature;
   - for a folder holding only `reservation.json`, a minimal `spec.md` with title and Status (contracts/feature-cli.md `abandon`; FR-030).
-- [X] T038 [P] [US3] [A32][A33][A34][A41][U177][U178][U179] Acceptance tests for `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
+- [X] T038 [P] [US3] [A32] [A33] [A34] [A41] [U177] [U178] [U179] Acceptance tests for `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - `check-status`: exit `0` and `1`, with one line per failing spec (contracts/status.md);
   - `backfill-status --dry-run`: prints old → new with evidence and changes nothing;
   - the real run: one path-limited `[fork] Spec status backfill` commit through a grant, after which `check-status` exits `0` (US3 scenario 12);
@@ -226,9 +226,9 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Implementation for User Story 3
 
-- [X] T040 [P] [US3] [U115][U116][U117][U118][U119][U120][U121][U122][U123][U124][U125][U126][U127][U128][U129][U130][U131][U132] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-land.mjs` (pure) until T033 passes, reusing the T003 verdict reader.
-- [X] T041 [P] [US3] [U133][U134][U135][U136][U137][U138][U139][U140][U141][U142][U143][U144][U145][U146][U147][U148][U149][U150][U151][U152] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-status.mjs` (pure) until T034 passes.
-- [X] T042 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A35][A41][U170][U171][U172][U173] Implement `land` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T035 and T036 pass:
+- [X] T040 [P] [US3] [U115] [U116] [U117] [U118] [U119] [U120] [U121] [U122] [U123] [U124] [U125] [U126] [U127] [U128] [U129] [U130] [U131] [U132] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-land.mjs` (pure) until T033 passes, reusing the T003 verdict reader.
+- [X] T041 [P] [US3] [U133] [U134] [U135] [U136] [U137] [U138] [U139] [U140] [U141] [U142] [U143] [U144] [U145] [U146] [U147] [U148] [U149] [U150] [U151] [U152] Implement `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/feature-status.mjs` (pure) until T034 passes.
+- [X] T042 [US3] [A22] [A23] [A24] [A25] [A26] [A27] [A28] [A29] [A30] [A35] [A41] [U170] [U171] [U172] [U173] Implement `land` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T035 and T036 pass:
   - the gates;
   - phase selection;
   - the merge and Status commits in the fork-`main` checkout under the lock with grants;
@@ -237,11 +237,11 @@ description: "Tasks for spec 010: safe parallel sessions"
   - release in every checkout;
   - cleanup;
   - the report.
-- [X] T043 [US3] [A31][A41][U174][U175][U176] Implement `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T037 passes.
-- [X] T044 [US3] [A32][A33][A34][A41][U177][U178][U179] Implement `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T038 passes.
+- [X] T043 [US3] [A31] [A41] [U174] [U175] [U176] Implement `abandon` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T037 passes.
+- [X] T044 [US3] [A32] [A33] [A34] [A41] [U177] [U178] [U179] Implement `check-status` and `backfill-status` in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/feature.mjs` until T038 passes.
 - [X] T045 [US3] [U194] Add the always-on "Spec Status check" step to the `self-test` job in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.github/workflows/fork-ci.yml`, after checkout and Node setup, with no `if: steps.need…`, until T039 passes. Run the pinned actionlint as in the workflow, or by hand.
 
-- [X] T071 [US3] [A22][A23][A24][A25][A26][A27][A28][A29][A30][A31][A32][A33][A34][A35][A41] Outer loop green: every acceptance test for US3 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T071 [US3] [A22] [A23] [A24] [A25] [A26] [A27] [A28] [A29] [A30] [A31] [A32] [A33] [A34] [A35] [A41] Outer loop green: every acceptance test for US3 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: US3 works on fixtures. Quickstart §7–§8 pass in a scratch clone.
 
@@ -260,12 +260,12 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 ### Tests for User Story 4 (write first, confirm they fail)
 
-- [X] T046 [P] [US4] [A36][U183][U184] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for `.specify/memory/constitution.md`:
+- [X] T046 [P] [US4] [A36] [U183] [U184] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for `.specify/memory/constitution.md`:
   - version 1.4.0 and a Sync Impact Report entry for spec 010;
   - Lanes & Branching states one holding feature per checkout and spec-kit runs in the spec worktree, or in the fork-`main` checkout for at most one feature;
   - code worktrees for PR lanes with the absolute path in the plan;
   - the old rule "Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout" is gone (US4 scenario 1; FR-022).
-- [X] T047 [P] [US4] [A37][A38][A39][U185][U186][U187][U188][U189] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for `.fork/README.md`. A "Parallel sessions" section with:
+- [X] T047 [P] [US4] [A37] [A38] [A39] [U185] [U186] [U187] [U188] [U189] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for `.fork/README.md`. A "Parallel sessions" section with:
   - the start-up recipe (`feature.mjs new`);
   - release-then-set in place of switch-and-switch-back;
   - land with its phases;
@@ -276,20 +276,20 @@ description: "Tasks for spec 010: safe parallel sessions"
   - the old fork-`main` procedure kept and marked as applying only to 006, 007 and 009.
 
   (US4 scenarios 2–4; FR-023, FR-028.)
-- [X] T048 [P] [US4] [U190][U191] Docs-drift test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. Every `feature.mjs <subcommand>` and `--option` named in `.fork/README.md`, `.fork/ci/README.md` and the constitution is accepted by `feature.mjs`'s argument spec (FR-024).
-- [X] T049 [P] [US4] [U192][U193] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for the templates:
+- [X] T048 [P] [US4] [U190] [U191] Docs-drift test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. Every `feature.mjs <subcommand>` and `--option` named in `.fork/README.md`, `.fork/ci/README.md` and the constitution is accepted by `feature.mjs`'s argument spec (FR-024).
+- [X] T049 [P] [US4] [U192] [U193] Docs tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs` for the templates:
   - `.specify/templates/plan-template.md` and `tasks-template.md` no longer say spec-kit runs from the fork-`main` checkout;
   - the tasks template has a "Post-merge recording" phase heading (research R10).
 
 ### Implementation for User Story 4
 
-- [X] T050 [US4] [A36][U183][U184] Amend `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/memory/constitution.md` to v1.4.0 (MINOR): rewrite Lanes & Branching, add a Sync Impact Report entry, and update Last Amended. Done when T046 passes.
-- [X] T051 [US4] [A37][A38][A39][U185][U186][U187][U188][U189][U190][U191] Write the "Parallel sessions" section and rewrite "Where spec-kit runs" and "The active feature, per checkout" in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/README.md`, keeping "Stage an upstream PR" step 1 marked for 006/007/009, until T047 and T048 pass.
-- [X] T052 [P] [US4] [U190][U191] Add the `feature.mjs` and `feature-guard.mjs` sections (modes, files under the git common directory, exit codes) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/README.md` until T048 passes.
-- [X] T053 [P] [US4] [U192][U193] Update `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/plan-template.md` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/tasks-template.md` (the Worktree wording, `<ROOT>` for fork features as the spec worktree, and a Post-merge recording phase) until T049 passes.
+- [X] T050 [US4] [A36] [U183] [U184] Amend `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/memory/constitution.md` to v1.4.0 (MINOR): rewrite Lanes & Branching, add a Sync Impact Report entry, and update Last Amended. Done when T046 passes.
+- [X] T051 [US4] [A37] [A38] [A39] [U185] [U186] [U187] [U188] [U189] [U190] [U191] Write the "Parallel sessions" section and rewrite "Where spec-kit runs" and "The active feature, per checkout" in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/README.md`, keeping "Stage an upstream PR" step 1 marked for 006/007/009, until T047 and T048 pass.
+- [X] T052 [P] [US4] [U190] [U191] Add the `feature.mjs` and `feature-guard.mjs` sections (modes, files under the git common directory, exit codes) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/README.md` until T048 passes.
+- [X] T053 [P] [US4] [U192] [U193] Update `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/plan-template.md` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/tasks-template.md` (the Worktree wording, `<ROOT>` for fork features as the spec worktree, and a Post-merge recording phase) until T049 passes.
 - [X] T054 [P] [US4] Add the new terms used in the runbook to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/domain-knowledge/CONTEXT.md` if missing, such as spec worktree and code worktree. Keep each to one definition, and don't duplicate the spec.
 
-- [X] T072 [US4] [A36][A37][A38][A39] Outer loop green: every acceptance test for US4 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
+- [X] T072 [US4] [A36] [A37] [A38] [A39] Outer loop green: every acceptance test for US4 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
 **Checkpoint**: the docs and the constitution are consistent with the tools.
 
@@ -299,11 +299,11 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 **Purpose**: turn the guard on last (plan Complexity Tracking), pass the Quality Gates, and validate on the owner's machine.
 
-- [X] T055 [P] [U197][U198][U199] Tests, then implementation, in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/self-test-needed.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/self-test-needed.mjs`. Changes to `.specify/templates/` and `.claude/skills/speckit-specify/` trigger fork-ci's self-test, because `feature-docs.test.mjs` reads them.
+- [X] T055 [P] [U197] [U198] [U199] Tests, then implementation, in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/self-test-needed.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/self-test-needed.mjs`. Changes to `.specify/templates/` and `.claude/skills/speckit-specify/` trigger fork-ci's self-test, because `feature-docs.test.mjs` reads them.
 - [X] T056 Refactor the `feature*` modules with the suite green: no duplicated git helpers with `principle-v-paths.mjs`, and short single-purpose functions. Run `node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`.
 - [X] T057 [U195] Docs and wiring test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/settings.json` registers the three hooks in contracts/guard.md Registration: the file hook running both guards, Bash PreToolUse `--bash-pre`, Bash PostToolUse `--bash-post`, each with a 30 s timeout.
 - [X] T058 [U195] Register the hooks in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/settings.json` until T057 passes. **This makes the guard live in this session.** Next, confirm in-session that writing `specs/009-stage-pr-513-mcp-auth-401/spec.md` is refused and writing this feature's `plan.md` is allowed.
-- [ ] T059 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` on every changed Markdown file under `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions` (Quality Gate 2):
+- [X] T059 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` on every changed Markdown file under `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions` (Quality Gate 2):
   - `.fork/README.md`;
   - `.fork/ci/README.md`;
   - `.fork/domain-knowledge/**`;
@@ -311,6 +311,7 @@ description: "Tasks for spec 010: safe parallel sessions"
   - `.specify/templates/*.md`;
   - `.claude/skills/speckit-specify/SKILL.md`;
   - `specs/010-parallel-sessions/**`.
+  - Done 2026-11-28 with `markdownlint-cli2` v0.24.2 (via `npx`, owner approved) on the 22 Markdown files changed against `main`: 62 issues in 3 files, all fixed (52 MD052 from adjacent `[U1][U2]` markers, now space-separated like spec 007; 2 MD037; 8 MD038). Re-run: 0 issues in 22 files.
 - [X] T060 [P] Secret, binary and profanity scan of the diff `git -C /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions diff --stat main...HEAD`. Confirm that every changed path is fork-only (Principle V).
 - [X] T061 Run quickstart §2–§5 and §7–§8 in a scratch clone (`mktemp -d`; never the real clone), and record the outputs in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/evidence/quickstart.md`.
 - [ ] T062 Run quickstart §6 (the session environment seen by hooks, whether `!` commands reach the hooks, hook latency) on the owner's machine with the owner. Record the results in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/evidence/quickstart.md`. If the environment is not visible, stop and return FR-014's session hold to the owner as a decision (spec Assumptions).

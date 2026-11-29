@@ -26,10 +26,10 @@ Legend: PASS means actual matched expected. Commands are abbreviated: `F` is `no
 
 | Step | Commands | Key output | Expected | Result |
 |------|----------|-----------|----------|--------|
-| 2.1 setup | on `main`: `echo junk > stray.txt; git add stray.txt; echo edit >> README.md` | `A  stray.txt`, ` M README.md` | staged and unstaged work present | PASS |
+| 2.1 setup | on `main`: `echo junk > stray.txt; git add stray.txt; echo edit >> README.md` | `A  stray.txt`, `M README.md` (unstaged) | staged and unstaged work present | PASS |
 | 2.2 `new demo-a --lane fork` | `F new demo-a --lane fork` | `reserved 011-demo-a`, spec worktree path, `cd '<...>/.worktrees/spec-011-demo-a' && claude`; exit 0 | number 011, start line printed | PASS |
 | 2.3 one reservation commit | `git show --stat --format=%s HEAD` | `[fork] Spec 011: reserve number for demo-a`; only `specs/011-demo-a/reservation.json`; `git log B..main` = 1 commit | one commit, one path | PASS |
-| 2.4 caller's work untouched | `git status --short` | `A  stray.txt`, ` M README.md` (same as before) | unchanged | PASS |
+| 2.4 caller's work untouched | `git status --short` | `A  stray.txt`, `M README.md` (unstaged) (same as before) | unchanged | PASS |
 | 2.5 active feature | `cat .worktrees/spec-011-demo-a/.specify/feature.json` | `{"feature_directory": "specs/011-demo-a"}` | as quickstart | PASS |
 | 2.6 concurrency, 1 pair | `F new demo-b ... & F new demo-c ... & wait` | `013-demo-b`, `012-demo-c` | distinct numbers | PASS |
 | 2.7 concurrency, 22 trials (SC-002 asks for 20) | the 2.6 pair, then 10 more pairs `t1a/t1b ... t10a/t10b`, each pair started together | 33 spec folders after, numbers 011 to 033 consecutive; `uniq -d` on the numbers printed 0 duplicates | no duplicate | PASS |

@@ -802,7 +802,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 
 - test: `.fork/ci/test/feature-docs.test.mjs::A5 the specify skill writes into a reserved, still-empty active feature folder instead of taking a new number` (new)
 - red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "A5 the specify skill writes into a reserved, still-empty active feature folder instead of taking a new number"`
-  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /holds only `reservation\.json`/. Input: …`
+  -> ``AssertionError [ERR_ASSERTION]: The input did not match the regular expression /holds only `reservation\.json`/. Input: …``
 - green: `.claude/skills/speckit-specify/SKILL.md` step 3 opens with the fork rule: an active feature naming a folder that holds only `reservation.json` is used as `SPECIFY_FEATURE_DIRECTORY`, with no new number. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=291 pass=291 fail=0 todo=0
 - refactor: none needed
 - note: docs-level test; the live run is quickstart §4. An unused import of `section` from `tdd-docs.test.mjs` (which would have re-run that file's tests) was removed before green
@@ -1986,7 +1986,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 
 - test: `.fork/ci/test/feature-docs.test.mjs::U184 the constitution no longer says spec-kit commands must run from the fork-main checkout` (new)
 - red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U184 the constitution no longer says spec-kit commands must run from the fork-main checkout"`
-  -> `AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Spec-kit commands \(`\/speckit-\*`\) MUST run from the fork-`main` checkout/`
+  -> ``AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Spec-kit commands \(`\/speckit-\*`\) MUST run from the fork-`main` checkout/``
 - green: Lanes & Branching replaces that bullet with "Parallel sessions: one holding feature per checkout" (spec worktree per feature, made by `feature.mjs new`) and "Code worktrees for PR lanes" (absolute path in the plan, task paths rooted there). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=425 pass=425 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
@@ -2051,7 +2051,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 
 - test: `.fork/ci/test/feature-docs.test.mjs::U189 the runbook says owner-only commands run in the owner own terminal` (new)
 - red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U189 the runbook says owner-only commands run in the owner own terminal"`
-  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`release`, `land`, `abandon` and a real `backfill-status` are owner-only…/`
+  -> ``AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`release`, `land`, `abandon` and a real `backfill-status` are owner-only…/``
 - green: Parallel sessions gains "Who runs what": owner-only commands in your own terminal, what agents may run, and the `!` caveat (research R2). Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=432 pass=432 fail=0 todo=0
 - refactor: none needed
 - commit: (this commit)
@@ -2097,7 +2097,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 ## Correction: U191 (the entry above is wrong)
 
 - what was wrong: the U191 entry says its deliberate mutant (`--pr` removed from `new`) gave "1 failed". It did not: the run printed `ℹ fail 0`, and the close step used red text written before the run. U191 is reopened (PENDING); T048, T051 and T052, ticked on the strength of it, are unticked.
-- cause: the test's pattern `feature\.mjs (?!<)([a-z][\w-]*)([^\n`|]*)` stopped at the first `|`, so `--lane fork|upstream|staged [--pr <N>]` never showed its `--pr`.
+- cause: the test's pattern ``feature\.mjs (?!<)([a-z][\w-]*)([^\n`|]*)`` stopped at the first `|`, so `--lane fork|upstream|staged [--pr <N>]` never showed its `--pr`.
 - fix: the pattern now runs to the closing backtick or the line end (`[^\n`]*`); the cycle is redone below with the mutant run first.
 - commit: (this commit)
 
