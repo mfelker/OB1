@@ -2245,3 +2245,13 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - also: research R4 records the security-review note that `env -u CLAUDECODE` clears the U206 check (owner to decide on a stronger check)
 - commit: (this commit)
+
+## Cycle: U209 the reservation's reserved date is local
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U209 the reservation record's reserved date is the local calendar date, not UTC` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U209 the reservation record's reserved date is the local calendar date, not UTC"`
+  -> `AssertionError [ERR_ASSERTION]: Pacific/Pago_Pago` (the record carried the UTC date)
+- green: `reserve()` in `bin/feature.mjs` uses `today()`, the local date U204 introduced. Suite -> tests=453 pass=453 fail=0
+- refactor: none needed
+- note: owner decision 2026-11-28 (open item 6, minor finding reported in the U204 cycle)
+- commit: (this commit)

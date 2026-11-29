@@ -874,3 +874,14 @@ test('U208 backfill-status falls back to any merge naming the branch when none i
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^specs\/008-f8: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #33"  \(evidence: [0-9a-f]{7,} Merge pull request #33 from mfelker\/stage\/pr-521-x\)$/m);
 });
+
+test('U209 the reservation record\'s reserved date is the local calendar date, not UTC', () => {
+  // At any instant one of these zones (UTC+14, UTC-11) is on a different calendar date than UTC.
+  for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    const local = spawnSync('node', ['-e', "const d=new Date();console.log(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)"],
+      { encoding: 'utf8', env: { ...process.env, TZ: tz } }).stdout.trim();
+    const repo = forkRepo();
+    assert.equal(feature(repo, ['new', 'dated', '--lane', 'fork'], { env: { TZ: tz } }).status, 0);
+    assert.equal(JSON.parse(git(repo, ['show', 'main:specs/011-dated/reservation.json'])).reserved, local, tz);
+  }
+});

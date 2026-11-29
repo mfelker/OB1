@@ -423,7 +423,7 @@ function reserve(main, { name, lane, pr }) {
   const release = acquireLock(main);
   try {
     const base = { number: nextNumber(specFolders(main)), name, lane, ...(pr === undefined ? {} : { pr: Number(pr) }) };
-    const record = { ...base, specBranch: specBranch(base), codeBranch: codeBranch(base), reserved: new Date().toISOString().slice(0, 10) };
+    const record = { ...base, specBranch: specBranch(base), codeBranch: codeBranch(base), reserved: today() };
     const id = featureId(base);
     writeReservation(join(main, 'specs', id), record);
     grantedCommit(main, [`specs/${id}/reservation.json`], `[fork] Spec ${base.number}: reserve number for ${name}`, 'new');
