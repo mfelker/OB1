@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Spec 010 feature tools (contracts/feature-cli.md): new | release | set | land | abandon |
 // check-status | backfill-status | where | list.
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
-import { acquireLock, commitPaths, countAhead, featureStateDir, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
+import {
+  acquireLock, commitPaths, countAhead, featureStateDir, git, mainCheckout, mergeSubjects, operationInProgress, toplevel, worktreePaths,
+} from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
 import { gateProblems, ledgerRow, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
 import { clearActive, consumeGrant, createGrant, holder, setActive, writeReservation } from '../lib/feature-state.mjs';
@@ -17,8 +18,6 @@ class Refusal extends Error {}
 
 /** Something was created before a step failed: printed as `feature: partial: …`, exit 3. */
 class Partial extends Error {}
-
-const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /** Reserve the next number on main and create the feature's worktrees (contracts/feature-cli.md `new`). */
 function newFeature({ name, lane, pr }) {
@@ -58,7 +57,7 @@ function release({ checkout }) {
   if (fromEnv) {
     throw new Refusal(`this session is held by ${fromEnv.replace(/^specs\//, '')} through SPECIFY_FEATURE_DIRECTORY for its whole life; start a session without it to change features`);
   }
-  const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  const root = toplevel(checkout ?? process.cwd());
   const held = holder(root, {});
   if (!held) return console.log(`not held: ${root} has no active feature`);
   clearActive(root);
@@ -67,7 +66,7 @@ function release({ checkout }) {
 
 /** Set the active feature of an unheld checkout (contracts/feature-cli.md `set`). */
 function set({ id, checkout }) {
-  const root = git(checkout ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  const root = toplevel(checkout ?? process.cwd());
   const d = decide({ relPath: '.specify/feature.json', holder: holder(root), newActive: `specs/${id}`, folders: new Set() });
   if (!d.allowed) throw new Refusal(d.reason);
   setActive(root, `specs/${id}`);
@@ -76,7 +75,7 @@ function set({ id, checkout }) {
 
 /** Every spec's Status at HEAD against contracts/status.md (FR-031); exit 1 listing each failure. */
 function checkStatus({ repo }) {
-  const root = git(repo ?? process.cwd(), ['rev-parse', '--show-toplevel']);
+  const root = toplevel(repo ?? process.cwd());
   const files = git(root, ['ls-tree', '-r', '--name-only', 'HEAD', 'specs/']).split('\n');
   const subjects = mergeSubjects(root, 'HEAD');
   const failures = [];
@@ -311,7 +310,7 @@ function backfillStatus({ 'dry-run': dryRun, repo }) {
 
 /** This session's holder and where it comes from (contracts/feature-cli.md `where`). */
 function where() {
-  const root = git(process.cwd(), ['rev-parse', '--show-toplevel']);
+  const root = toplevel(process.cwd());
   const held = holder(root);
   const source = process.env.SPECIFY_FEATURE_DIRECTORY ? 'env' : 'feature.json';
   console.log(held ? `holder: ${held} (${source})` : 'holder: none');
@@ -341,11 +340,6 @@ function list() {
     const held = holders.filter(h => h.held === `specs/${folder}`).map(h => h.path);
     console.log([folder, status, lane, held.length ? `held in ${held.join(', ')}` : ''].join('  ').trimEnd());
   }
-}
-
-function worktreePaths(main) {
-  return git(main, ['worktree', 'list', '--porcelain']).split('\n')
-    .filter(l => l.startsWith('worktree ')).map(l => l.slice('worktree '.length));
 }
 
 /** Add a worktree on `branch`, creating the branch from `start` unless an earlier partial run already did. */

@@ -1,6 +1,6 @@
 // Temp git repositories for fork-ci tests. Zero dependencies.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -75,4 +75,37 @@ export function merge(repo, ref, { noFf = false, message, committer } = {}) {
 /** Point refs/remotes/<name> at sha (simulates a fetched remote branch). */
 export function addRemoteRef(repo, name, sha) {
   git(repo, ['update-ref', `refs/remotes/${name}`, sha]);
+}
+
+/**
+ * Create a bare repository, add it to `repo` as remote `name`, push `branches` to it and fetch.
+ * Returns { dir } (the symlink-resolved path of the bare repository).
+ */
+export function bareRemote(repo, name = 'origin', { branches = ['main'] } = {}) {
+  const remote = { dir: realpathSync(mkdtempSync(join(tmpdir(), `fork-${name}-`))) };
+  git(remote, ['init', '-q', '--bare', '-b', 'main']);
+  git(repo, ['remote', 'add', name, remote.dir]);
+  if (branches.length) git(repo, ['push', '-q', name, ...branches]);
+  git(repo, ['fetch', '-q', name]);
+  return remote;
+}
+
+/** Add a worktree at `path` on a new `branch` from `base`; a null `branch` checks `base` out detached. Returns { dir }. */
+export function worktreeAdd(repo, path, branch, base = 'HEAD') {
+  const args = branch ? ['-b', branch, path, base] : ['--detach', path, base];
+  git(repo, ['worktree', 'add', '-q', ...args]);
+  return { dir: path };
+}
+
+/** Push `ref` of `repo` to `remote` as refs/pull/<number>/head, like a hosting service's PR head ref. */
+export function pushPullHead(repo, remote, ref, number) {
+  git(repo, ['push', '-q', remote, `${ref}:refs/pull/${number}/head`]);
+}
+
+/** Simulate merging PR `number` for `branch` on the bare `remote`, with the hosting service's merge subject. */
+export function mergeRemotePr(remote, branch, number, { user = 'mfelker', into = 'main' } = {}) {
+  const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-gh-'))) };
+  git(work, ['clone', '-q', remote.dir, '.']);
+  git(work, ['merge', '-q', '--no-ff', '-m', `Merge pull request #${number} from ${user}/${branch}`, `origin/${branch}`]);
+  git(work, ['push', '-q', 'origin', into]);
 }

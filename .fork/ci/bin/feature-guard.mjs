@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Spec 010 parallel-sessions guard CLI (contracts/guard.md). Modes: --hook (agent file writes),
 // --bash-pre / --bash-post (agent shell commands), --staged (git pre-commit). Fails closed.
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -11,8 +10,9 @@ const denyJson = reason =>
   JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } });
 
 /** Spec folder names that exist on main or in the checkout. */
-function existingFolders(root) {
-  const onMain = execFileSync('git', ['-C', root, 'ls-tree', '--name-only', 'main', 'specs/'], { encoding: 'utf8' })
+async function existingFolders(root) {
+  const { git } = await lib('feature-git.mjs');
+  const onMain = git(root, ['ls-tree', '--name-only', 'main', 'specs/'])
     .split('\n').filter(Boolean).map(p => p.replace(/^specs\//, ''));
   const local = existsSync(join(root, 'specs')) ? readdirSync(join(root, 'specs')) : [];
   return new Set([...onMain, ...local]);
@@ -45,7 +45,7 @@ async function hook() {
   const { root, relPath } = repoRelative(input.tool_input?.file_path ?? input.tool_input?.notebook_path, input.cwd);
   if (relPath === null) return;
   const newActive = relPath === '.specify/feature.json' ? activeAfter(input.tool_input, join(root, relPath)) : undefined;
-  const d = decide({ relPath, holder: holder(root), newActive, folders: existingFolders(root) });
+  const d = decide({ relPath, holder: holder(root), newActive, folders: await existingFolders(root) });
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
@@ -56,7 +56,7 @@ async function bashPre() {
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
   if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
   const { holder, writeSnapshot, activePath } = await lib('feature-state.mjs');
-  const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const held = holder(root);
   if (held && writesActiveFeature(input.tool_input?.command ?? '')) {
     const name = held.replace(/^specs\//, '');
@@ -73,7 +73,7 @@ async function bashPre() {
 async function bashPost() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const { activePath, findSnapshot } = await lib('feature-state.mjs');
-  const root = execFileSync('git', ['-C', input.cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const snap = findSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
   if (!snap) {
     return console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse',
@@ -99,8 +99,9 @@ async function bashPost() {
 async function stagedCheck() {
   const { holder, validGrant } = await lib('feature-state.mjs');
   const { decide } = await lib('feature-guard.mjs');
-  const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-  const paths = execFileSync('git', ['diff', '--cached', '--name-only', '-z', '--no-renames'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  const { git, toplevel } = await lib('feature-git.mjs');
+  const root = toplevel(process.cwd());
+  const paths = git(root, ['diff', '--cached', '--name-only', '-z', '--no-renames']).split('\0').filter(Boolean);
   const nonce = process.env.FORK_FEATURE_GRANT;
   const grant = nonce ? validGrant(await stateDir(root), nonce, { checkout: root }) : null;
   const lines = [];
@@ -108,7 +109,7 @@ async function stagedCheck() {
     for (const relPath of paths.filter(p => !grant.paths.includes(p))) lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
   }
   const held = holder(root);
-  const folders = existingFolders(root);
+  const folders = await existingFolders(root);
   for (const relPath of grant ? [] : paths) {
     if (relPath === '.specify/feature.json') continue;
     const d = decide({ relPath, holder: held, folders });

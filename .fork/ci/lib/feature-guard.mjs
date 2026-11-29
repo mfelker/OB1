@@ -1,15 +1,15 @@
 // The parallel-sessions guard's decision table (spec 010, contracts/guard.md "File mode").
 // Pure: the caller supplies the holder, the target path and the folders that exist.
 
+const ACTIVE = '.specify/feature.json';
+const name = dir => dir.replace(/^specs\//, '');
+
 /**
  * Decide one agent write. `relPath` is repo-relative (null outside any checkout), `holder` the
  * session's active feature dir or null, `newActive` the feature_directory a write of
  * .specify/feature.json would leave (null when it removes it), `folders` the spec folder names
  * that already exist. Returns { allowed: true } or { allowed: false, reason }.
  */
-const ACTIVE = '.specify/feature.json';
-const name = dir => dir.replace(/^specs\//, '');
-
 export function decide({ relPath, holder, newActive, folders }) {
   if (holder && relPath === ACTIVE && newActive !== holder) {
     const held = name(holder);
