@@ -9,6 +9,7 @@ Observable behavior only: arguments, effects, output and exit codes. The entitie
 - **Never**: push, stash, reset, rebase, force, or move `main` from outside the fork-`main` checkout.
 - **Commits in the fork-`main` checkout**: path-limited, made under the clone-wide lock and a commit grant ([guard.md](guard.md#commit-mode---staged)), each with a `[fork]` subject.
 - **Run from**: any checkout of the clone. The fork-`main` checkout is found automatically.
+- **Owner only**: `release`, `land`, `abandon`, and `backfill-status` without `--dry-run` refuse (exit `1`, nothing changed) when `CLAUDECODE` is set, with `feature: refused: only the owner may run feature.mjs <command>; this is an agent shell (CLAUDECODE is set). Ask the owner to run it in their own terminal`. This backs the Bash guard's text match ([guard.md](guard.md)), which a shell function or alias can get past (research R4).
 
 ## `new <name> --lane fork|upstream|staged [--pr <N>]` (agents allowed)
 

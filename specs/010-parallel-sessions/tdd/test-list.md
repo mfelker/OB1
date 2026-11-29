@@ -268,6 +268,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U203 | A fork-lane land writes Status `Landed <date> via <merge short SHA>` on main | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U203 a fork-lane land writes Status Landed <date> via <merge sha>` |
 | U204 | Status dates written by land and abandon are the local calendar date, not UTC | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U204 Status dates written by land and abandon are the local calendar date, not UTC` |
 | U205 | pre-commit skips, with a one-line note, a checkout that has no `.fork/ci` (an upstream-cut code worktree), so an absolute `core.hooksPath` cannot block its commits | FR-016 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U205 pre-commit skips, with a one-line note, a checkout that has no .fork/ci (an upstream-cut code worktree)` |
+| U206 | Owner-only subcommands (release, land, abandon, backfill-status without --dry-run) refuse in an agent shell (CLAUDECODE set), however the command is spelled | FR-025 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), however the command is spelled` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

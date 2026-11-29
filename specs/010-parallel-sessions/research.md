@@ -31,6 +31,7 @@ Phase 0 for [plan.md](plan.md). Every Technical Context unknown is resolved here
   Read-only mentions (`cat`, `jq`, `grep`) pass. Everything else is left to the post-hook (R3).
 - **Rationale**: Round 4, Q2 accepted "refuse what's recognizable before, restore everything after". The post-hook is the real safety net, so the pre-hook can stay a simple, testable classifier.
 - **Alternatives considered**: refusing every command that mentions `feature.json` (blocks `cat`, and the adapter's `where`); running the command in a sandbox (not available to hooks).
+- **Known limit (owner decision 2026-11-28)**: any text match, including the owner-only check (FR-025), is beaten by indirection: a shell function, an alias, `eval`, or a built-up string. Stream V got past the owner-only check with a function in a scratch clone. For owner-only commands the gap is closed by a second layer: `feature.mjs` refuses them whenever `CLAUDECODE` is set (U206), however they were spelled. For writes to `.specify/feature.json` the post-hook (R3) remains the safety net.
 
 ## R5. Reservation: lock, numbering, path-limited commit (FR-002, FR-003; ADR 0003)
 

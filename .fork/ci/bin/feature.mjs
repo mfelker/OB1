@@ -431,8 +431,20 @@ function reserve(main, { name, lane, pr }) {
   }
 }
 
+/**
+ * FR-025 second layer (U206): the Bash guard matches command text, so a shell function or alias gets past it.
+ * Claude Code sets CLAUDECODE in every agent shell, so the owner-only commands also refuse here.
+ */
+function refuseAgentShell(args) {
+  const ownerOnly = ['release', 'land', 'abandon'].includes(args.command) || (args.command === 'backfill-status' && !args['dry-run']);
+  if (ownerOnly && process.env.CLAUDECODE) {
+    throw new Refusal(`only the owner may run feature.mjs ${args.command}; this is an agent shell (CLAUDECODE is set). Ask the owner to run it in their own terminal`);
+  }
+}
+
 try {
   const args = parseFeatureArgs(process.argv.slice(2));
+  refuseAgentShell(args);
   if (args.command === 'new') newFeature(args);
   if (args.command === 'where') where();
   if (args.command === 'list') list();

@@ -2214,3 +2214,15 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - fix 2 (config, outside git): `git -C /Users/mfelker/Projects/ob1 config core.hooksPath .fork/githooks`, the documented relative setting. Afterwards `git hook run --ignore-missing pre-commit` exits 0 with nothing staged in the fork-main checkout, the spec 010 worktree, `contrib-thought-attachments` and `atomizer-tests`.
 - runbook: `.fork/README.md` (Principle V guard) now says to keep the path relative, and why.
 - commit: (this commit)
+
+## Cycle: U206 owner-only subcommands refuse in an agent shell
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), however the command is spelled` (new)
+- setup (test infrastructure, before red): the child-env helpers in `feature-cli.acceptance`, `feature-guard.acceptance` and `tdd-cli` drop `CLAUDECODE` from `process.env`, as they already drop `SPECIFY_FEATURE_DIRECTORY`, so a suite run inside Claude Code is not an agent shell for the code under test. Suite stayed 449 of 449.
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), however the command is spelled"`
+  -> `AssertionError [ERR_ASSERTION]: release:` (release exited 0 in an agent shell)
+- green: `refuseAgentShell()` in `bin/feature.mjs` runs before dispatch and refuses release, land, abandon and backfill-status without `--dry-run` when `CLAUDECODE` is set. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=450 pass=450 fail=0
+- mutant: dropping the `--dry-run` exemption -> `AssertionError [ERR_ASSERTION]: a dry run stays open to agents` (killed; file restored)
+- refactor: none needed
+- note: owner decision 2026-11-28 (open item 1, guard limit): harden and document. Stream V got past the text-match check with a shell function in a scratch clone. Documented in research R4 (known limit), FR-025, contracts/feature-cli.md (Common rules) and `.fork/README.md` "Who runs what". Cost: a `!` command in Claude Code likely carries `CLAUDECODE`, so the owner runs these from a real terminal (T062 confirms)
+- commit: (this commit)

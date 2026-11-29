@@ -48,7 +48,7 @@ function cliRepo(planOpts = {}, files = {}) {
 
 /** Run the copied adapter from the repo root, as the extension would. */
 function tdd(root, args, extraEnv = {}, nodeArgs = []) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...env } = process.env;
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...env } = process.env;
   const r = spawnSync(process.execPath, [...nodeArgs, join(root, '.fork/ci/bin/tdd.mjs'), ...args], { cwd: root, env: { ...env, ...extraEnv }, encoding: 'utf8' });
   return { ...r, lastLine: r.stdout.trimEnd().split('\n').at(-1) ?? '' };
 }
@@ -258,7 +258,7 @@ describe('acceptance', () => {
   // contracts/tdd-profile.md `single`, verbatim, expanded the way the extension does and run by a shell from the repo root.
   const PROFILE_SINGLE = 'node .fork/ci/bin/tdd.mjs single {file} "{name}"';
   const profile = (repo, template, vars) => {
-    const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...env } = process.env;
+    const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...env } = process.env;
     const command = template.replace('{file}', vars.file).replace('{name}', vars.name);
     const r = spawnSync(command, { shell: true, cwd: repo, encoding: 'utf8', env: { ...env, PATH: `${dirname(process.execPath)}${delimiter}${env.PATH}` } });
     return { ...r, lastLine: r.stdout.trimEnd().split('\n').at(-1) ?? '' };

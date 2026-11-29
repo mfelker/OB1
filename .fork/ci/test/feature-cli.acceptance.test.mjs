@@ -39,7 +39,7 @@ function forkRepo() {
 
 /** Run feature.mjs with `args` from `cwd`; returns { status, stdout, stderr }. */
 function feature(repo, args, { cwd = repo.dir, env = {} } = {}) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
   return spawnSync('node', [FEATURE, ...args], {
     cwd, encoding: 'utf8',
     env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...env },
@@ -96,7 +96,7 @@ function forkWithUpstream() {
 
 /** Start feature.mjs without waiting; resolves to { status, stdout, stderr }. */
 function featureAsync(repo, args, { cwd = repo.dir } = {}) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
   return new Promise(resolve => {
     const child = spawn('node', [FEATURE, ...args], { cwd, env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
     let stdout = '', stderr = '';
@@ -389,7 +389,7 @@ const GUARD = join(CI, 'bin', 'feature-guard.mjs');
 
 /** The file hook's decision for an agent Write of `rel` in `repo` (stdout, empty when allowed). */
 function fileHook(repo, rel) {
-  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, ...base } = process.env;
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
   const input = { hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: repo.dir, tool_input: { file_path: join(repo.dir, rel), content: 'x\n' } };
   return spawnSync('node', [GUARD, '--hook'], { input: JSON.stringify(input), encoding: 'utf8', env: base }).stdout;
 }
@@ -818,4 +818,21 @@ test('U204 Status dates written by land and abandon are the local calendar date,
     assert.equal(feature(repo, ['abandon', '011-dropped'], { env: { TZ: tz } }).status, 0);
     assert.match(git(repo, ['show', 'main:specs/011-dropped/spec.md']), new RegExp(`^\\*\\*Status\\*\\*: Abandoned ${local}$`, 'm'), tz);
   }
+});
+
+test('U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), however the command is spelled', () => {
+  const repo = forkRepo();
+  assert.equal(feature(repo, ['set', '009-f9']).status, 0);
+  const agent = { CLAUDECODE: '1' };
+  for (const args of [['release'], ['land', '009-f9'], ['abandon', '009-f9'], ['backfill-status']]) {
+    const r = feature(repo, args, { env: agent });
+    assert.equal(r.status, 1, `${args[0]}: ${r.stderr}`);
+    assert.match(r.stderr, new RegExp(`^feature: refused: only the owner may run feature.mjs ${args[0]}; this is an agent shell \\(CLAUDECODE is set\\)\\. Ask the owner to run it in their own terminal$`, 'm'));
+  }
+  const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
+  const wrapped = spawnSync('sh', ['-c', `f() { node '${FEATURE}' "$@"; }; f release`],
+    { cwd: repo.dir, encoding: 'utf8', env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...agent } });
+  assert.equal(wrapped.status, 1, wrapped.stderr);
+  assert.ok(existsSync(join(repo.dir, '.specify', 'feature.json')), 'the hold survives');
+  assert.notEqual(feature(repo, ['backfill-status', '--dry-run'], { env: agent }).status, 1, 'a dry run stays open to agents');
 });

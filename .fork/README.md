@@ -40,7 +40,7 @@ Run `/speckit-specify` there: it fills the reserved folder instead of taking a n
 
 ### Who runs what
 
-`release`, `land`, `abandon` and a real `backfill-status` are owner-only: run them in your own terminal, outside Claude Code. The guard refuses them from any agent shell command. Agents may run `new`, `set`, `where`, `list`, `check-status` and `backfill-status --dry-run`. Whether a `!` command typed in Claude Code reaches the agent hooks is checked in spec 010's quickstart §6; until then, use a terminal.
+`release`, `land`, `abandon` and a real `backfill-status` are owner-only: run them in your own terminal, outside Claude Code. Two layers refuse them to agents. The Bash guard matches the command text, which a shell function or alias can get past. `feature.mjs` itself refuses them whenever `CLAUDECODE` is set, which Claude Code sets in every agent shell, so a wrapped command is refused too. Agents may run `new`, `set`, `where`, `list`, `check-status` and `backfill-status --dry-run`. A `!` command typed in Claude Code most likely runs with `CLAUDECODE` set, so it is refused as well: use a terminal.
 
 ### Switch a checkout to another feature
 
