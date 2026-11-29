@@ -317,6 +317,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U249 | The ledger's Merged into fork cell names the feature PR's merge commit even when another fork PR merged on `origin/main` after it | FR-019 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U249 the ledger names the feature PR merge commit even when another fork PR merged after it` |
 | U250 | `ledgerTitle` is the fork PR title, or else the spec heading without `Feature Specification: `, or else the id | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U250 ledgerTitle is the fork PR title, or else the spec heading without 'Feature Specification: ', or else the id` |
 | U251 | `--hook` judges a MultiEdit of `.specify/feature.json` by the file after all its edits: a switch is denied, an edit set that keeps the holder is allowed | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U251 --hook judges a MultiEdit of feature.json by the file after all its edits` |
+| U252 | `ledgerRow` for an upstream-bound feature reads `to be opened` and `own`, then the fork PR cells | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U252 ledgerRow for an upstream-bound feature reads to be opened and own, then the fork PR cells` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

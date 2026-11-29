@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gateProblems, ledgerTitle, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
+import { gateProblems, ledgerRow, ledgerTitle, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
 
 const DRAFT = { kind: 'draft' };
 const SPEC_LANDED = { kind: 'spec-landed' };
@@ -141,4 +141,13 @@ test("U250 ledgerTitle is the fork PR title, or else the spec heading without 'F
   assert.equal(ledgerTitle({ prTitle: '', specText: spec, id: '011-foo-bar' }), 'Foo bar (one feature per worktree)');
   assert.equal(ledgerTitle({ prTitle: '', specText: '# foo-bar\n', id: '011-foo-bar' }), 'foo-bar');
   assert.equal(ledgerTitle({ prTitle: '', specText: '**Status**: Draft\n', id: '011-foo-bar' }), '011-foo-bar');
+});
+
+// Re-audit T139 Finding 5: no test landed an upstream-bound feature's row, so its PR and Kind cells were unpinned (FR-019).
+test('U252 ledgerRow for an upstream-bound feature reads to be opened and own, then the fork PR cells', () => {
+  const row = ledgerRow({
+    record: { lane: 'upstream' }, id: '011-foo', title: '[recipes] Foo', headSha: 'abcdef123456', date: '2026-12-01', forkPr: 41, mergeSha: '0123abcd',
+  });
+  assert.equal(row, '| to be opened | own | [recipes] Foo | [specs/011-foo/](../specs/011-foo/) | `abcdef123456` | — | '
+    + '2026-12-01 via [fork #41](https://github.com/mfelker/OB1/pull/41) (`0123abcd`) | staged | — |');
 });

@@ -3036,3 +3036,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-state.test.mjs` under X30: 20 of 20 pass (the gap was real).
 - green: suite tests=497 pass=497.
 - commit: (this commit)
+
+## Remediation T143 U252: an upstream-bound feature's ledger row (re-audit T139 Finding 5)
+
+- `.fork/ci/test/feature-land.test.mjs` new U252: `ledgerRow({ record: { lane: 'upstream' }, … })` equals the whole row `| to be opened | own | [recipes] Foo | [specs/011-foo/](../specs/011-foo/) | \`abcdef123456\` | — | 2026-12-01 via [fork #41](…/pull/41) (\`0123abcd\`) | staged | — |`. A unit test, since the lane changes only these two cells and every other cell is pinned end to end by U172.
+- first run: pass against the existing code (fork first-run rule).
+- mutant X29 (Kind `${record.lane === 'staged' ? 'staged' : 'own'}` → `staged`): U252 fails, `actual: '| to be opened | staged | …'`. Restored.
+- mutant X45 (PR → `${UPSTREAM_PR(record.pr)}`): U252 fails, `actual: '| [#undefined](…/pull/undefined) | own | …'`. Restored.
+- HEAD's `feature-land.test.mjs` under X29 and under X45: 24 of 24 pass each (the gap was real).
+- green: suite tests=498 pass=498.
+- commit: (this commit)
