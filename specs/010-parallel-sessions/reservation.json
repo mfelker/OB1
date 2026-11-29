@@ -1,0 +1,8 @@
+{
+  "number": "010",
+  "name": "parallel-sessions",
+  "lane": "fork",
+  "specBranch": "fork/spec-010-parallel-sessions",
+  "codeBranch": "fork/spec-010-parallel-sessions",
+  "reserved": "2026-11-27"
+}
