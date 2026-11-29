@@ -622,11 +622,26 @@ test('U171 land merge commit subject is [fork] Merge fork/spec-<id> (land spec N
   assert.equal(git(repo, ['log', '--merges', '-1', '--format=%s', 'main']), `[fork] Merge fork/spec-${id} (land spec 011)`);
 });
 
-test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => {
-  const { repo, id } = finishedFeature();
-  const dates = datesAround(() => mustRun(repo, ['land', id]));
-  const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
-  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${anyOf(dates)} via ${merge}$`, 'm'));
+test('U203 a fork-lane land writes Status Landed <local calendar date> via <merge sha>, not the UTC date', () => {
+  // Re-audit T107 Finding 9: as U204 does for abandon, at any instant one of these zones is on a different date than UTC.
+  for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    const { repo, id } = finishedFeature();
+    const dates = datesAround(() => mustRun(repo, ['land', id], { env: { TZ: tz } }), tz);
+    const merge = git(repo, ['log', '--merges', '-1', '--format=%h', 'main']);
+    assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${anyOf(dates)} via ${merge}$`, 'm'), tz);
+  }
+});
+
+test('U233 a staged phase-2 land writes the local calendar date, not UTC, in the Status and the ledger row', () => {
+  for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    const { repo, origin, id } = finishedStaged();
+    mustRun(repo, ['land', id], { env: { TZ: tz } });
+    git(repo, ['push', '-q', 'origin', 'main']);
+    mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+    const dates = datesAround(() => mustRun(repo, ['land', id], { env: { TZ: tz } }), tz);
+    assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), new RegExp(`^\\*\\*Status\\*\\*: Landed ${anyOf(dates)} via fork PR #41$`, 'm'), `${tz}: Status`);
+    assert.match(git(repo, ['show', 'main:.fork/staged-prs.md']), new RegExp(`\\| ${anyOf(dates)} via \\[fork #41\\]`), `${tz}: ledger row`);
+  }
 });
 
 test('U170 land removes feature.json in every checkout whose holder is the landed feature', () => {

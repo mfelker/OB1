@@ -2768,3 +2768,17 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): L1, `bin/feature.mjs` `list()` `held.join(', ')` -> `held[0]` -> new U181 `AssertionError [ERR_ASSERTION]: both holders, fork-main first`. The old U181 passes it (`tests=1 pass=1 fail=0`). Restored.
 - green: suite tests=478 pass=478.
 - commit: (this commit)
+
+## Remediation T117: land writes the local calendar date in every zone (re-audit T107 Finding 9)
+
+- change (`.fork/ci/test/feature-cli.acceptance.test.mjs`, FR-026):
+  - U203, renamed `… Landed <local calendar date> via <merge sha>, not the UTC date`, runs its fork-lane `land` once under `TZ=Pacific/Kiritimati` (UTC+14) and once under `TZ=Pacific/Pago_Pago` (UTC-11), each with `datesAround(…, tz)`;
+  - new U233: a staged feature under each zone; phase 1, push, fork PR #41 merged, then phase 2. The Status must read `Landed <local date> via fork PR #41` and the ledger row `| <local date> via [fork #41]`.
+  A30 is unchanged; U233 carries the zone check for phase 2, so A30's two-lane walk-through doesn't run twice per zone.
+- red (against mutants, each `today()` -> `new Date().toISOString().slice(0, 10)` in `bin/feature.mjs`), run at 17:26 UTC:
+  - D1, `land()` fork-lane Status -> U203 `AssertionError [ERR_ASSERTION]: Pacific/Kiritimati`; the old U203 passes it;
+  - D2, `phase2()` Status -> U233 `Pacific/Kiritimati: Status`; A30 passes it;
+  - D3, `phase2()` ledger row date -> U233 `Pacific/Kiritimati: ledger row`; A30 passes it.
+  At any instant one of the two zones is on a different date than UTC, so these fail at any hour. Restored.
+- green: suite tests=479 pass=479.
+- commit: (this commit)
