@@ -393,6 +393,29 @@ test('U219 --bash-post fails closed: on input it cannot read it returns a block 
   assert.match(out.reason, /^feature-guard failed: .*could not check whether the command changed the active feature; run node \.fork\/ci\/bin\/feature\.mjs where, and fix the guard or run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --bash-post/);
 });
 
+test('U227 --bash-pre fails closed on an unreadable feature.json: any command is denied with feature-guard failed:', () => {
+  // Re-audit T107 Finding 5: fail closed beyond unparseable stdin.
+  const repo = heldRepo('specs/011-foo');
+  writeFileSync(activeFile(repo), '{broken');
+  const r = guard('--bash-pre', bash(repo, 'ls', 'tu-broken'));
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout || '{}').hookSpecificOutput;
+  assert.equal(out?.permissionDecision, 'deny', 'a command in a checkout with an unreadable feature.json is denied');
+  assert.match(out.permissionDecisionReason, /^feature-guard failed: \.specify\/feature\.json is not valid JSON: .*The command was refused; fix the guard or run it by hand: node \.fork\/ci\/bin\/feature-guard\.mjs --bash-pre/);
+});
+
+test('U228 --bash-post restores and blocks when a command leaves the feature.json of a held checkout unreadable', () => {
+  const repo = heldRepo('specs/011-foo');
+  const before = readFileSync(activeFile(repo), 'utf8');
+  // A command whose text does not show the write (the case --bash-post exists for, like U102).
+  assert.equal(guard('--bash-pre', bash(repo, 'node ./tool.mjs', 'tu-corrupt')).stdout, '', 'the pre-hook took its snapshot');
+  writeFileSync(activeFile(repo), '{broken');
+  const r = guard('--bash-post', post(repo, 'node ./tool.mjs', 'tu-corrupt'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout || '{}').decision, 'block', 'the post-hook blocks');
+  assert.equal(readFileSync(activeFile(repo), 'utf8'), before, 'feature.json is restored');
+});
+
 test('U222 --bash-pre removes snapshots older than 24 hours and keeps younger ones (data-model Shell snapshot)', () => {
   const repo = heldRepo('specs/011-foo');
   const HOUR = 60 * 60_000;

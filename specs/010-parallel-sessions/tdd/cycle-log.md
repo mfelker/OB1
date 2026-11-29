@@ -2712,3 +2712,17 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   - docs: A36, A39, U185, U189, U190, U191; existing behavior: U200.
 - green: suite tests=472 pass=472.
 - commit: (this commit)
+
+## Remediation T113: the shell hooks fail closed on an unreadable feature.json (re-audit T107 Finding 5)
+
+- change: `.fork/ci/test/feature-guard.acceptance.test.mjs`, two tests (FR-015):
+  - U227: a held checkout whose `feature.json` is `{broken`; `--bash-pre` on `ls` denies with `^feature-guard failed: \.specify/feature\.json is not valid JSON: … --bash-pre`;
+  - U228: `--bash-pre` snapshots a valid hold for `node ./tool.mjs`, the file becomes `{broken`, and `--bash-post` must return `decision: "block"` and restore the file byte for byte.
+- deviation from the task text: the task expected a block from `--bash-post` when `feature.json` is `{broken`. `--bash-post` never reads the file through `holder()`; it compares the raw text with the pre-hook's snapshot. A corrupt file before the command is denied by the pre-hook (U227), so the post-hook's case is a command that corrupts the file. U228's command text hides the write, as U102's does; a visible redirect into the active-feature file is denied by the pre-hook before it runs.
+- red (against mutants, `bin/feature-guard.mjs`):
+  - M1, `bashPre()` `const held = holder(root);` inside `try {} catch {}` -> U227 `AssertionError [ERR_ASSERTION]: a command in a checkout with an unreadable feature.json is denied`;
+  - M2, `bashPreGuarded()` `if (e instanceof SyntaxError)` before the deny -> U227, the same line (U218's stdin error is a `SyntaxError`, so U218 passes it);
+  - P1, `bashPost()` returns early when `holder(root)` throws -> U228 `AssertionError [ERR_ASSERTION]: the post-hook blocks`.
+  The old test file passes all three (`tests=35 pass=35 fail=0`). Restored.
+- green: suite tests=474 pass=474.
+- commit: (this commit)

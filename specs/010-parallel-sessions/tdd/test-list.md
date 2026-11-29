@@ -292,6 +292,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U224 | `abandon` of a feature whose `spec.md` is on main changes only its Status line | FR-030 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U224 abandon of a feature whose spec.md is on main changes only its Status line` |
 | U225 | With the real liveness check (`pidAlive`, no stub), an hour-old lock is stale only when its pid has exited | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U225 with the real liveness check, an hour-old lock is stale only when its pid has exited` |
 | U226 | `acquireLock` on an hour-old lock whose pid is alive waits out its timeout and never calls it stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U226 acquireLock on an hour-old lock whose pid is alive waits out its timeout and does not call it stale` |
+| U227 | `--bash-pre` fails closed on an unreadable `feature.json`: any command is denied with `feature-guard failed:` | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U227 --bash-pre fails closed on an unreadable feature.json: any command is denied with feature-guard failed:` |
+| U228 | `--bash-post` restores and blocks when a command leaves the `feature.json` of a held checkout unreadable | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U228 --bash-post restores and blocks when a command leaves the feature.json of a held checkout unreadable` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 
