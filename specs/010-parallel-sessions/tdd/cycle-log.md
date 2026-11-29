@@ -2942,3 +2942,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - observed: once the fix was in the tree, this session's own Bash guard (which loads the worktree's `lib/`) refused a command whose text held `feature.mjs backfill-status && git push --dry-run`, which is the intended behavior.
 - green: suite tests=491 pass=491.
 - commit: (this commit)
+
+## Remediation T136: U246 pins pruning's force: true deterministically (re-audit T125 Finding 11)
+
+- change: new U246 `U246 pruning tolerates an old snapshot that another session removes between its read and its delete` in `.fork/ci/test/feature-state.test.mjs` (FR-015). It replaces `fs.readFileSync` on the `node:fs` module object with a wrapper that reads, then `rmSync`s the old snapshot, and calls `syncBuiltinESMExports()` so `lib/feature-state.mjs`'s named import sees it; the original is restored in `finally`. So the file is listed and read, then gone before pruning deletes it, on every run. U231's row is marked as a concurrency probe.
+- first run (against existing code): `tests=1 pass=1`; file 20 of 20. The evidence is the mutant (fork first-run rule).
+- red (against a mutant): `lib/feature-state.mjs` `pruneSnapshots()` `rmSync(join(dir, file), { force: true })` -> `rmSync(join(dir, file))` -> U246 `Got unwanted exception: a snapshot gone before its delete does not stop the prune` / `ENOENT: no such file or directory, lstat '…/snapshots/s1/old.json'`, on 3 of 3 runs. The old file from `git show HEAD:` passes it (`tests=19 pass=19`). Restored.
+- green: suite tests=492 pass=492.
+- commit: (this commit)

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import fs, { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { clearActive, consumeGrant, createGrant, findSnapshot, holder, pruneSnapshots, readReservation, setActive, validGrant, writeReservation, writeSnapshot } from '../lib/feature-state.mjs';
@@ -148,6 +149,28 @@ test('U229 pruning skips a snapshot it cannot parse and still removes the old on
   assert.doesNotThrow(() => pruneSnapshots(state, T0), 'an unparsable snapshot does not stop the prune');
   assert.ok(!existsSync(join(state, 'snapshots', 's1', 'old.json')), 'the old snapshot is removed');
   assert.ok(existsSync(join(state, 'snapshots', 's1', 'partial.json')), 'the unparsable one is left for its writer');
+});
+
+// Re-audit T125 Finding 11: U231 meets this race only by timing. Here the read itself removes the file
+// right after reading it, as a parallel session's prune would, so the race happens on every run.
+test('U246 pruning tolerates an old snapshot that another session removes between its read and its delete', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'old', now: T0 - DAY - 1 });
+  const old = join(state, 'snapshots', 's1', 'old.json');
+  const read = fs.readFileSync;
+  fs.readFileSync = (path, ...rest) => {
+    const text = read(path, ...rest);
+    if (path === old) rmSync(old);
+    return text;
+  };
+  syncBuiltinESMExports();
+  try {
+    assert.doesNotThrow(() => pruneSnapshots(state, T0), 'a snapshot gone before its delete does not stop the prune');
+  } finally {
+    fs.readFileSync = read;
+    syncBuiltinESMExports();
+  }
+  assert.ok(!existsSync(old));
 });
 
 test('U230 pruning never removes a session folder, so a writer in that session never finds it gone', () => {
