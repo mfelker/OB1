@@ -831,6 +831,32 @@ test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds
   assert.ok(!existsSync(code.dir), 'code worktree removed');
 });
 
+// Re-audit T125 Finding 1: every other staged fixture's origin holds one PR merge, the feature's own, so
+// nothing checked that land picks the merge of its code branch. Here origin/main also holds #52 for another branch.
+test('U242 land ignores another fork PR merge on origin/main: it waits for the feature PR, then records #41, not the other number', () => {
+  const { repo, origin, wt, code, id } = finishedStaged();
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  const other = git(repo, ['commit-tree', 'main^{tree}', '-p', 'main', '-m', 'other staged PR']);
+  git(repo, ['push', '-q', 'origin', `${other}:refs/heads/stage/pr-700-other`]);
+  mergeRemotePr(origin, 'stage/pr-700-other', 52);
+  const head = git(repo, ['rev-parse', 'main']);
+  const ledger = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8');
+  const waiting = feature(repo, ['land', id]);
+  assert.equal(waiting.status, 0, waiting.stderr);
+  assert.match(waiting.stdout, /^merge the fork PR, then run land again$/m, 'another PR merge does not count as the feature PR');
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'main unchanged while the feature PR is open');
+  assert.equal(readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8'), ledger, 'ledger unchanged');
+  assert.ok(existsSync(wt.dir) && existsSync(code.dir), 'worktrees kept');
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
+  assert.equal(feature(repo, ['land', id]).status, 0);
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m, 'Status names the feature PR');
+  const row = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').split('\n').filter(l => l.includes(`[specs/${id}/]`));
+  assert.equal(row.length, 1);
+  assert.match(row[0], /\[fork #41\]\(https:\/\/github\.com\/mfelker\/OB1\/pull\/41\)/, 'ledger row names the feature PR');
+  assert.doesNotMatch(row[0], /#52/, 'ledger row does not name the other PR');
+});
+
 test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —', () => {
   const { repo, origin, id } = finishedStaged();
   mustRun(repo, ['land', id]);

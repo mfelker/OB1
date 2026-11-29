@@ -307,6 +307,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U239 | A rerun with a different `--pr` after a partial failure is refused as a used name and does not resume the other PR's reservation | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U239 a rerun with a different --pr after a partial failure is refused as a used name and does not resume the other reservation` |
 | U240 | A pre-merge heading after a post-merge one ends the exemption | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U240 a pre-merge heading after a post-merge one ends the exemption` |
 | U241 | Only the exact `(post-merge)` marker exempts a task; one that mentions post-merge work does not | FR-017 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U241 only the exact (post-merge) marker exempts a task; one that mentions post-merge work does not` |
+| U242 | A staged `land` ignores another fork PR merge on `origin/main`: it waits for the feature PR, changing nothing, then records only that PR's number | FR-018, FR-019 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U242 land ignores another fork PR merge on origin/main: it waits for the feature PR, then records #41, not the other number` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

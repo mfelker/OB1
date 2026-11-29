@@ -2856,3 +2856,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - not done: U217's `existsSync(log) ? … : []` (the audit judged it not vacuous).
 - green: U207, U208, U221 each `tests=1 pass=1`; suite tests=487 pass=487.
 - commit: (this commit)
+
+## Remediation T126: U242, land picks only its own fork PR merge (re-audit T125 Finding 1)
+
+- change: new U242 in `.fork/ci/test/feature-cli.acceptance.test.mjs` (FR-018, FR-019). After phase 1 and a push, a commit made with `git commit-tree` on main is pushed as `stage/pr-700-other` and merged on origin as fork PR #52. `land` must stop with `merge the fork PR, then run land again`, leaving main, the ledger and both worktrees as they were. Once #41 merges, `land` writes `Landed <date> via fork PR #41`, and the one ledger row names `[fork #41]` and not `#52`.
+- first run (against existing code): `tests=1 pass=1`; the code was already correct, so the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `bin/feature.mjs` `forkPrNumber()` ``/^Merge pull request #\d+ /.test(sub) && sub.endsWith(`/${codeBranch}`)`` -> `/^Merge pull request #\d+ /.test(sub)` -> U242 `AssertionError [ERR_ASSERTION]: another PR merge does not count as the feature PR` (actual: phase 2 ran, `main is 2 commits ahead of origin/main`). The old A28 passes it (`tests=1 pass=1`). Restored.
+- green: suite tests=488 pass=488.
+- commit: (this commit)
