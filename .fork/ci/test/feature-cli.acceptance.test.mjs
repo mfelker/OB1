@@ -281,6 +281,13 @@ test('U158 new refuses a name already used by a branch', () => {
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by branch contrib\/mfelker\/foo-bar/m);
+  // A spec branch whose folder never reached main, named `<number>-<name>` (re-audit T125 Finding 5).
+  branch(repo, 'fork/spec-012-baz');
+  const head = git(repo, ['rev-parse', 'main']);
+  const s = feature(repo, ['new', 'baz', '--lane', 'fork']);
+  assert.equal(s.status, 1, 'a name used only by a fork/spec-<n>-<name> branch is refused');
+  assert.match(s.stderr, /^feature: refused: name "baz" is already used by branch fork\/spec-012-baz$/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'nothing reserved');
 });
 
 test('U159 new refuses a name already used by a worktree', () => {

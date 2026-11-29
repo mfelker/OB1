@@ -2888,3 +2888,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `list()` ``holders.filter(h => h.held === `specs/${folder}`)`` -> `holders.filter(h => h.held)` -> U181 `AssertionError [ERR_ASSERTION]: an unheld feature lists no holders`. The old U181 passes it (`tests=1 pass=1`). Restored.
 - green: suite tests=488 pass=488.
 - commit: (this commit)
+
+## Remediation T130: U158 refuses a name used only by a spec branch (re-audit T125 Finding 5)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` U158 adds a second case: branch `fork/spec-012-baz`, no `specs/012-baz` on main. `new baz --lane fork` exits 1 with `feature: refused: name "baz" is already used by branch fork/spec-012-baz`, and main does not move.
+- first run (against existing code): `tests=1 pass=1`; the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `bin/feature.mjs` `refuseUsedName()` ``b.endsWith(`/${name}`) || b.endsWith(`-${name}`)`` -> ``b.endsWith(`/${name}`)`` -> U158 `AssertionError [ERR_ASSERTION]: a name used only by a fork/spec-<n>-<name> branch is refused`. The old U158 passes it (`tests=1 pass=1`). Restored.
+- green: suite tests=488 pass=488.
+- commit: (this commit)
