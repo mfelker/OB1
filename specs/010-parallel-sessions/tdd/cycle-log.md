@@ -3017,3 +3017,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - green: `lib/feature-land.mjs` new `ledgerTitle({ prTitle, specText, id })`; phase 2 reads `git log -1 --format=%b <merge>`'s first line. U173 (no PR title) still gets `foo-bar` from the heading.
 - green: suite tests=496 pass=496.
 - commit: (this commit)
+
+## Remediation T141 U251: --hook judges a MultiEdit by the file after all its edits (re-audit T139 Finding 3)
+
+- `.fork/ci/test/feature-guard.acceptance.test.mjs`: new `multiEdit(repo, rel, edits)` input builder and U251. A held checkout (011-foo) gets two MultiEdits of `.specify/feature.json`: `011→009` then `009-foo→009-f9` (denied, `to work on 009-f9`), and `011-foo→009-f9` then `009-f9→011-foo` (allowed).
+- first run: pass against the existing code (fork first-run rule).
+- mutant X1 (`bin/feature-guard.mjs` `contentAfter`: `toolInput.edits ?? [toolInput]` → `[toolInput]`): U251 fails, `SyntaxError: Unexpected end of JSON input` (no deny written: the switch was allowed). Restored.
+- mutant (only the first edit: `.slice(0, 1)`): U251 fails, `actual: 'this checkout is held by 011-foo; to work on 009-foo, ...'`, `expected: /to work on 009-f9/`. Restored.
+- HEAD's `feature-guard.acceptance.test.mjs` under X1: 40 of 40 pass (the gap was real).
+- green: suite tests=497 pass=497.
+- commit: (this commit)

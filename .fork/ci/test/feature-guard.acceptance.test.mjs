@@ -71,6 +71,24 @@ test('U97 --hook judges an Edit of feature.json by the file content after the ed
   assertAllowed(same);
 });
 
+// Re-audit T139 Finding 3: MultiEdit is in the hook's matcher (contracts/guard.md:23).
+const multiEdit = (repo, rel, edits) => ({
+  hook_event_name: 'PreToolUse', tool_name: 'MultiEdit', cwd: repo.dir, session_id: 's1', tool_use_id: 't2',
+  tool_input: { file_path: join(repo.dir, rel), edits },
+});
+
+test('U251 --hook judges a MultiEdit of feature.json by the file after all its edits', () => {
+  const repo = heldRepo('specs/011-foo');
+  const switches = guard('--hook', multiEdit(repo, '.specify/feature.json', [
+    { old_string: '011', new_string: '009' }, { old_string: '009-foo', new_string: '009-f9' },
+  ]));
+  assert.match(JSON.parse(switches.stdout).hookSpecificOutput.permissionDecisionReason, /to work on 009-f9/);
+  const keeps = guard('--hook', multiEdit(repo, '.specify/feature.json', [
+    { old_string: '011-foo', new_string: '009-f9' }, { old_string: '009-f9', new_string: '011-foo' },
+  ]));
+  assertAllowed(keeps, 'a MultiEdit whose last edit puts the holder back');
+});
+
 test('U98 --hook with malformed stdin denies with feature-guard failed:', () => {
   const r = guard('--hook', '{not json');
   assert.equal(r.status, 0);
