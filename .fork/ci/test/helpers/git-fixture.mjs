@@ -74,13 +74,14 @@ export function checkout(repo, ref) {
 }
 
 /** Merge `ref` into the current branch; returns the resulting HEAD sha. */
-export function merge(repo, ref, { noFf = false, message, committer } = {}) {
+export function merge(repo, ref, { noFf = false, message, committer, date } = {}) {
   const args = ['merge', '-q'];
   if (noFf) args.push('--no-ff');
   if (message) args.push('-m', message);
   else args.push('--no-edit');
   args.push(ref);
-  git(repo, args, identityEnv(OWNER, committer));
+  // `date` (ISO 8601, e.g. '2026-11-24T12:00:00+00:00') fixes both git dates, so a test can tell a merge's date from today's.
+  git(repo, args, { ...identityEnv(OWNER, committer), ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}) });
   return git(repo, ['rev-parse', 'HEAD']);
 }
 

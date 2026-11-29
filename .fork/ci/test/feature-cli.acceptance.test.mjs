@@ -475,6 +475,9 @@ test('A34 after phase 1, check-status passes Spec landed with the branch merged 
   assert.match(r.stdout, /^specs\/012-foo: .*not merged into main$/m);
 });
 
+/** The day fork PR #9 merged in `backfillRepo()`: a fixed past date, so the backfill's evidence date is told apart from today (re-audit T094 Finding 3). */
+const PR9_DATE = '2026-11-24T12:00:00+00:00';
+
 /** A fork shaped like 001–009 on 2026-11-28: 001 landed through fork PR #9, 002 reads Implemented with no merge, 009 Draft. */
 function backfillRepo() {
   const repo = forkRepo();
@@ -491,7 +494,7 @@ function backfillRepo() {
   writeFiles(repo, { '.fork/ci/x.mjs': '//\n' });
   commit(repo, 'fork-ci work');
   checkout(repo, 'main');
-  merge(repo, 'fork/fork-ci', { noFf: true, message: 'Merge pull request #9 from mfelker/fork/fork-ci' });
+  merge(repo, 'fork/fork-ci', { noFf: true, message: 'Merge pull request #9 from mfelker/fork/fork-ci', date: PR9_DATE });
   return repo;
 }
 
@@ -501,7 +504,7 @@ test('U177 backfill-status --dry-run prints old → new with the evidence and ch
   const r = feature(repo, ['backfill-status', '--dry-run']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^specs\/002-f2: "Implemented" → "Draft"  \(evidence: none\)$/m);
-  assert.match(r.stdout, /^specs\/001-f1: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #9"  \(evidence: [0-9a-f]{7,} Merge pull request #9 from mfelker\/fork\/fork-ci\)$/m);
+  assert.match(r.stdout, /^specs\/001-f1: "Draft" → "Landed 2026-11-24 via fork PR #9"  \(evidence: [0-9a-f]{7,} Merge pull request #9 from mfelker\/fork\/fork-ci\)$/m);
   assert.doesNotMatch(r.stdout, /specs\/009-f9/);
   assert.equal(git(repo, ['rev-parse', 'main']), head);
   assert.equal(git(repo, ['status', '--short']), '');
@@ -515,7 +518,7 @@ test('U178 backfill-status makes exactly one commit containing only the changed 
   assert.equal(git(repo, ['rev-parse', 'main~1']), head);
   assert.equal(git(repo, ['log', '-1', '--format=%s', 'main']), '[fork] Spec status backfill');
   assert.deepEqual(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']).split('\n').sort(), ['specs/001-f1/spec.md', 'specs/002-f2/spec.md']);
-  assert.match(git(repo, ['show', 'main:specs/001-f1/spec.md']), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #9$/m);
+  assert.match(git(repo, ['show', 'main:specs/001-f1/spec.md']), /^\*\*Status\*\*: Landed 2026-11-24 via fork PR #9$/m, 'the merge date, not today');
 });
 
 test('U179 backfill-status refuses when a target spec folder is held in the fork-main checkout', () => {
@@ -919,12 +922,12 @@ test('U207 backfill-status takes its evidence from merges on main\'s first-paren
   writeFiles(repo, { '.fork/ci/adapter.mjs': '//\n' });
   commit(repo, 'adapter work');
   checkout(repo, 'fork/tdd-extension');
-  merge(repo, 'stream-adapter', { noFf: true, message: '[fork] Merge stream adapter into fork/tdd-extension (T022)' });
+  merge(repo, 'stream-adapter', { noFf: true, message: '[fork] Merge stream adapter into fork/tdd-extension (T022)', date: '2026-11-24T12:00:00+00:00' });
   checkout(repo, 'main');
-  merge(repo, 'fork/tdd-extension', { noFf: true, message: 'Merge pull request #16 from mfelker/fork/tdd-extension' });
+  merge(repo, 'fork/tdd-extension', { noFf: true, message: 'Merge pull request #16 from mfelker/fork/tdd-extension', date: '2026-11-25T12:00:00+00:00' });
   const r = feature(repo, ['backfill-status', '--dry-run']);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^specs\/003-f3: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #16"  \(evidence: [0-9a-f]{7,} Merge pull request #16 from mfelker\/fork\/tdd-extension\)$/m);
+  assert.match(r.stdout, /^specs\/003-f3: "Draft" → "Landed 2026-11-25 via fork PR #16"  \(evidence: [0-9a-f]{7,} Merge pull request #16 from mfelker\/fork\/tdd-extension\)$/m);
 });
 
 test('U208 backfill-status falls back to any merge naming the branch when none is on main\'s first-parent line (a PR merged on GitHub while local main was ahead)', () => {
@@ -937,14 +940,14 @@ test('U208 backfill-status falls back to any merge naming the branch when none i
   writeFiles(repo, { 'integrations/x.ts': '//\n' });
   commit(repo, 'staged work');
   checkout(repo, 'remote-main');
-  merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x' });
+  merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x', date: '2026-11-27T12:00:00+00:00' });
   checkout(repo, 'main');
   writeFiles(repo, { 'specs/007-f7/notes.md': 'local work\n' });
   commit(repo, 'local main ahead');
   merge(repo, 'remote-main', { noFf: true, message: "Merge remote-tracking branch 'origin/main'" });
   const r = feature(repo, ['backfill-status', '--dry-run']);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^specs\/008-f8: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #33"  \(evidence: [0-9a-f]{7,} Merge pull request #33 from mfelker\/stage\/pr-521-x\)$/m);
+  assert.match(r.stdout, /^specs\/008-f8: "Draft" → "Landed 2026-11-27 via fork PR #33"  \(evidence: [0-9a-f]{7,} Merge pull request #33 from mfelker\/stage\/pr-521-x\)$/m);
 });
 
 test('U209 the reservation record\'s reserved date is the local calendar date, not UTC', () => {

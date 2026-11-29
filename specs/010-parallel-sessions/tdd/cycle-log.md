@@ -2551,3 +2551,17 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - red: passed on first run (the hooks do run). Deliberate mutant (fork first-run rule): `lib/feature-git.mjs` `commitPaths()` with `'--no-verify'` -> `AssertionError [ERR_ASSERTION]: the pre-commit hook ran both guards, in order`. Restored (`git diff --quiet`). The re-audit found no earlier test that fails this mutant.
 - green: suite green.
 - commit: (this commit)
+
+## Remediation T097: the backfill's evidence date is checked against a past merge date (re-audit T094 Finding 3, HIGH; before T064)
+
+- change, `.fork/ci/test/helpers/git-fixture.mjs`: `merge(…, { date })` sets `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE`.
+- change, `.fork/ci/test/feature-cli.acceptance.test.mjs`: `backfillRepo()` merges PR #9 on `PR9_DATE = '2026-11-24T12:00:00+00:00'`; U207's stream merge on 2026-11-24 and PR #16 on 2026-11-25; U208's PR #33 on 2026-11-27. Exact dates are now asserted:
+  - U177's proposal: `Landed 2026-11-24 via fork PR #9`;
+  - U178's committed Status: the same, labelled `the merge date, not today`;
+  - U207: `Landed 2026-11-25 via fork PR #16`;
+  - U208: `Landed 2026-11-27 via fork PR #33`.
+  Before, every fixture merged "now" and the tests matched `\d{4}-\d{2}-\d{2}`.
+- red (against the re-audit's mutant): `bin/feature.mjs` backfill `return { sha, date: new Date().toLocaleDateString('sv'), subject }` -> U177, U207, U208 fail (`…did not match the regular expression /^specs…`), U178 fails (`the merge date, not today`). The old versions, run with `HEAD`'s test file *and* `HEAD`'s helper, each pass it (`tests=1 pass=1 fail=0`). Restored (`git checkout`, `git diff --quiet`).
+- green: suite tests=463 pass=463.
+- note: one adapter suite run right after the mutant loop reported `pass=462 fail=1` without a name. Five later runs (two adapter, three direct `node --test`) were clean, so the flaky test is not identified. Recorded here so the re-audit can look at determinism.
+- commit: (this commit)
