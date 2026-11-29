@@ -269,6 +269,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U204 | Status dates written by land and abandon are the local calendar date, not UTC | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U204 Status dates written by land and abandon are the local calendar date, not UTC` |
 | U205 | pre-commit skips, with a one-line note, a checkout that has no `.fork/ci` (an upstream-cut code worktree), so an absolute `core.hooksPath` cannot block its commits | FR-016 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U205 pre-commit skips, with a one-line note, a checkout that has no .fork/ci (an upstream-cut code worktree)` |
 | U206 | Owner-only subcommands (release, land, abandon, backfill-status without --dry-run) refuse in an agent shell (CLAUDECODE set), however the command is spelled | FR-025 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), however the command is spelled` |
+| U207 | Backfill takes its evidence from merges on main's first-parent line, not a stream merge into the feature branch | FR-032 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U207 backfill-status takes its evidence from merges on main's first-parent line, not a stream merge into the feature branch` |
+| U208 | Backfill falls back to any merge naming the branch when none is on main's first-parent line | FR-032 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U208 backfill-status falls back to any merge naming the branch when none is on main's first-parent line (a PR merged on GitHub while local main was ahead)` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

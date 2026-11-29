@@ -197,7 +197,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [X] T034 [P] [US3] [U133][U134][U135][U136][U137][U138][U139][U140][U141][U142][U143][U144][U145][U146][U147][U148][U149][U150][U151][U152] Unit tests in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-status.test.mjs`, applying contracts/status.md:
   - **Format check** for each valid and invalid value, and a missing or duplicated line.
   - **Facts table**: `Draft` merged fails, `Spec landed` unmerged fails, `Landed` unmerged fails, `Abandoned` always passes, and features without a spec branch get the format check only (scenarios 11, 13; FR-031).
-  - **Backfill planning** from merge subjects: the earliest merge naming the Feature Branch, the PR number versus a short SHA, and `Draft` when there is no merge (FR-032; research R13).
+  - **Backfill planning** from merge subjects: the earliest merge naming the Feature Branch (first-parent line first, then the full history), the PR number versus a short SHA, and `Draft` when there is no merge (FR-032; research R13).
 - [X] T035 [P] [US3] [A22][A25][A29][A26][A30][A35][A41][U170][U171] Acceptance tests for `land` on the fork lane in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-cli.acceptance.test.mjs`:
   - US3 scenario 1: a `--no-ff` merge with the subject `[fork] Merge fork/spec-<id> (land spec NNN)`, then the worktree and branch removed;
   - scenario 9: Status `Landed <date> via <sha>`;

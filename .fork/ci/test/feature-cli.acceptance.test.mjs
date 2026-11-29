@@ -836,3 +836,41 @@ test('U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), how
   assert.ok(existsSync(join(repo.dir, '.specify', 'feature.json')), 'the hold survives');
   assert.notEqual(feature(repo, ['backfill-status', '--dry-run'], { env: agent }).status, 1, 'a dry run stays open to agents');
 });
+
+test('U207 backfill-status takes its evidence from merges on main\'s first-parent line, not a stream merge into the feature branch', () => {
+  const repo = backfillRepo();
+  writeFiles(repo, { 'specs/003-f3/spec.md': '# f3\n\n**Feature Branch**: `fork/tdd-extension`\n\n**Status**: Draft\n' });
+  commit(repo, 'spec 003 branch');
+  git(repo, ['checkout', '-q', '-b', 'fork/tdd-extension']);
+  writeFiles(repo, { '.fork/ci/tdd.mjs': '//\n' });
+  commit(repo, 'tdd work');
+  git(repo, ['checkout', '-q', '-b', 'stream-adapter']);
+  writeFiles(repo, { '.fork/ci/adapter.mjs': '//\n' });
+  commit(repo, 'adapter work');
+  git(repo, ['checkout', '-q', 'fork/tdd-extension']);
+  merge(repo, 'stream-adapter', { noFf: true, message: '[fork] Merge stream adapter into fork/tdd-extension (T022)' });
+  git(repo, ['checkout', '-q', 'main']);
+  merge(repo, 'fork/tdd-extension', { noFf: true, message: 'Merge pull request #16 from mfelker/fork/tdd-extension' });
+  const r = feature(repo, ['backfill-status', '--dry-run']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^specs\/003-f3: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #16"  \(evidence: [0-9a-f]{7,} Merge pull request #16 from mfelker\/fork\/tdd-extension\)$/m);
+});
+
+test('U208 backfill-status falls back to any merge naming the branch when none is on main\'s first-parent line (a PR merged on GitHub while local main was ahead)', () => {
+  const repo = backfillRepo();
+  writeFiles(repo, { 'specs/008-f8/spec.md': '# f8\n\n**Feature Branch**: `stage/pr-521-x`\n\n**Status**: Draft\n' });
+  commit(repo, 'spec 008 branch');
+  git(repo, ['branch', 'remote-main']);
+  git(repo, ['checkout', '-q', '-b', 'stage/pr-521-x']);
+  writeFiles(repo, { 'integrations/x.ts': '//\n' });
+  commit(repo, 'staged work');
+  git(repo, ['checkout', '-q', 'remote-main']);
+  merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x' });
+  git(repo, ['checkout', '-q', 'main']);
+  writeFiles(repo, { 'specs/007-f7/notes.md': 'local work\n' });
+  commit(repo, 'local main ahead');
+  merge(repo, 'remote-main', { noFf: true, message: "Merge remote-tracking branch 'origin/main'" });
+  const r = feature(repo, ['backfill-status', '--dry-run']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^specs\/008-f8: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #33"  \(evidence: [0-9a-f]{7,} Merge pull request #33 from mfelker\/stage\/pr-521-x\)$/m);
+});

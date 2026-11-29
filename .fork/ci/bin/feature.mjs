@@ -281,8 +281,10 @@ const statusOf = text => text.match(/^\*\*Status\*\*: (.*)$/m)?.[1];
 /** Propose (and with no --dry-run, commit) Status lines for specs on main from their merges (FR-032). */
 function backfillStatus({ 'dry-run': dryRun, repo }) {
   const main = mainCheckout(repo ?? process.cwd());
-  const merges = git(main, ['log', '--merges', '--date=short', '--format=%h%x09%ad%x09%s', 'main']).split('\n').filter(Boolean)
+  const log = extra => git(main, ['log', '--merges', ...extra, '--date=short', '--format=%h%x09%ad%x09%s', 'main']).split('\n').filter(Boolean)
     .map(line => { const [sha, date, subject] = line.split('\t'); return { sha, date, subject }; });
+  const merges = log([]);
+  const mainLine = log(['--first-parent']);
   const changed = [];
   for (const id of specFolders(main)) {
     let text;
@@ -292,7 +294,7 @@ function backfillStatus({ 'dry-run': dryRun, repo }) {
       continue;
     }
     const featureBranch = text.match(/^\*\*Feature Branch\*\*: `([^`]*)`/m)?.[1] ?? `fork/spec-${id}`;
-    const proposal = proposeStatus({ featureBranch, merges, current: statusOf(text) });
+    const proposal = proposeStatus({ featureBranch, merges, mainLine, current: statusOf(text) });
     if (!proposal) continue;
     const evidence = proposal.evidence ? `${proposal.evidence.sha} ${proposal.evidence.subject}` : 'none';
     console.log(`specs/${id}: "${statusOf(text) ?? ''}" → "${proposal.status}"  (evidence: ${evidence})`);

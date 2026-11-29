@@ -33,7 +33,7 @@ Output on failure: one line per spec, `specs/<id>: Status "<value>" — <rule br
 
 For each spec whose Status fails the format check, or reads `Draft` although a merge names its Feature Branch (FR-032):
 
-- **Merge found**: the earliest merge commit reachable from `main` whose subject names the spec's `**Feature Branch**` value gives `Landed <commit date> via fork PR #N` (from `Merge pull request #N …`), or `via <short SHA>` for a local merge.
+- **Merge found**: the earliest merge commit on `main`'s first-parent line whose subject names the spec's `**Feature Branch**` value (or, when there is none, the earliest such merge anywhere in `main`'s history) gives `Landed <commit date> via fork PR #N` (from `Merge pull request #N …`), or `via <short SHA>` for a local merge.
 - **No merge**: `Draft`.
 
 The dry run prints `specs/<id>: "<old>" → "<new>"  (evidence: <sha> <subject>)`. The real run makes one path-limited commit with exactly those spec files.

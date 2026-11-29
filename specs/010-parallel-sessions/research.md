@@ -31,7 +31,7 @@ Phase 0 for [plan.md](plan.md). Every Technical Context unknown is resolved here
   Read-only mentions (`cat`, `jq`, `grep`) pass. Everything else is left to the post-hook (R3).
 - **Rationale**: Round 4, Q2 accepted "refuse what's recognizable before, restore everything after". The post-hook is the real safety net, so the pre-hook can stay a simple, testable classifier.
 - **Alternatives considered**: refusing every command that mentions `feature.json` (blocks `cat`, and the adapter's `where`); running the command in a sandbox (not available to hooks).
-- **Known limit (owner decision 2026-11-28)**: any text match, including the owner-only check (FR-025), is beaten by indirection: a shell function, an alias, `eval`, or a built-up string. Stream V got past the owner-only check with a function in a scratch clone. For owner-only commands the gap is closed by a second layer: `feature.mjs` refuses them whenever `CLAUDECODE` is set (U206), however they were spelled. For writes to `.specify/feature.json` the post-hook (R3) remains the safety net.
+- **Known limit (owner decision 2026-11-28)**: any text match, including the owner-only check (FR-025), is beaten by indirection: a shell function, an alias, `eval`, or a built-up string. Stream V got past the owner-only check with a function in a scratch clone. For owner-only commands the gap is closed by a second layer: `feature.mjs` refuses them whenever `CLAUDECODE` is set (U206), however they were spelled. For writes to `.specify/feature.json` the post-hook (R3) remains the safety net. The env check also has a limit, raised by an automated security review: an agent can clear the variable (`env -u CLAUDECODE …`). It stops honest mistakes and wrappers, not an agent that sets out to get around it. A stronger check (for example a TTY on stdin) is open for the owner to decide.
 
 ## R5. Reservation: lock, numbering, path-limited commit (FR-002, FR-003; ADR 0003)
 
@@ -102,7 +102,7 @@ Phase 0 for [plan.md](plan.md). Every Technical Context unknown is resolved here
 ## R13. Status backfill for 001–009 (FR-032; Round 3 Q4)
 
 - **Decision**: `feature.mjs backfill-status --dry-run` prints the proposed Status for each spec without one of the four valid values (FR-026):
-  - **Landed**: the *earliest* merge commit reachable from `main` whose subject names the spec's `**Feature Branch**` value (for example `Merge pull request #9 from mfelker/fork/fork-ci`) gives `Landed <commit date> via fork PR #N`. A local merge with no PR number gives `Landed <date> via <short SHA>`.
+  - **Landed**: the *earliest* merge commit on `main`'s first-parent line whose subject names the spec's `**Feature Branch**` value (for example `Merge pull request #9 from mfelker/fork/fork-ci`) gives `Landed <commit date> via fork PR #N`. A local merge with no PR number gives `Landed <date> via <short SHA>`. When no first-parent merge names the branch, the earliest merge anywhere in `main`'s history that names it is used (owner decision 2026-11-28, U207, U208). First-parent comes first because a stream merge *into* the feature branch also names it: 003 and 005 would otherwise get `26a9b509` and `a038388a` instead of #16 and #19.
   - **No such merge**: the spec gets `Draft` and is listed for the owner.
 
   Without `--dry-run`, it writes the lines and makes one path-limited `[fork]` commit in the fork-`main` checkout, through a grant (R6). It runs from this worktree against the fork-`main` checkout just before 010 lands. 010 gets its Status from its own landing.

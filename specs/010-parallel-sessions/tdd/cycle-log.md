@@ -2226,3 +2226,22 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: owner decision 2026-11-28 (open item 1, guard limit): harden and document. Stream V got past the text-match check with a shell function in a scratch clone. Documented in research R4 (known limit), FR-025, contracts/feature-cli.md (Common rules) and `.fork/README.md` "Who runs what". Cost: a `!` command in Claude Code likely carries `CLAUDECODE`, so the owner runs these from a real terminal (T062 confirms)
 - commit: (this commit)
+
+## Cycle: U207 backfill evidence comes from main's first-parent line
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U207 backfill-status takes its evidence from merges on main's first-parent line, not a stream merge into the feature branch` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U207 backfill-status takes its evidence from merges on main's first-parent line, not a stream merge into the feature branch"`
+  -> actual `specs/003-f3: "Draft" → "Landed 2026-11-28 via 0d22537"  (evidence: 0d22537 [fork] Merge stream adapter into fork/tdd-extension (T022))`
+- green: `--first-parent` on the backfill's merge log. Suite -> tests=451 pass=451 fail=0. Real dry run: 003 → #16 and 005 → #19 fixed, but 008 fell to Draft (PR #33 came in through `5860df41 Merge remote-tracking branch 'origin/main'`, off the first-parent line). Not committed alone: owner asked for a fallback (U208)
+- note: owner decision 2026-11-28 (open item 2): first-parent merges, then a fallback
+- commit: (this commit, with U208)
+
+## Cycle: U208 backfill falls back to the full history
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::U208 backfill-status falls back to any merge naming the branch when none is on main's first-parent line (a PR merged on GitHub while local main was ahead)` (new)
+- red: same runner, U208 name -> actual output had no `specs/008-f8` line (a valid Draft with no first-parent evidence is left alone)
+- green: `proposeStatus` takes `mainLine` (first-parent merges) and uses the merges naming the branch there, else those in `merges` (the full history). `backfillStatus` passes both. Suite -> tests=452 pass=452 fail=0. Real dry run `backfill-status --dry-run --repo /Users/mfelker/Projects/ob1`: 001–008 match the contracts/status.md table (#9, #15, #16, #20, #19, #21, #34, #33), 009 unchanged
+- mutants: the rule without `mainLine` -> U207 fails; the rule without the fallback -> U208 fails (both killed; file restored)
+- refactor: none needed
+- also: research R4 records the security-review note that `env -u CLAUDECODE` clears the U206 check (owner to decide on a stronger check)
+- commit: (this commit)

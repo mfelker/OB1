@@ -37,10 +37,13 @@ export function specBranchState({ id, hasReservation, subjects }) {
  * The Status to backfill for a spec from merges reachable from main (newest first, as git log
  * lists them): { status, evidence } where evidence is the merge used, or null (FR-032, research R13).
  * Returns null when the `current` Status is valid and agrees with the merges (a stale Draft does not).
+ * `mainLine` holds the merges on main's first-parent line: they win, so a stream merge into the
+ * feature branch is never the evidence (U207). With none there (a PR that came in through a merge
+ * of origin/main), any merge naming the branch is used (U208).
  */
-export function proposeStatus({ featureBranch, merges, current }) {
-  const named = merges.filter(m => namesBranch(m.subject, featureBranch));
-  const earliest = named.at(-1);
+export function proposeStatus({ featureBranch, merges, mainLine = [], current }) {
+  const naming = list => list.filter(m => namesBranch(m.subject, featureBranch));
+  const earliest = (naming(mainLine).length ? naming(mainLine) : naming(merges)).at(-1);
   const valid = current !== undefined ? parseStatus(current) : null;
   if (valid && !(valid.kind === 'draft' && earliest)) return null;
   if (!earliest) return { status: 'Draft', evidence: null };
