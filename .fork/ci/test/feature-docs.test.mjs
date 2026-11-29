@@ -158,3 +158,14 @@ test('U192 neither template says spec-kit commands run from the fork-main checko
 test('U193 the tasks template has a Post-merge recording phase heading', () => {
   assert.match(read('.specify', 'templates', 'tasks-template.md'), /^## Phase N\+1: Post-merge recording/m);
 });
+
+test('U195 .claude/settings.json registers the file hook with both guards, Bash PreToolUse --bash-pre and Bash PostToolUse --bash-post, each with a 30 s timeout', () => {
+  const { hooks } = JSON.parse(read('.claude', 'settings.json'));
+  const entry = (event, matcher) => hooks[event]?.find(e => e.matcher === matcher)?.hooks ?? [];
+  const cmd = mode => `node "$CLAUDE_PROJECT_DIR/.fork/ci/bin/feature-guard.mjs" ${mode}`;
+  const file = entry('PreToolUse', 'Write|Edit|MultiEdit|NotebookEdit');
+  assert.deepEqual(file.map(h => h.command), ['node "$CLAUDE_PROJECT_DIR/.fork/ci/bin/principle-v-guard.mjs" --hook', cmd('--hook')]);
+  assert.deepEqual(entry('PreToolUse', 'Bash').map(h => h.command), [cmd('--bash-pre')]);
+  assert.deepEqual(entry('PostToolUse', 'Bash').map(h => h.command), [cmd('--bash-post')]);
+  for (const h of [...file, ...entry('PreToolUse', 'Bash'), ...entry('PostToolUse', 'Bash')]) assert.equal(h.timeout, 30, h.command);
+});

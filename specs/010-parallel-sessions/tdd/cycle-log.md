@@ -2165,3 +2165,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - change: `.fork/ci/test/principle-v-docs.test.mjs::U28` still requires the first PreToolUse entry to match `Write|Edit|MultiEdit|NotebookEdit` and its first hook to be the Principle V command with a 30 s timeout; it no longer requires that entry and hook to be the only ones.
 - check: the amended test passes on the unchanged settings (4 pass); a mutant settings file with `--staged` instead of `--hook` fails it (`ℹ fail 1`, observed before this entry); restored exactly. Spec 005's acceptance `hookCommand()` reads the first command hook, which stays Principle V.
 - commit: (this commit)
+
+## Cycle: U195 settings.json registers the three feature-guard hooks
+
+- test: `.fork/ci/test/feature-docs.test.mjs::U195 .claude/settings.json registers the file hook with both guards, Bash PreToolUse --bash-pre and Bash PostToolUse --bash-post, each with a 30 s timeout` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-docs.test.mjs "U195 .claude/settings.json registers the file hook with both guards, Bash PreToolUse --bash-pre and Bash PostToolUse --bash-post, each with a 30 s timeout"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` (only the Principle V hook was registered)
+- green: `.claude/settings.json`: the file-write entry runs Principle V then `feature-guard.mjs --hook`; a Bash PreToolUse entry runs `--bash-pre`; a Bash PostToolUse entry runs `--bash-post`; each 30 s. Suite `node .fork/ci/bin/tdd.mjs suite` -> adapter node-plain pass; node --test: tests=442 pass=442 fail=0 todo=0
+- refactor: none needed
+- note: before registering, the guard was run by hand on this checkout (own plan allowed, 009 spec denied, `ls` allowed with no post-message, about 0.05 s per call); U28 amended first by owner decision
+- tasks ticked: T057, T058
+- commit: (this commit)

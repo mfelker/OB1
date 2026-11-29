@@ -8,6 +8,33 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.fork/ci/bin/principle-v-guard.mjs\" --hook",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.fork/ci/bin/feature-guard.mjs\" --hook",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.fork/ci/bin/feature-guard.mjs\" --bash-pre",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.fork/ci/bin/feature-guard.mjs\" --bash-post",
+            "timeout": 30
           }
         ]
       }
