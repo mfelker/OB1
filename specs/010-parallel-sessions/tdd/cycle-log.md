@@ -2880,3 +2880,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `checkStatus()` drop ``if (!files.includes(`specs/${id}/spec.md`)) continue;`` -> A33 fails, `Command failed: git ... show HEAD:specs/010-reserved/spec.md`. The old A33 passes it (`tests=1 pass=1`). Restored.
 - green: suite tests=488 pass=488.
 - commit: (this commit)
+
+## Remediation T129: U181 end-anchors the unheld feature's line (re-audit T125 Finding 4)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` U181 `/^009-f9\s+Draft\s+-/m` -> `/^009-f9\s+Draft\s+-$/m`, so a `held in …` suffix on a feature nobody holds fails it.
+- first run (against existing code): `tests=1 pass=1`; the evidence is the mutant (fork first-run rule).
+- red (against a mutant): `bin/feature.mjs` `list()` ``holders.filter(h => h.held === `specs/${folder}`)`` -> `holders.filter(h => h.held)` -> U181 `AssertionError [ERR_ASSERTION]: an unheld feature lists no holders`. The old U181 passes it (`tests=1 pass=1`). Restored.
+- green: suite tests=488 pass=488.
+- commit: (this commit)

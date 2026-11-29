@@ -348,7 +348,8 @@ test('U181 list prints each feature on main with its Status, lane and the checko
   // Re-audit T107 Finding 8: two checkouts hold 011, and list names both.
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-foo-bar' }) });
   const out = feature(repo, ['list']).stdout;
-  assert.match(out, /^009-f9\s+Draft\s+-/m);
+  // End-anchored (re-audit T125 Finding 4): 009 is held nowhere, so its line ends at the lane.
+  assert.match(out, /^009-f9\s+Draft\s+-$/m, 'an unheld feature lists no holders');
   const spec = join(repo.dir, '.worktrees', 'spec-011-foo-bar');
   assert.match(out, new RegExp(`^011-foo-bar\\s+\\(reserved\\)\\s+fork\\s+held in ${escape(repo.dir)}, ${escape(spec)}$`, 'm'), 'both holders, fork-main first');
 });
