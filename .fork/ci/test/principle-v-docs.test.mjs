@@ -16,9 +16,9 @@ test('U28 .claude/settings.json registers the PreToolUse guard', () => {
   const settings = JSON.parse(readRequired('.claude', 'settings.json'));
   const entries = settings.hooks?.PreToolUse;
   assert.ok(Array.isArray(entries), 'hooks.PreToolUse must be an array');
-  assert.equal(entries.length, 1, 'exactly one PreToolUse entry');
+  // Amended by spec 010 (owner decision, cycle-log "U28 amended"): further entries and hooks may
+  // follow, but the file-write entry comes first and runs the Principle V guard first.
   assert.equal(entries[0].matcher, 'Write|Edit|MultiEdit|NotebookEdit');
-  assert.equal(entries[0].hooks.length, 1, 'exactly one hook in the entry');
   const [hook] = entries[0].hooks;
   assert.equal(hook.type, 'command');
   assert.equal(hook.command, 'node "$CLAUDE_PROJECT_DIR/.fork/ci/bin/principle-v-guard.mjs" --hook');

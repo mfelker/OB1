@@ -2158,3 +2158,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - tasks ticked: T055
 - commit: (this commit)
+
+## U28 amended (spec 005 test, owner decision)
+
+- why: U195 needs `.claude/settings.json` to register the feature guard on the file-write hook, plus Bash PreToolUse and PostToolUse entries. Spec 005's U28 required exactly one PreToolUse entry with exactly one hook. The owner chose to amend U28 (2026-11-28), as with U29.
+- change: `.fork/ci/test/principle-v-docs.test.mjs::U28` still requires the first PreToolUse entry to match `Write|Edit|MultiEdit|NotebookEdit` and its first hook to be the Principle V command with a 30 s timeout; it no longer requires that entry and hook to be the only ones.
+- check: the amended test passes on the unchanged settings (4 pass); a mutant settings file with `--staged` instead of `--hook` fails it (`ℹ fail 1`, observed before this entry); restored exactly. Spec 005's acceptance `hookCommand()` reads the first command hook, which stays Principle V.
+- commit: (this commit)
