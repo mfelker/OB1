@@ -2181,3 +2181,8 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 
 - After registration, in this Claude Code session (holder `specs/010-parallel-sessions`): an Edit of `specs/009-stage-pr-513-mcp-auth-401/spec.md` was refused by the PreToolUse hook with "specs/009-stage-pr-513-mcp-auth-401 belongs to feature 009-stage-pr-513-mcp-auth-401; this session is held by 010-parallel-sessions; work on 009-stage-pr-513-mcp-auth-401 from its own worktree"; `git status` stayed clean. This entry itself was written by an Edit inside `specs/010-parallel-sessions/`, which the hook allowed.
 - commit: (this commit)
+
+## Notes: implement phase (Sonnet streams)
+
+- Stream D (T001, T004, T052, T054) and Stream R (T002, T056) ran on Sonnet in isolated worktrees; both worktrees were created from fork `main` (`89bfd059`) instead of this branch and fast-forwarded themselves to `3ddb24ad` first. D merged as a fast-forward (`93d5054c`), R with a merge commit (`64e7fa30`); 447 tests pass (442 + 5 helper tests), no assertion changed.
+- T001 finding (not fixed, owner decision): `core.hooksPath` is the absolute `/Users/mfelker/Projects/ob1/.fork/githooks` (from `.git/config`), so every worktree's commits run that hook. Code worktrees cut from upstream (`contrib-thought-attachments`, `atomizer-tests`) have no `.fork/ci/bin/`, so the hook's `node "$(git rev-parse --show-toplevel)/.fork/ci/bin/…"` cannot start there. This predates spec 010 (spec 005 assumed the relative `.fork/githooks`, which git skips in worktrees that lack it); the chained hook keeps the same assumption.

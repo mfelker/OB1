@@ -31,18 +31,18 @@ description: "Tasks for spec 010: safe parallel sessions"
 
 **Purpose**: a green baseline and shared test scaffolding
 
-- [ ] T001 Record the baseline in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/tdd/cycle-log.md` (header only):
+- [X] T001 Record the baseline in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/tdd/cycle-log.md` (header only):
   - `node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/` is green, with the test count;
   - `git -C /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions config core.hooksPath` prints `.fork/githooks`;
   - `node /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/bin/tdd.mjs where` shows lane `fork` and folder `.fork/ci`.
-- [ ] T002 [P] Extend the git fixture helpers in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/helpers/git-fixture.mjs` with:
+- [X] T002 [P] Extend the git fixture helpers in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/helpers/git-fixture.mjs` with:
   - a bare `origin` remote plus `push`/`fetch` helpers;
   - `worktreeAdd(repo, path, branch, base)`;
   - local stand-ins for `refs/remotes/upstream/main` and `refs/pull/<N>/head` (fetchable from a second bare repository playing upstream).
 
   Add helper tests to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/git-fixture.test.mjs`.
 - [X] T003 [P] Refactor: export the verification-verdict reader from `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/tdd-status.mjs`, with no behavior change. `tdd-status.test.mjs` stays green, and it becomes reusable by landing (research R10).
-- [ ] T004 [P] Add 010's reservation record `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/reservation.json` with lane `fork` (data-model.md Reservation record: `number`, `name`, `lane`, `specBranch`, `codeBranch`, `reserved`).
+- [X] T004 [P] Add 010's reservation record `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/specs/010-parallel-sessions/reservation.json` with lane `fork` (data-model.md Reservation record: `number`, `name`, `lane`, `specBranch`, `codeBranch`, `reserved`).
 
 ---
 
@@ -287,7 +287,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 - [X] T051 [US4] [A37][A38][A39][U185][U186][U187][U188][U189][U190][U191] Write the "Parallel sessions" section and rewrite "Where spec-kit runs" and "The active feature, per checkout" in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/README.md`, keeping "Stage an upstream PR" step 1 marked for 006/007/009, until T047 and T048 pass.
 - [X] T052 [P] [US4] [U190][U191] Add the `feature.mjs` and `feature-guard.mjs` sections (modes, files under the git common directory, exit codes) to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/README.md` until T048 passes.
 - [X] T053 [P] [US4] [U192][U193] Update `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/plan-template.md` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.specify/templates/tasks-template.md` (the Worktree wording, `<ROOT>` for fork features as the spec worktree, and a Post-merge recording phase) until T049 passes.
-- [ ] T054 [P] [US4] Add the new terms used in the runbook to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/domain-knowledge/CONTEXT.md` if missing, such as spec worktree and code worktree. Keep each to one definition, and don't duplicate the spec.
+- [X] T054 [P] [US4] Add the new terms used in the runbook to `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/domain-knowledge/CONTEXT.md` if missing, such as spec worktree and code worktree. Keep each to one definition, and don't duplicate the spec.
 
 - [X] T072 [US4] [A36][A37][A38][A39] Outer loop green: every acceptance test for US4 passes through its real entry point (`node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`). The story isn't complete before this.
 
@@ -300,7 +300,7 @@ description: "Tasks for spec 010: safe parallel sessions"
 **Purpose**: turn the guard on last (plan Complexity Tracking), pass the Quality Gates, and validate on the owner's machine.
 
 - [X] T055 [P] [U197][U198][U199] Tests, then implementation, in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/self-test-needed.test.mjs` and `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/lib/self-test-needed.mjs`. Changes to `.specify/templates/` and `.claude/skills/speckit-specify/` trigger fork-ci's self-test, because `feature-docs.test.mjs` reads them.
-- [ ] T056 Refactor the `feature*` modules with the suite green: no duplicated git helpers with `principle-v-paths.mjs`, and short single-purpose functions. Run `node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`.
+- [X] T056 Refactor the `feature*` modules with the suite green: no duplicated git helpers with `principle-v-paths.mjs`, and short single-purpose functions. Run `node --test /Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/`.
 - [X] T057 [U195] Docs and wiring test in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.fork/ci/test/feature-docs.test.mjs`. `.claude/settings.json` registers the three hooks in contracts/guard.md Registration: the file hook running both guards, Bash PreToolUse `--bash-pre`, Bash PostToolUse `--bash-post`, each with a 30 s timeout.
 - [X] T058 [U195] Register the hooks in `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions/.claude/settings.json` until T057 passes. **This makes the guard live in this session.** Next, confirm in-session that writing `specs/009-stage-pr-513-mcp-auth-401/spec.md` is refused and writing this feature's `plan.md` is allowed.
 - [ ] T059 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` on every changed Markdown file under `/Users/mfelker/Projects/ob1/.worktrees/spec-010-parallel-sessions` (Quality Gate 2):
