@@ -2456,3 +2456,15 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: suite tests=457 pass=457.
 - note: the agent's own Bash guard refused the first attempt at this edit, because the command text held a `python3 -c` together with the feature.json path. That is U92's rule working on its author; the edit was rerun from a script file.
 - commit: (this commit)
+
+## Remediation T088: allow checks assert a clean exit, deny checks say what they expected (re-audit Findings 6, 15)
+
+- change, `.fork/ci/test/feature-guard.acceptance.test.mjs`:
+  - `assertAllowed(r, label)` asserts exit 0, `stderr === ''` and `stdout === ''`. It replaces seven stdout-only checks: U95, U97 (`same`), U100, A11, and the inline `guard('--hook', …).stdout === ''` checks in A16, A17 and A20. U103 already had its own stricter check (T083).
+  - `reasonOf(r)` asserts `stdout !== ''` (`expected a deny, got an allow (exit N): <stderr>`) and `permissionDecision === 'deny'` before returning the reason.
+- change, `.fork/ci/test/feature-cli.acceptance.test.mjs`: `fileHook()` returns the spawn result, not just stdout. A14 matches `.stdout` for the deny, and checks exit 0 and empty stderr and stdout for the allow.
+- mutants (each restored, `git checkout`, `git diff --quiet`):
+  - R2 (re-audit), `lib/feature-guard.mjs` new-folder rule returns `{ allowed: true }` -> new A10 `AssertionError [ERR_ASSERTION]: expected a deny, got an allow (exit 0)`. The old A10 failed with `SyntaxError: Unexpected end of JSON input`.
+  - A load-time crash: `throw new Error('load-time mutant')` before `bin/feature-guard.mjs`'s dispatch -> new A11 `expected an allow: exit 1: …`. The old A11 (from `HEAD`) passes it (`tests=1 pass=1`). U95 already checked status, so it caught this before too.
+- green: the file `tests=30 pass=30`; suite tests=457 pass=457.
+- commit: (this commit)

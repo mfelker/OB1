@@ -42,7 +42,7 @@ test('U95 --hook prints nothing for an allowed write', () => {
   const repo = heldRepo('specs/011-foo');
   const r = guard('--hook', write(repo, 'specs/011-foo/plan.md'));
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout, '');
+  assertAllowed(r);
 });
 
 test('U96 --hook prints PreToolUse deny JSON with the reason for a denied write', () => {
@@ -65,7 +65,7 @@ test('U97 --hook judges an Edit of feature.json by the file content after the ed
   const toOther = guard('--hook', edit(repo, '.specify/feature.json', '011-foo', '009-f9'));
   assert.match(JSON.parse(toOther.stdout).hookSpecificOutput.permissionDecisionReason, /to work on 009-f9/);
   const same = guard('--hook', edit(repo, '.specify/feature.json', '"feature_directory"', '"feature_directory"'));
-  assert.equal(same.stdout, '');
+  assertAllowed(same);
 });
 
 test('U98 --hook with malformed stdin denies with feature-guard failed:', () => {
@@ -89,7 +89,7 @@ test('U99 --bash-pre denies an owner-only command in an unheld checkout too', ()
 test('U100 --bash-pre records a snapshot when it allows a command in a held checkout', () => {
   const repo = heldRepo('specs/011-foo');
   const r = guard('--bash-pre', bash(repo, 'ls', 'tu-snap'));
-  assert.equal(r.stdout, '');
+  assertAllowed(r);
   const snap = JSON.parse(readFileSync(join(repo.dir, '.git', 'fork-feature', 'snapshots', 's1', 'tu-snap.json'), 'utf8'));
   assert.equal(snap.holder, 'specs/011-foo');
   assert.equal(JSON.parse(snap.featureJson).feature_directory, 'specs/011-foo');
@@ -261,7 +261,20 @@ test('U113 pre-commit fails when the feature guard fails and the Principle V gua
 
 // ---- US2 outer loop (A10-A21), through the real guard CLI ----
 
-const reasonOf = r => JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason;
+/** An allowed hook call: exit 0 and nothing on stdout or stderr (re-audit Finding 6: a crash also leaves stdout empty). */
+function assertAllowed(r, label = 'expected an allow') {
+  assert.equal(r.status, 0, `${label}: exit ${r.status}: ${r.stderr}`);
+  assert.equal(r.stderr, '', label);
+  assert.equal(r.stdout, '', label);
+}
+
+/** The deny reason of a --hook call; a wrong allow fails as "expected a deny", not as a JSON SyntaxError (Finding 15). */
+const reasonOf = r => {
+  assert.notEqual(r.stdout, '', `expected a deny, got an allow (exit ${r.status}): ${r.stderr}`);
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(out.permissionDecision, 'deny');
+  return out.permissionDecisionReason;
+};
 
 test('A10 in a checkout held by X, the file hook denies starting feature Y, naming X and the bootstrap command', () => {
   const r = guard('--hook', write(heldRepo('specs/011-foo'), 'specs/012-new-thing/spec.md'));
@@ -271,7 +284,7 @@ test('A10 in a checkout held by X, the file hook denies starting feature Y, nami
 test('A11 in a checkout held by X, the file hook allows rewriting the active feature to X', () => {
   const repo = heldRepo('specs/011-foo');
   const r = guard('--hook', write(repo, '.specify/feature.json', JSON.stringify({ feature_directory: 'specs/011-foo' })));
-  assert.equal(r.stdout, '');
+  assertAllowed(r);
 });
 
 test('A12 in a checkout held by X, the file hook denies a write to another feature folder, naming it', () => {
@@ -300,7 +313,7 @@ test('A16 in the fork-main checkout held by 009 with Status Draft, starting a ne
   writeFiles(repo, { 'specs/009-f9/spec.md': '# f9\n\n**Status**: Draft\n' });
   assert.match(reasonOf(guard('--hook', write(repo, 'specs/012-new/spec.md'))), /held by 009-f9/);
   writeFiles(repo, { '.specify/feature.json': null });
-  assert.equal(guard('--hook', write(repo, 'specs/012-new/spec.md')).stdout, '');
+  assertAllowed(guard('--hook', write(repo, 'specs/012-new/spec.md')));
 });
 
 test('A17 held by 009, switching the active feature to 007 is denied with release-then-set, and allowed after a release', () => {
@@ -308,7 +321,7 @@ test('A17 held by 009, switching the active feature to 007 is denied with releas
   const to007 = write(repo, '.specify/feature.json', JSON.stringify({ feature_directory: 'specs/007-f7' }));
   assert.match(reasonOf(guard('--hook', to007)), /ask the owner to release 009-f9, then run feature\.mjs set 007-f7/);
   writeFiles(repo, { '.specify/feature.json': null });
-  assert.equal(guard('--hook', to007).stdout, '');
+  assertAllowed(guard('--hook', to007));
 });
 
 test('A18 the shell pre-hook denies release, land and abandon from an agent in every checkout', () => {
@@ -336,7 +349,7 @@ test('A20 for sessions held through SPECIFY_FEATURE_DIRECTORY 011 and 012 in one
   writeFiles(repo, { 'specs/012-bar/spec.md': '# bar\n' });
   const target = write(repo, 'specs/012-bar/plan.md');
   assert.match(reasonOf(guard('--hook', target, { SPECIFY_FEATURE_DIRECTORY: 'specs/011-foo' })), /belongs to feature 012-bar/);
-  assert.equal(guard('--hook', target, { SPECIFY_FEATURE_DIRECTORY: 'specs/012-bar' }).stdout, '');
+  assertAllowed(guard('--hook', target, { SPECIFY_FEATURE_DIRECTORY: 'specs/012-bar' }));
 });
 
 test('U205 pre-commit skips, with a one-line note, a checkout that has no .fork/ci (an upstream-cut code worktree)', () => {

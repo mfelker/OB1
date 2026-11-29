@@ -392,15 +392,18 @@ const GUARD = join(CI, 'bin', 'feature-guard.mjs');
 function fileHook(repo, rel) {
   const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
   const input = { hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: repo.dir, tool_input: { file_path: join(repo.dir, rel), content: 'x\n' } };
-  return spawnSync('node', [GUARD, '--hook'], { input: JSON.stringify(input), encoding: 'utf8', env: base }).stdout;
+  return spawnSync('node', [GUARD, '--hook'], { input: JSON.stringify(input), encoding: 'utf8', env: base });
 }
 
 test('A14 after release, starting a new feature in that checkout is allowed', () => {
   const repo = forkRepo();
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
-  assert.match(fileHook(repo, 'specs/012-next/spec.md'), /held by 009-f9/);
+  assert.match(fileHook(repo, 'specs/012-next/spec.md').stdout, /held by 009-f9/);
   assert.equal(feature(repo, ['release']).status, 0);
-  assert.equal(fileHook(repo, 'specs/012-next/spec.md'), '');
+  const after = fileHook(repo, 'specs/012-next/spec.md');
+  assert.equal(after.status, 0, after.stderr);
+  assert.equal(after.stderr, '');
+  assert.equal(after.stdout, '');
 });
 
 test('A21 in the fork-main checkout held by 009 with a 007 file staged, new commits only its reservation and a plain commit of the 007 file is refused', () => {
