@@ -611,9 +611,17 @@ test('U170 land removes feature.json in every checkout whose holder is the lande
   const other = { dir: join(repo.dir, '.worktrees', 'side') };
   worktreeAdd(repo, other.dir, 'side', 'main');
   for (const r of [repo, other]) writeFiles(r, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
+  // Negative control (re-audit T107 Finding 1): a checkout holding another feature keeps its hold, byte for byte.
+  const bystander = { dir: join(repo.dir, '.worktrees', 'bystander') };
+  worktreeAdd(repo, bystander.dir, 'bystander', 'main');
+  const bystanderJson = JSON.stringify({ feature_directory: 'specs/009-f9' });
+  writeFiles(bystander, { '.specify/feature.json': bystanderJson });
   const r0 = feature(repo, ['land', id]);
   assert.equal(r0.status, 0, r0.stderr);
   for (const r of [repo, other]) assert.ok(!existsSync(join(r.dir, '.specify', 'feature.json')), r.dir);
+  const bystanderPath = join(bystander.dir, '.specify', 'feature.json');
+  assert.ok(existsSync(bystanderPath), 'a checkout holding another feature keeps its feature.json');
+  assert.equal(readFileSync(bystanderPath, 'utf8'), bystanderJson, 'a checkout holding another feature is left alone');
 });
 
 test('A25 land keeps a worktree with uncommitted work and lists it', () => {

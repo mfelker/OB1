@@ -2656,3 +2656,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - not done (not in T106): the duplicated `specs/001-010` loop and tooling copy, `realpathSync(makeRepo().dir)` ×5, and Finding 14 (fixtures copy the working tree's `.fork/ci`, not `HEAD`).
 - green: suite tests=468 pass=468; U61, A25, U204, U166 each `tests=1 pass=1` through `single`.
 - commit: (this commit)
+
+## Remediation T108: U170 has a bystander checkout (re-audit T107 Finding 1)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` U170 adds a worktree `.worktrees/bystander` whose `.specify/feature.json` holds `specs/009-f9`. After `land`, it asserts that file still exists (`a checkout holding another feature keeps its feature.json`) and is byte-identical (`… is left alone`). The existence check comes first so a failure is an assertion, not an `ENOENT` from `readFileSync`.
+- red (against a mutant): F7, `bin/feature.mjs` `releaseEverywhere()` `if (held === `specs/${id}`) clearActive(path);` -> `if (held) clearActive(path);` -> new U170 `AssertionError [ERR_ASSERTION]: a checkout holding another feature keeps its feature.json`. The old U170 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Restored.
+- green: suite tests=468 pass=468.
+- commit: (this commit)
