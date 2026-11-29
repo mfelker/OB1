@@ -73,13 +73,14 @@ async function bashPre() {
 /** PostToolUse on Bash: undo a change of a held checkout's active feature (FR-011, research R3). */
 async function bashPost() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
-  const { activePath, findSnapshot } = await lib('feature-state.mjs');
+  const { activePath, deleteSnapshot, findSnapshot } = await lib('feature-state.mjs');
   const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const snap = findSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
   if (!snap) {
     return console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse',
       additionalContext: 'feature-guard could not check whether this command changed the active feature (no snapshot from before it); run node .fork/ci/bin/feature.mjs where' } }));
   }
+  deleteSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
   if (!snap.holder) return;
   const file = activePath(root);
   const now = existsSync(file) ? readFileSync(file, 'utf8') : null;

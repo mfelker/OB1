@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { clearActive, consumeGrant, createGrant, findSnapshot, holder, pruneSnapshots, readReservation, setActive, validGrant, writeReservation, writeSnapshot } from '../lib/feature-state.mjs';
@@ -138,4 +138,21 @@ test('U68 pruning keeps a snapshot exactly 24 hours old (the boundary is not sta
   writeSnapshot(state, { ...SNAP, toolUseId: 'young', now: T0 - DAY });
   pruneSnapshots(state, T0);
   assert.equal(findSnapshot(state, { sessionId: 's1', toolUseId: 'young' })?.holder, 'specs/011-b');
+});
+
+test('U229 pruning skips a snapshot it cannot parse and still removes the old ones', () => {
+  // Re-audit T107 Finding 6: a snapshot another session is still writing, or one cut short, must not stop the prune.
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'old', now: T0 - DAY - 1 });
+  writeFileSync(join(state, 'snapshots', 's1', 'partial.json'), '{"checkout": "/re');
+  assert.doesNotThrow(() => pruneSnapshots(state, T0), 'an unparsable snapshot does not stop the prune');
+  assert.ok(!existsSync(join(state, 'snapshots', 's1', 'old.json')), 'the old snapshot is removed');
+  assert.ok(existsSync(join(state, 'snapshots', 's1', 'partial.json')), 'the unparsable one is left for its writer');
+});
+
+test('U230 pruning never removes a session folder, so a writer in that session never finds it gone', () => {
+  const state = checkout();
+  writeSnapshot(state, { ...SNAP, toolUseId: 'old', now: T0 - DAY - 1 });
+  pruneSnapshots(state, T0);
+  assert.ok(existsSync(join(state, 'snapshots', 's1')), 'the emptied session folder is kept');
 });

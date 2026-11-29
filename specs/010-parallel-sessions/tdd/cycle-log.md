@@ -2726,3 +2726,25 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   The old test file passes all three (`tests=35 pass=35 fail=0`). Restored.
 - green: suite tests=474 pass=474.
 - commit: (this commit)
+
+## T114: snapshot pruning is safe under parallel sessions, and --bash-post deletes its snapshot (re-audit T107 Finding 6)
+
+- owner decision (2026-11-29): make pruning safe, and make `--bash-post` delete the snapshot as `data-model.md` says (both code changes, not doc amendments).
+- red (tests first, against the code at `600f0863`):
+  - U229 (`feature-state.test.mjs`): an old snapshot plus a half-written `partial.json` in one session -> `AssertionError [ERR_ASSERTION]: Got unwanted exception: an unparsable snapshot does not stop the prune`;
+  - U230: pruning a session's only old snapshot -> `AssertionError [ERR_ASSERTION]: the emptied session folder is kept`;
+  - U231 (`feature-guard.acceptance.test.mjs`): 2,000 snapshots 25 h old in 200 sessions, then 6 `--bash-pre` processes at once, each in its own session -> `AssertionError [ERR_ASSERTION]: parallel --bash-pre 1`, whose reason is `feature-guard failed: ENOENT: no such file or directory, open …` (the race the audit reproduced);
+  - U232: `--bash-pre` then an unchanged `--bash-post` -> `AssertionError [ERR_ASSERTION]: deleted after an unchanged command`.
+- green:
+  - `lib/feature-state.mjs` `pruneSnapshots()`: a session folder that can't be read is skipped, a file that vanishes or can't be parsed is skipped, old files are removed with `force: true`, and no session folder is removed (its writer may be about to write into it). New `deleteSnapshot()`.
+  - `findSnapshot()` returns `null`, not `undefined`, for an emptied session folder. U67 caught this: it expects `null`, which it used to get because the folder was gone.
+  - `bin/feature-guard.mjs` `bashPost()` deletes the tool call's snapshot right after reading it, before any return.
+  - `data-model.md` Shell snapshot: pruning skips vanished or unparsable files and never removes a session folder.
+  - U229–U232 pass; U231 passed three more reruns.
+- mutants (each killed, restored to the fixed code):
+  - K1, prune rethrows on an unparsable file -> U229 `Got unwanted exception`;
+  - K2, prune removes emptied session folders again -> U230 `the emptied session folder is kept`;
+  - K3, `bashPost()` without `deleteSnapshot` -> U232 `deleted after an unchanged command`;
+  - `findSnapshot()` without `?? null` -> U67 (seen while going green).
+- green: suite tests=478 pass=478.
+- commit: (this commit)

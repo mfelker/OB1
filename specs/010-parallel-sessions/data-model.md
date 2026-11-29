@@ -79,7 +79,7 @@ Single-use: deleted after the commit. The commit guard allows a commit only when
 
 `{ "checkout": "/abs/path", "holder": "specs/011-foo" | null, "featureJson": "<raw text>" | null, "at": "<ISO time>" }`
 
-Written by `--bash-pre`; read and deleted by `--bash-post` (research R3). Snapshots older than 24 h are removed by the next pre-hook.
+Written by `--bash-pre`; read and deleted by `--bash-post` (research R3). Snapshots older than 24 h are removed by the next pre-hook. Pruning tolerates parallel sessions: it skips a file that vanishes or can't be parsed, and never removes a session folder, since that session's pre-hook may be about to write into it (T114).
 
 ## Landing state (read, not stored)
 

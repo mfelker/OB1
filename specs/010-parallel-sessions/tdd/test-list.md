@@ -294,6 +294,10 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U226 | `acquireLock` on an hour-old lock whose pid is alive waits out its timeout and never calls it stale | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U226 acquireLock on an hour-old lock whose pid is alive waits out its timeout and does not call it stale` |
 | U227 | `--bash-pre` fails closed on an unreadable `feature.json`: any command is denied with `feature-guard failed:` | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U227 --bash-pre fails closed on an unreadable feature.json: any command is denied with feature-guard failed:` |
 | U228 | `--bash-post` restores and blocks when a command leaves the `feature.json` of a held checkout unreadable | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U228 --bash-post restores and blocks when a command leaves the feature.json of a held checkout unreadable` |
+| U229 | Pruning skips a snapshot it cannot parse and still removes the old ones | FR-015 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U229 pruning skips a snapshot it cannot parse and still removes the old ones` |
+| U230 | Pruning never removes a session folder, so a writer in that session never finds it gone | FR-015 | example | DONE | `.fork/ci/test/feature-state.test.mjs::U230 pruning never removes a session folder, so a writer in that session never finds it gone` |
+| U231 | Several `--bash-pre` processes at once over old snapshots all allow | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U231 several --bash-pre processes at once over old snapshots all allow` |
+| U232 | `--bash-post` deletes the snapshot of its tool call once it has checked | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U232 --bash-post deletes the snapshot of its tool call once it has checked` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

@@ -94,7 +94,7 @@ export function findSnapshot(stateDir, { sessionId, toolUseId }) {
   const exact = join(dir, `${toolUseId}.json`);
   if (existsSync(exact)) return JSON.parse(readFileSync(exact, 'utf8'));
   const all = readdirSync(dir).map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')));
-  return all.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+  return all.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] ?? null; // an emptied session folder is kept (T114)
 }
 
 const SNAPSHOT_TTL_MS = 24 * 60 * 60_000;
@@ -103,12 +103,29 @@ const SNAPSHOT_TTL_MS = 24 * 60 * 60_000;
 export function pruneSnapshots(stateDir, now = Date.now()) {
   const root = join(stateDir, 'snapshots');
   if (!existsSync(root)) return;
+  // Other sessions prune and write here at the same time (T114): a file may vanish or be half written, and a
+  // session folder is never removed, since its writer may be about to put a file in it.
   for (const session of readdirSync(root)) {
     const dir = join(root, session);
-    for (const file of readdirSync(dir)) {
-      const { at } = JSON.parse(readFileSync(join(dir, file), 'utf8'));
-      if (now - Date.parse(at) > SNAPSHOT_TTL_MS) rmSync(join(dir, file));
+    let files;
+    try {
+      files = readdirSync(dir);
+    } catch {
+      continue;
     }
-    if (readdirSync(dir).length === 0) rmSync(dir, { recursive: true });
+    for (const file of files) {
+      let at;
+      try {
+        ({ at } = JSON.parse(readFileSync(join(dir, file), 'utf8')));
+      } catch {
+        continue;
+      }
+      if (now - Date.parse(at) > SNAPSHOT_TTL_MS) rmSync(join(dir, file), { force: true });
+    }
   }
+}
+
+/** Delete the snapshot of one tool call; --bash-post calls this once it has checked (data-model Shell snapshot). */
+export function deleteSnapshot(stateDir, { sessionId, toolUseId }) {
+  rmSync(join(snapshotDir(stateDir, sessionId), `${toolUseId}.json`), { force: true });
 }

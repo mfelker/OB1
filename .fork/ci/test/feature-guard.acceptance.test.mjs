@@ -1,8 +1,8 @@
 // Spec 010: the parallel-sessions guard through its real entry point, with hook-shaped JSON on stdin.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -428,4 +428,45 @@ test('U222 --bash-pre removes snapshots older than 24 hours and keeps younger on
   assert.ok(!existsSync(join(snapshots, 's-old', 'tu-old.json')), 'the 25 h old snapshot is removed');
   assert.ok(existsSync(join(snapshots, 's-young', 'tu-young.json')), 'the 23 h old snapshot is kept');
   assert.ok(existsSync(join(snapshots, 's1', 'tu-now.json')), "this call's own snapshot is written");
+});
+
+/** Run the guard asynchronously, so several can run at once. */
+function guardAsync(mode, input) {
+  return new Promise(resolve => {
+    const child = spawn('node', [GUARD, mode], { env: hookSafeEnv() });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', d => (stdout += d));
+    child.stderr.on('data', d => (stderr += d));
+    child.on('close', status => resolve({ status, stdout, stderr }));
+    child.stdin.end(JSON.stringify(input));
+  });
+}
+
+test('U231 several --bash-pre processes at once over old snapshots all allow', async () => {
+  // Re-audit T107 Finding 6: parallel sessions prune the same old snapshots; none of them may be refused for it.
+  const repo = heldRepo('specs/011-foo');
+  const old = Date.now() - 25 * 60 * 60_000;
+  for (let s = 0; s < 200; s++) {
+    for (let k = 0; k < 10; k++) writeSnapshot(state(repo), { sessionId: `old-${s}`, toolUseId: `tu-${k}`, checkout: repo.dir, holder: 'specs/011-foo', featureJson: null, now: old });
+  }
+  const runs = await Promise.all(Array.from({ length: 6 }, (_, n) => guardAsync('--bash-pre', { ...bash(repo, 'ls', `tu-par-${n}`), session_id: `par-${n}` })));
+  runs.forEach((r, n) => assertAllowed(r, `parallel --bash-pre ${n}`));
+  for (let n = 0; n < 6; n++) assert.ok(existsSync(join(state(repo), 'snapshots', `par-${n}`, `tu-par-${n}.json`)), `parallel --bash-pre ${n} wrote its snapshot`);
+  const left = readdirSync(join(state(repo), 'snapshots')).filter(d => d.startsWith('old-')).flatMap(d => readdirSync(join(state(repo), 'snapshots', d)));
+  assert.deepEqual(left, [], 'every old snapshot is removed');
+});
+
+test('U232 --bash-post deletes the snapshot of its tool call once it has checked', () => {
+  // Re-audit T107 Finding 6, data-model Shell snapshot: read and deleted by --bash-post.
+  const repo = heldRepo('specs/011-foo');
+  const snap = id => join(state(repo), 'snapshots', 's1', `${id}.json`);
+  guard('--bash-pre', bash(repo, 'ls', 'tu-same'));
+  assert.ok(existsSync(snap('tu-same')), 'the pre-hook wrote a snapshot');
+  assert.equal(guard('--bash-post', post(repo, 'ls', 'tu-same')).stdout, '', 'nothing changed');
+  assert.ok(!existsSync(snap('tu-same')), 'deleted after an unchanged command');
+  guard('--bash-pre', bash(repo, './switch.sh', 'tu-changed'));
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  assert.equal(JSON.parse(guard('--bash-post', post(repo, './switch.sh', 'tu-changed')).stdout).decision, 'block');
+  assert.ok(!existsSync(snap('tu-changed')), 'deleted after a restore');
 });
