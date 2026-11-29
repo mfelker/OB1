@@ -2206,3 +2206,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: owner decision 2026-11-28 (core.hooksPath finding): restore the relative `.fork/githooks` and harden the hook. The live clone had an absolute hooksPath, so code worktrees (contrib-thought-attachments, atomizer-tests) could not commit
 - commit: (this commit)
+
+## core.hooksPath fixed (owner decision 2026-11-28)
+
+- before: `.git/config` had `core.hookspath /Users/mfelker/Projects/ob1/.fork/githooks` (absolute). Running that hook in `contrib-thought-attachments` gave `Error: Cannot find module '…/contrib-thought-attachments/.fork/ci/bin/principle-v-guard.mjs'`, so code worktrees could not commit.
+- fix 1 (code, U205): `.fork/githooks/pre-commit` exits 0 with a note when the checkout has no `.fork/ci`.
+- fix 2 (config, outside git): `git -C /Users/mfelker/Projects/ob1 config core.hooksPath .fork/githooks`, the documented relative setting. Afterwards `git hook run --ignore-missing pre-commit` exits 0 with nothing staged in the fork-main checkout, the spec 010 worktree, `contrib-thought-attachments` and `atomizer-tests`.
+- runbook: `.fork/README.md` (Principle V guard) now says to keep the path relative, and why.
+- commit: (this commit)

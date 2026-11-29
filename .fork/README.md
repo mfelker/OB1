@@ -158,6 +158,8 @@ Constitution Principle V keeps the fork-`main` checkout free of upstream-owned p
 git config core.hooksPath .fork/githooks
 ```
 
+Keep the path relative. Git then uses each worktree's own `.fork/githooks`, and skips the hook in code worktrees cut from upstream, which have none. With an absolute path every worktree would run the fork-`main` checkout's hook; the hook also exits 0, with a note, in any checkout without `.fork/ci` (spec 010).
+
 **What is refused**, only on a checkout of `main`: changing a file that exists in `upstream/main`, creating a new file inside a folder that exists upstream, and any path when `upstream/main` cannot be read (run `git fetch upstream`). The message names the reason and where to make the change instead: an upstream-bound worktree (`contrib/mfelker/<desc>` from `upstream/main`) or a staged PR. A refused write under `docs/domain_knowledge/` points to `.fork/domain-knowledge/`.
 
 **What is allowed**: everything on any other branch, in a linked worktree, or on a detached HEAD (so a detached HEAD or a rebase in the fork-main checkout is unguarded by design); fork-only paths (`.fork/`, `.specify/`, `specs/`, `.worktrees/`, `.claude/settings.json`, `.claude/skills/speckit-*`, `.github/workflows/fork-*`); new top-level paths upstream does not have; and paths outside the repository.
