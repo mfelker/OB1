@@ -63,6 +63,9 @@ test('U125 an open task outside any post-merge section fails the gate and is lis
   // feature's own tasks.md has Phase 8 post-merge, then Phase 9-11 remediation with open tasks.
   const after = '## Phase 8: Landing and post-merge recording\n\n- [ ] T064 owner backfill\n\n## Phase 9: TDD remediation\n\n- [ ] T082 re-audit\n';
   assert.deepEqual(gateProblems({ verification: PASS, tasks: after }), ['open pre-merge task T082'], 'a later pre-merge section');
+  // Only the exact marker `(post-merge)` exempts a task; mentioning post-merge work does not (re-audit T094 Finding 9).
+  const mention = '## Phase 3: User Story 1\n\n- [ ] T011 [US1] prepare post-merge notes\n';
+  assert.deepEqual(gateProblems({ verification: PASS, tasks: mention }), ['open pre-merge task T011'], 'a task that only mentions post-merge');
 });
 
 test('U126 an open task under a heading containing Post-merge (any case) does not fail the gate', () => {

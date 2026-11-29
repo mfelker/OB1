@@ -2612,3 +2612,28 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - every mutant restored (`cmp`). `git grep -n 'lockIsStale\|pruneSnapshots' -- .fork/ci/bin .fork/ci/lib` shows a caller for each. Suite tests=468 pass=468.
 - docs: `data-model.md` line 70 now says the command refuses at once, naming the lock stale and how to remove it by hand.
 - commit: (this commit)
+
+## Remediation T100: A13 asserts a clean allow (re-audit T094 Finding 6)
+
+- change: `.fork/ci/test/feature-guard.acceptance.test.mjs` A13 uses `assertAllowed(guard('--hook', …), rel)` for `specs/009-f9/tasks.md` and `specs/011-foo/tasks.md`. T088 had missed A13, which still checked `stdout === ''` only.
+- red (against a mutant): `bin/feature-guard.mjs` `--hook` dispatch replaced by `process.stderr.write('mutant\n'); process.exit(1);` -> new A13 `AssertionError [ERR_ASSERTION]: specs/009-f9/tasks.md: exit 1: mutant`. The old A13 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Restored.
+- commit: (this commit, with T103–T105)
+
+## Remediation T103: only the exact `(post-merge)` marker exempts a task (re-audit T094 Finding 9)
+
+- change: `.fork/ci/test/feature-land.test.mjs` U125 adds `## Phase 3: User Story 1` with an open `T011 [US1] prepare post-merge notes`; `gateProblems()` must return `['open pre-merge task T011']`.
+- red (against a mutant): `lib/feature-land.mjs` `line.includes("(post-merge)")` -> `line.includes("post-merge")` -> new U125 `AssertionError [ERR_ASSERTION]: a task that only mentions post-merge`. The old U125 passes it. Restored.
+- commit: (this commit, with T100, T104, T105)
+
+## Remediation T104: `.specify` must start a path segment (re-audit T094 Finding 10)
+
+- change: `.fork/ci/test/feature-shell.test.mjs` U94 adds `echo '{}' > x.specify/feature.json` and `… > foo/my.specify/feature.json`, both of which must not count as writes to the active feature. The task named `foo/.specify-old/feature.json`; that path never matched `\.specify/feature\.json`, so it couldn't tell the boundary apart. The two used here do.
+- red (against a mutant): `lib/feature-shell.mjs` `ACTIVE` without its `(?:^|[\s'"=/])` prefix -> new U94 `AssertionError [ERR_ASSERTION]: x.specify/`. The old U94 passes it. Restored.
+- commit: (this commit, with T100, T103, T105)
+
+## Remediation T105: U110 proves its hook ran (re-audit T094 Finding 11)
+
+- change: `.fork/ci/test/feature-guard.acceptance.test.mjs` U110, after its `--only` commit of the holder's own `plan.md`, tries `git commit --only -- specs/011-foo/stray.md` in the same repo. It must throw with `specs/011-foo/stray.md: specs/011-foo belongs to feature 011-foo`, and HEAD must not move (`the stray commit was refused`). Before, U110 passed whether or not a hook ran.
+- red (against a mutant): the test with `installFeatureHook(repo)` skipped -> new U110 `AssertionError [ERR_ASSERTION]: Missing expected exception.`. The old U110, likewise without the hook, passes (`tests=1 pass=1 fail=0`).
+- green: suite tests=468 pass=468.
+- commit: (this commit, with T100, T103, T104)

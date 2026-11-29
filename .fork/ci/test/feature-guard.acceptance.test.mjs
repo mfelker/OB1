@@ -202,6 +202,10 @@ test('U110 --staged reads the staged paths of a git commit --only commit (the te
   git(repo, ['add', 'specs/011-foo/stray.md', 'specs/009-f9/plan.md']);
   git(repo, ['commit', '-q', '--only', '-m', 'own plan', '--', 'specs/009-f9/plan.md']);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']), 'specs/009-f9/plan.md');
+  // The same hook does refuse an --only commit of the other feature's path (re-audit T094 Finding 11): it ran above.
+  const head = git(repo, ['rev-parse', 'HEAD']);
+  assert.throws(() => git(repo, ['commit', '-q', '--only', '-m', 'stray', '--', 'specs/011-foo/stray.md']), /specs\/011-foo\/stray\.md: specs\/011-foo belongs to feature 011-foo/);
+  assert.equal(git(repo, ['rev-parse', 'HEAD']), head, 'the stray commit was refused');
 });
 
 test('U111 --staged refuses the commit when it cannot read git state', () => {
@@ -294,7 +298,7 @@ test('A12 in a checkout held by X, the file hook denies a write to another featu
 
 test('A13 in a checkout with no active feature, the file hook allows writes into any spec folder', () => {
   const repo = heldRepo(null);
-  for (const rel of ['specs/009-f9/tasks.md', 'specs/011-foo/tasks.md']) assert.equal(guard('--hook', write(repo, rel)).stdout, '', rel);
+  for (const rel of ['specs/009-f9/tasks.md', 'specs/011-foo/tasks.md']) assertAllowed(guard('--hook', write(repo, rel)), rel);
 });
 
 test('A15 when the guard cannot read its input, the file hook denies with feature-guard failed:', () => {

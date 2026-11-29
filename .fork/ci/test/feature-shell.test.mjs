@@ -67,4 +67,7 @@ test('U93 does not flag reading .specify/feature.json with cat, jq or grep', () 
 test('U94 does not flag a write to a feature.json outside .specify/', () => {
   assert.equal(writesActiveFeature(`echo '{}' > recipes/x/feature.json`), false);
   assert.equal(writesActiveFeature('cp a not-specify/feature.json'), false);
+  // .specify must start a path segment (re-audit T094 Finding 10).
+  assert.equal(writesActiveFeature(`echo '{}' > x.specify/feature.json`), false, 'x.specify/');
+  assert.equal(writesActiveFeature(`echo '{}' > foo/my.specify/feature.json`), false, 'my.specify/');
 });
