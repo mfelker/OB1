@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addRemoteRef, commit, git, makeRepo, merge, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, branch, checkout, commit, git, makeRepo, merge, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 import { acquireLock, commitPaths, countAhead, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
@@ -17,23 +17,25 @@ function repoWithCommit() {
 test('U36 finds the fork-main checkout from a linked worktree', () => {
   const repo = repoWithCommit();
   const wt = join(repo.dir, '.worktrees', 'spec-011-x');
-  git(repo, ['worktree', 'add', '-q', '-b', 'fork/spec-011-x', wt, 'main']);
+  worktreeAdd(repo, wt, 'fork/spec-011-x', 'main');
   assert.equal(mainCheckout(wt), repo.dir);
 });
 
 test('U37 reports an error when no worktree has main checked out', () => {
   const repo = repoWithCommit();
-  git(repo, ['checkout', '-q', '-b', 'other']);
+  branch(repo, 'other');
+  checkout(repo, 'other');
   assert.throws(() => mainCheckout(repo.dir), /no worktree has main checked out/);
 });
 
 /** Two branches that both change README.md, so merging, rebasing or cherry-picking one onto the other stops on a conflict. */
 function conflictingBranches() {
   const repo = repoWithCommit();
-  git(repo, ['checkout', '-q', '-b', 'side']);
+  branch(repo, 'side');
+  checkout(repo, 'side');
   writeFiles(repo, { 'README.md': '# side\n' });
   commit(repo, 'side');
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   writeFiles(repo, { 'README.md': '# main\n' });
   commit(repo, 'main');
   return repo;
@@ -49,7 +51,7 @@ test('U38 reports a merge in progress', () => {
 
 test('U39 reports a rebase in progress', () => {
   const repo = conflictingBranches();
-  git(repo, ['checkout', '-q', 'side']);
+  checkout(repo, 'side');
   attempt(repo, ['rebase', 'main']);
   assert.equal(operationInProgress(repo.dir), 'rebase');
 });
@@ -132,14 +134,16 @@ test('U48 a path-limited commit leaves an unrelated unstaged edit in place', () 
 
 test('U49 lists merge subjects reachable from HEAD, including merges off the first-parent line', () => {
   const repo = repoWithCommit();
-  git(repo, ['checkout', '-q', '-b', 'stage/pr-521-x']);
+  branch(repo, 'stage/pr-521-x');
+  checkout(repo, 'stage/pr-521-x');
   writeFiles(repo, { 'x.txt': 'x\n' });
   commit(repo, 'pr work');
-  git(repo, ['checkout', '-q', '-b', 'joined', 'main']);
+  branch(repo, 'joined', 'main');
+  checkout(repo, 'joined');
   writeFiles(repo, { 'y.txt': 'y\n' });
   commit(repo, 'local work');
   merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x' });
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   writeFiles(repo, { 'z.txt': 'z\n' });
   commit(repo, 'main work');
   merge(repo, 'joined', { noFf: true, message: '[fork] Join diverged main' });

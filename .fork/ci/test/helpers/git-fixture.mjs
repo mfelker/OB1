@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path';
 
 const OWNER = { name: 'Fork Owner', email: 'owner@example.test' };
 
-function identityEnv(author = OWNER, committer = OWNER) {
+/** GIT_AUTHOR_* and GIT_COMMITTER_* for `author` and `committer` (default: the fixture owner). */
+export function identityEnv(author = OWNER, committer = OWNER) {
   return {
     GIT_AUTHOR_NAME: author.name,
     GIT_AUTHOR_EMAIL: author.email,

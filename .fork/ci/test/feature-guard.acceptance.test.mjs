@@ -6,7 +6,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addRemoteRef, commit, git, hookSafeEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import { createGrant } from '../lib/feature-state.mjs';
 
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
@@ -231,7 +231,7 @@ function hookedRepo(held) {
 /** Try a commit of everything staged; returns { status, stderr }. */
 function tryCommit(repo) {
   const r = spawnSync('git', ['commit', '-q', '-m', 'try'], { cwd: repo.dir, encoding: 'utf8',
-    env: { ...hookSafeEnv(), GIT_AUTHOR_NAME: 'O', GIT_AUTHOR_EMAIL: 'o@e.t', GIT_COMMITTER_NAME: 'O', GIT_COMMITTER_EMAIL: 'o@e.t', GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
+    env: { ...hookSafeEnv(), ...identityEnv(), GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir } });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 

@@ -8,7 +8,7 @@ import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bareRemote, commit, git, hookSafeEnv, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
+import { bareRemote, branch, checkout, commit, git, hookSafeEnv, identityEnv, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
 /**
  * The calendar date in `timeZone` (default: the host's), from ICU's time-zone data rather than the
@@ -26,10 +26,7 @@ function datesAround(act, timeZone) {
 const anyOf = dates => `(?:${dates.join('|')})`;
 
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
-const IDENTITY = {
-  GIT_AUTHOR_NAME: 'Fork Owner', GIT_AUTHOR_EMAIL: 'owner@example.test',
-  GIT_COMMITTER_NAME: 'Fork Owner', GIT_COMMITTER_EMAIL: 'owner@example.test',
-};
+const IDENTITY = identityEnv();
 
 /** The fork's committed .worktrees/.gitignore: everything in .worktrees/ is ignored but this file. */
 const WORKTREES_IGNORE = '*\n!.gitignore\n';
@@ -90,11 +87,12 @@ function forkWithUpstream() {
   writeFiles(repo, { 'README.md': '# upstream\n' });
   const base = commit(repo, 'upstream base');
   const upstream = bareRemote(repo, 'upstream');
-  git(repo, ['checkout', '-q', '-b', 'pr']);
+  branch(repo, 'pr');
+  checkout(repo, 'pr');
   writeFiles(repo, { 'recipes/x/README.md': '# pr\n' });
   const prHead = commit(repo, 'PR 600 work', { author: { name: 'Contributor', email: 'c@example.test' } });
   pushPullHead(repo, 'upstream', 'pr', 600);
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   git(repo, ['branch', '-q', '-D', 'pr']);
   const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE, '.specify/.gitignore': 'feature.json\n' };
   for (let n = 1; n <= 10; n++) specs[`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`] = `# f${n}\n`;
@@ -182,10 +180,11 @@ test('A7 with unrelated staged and unstaged changes in the fork-main checkout, n
 
 test('A8 with the fork-main checkout mid-merge, new exits 1, says why, and reserves nothing', () => {
   const repo = forkRepo();
-  git(repo, ['checkout', '-q', '-b', 'side']);
+  branch(repo, 'side');
+  checkout(repo, 'side');
   writeFiles(repo, { 'specs/001-f1/spec.md': '# side\n' });
   commit(repo, 'side');
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   writeFiles(repo, { 'specs/001-f1/spec.md': '# main\n' });
   commit(repo, 'main');
   try { merge(repo, 'side'); } catch { /* conflict expected */ }
@@ -267,7 +266,7 @@ test('U157 new refuses a name already used by a spec folder, and reserves nothin
 
 test('U158 new refuses a name already used by a branch', () => {
   const repo = forkRepo();
-  git(repo, ['branch', 'contrib/mfelker/foo-bar']);
+  branch(repo, 'contrib/mfelker/foo-bar');
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by branch contrib\/mfelker\/foo-bar/m);
@@ -427,10 +426,11 @@ function statusRepo({ status012 = 'Draft', status004 = 'Implemented', merge012 =
   });
   for (let n = 1; n <= 10; n++) if (n !== 4) writeFiles(repo, { [`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`]: `# f${n}\n\n**Status**: Draft\n` });
   commit(repo, 'statuses');
-  git(repo, ['checkout', '-q', '-b', 'fork/spec-012-foo']);
+  branch(repo, 'fork/spec-012-foo');
+  checkout(repo, 'fork/spec-012-foo');
   writeFiles(repo, { 'specs/012-foo/spec.md': `# foo\n\n**Status**: ${status012}\n` });
   commit(repo, 'spec 012');
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   if (merge012) merge(repo, 'fork/spec-012-foo', { noFf: true, message: '[fork] Merge fork/spec-012-foo (land spec 012)' });
   else writeFiles(repo, { 'specs/012-foo/spec.md': `# foo\n\n**Status**: ${status012}\n` }), commit(repo, 'spec on main');
   return repo;
@@ -462,10 +462,11 @@ function backfillRepo() {
     'specs/009-f9/spec.md': '# f9\n\n**Feature Branch**: `stage/pr-513-y`\n\n**Status**: Draft\n',
   });
   commit(repo, 'statuses');
-  git(repo, ['checkout', '-q', '-b', 'fork/fork-ci']);
+  branch(repo, 'fork/fork-ci');
+  checkout(repo, 'fork/fork-ci');
   writeFiles(repo, { '.fork/ci/x.mjs': '//\n' });
   commit(repo, 'fork-ci work');
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   merge(repo, 'fork/fork-ci', { noFf: true, message: 'Merge pull request #9 from mfelker/fork/fork-ci' });
   return repo;
 }
@@ -855,15 +856,17 @@ test('U207 backfill-status takes its evidence from merges on main\'s first-paren
   const repo = backfillRepo();
   writeFiles(repo, { 'specs/003-f3/spec.md': '# f3\n\n**Feature Branch**: `fork/tdd-extension`\n\n**Status**: Draft\n' });
   commit(repo, 'spec 003 branch');
-  git(repo, ['checkout', '-q', '-b', 'fork/tdd-extension']);
+  branch(repo, 'fork/tdd-extension');
+  checkout(repo, 'fork/tdd-extension');
   writeFiles(repo, { '.fork/ci/tdd.mjs': '//\n' });
   commit(repo, 'tdd work');
-  git(repo, ['checkout', '-q', '-b', 'stream-adapter']);
+  branch(repo, 'stream-adapter');
+  checkout(repo, 'stream-adapter');
   writeFiles(repo, { '.fork/ci/adapter.mjs': '//\n' });
   commit(repo, 'adapter work');
-  git(repo, ['checkout', '-q', 'fork/tdd-extension']);
+  checkout(repo, 'fork/tdd-extension');
   merge(repo, 'stream-adapter', { noFf: true, message: '[fork] Merge stream adapter into fork/tdd-extension (T022)' });
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   merge(repo, 'fork/tdd-extension', { noFf: true, message: 'Merge pull request #16 from mfelker/fork/tdd-extension' });
   const r = feature(repo, ['backfill-status', '--dry-run']);
   assert.equal(r.status, 0, r.stderr);
@@ -874,13 +877,14 @@ test('U208 backfill-status falls back to any merge naming the branch when none i
   const repo = backfillRepo();
   writeFiles(repo, { 'specs/008-f8/spec.md': '# f8\n\n**Feature Branch**: `stage/pr-521-x`\n\n**Status**: Draft\n' });
   commit(repo, 'spec 008 branch');
-  git(repo, ['branch', 'remote-main']);
-  git(repo, ['checkout', '-q', '-b', 'stage/pr-521-x']);
+  branch(repo, 'remote-main');
+  branch(repo, 'stage/pr-521-x');
+  checkout(repo, 'stage/pr-521-x');
   writeFiles(repo, { 'integrations/x.ts': '//\n' });
   commit(repo, 'staged work');
-  git(repo, ['checkout', '-q', 'remote-main']);
+  checkout(repo, 'remote-main');
   merge(repo, 'stage/pr-521-x', { noFf: true, message: 'Merge pull request #33 from mfelker/stage/pr-521-x' });
-  git(repo, ['checkout', '-q', 'main']);
+  checkout(repo, 'main');
   writeFiles(repo, { 'specs/007-f7/notes.md': 'local work\n' });
   commit(repo, 'local main ahead');
   merge(repo, 'remote-main', { noFf: true, message: "Merge remote-tracking branch 'origin/main'" });

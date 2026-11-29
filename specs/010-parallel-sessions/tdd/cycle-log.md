@@ -2373,3 +2373,14 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   - `120_000` -> `2 * GRANT_TTL_MS` (U109).
 - check: mutant `lib/feature-state.mjs` `createGrant()` default `ttlMs = 61_000` -> `feature-state.test.mjs` `tests=17 pass=16 fail=1` (U60); restored (`git diff --quiet`). Suite tests=456 pass=456.
 - commit: (this commit)
+
+## Remediation T079: the git fixture helpers instead of hand-rolled calls (verification Finding 14)
+
+- change: refactor of tests only, done mechanically and checked by count:
+  - `git(repo, ['checkout', '-q', '-b', X(, base)])` -> `branch(repo, X(, base)); checkout(repo, X);`;
+  - `git(repo, ['checkout', '-q', X])` -> `checkout(repo, X)`;
+  - `git(repo, ['branch', X])` -> `branch(repo, X)`;
+  - `git(repo, ['worktree', 'add', '-q', '-b', B, wt, 'main'])` -> `worktreeAdd(repo, wt, B, 'main')`.
+  That is 8 calls in `feature-git.test.mjs` and 17 in `feature-cli.acceptance.test.mjs`; afterwards a grep finds none left. `helpers/git-fixture.mjs` now exports `identityEnv()`: `feature-cli.acceptance`'s `IDENTITY` is `identityEnv()` instead of a copied block, and `feature-guard.acceptance` `tryCommit` uses it instead of its separate `'O'` / `o@e.t` identity. `git(repo, ['branch', '-q', '-D', 'pr'])` stays, as there is no delete helper.
+- check: no assertion changed. Suite tests=456 pass=456 before and after.
+- commit: (this commit)
