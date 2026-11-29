@@ -62,8 +62,11 @@ test('U125 an open task outside any post-merge section fails the gate and is lis
 });
 
 test('U126 an open task under a heading containing Post-merge (any case) does not fail the gate', () => {
-  const tasks = '## Phase 3\n\n- [X] T010 done\n\n## Phase 8: Landing and post-merge recording\n\n- [ ] T064 owner backfill\n';
-  assert.deepEqual(gateProblems({ verification: PASS, tasks }), []);
+  // Lower case, the tasks template's own capitalized heading ("## Phase N+1: Post-merge recording"), and upper case.
+  for (const heading of ['Phase 8: Landing and post-merge recording', 'Phase N+1: Post-merge recording', 'Phase 9: POST-MERGE']) {
+    const tasks = `## Phase 3\n\n- [X] T010 done\n\n## ${heading}\n\n- [ ] T064 owner backfill\n`;
+    assert.deepEqual(gateProblems({ verification: PASS, tasks }), [], heading);
+  }
 });
 
 test('U127 an open task tagged (post-merge) does not fail the gate', () => {

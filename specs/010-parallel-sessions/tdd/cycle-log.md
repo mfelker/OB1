@@ -2418,3 +2418,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: suite tests=456 pass=456.
 - note: the re-audit also observes that `--bash-post` is the only hook mode without an error wrapper. T083 pins the test. The wrapper itself is not in scope here and is noted for the owner (a crash there surfaces to the agent as a hook error rather than failing closed).
 - commit: (this commit)
+
+## Remediation T084: U126 proves "any case" (re-audit Finding 2)
+
+- change: `.fork/ci/test/feature-land.test.mjs` U126 loops over `Phase 8: Landing and post-merge recording`, `Phase N+1: Post-merge recording` (the heading in `.specify/templates/tasks-template.md:174`) and `Phase 9: POST-MERGE`. Each must leave `gateProblems()` empty; the heading is the assertion message.
+- red (against a mutant): `lib/feature-land.mjs` `/post-merge/i` -> `/post-merge/` -> new U126 fails (`AssertionError [ERR_ASSERTION]: Phase N+1: Post-merge recording`). The old U126 (from `HEAD`) passes that mutant. Restored (`git checkout`, `git diff --quiet`).
+- green: suite tests=456 pass=456.
+- commit: (this commit)
