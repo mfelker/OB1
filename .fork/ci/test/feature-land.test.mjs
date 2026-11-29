@@ -59,6 +59,10 @@ const PASS = report('PASS');
 test('U125 an open task outside any post-merge section fails the gate and is listed by its id', () => {
   const tasks = '## Phase 3: User Story 1\n\n- [X] T010 done\n- [ ] T011 [US1] still open\n';
   assert.deepEqual(gateProblems({ verification: PASS, tasks }), ['open pre-merge task T011']);
+  // A pre-merge heading after a post-merge one ends the exemption (re-audit T094 Finding 1): this
+  // feature's own tasks.md has Phase 8 post-merge, then Phase 9-11 remediation with open tasks.
+  const after = '## Phase 8: Landing and post-merge recording\n\n- [ ] T064 owner backfill\n\n## Phase 9: TDD remediation\n\n- [ ] T082 re-audit\n';
+  assert.deepEqual(gateProblems({ verification: PASS, tasks: after }), ['open pre-merge task T082'], 'a later pre-merge section');
 });
 
 test('U126 an open task under a heading containing Post-merge (any case) does not fail the gate', () => {

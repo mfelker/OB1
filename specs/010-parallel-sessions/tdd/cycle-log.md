@@ -2534,3 +2534,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: suite tests=462 pass=462; U197 and U68 `tests=1 pass=1` through `single`.
 - not done: `realpathSync(makeRepo().dir)` repeated in 5 places (Finding 16, duplicated setup) is left as is; T093 did not name it.
 - commit: (this commit)
+
+## Remediation T095: a pre-merge heading after a post-merge one ends the exemption (re-audit T094 Finding 1, HIGH)
+
+- change: `.fork/ci/test/feature-land.test.mjs` U125 keeps its case and adds `## Phase 8: Landing and post-merge recording` (open T064) followed by `## Phase 9: TDD remediation` (open T082). `gateProblems()` must return exactly `['open pre-merge task T082']`.
+- red (against the re-audit's mutant): `lib/feature-land.mjs` `postMerge = /post-merge/i.test(line)` -> `postMerge = postMerge || /post-merge/i.test(line)` -> new U125 fails with `AssertionError [ERR_ASSERTION]: a later pre-merge section`. The old U125 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Source restored (`git diff --quiet`).
+- why it matters: under that mutant, this feature's own open T082/T094/T107 would stop blocking `land`.
+- green: suite tests=462 pass=462.
+- commit: (this commit)
