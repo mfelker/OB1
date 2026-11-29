@@ -2282,3 +2282,11 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - refactor: none needed
 - note: T069 owner decisions (a) LIKELY by fork rule, (b) spec 005 U28/U29 accepted as superseded; both recorded in `tdd/verification.md` "Owner decisions"
 - commit: (this commit)
+
+## Remediation T070: U206 split; U212, U213 (verification Findings 1, 12)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` U206 now checks only the four refusals and that the hold survives; U212 (new) runs `release` through a shell function and matches the refusal text, not just exit 1; U213 (new) runs `backfill-status --dry-run` with `CLAUDECODE=1` on `backfillRepo()` and asserts exit 0 and the 001 proposal line. Shared `AGENT` and `AGENT_REFUSAL()` replace three copies.
+- red (strengthened test against a mutant): `bin/feature.mjs` `refuseAgentShell()` gains `if (process.env.CLAUDECODE && args['dry-run']) process.exit(2);` -> U213 `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (the old `assert.notEqual(status, 1)` passed this mutant); restored (`git diff --quiet`).
+- green: U206, U212, U213 each `tests=1 pass=1`. Suite green.
+- note: test-strengthening task, not a new production behavior; U212 and U213 are new ids for the two behaviors U206 used to carry (Finding 12, eager test).
+- commit: (this commit)

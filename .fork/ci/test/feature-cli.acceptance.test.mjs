@@ -820,21 +820,35 @@ test('U204 Status dates written by land and abandon are the local calendar date,
   }
 });
 
-test('U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set), however the command is spelled', () => {
+const AGENT = { CLAUDECODE: '1' };
+const AGENT_REFUSAL = sub => new RegExp(`^feature: refused: only the owner may run feature.mjs ${sub}; this is an agent shell \\(CLAUDECODE is set\\)\\. Ask the owner to run it in their own terminal$`, 'm');
+
+test('U206 owner-only subcommands refuse in an agent shell (CLAUDECODE set)', () => {
   const repo = forkRepo();
   assert.equal(feature(repo, ['set', '009-f9']).status, 0);
-  const agent = { CLAUDECODE: '1' };
   for (const args of [['release'], ['land', '009-f9'], ['abandon', '009-f9'], ['backfill-status']]) {
-    const r = feature(repo, args, { env: agent });
+    const r = feature(repo, args, { env: AGENT });
     assert.equal(r.status, 1, `${args[0]}: ${r.stderr}`);
-    assert.match(r.stderr, new RegExp(`^feature: refused: only the owner may run feature.mjs ${args[0]}; this is an agent shell \\(CLAUDECODE is set\\)\\. Ask the owner to run it in their own terminal$`, 'm'));
+    assert.match(r.stderr, AGENT_REFUSAL(args[0]), args[0]);
   }
+  assert.ok(existsSync(join(repo.dir, '.specify', 'feature.json')), 'the hold survives');
+});
+
+test('U212 an owner-only subcommand run through a shell function in an agent shell is refused too', () => {
+  const repo = forkRepo();
+  assert.equal(feature(repo, ['set', '009-f9']).status, 0);
   const { NODE_TEST_CONTEXT: _n, SPECIFY_FEATURE_DIRECTORY: _s, CLAUDECODE: _c, ...base } = process.env;
   const wrapped = spawnSync('sh', ['-c', `f() { node '${FEATURE}' "$@"; }; f release`],
-    { cwd: repo.dir, encoding: 'utf8', env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...agent } });
+    { cwd: repo.dir, encoding: 'utf8', env: { ...base, ...IDENTITY, GIT_CONFIG_NOSYSTEM: '1', HOME: repo.dir, ...AGENT } });
   assert.equal(wrapped.status, 1, wrapped.stderr);
+  assert.match(wrapped.stderr, AGENT_REFUSAL('release'));
   assert.ok(existsSync(join(repo.dir, '.specify', 'feature.json')), 'the hold survives');
-  assert.notEqual(feature(repo, ['backfill-status', '--dry-run'], { env: agent }).status, 1, 'a dry run stays open to agents');
+});
+
+test('U213 backfill-status --dry-run still runs in an agent shell and prints its proposals', () => {
+  const r = feature(backfillRepo(), ['backfill-status', '--dry-run'], { env: AGENT });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^specs\/001-f1: "Draft" → "Landed \d{4}-\d{2}-\d{2} via fork PR #9"/m);
 });
 
 test('U207 backfill-status takes its evidence from merges on main\'s first-parent line, not a stream merge into the feature branch', () => {
