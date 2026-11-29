@@ -60,22 +60,22 @@ test('A1 new --lane fork reserves 011, creates the spec worktree with its active
   assert.equal(r.status, 0, r.stderr);
 
   // One reservation commit on main, containing only the record.
-  assert.equal(git(repo, ['rev-parse', 'main~1']), before);
-  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json');
+  assert.equal(git(repo, ['rev-parse', 'main~1']), before, 'one reservation commit on main');
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), 'specs/011-foo-bar/reservation.json', 'the commit holds only the record');
 
   // The spec worktree on its spec branch, cut from main at the reservation.
   const wt = join(repo.dir, '.worktrees', 'spec-011-foo-bar');
-  assert.equal(git({ dir: wt }, ['symbolic-ref', '--short', 'HEAD']), 'fork/spec-011-foo-bar');
-  assert.equal(git({ dir: wt }, ['rev-parse', 'HEAD']), git(repo, ['rev-parse', 'main']));
+  assert.equal(git({ dir: wt }, ['symbolic-ref', '--short', 'HEAD']), 'fork/spec-011-foo-bar', 'spec worktree on the spec branch');
+  assert.equal(git({ dir: wt }, ['rev-parse', 'HEAD']), git(repo, ['rev-parse', 'main']), 'spec branch cut from main at the reservation');
   assert.deepEqual(JSON.parse(readFileSync(join(wt, '.specify', 'feature.json'), 'utf8')),
-    { feature_directory: 'specs/011-foo-bar' });
+    { feature_directory: 'specs/011-foo-bar' }, 'the spec worktree holds the new feature');
 
   // No code worktree for the fork lane: the repo's own checkout plus the spec worktree only.
   const worktrees = git(repo, ['worktree', 'list', '--porcelain']).split('\n').filter(l => l.startsWith('worktree '));
-  assert.equal(worktrees.length, 2);
-  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'contrib-foo-bar')));
+  assert.equal(worktrees.length, 2, 'only the main checkout and the spec worktree');
+  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'contrib-foo-bar')), 'no code worktree for the fork lane');
 
-  assert.match(r.stdout, new RegExp(`cd '${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}' && claude`));
+  assert.match(r.stdout, new RegExp(`cd '${escape(wt)}' && claude`), 'the start line');
 });
 
 /**
@@ -608,7 +608,7 @@ test('A29 land with a missing, FAIL or BLOCKED verdict, or an open pre-merge tas
   }
 });
 
-test('A35 land refuses while the fork-main checkout has a staged file, and unrelated unstaged edits do not block', () => {
+test('A35 land refuses while the fork-main checkout has a staged file, listing it and changing nothing', () => {
   const staged = finishedFeature();
   writeFiles(staged.repo, { 'specs/009-f9/spec.md': '# other session\n' });
   git(staged.repo, ['add', 'specs/009-f9/spec.md']);
@@ -616,14 +616,16 @@ test('A35 land refuses while the fork-main checkout has a staged file, and unrel
   const r = feature(staged.repo, ['land', staged.id]);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /staged in the fork-main checkout: specs\/009-f9\/spec\.md/);
-  assert.equal(git(staged.repo, ['rev-parse', 'main']), head);
-  assert.equal(git(staged.repo, ['status', '--short']), 'M  specs/009-f9/spec.md');
+  assert.equal(git(staged.repo, ['rev-parse', 'main']), head, 'main unchanged');
+  assert.equal(git(staged.repo, ['status', '--short']), 'M  specs/009-f9/spec.md', 'the staged file is left staged');
+});
 
+test('A44 land is not blocked by an unrelated unstaged edit in the fork-main checkout, and leaves it in place', () => {
   const unstaged = finishedFeature();
   writeFiles(unstaged.repo, { 'specs/009-f9/spec.md': '# other session, unstaged\n' });
   const ok = feature(unstaged.repo, ['land', unstaged.id]);
   assert.equal(ok.status, 0, ok.stderr);
-  assert.equal(git(unstaged.repo, ['status', '--short']), 'M specs/009-f9/spec.md');
+  assert.equal(git(unstaged.repo, ['status', '--short']), 'M specs/009-f9/spec.md', 'the unstaged edit is left in place');
 });
 
 const LEDGER_HEAD = '# Staged Upstream PRs\n\n| PR | Kind | Title | Spec | Head SHA | Fork test commit(s) | Merged into fork | Status | Notes |\n|----|------|-------|------|----------|---------------------|------------------|--------|-------|\n';
@@ -683,12 +685,12 @@ test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
-  git(repo, ['merge-base', '--is-ancestor', 'origin/main', 'main']);
-  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m);
-  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
-  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
-  assert.ok(!existsSync(wt.dir));
-  assert.ok(!existsSync(code.dir));
+  assert.doesNotThrow(() => git(repo, ['merge-base', '--is-ancestor', 'origin/main', 'main']), 'main contains origin/main (fast-forward)');
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m, 'Status Landed via the fork PR');
+  assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md', 'the ledger row is the last commit');
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'released');
+  assert.ok(!existsSync(wt.dir), 'spec worktree removed');
+  assert.ok(!existsSync(code.dir), 'code worktree removed');
 });
 
 test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged into fork, and leaves test commits and Notes as —', () => {

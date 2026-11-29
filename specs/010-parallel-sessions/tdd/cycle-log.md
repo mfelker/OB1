@@ -2509,3 +2509,16 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   - `findSnapshot()` returns `all[0]` -> new U65 fails (the old one failed too).
 - green: suite tests=459 pass=459.
 - commit: (this commit)
+
+## Remediation T092: one mechanism per acceptance test; labelled assertions (re-audit Finding 11)
+
+- change, `.fork/ci/test/feature-guard.acceptance.test.mjs`:
+  - A15 keeps only the file-hook deny on unreadable input. **A42** (new) holds the commit-hook refusal on an unreadable `feature.json`.
+  - A19 keeps only the pre-hook deny of `echo … > .specify/feature.json`. **A43** (new) holds the post-hook restore and its message.
+- change, `.fork/ci/test/feature-cli.acceptance.test.mjs`:
+  - A35 keeps the staged-file refusal (main unchanged, the file left staged). **A44** (new) holds "an unrelated unstaged edit does not block, and is left in place".
+  - A1's nine assertions and A28's seven get messages (A31's style). A28's ancestry check, which used to rely on `git()` throwing, is `assert.doesNotThrow(…, 'main contains origin/main (fast-forward)')`. A1's start line uses `escape()`.
+- test list: A15, A19 and A35 rows are narrowed to their one mechanism. A42, A43 and A44 are added after A41, each tracing the same scenario and FRs as its parent (US2-AS6, US2-AS10, US3-AS14).
+- slip, fixed before commit: A42's title `checkout's` first broke the file (`SyntaxError: missing ) after argument list`, the suite dropped to 431 tests); it is now escaped in the source.
+- check: `single` on A15, A19, A35, A42, A43, A44 -> `tests=1 pass=1` each. Suite tests=462 pass=462. No assertion was weakened: every assertion of the three old tests is in exactly one of the six.
+- commit: (this commit)

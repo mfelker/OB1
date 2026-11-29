@@ -297,8 +297,11 @@ test('A13 in a checkout with no active feature, the file hook allows writes into
   for (const rel of ['specs/009-f9/tasks.md', 'specs/011-foo/tasks.md']) assert.equal(guard('--hook', write(repo, rel)).stdout, '', rel);
 });
 
-test('A15 when the guard cannot read its input or state, the file hook denies and the commit hook refuses', () => {
+test('A15 when the guard cannot read its input, the file hook denies with feature-guard failed:', () => {
   assert.match(reasonOf(guard('--hook', 'not json')), /^feature-guard failed:/);
+});
+
+test('A42 when the guard cannot read the checkout\'s state, the commit hook refuses the commit with feature-guard failed:', () => {
   const repo = heldRepo(null);
   writeFiles(repo, { '.specify/feature.json': '{broken' });
   writeFiles(repo, { 'specs/009-f9/x.md': 'x\n' });
@@ -333,14 +336,18 @@ test('A18 the shell pre-hook denies release, land and abandon from an agent in e
   }
 });
 
-test('A19 held by 011, the shell pre-hook denies a direct write of feature.json, and the post-hook restores an indirect change', () => {
+test('A19 held by 011, the shell pre-hook denies a direct write of feature.json', () => {
   const repo = heldRepo('specs/011-foo');
   assert.match(reasonOf(guard('--bash-pre', bash(repo, `echo '{}' > .specify/feature.json`, 'tu-a19'))), /held by 011-foo/);
+});
+
+test('A43 held by 011, the shell post-hook restores an indirect change of feature.json and says so', () => {
+  const repo = heldRepo('specs/011-foo');
   const before = readFileSync(activeFile(repo), 'utf8');
   guard('--bash-pre', bash(repo, './switch.sh', 'tu-a19b'));
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
   const r = guard('--bash-post', post(repo, './switch.sh', 'tu-a19b'));
-  assert.equal(readFileSync(activeFile(repo), 'utf8'), before);
+  assert.equal(readFileSync(activeFile(repo), 'utf8'), before, 'feature.json restored');
   assert.match(JSON.parse(r.stdout).reason, /it was restored/);
 });
 
