@@ -3086,3 +3086,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - noted, not changed: a fork-lane spec worktree failure reports `code worktree failed`, though the fork lane has no code worktree.
 - green: suite tests=500 pass=500.
 - commit: (this commit)
+
+## Remediation T148 U255: one commit behind upstream is already behind (re-audit T139 Finding 9)
+
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` new U255, next to A9: one upstream commit pushed; `new foo-bar --lane upstream` exits 1 with `^feature: refused: main is 1 commit behind upstream/main; sync first`, `main` unchanged, no spec worktree.
+- red (against the real code): `actual: 'feature: refused: main is 1 commits behind upstream/main; sync first (constitution VII): …'`. The refusal fired; its count did not agree with 1.
+- green: `bin/feature.mjs` `refuseBehindUpstream` writes `commit` for 1, `commits` otherwise (as `reportAhead` and `selectPhase` do). A9 (3 behind) still passes.
+- mutant X9 (`behind > 0` → `behind > 1`): U255 fails, `actual: 0, expected: 1` (stdout `reserved 011-foo-bar`). Restored.
+- HEAD's `feature-cli.acceptance.test.mjs` under X9: 78 of 78 pass (the gap was real).
+- green: suite tests=501 pass=501.
+- commit: (this commit)

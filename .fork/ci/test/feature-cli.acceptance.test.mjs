@@ -222,6 +222,22 @@ test('A9 with upstream/main 3 commits ahead of main, new --lane upstream exits 1
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar')));
 });
 
+// Re-audit T139 Finding 9: the boundary. One commit behind is already behind (FR-005).
+test('U255 with upstream/main exactly 1 commit ahead of main, new --lane upstream is refused and creates nothing', () => {
+  const { repo, upstream } = forkWithUpstream();
+  const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-upwork-'))) };
+  git(work, ['clone', '-q', upstream.dir, '.']);
+  writeFiles(work, { 'u1.txt': '1\n' });
+  commit(work, 'upstream 1');
+  git(work, ['push', '-q', 'origin', 'main']);
+  const head = git(repo, ['rev-parse', 'main']);
+  const r = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /^feature: refused: main is 1 commit behind upstream\/main; sync first/m);
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'nothing reserved');
+  assert.ok(!existsSync(join(repo.dir, '.worktrees', 'spec-011-foo-bar')));
+});
+
 test('A40 20 new runs started together on one clone produce 20 distinct numbers', async () => {
   const repo = forkRepo();
   const runs = await Promise.all(Array.from({ length: 20 }, (_, i) => featureAsync(repo, ['new', `n${i}`, '--lane', 'fork'])));

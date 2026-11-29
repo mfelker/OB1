@@ -320,6 +320,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U252 | `ledgerRow` for an upstream-bound feature reads `to be opened` and `own`, then the fork PR cells | FR-019 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U252 ledgerRow for an upstream-bound feature reads to be opened and own, then the fork PR cells` |
 | U253 | `land` phase 2 refuses while the fork-main checkout has a staged file, listing it and changing nothing | FR-021 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U253 land phase 2 refuses while the fork-main checkout has a staged file, listing it and changing nothing` |
 | U254 | A rerun of `new` with a different `--lane` after a partial failure is refused as a used name and does not resume the other reservation | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U254 a rerun with a different --lane after a partial failure is refused as a used name and does not resume the other reservation` |
+| U255 | With `upstream/main` exactly 1 commit ahead of `main`, `new --lane upstream` is refused (`1 commit behind`) and creates nothing | FR-005 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U255 with upstream/main exactly 1 commit ahead of main, new --lane upstream is refused and creates nothing` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

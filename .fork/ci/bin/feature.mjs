@@ -420,7 +420,7 @@ function refuseBehindUpstream(main) {
   git(main, ['fetch', '-q', 'upstream']);
   const behind = countAhead(main, 'upstream/main', 'main');
   if (behind > 0) {
-    throw new Refusal(`main is ${behind} commits behind upstream/main; sync first (constitution VII): `
+    throw new Refusal(`main is ${behind} ${behind === 1 ? 'commit' : 'commits'} behind upstream/main; sync first (constitution VII): `
       + 'git switch main && git fetch upstream && git merge --no-ff upstream/main');
   }
 }
