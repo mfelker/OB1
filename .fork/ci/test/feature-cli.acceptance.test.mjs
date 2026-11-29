@@ -873,6 +873,12 @@ test('A24 when a PR-lane feature lands, the ledger row is the last commit, after
   mustRun(repo, ['land', id]);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
   assert.doesNotThrow(() => git(repo, ['merge-base', '--is-ancestor', 'origin/stage/pr-600-foo-bar', 'main~1']), 'the code is on main before the ledger commit');
+  // Re-audit T107 Finding 14: the commit holds the row itself, once, as the table's last line.
+  const ledger = git(repo, ['show', 'main:.fork/staged-prs.md']).split('\n');
+  const rows = ledger.filter(l => l.includes(`[specs/${id}/]`));
+  assert.equal(rows.length, 1, 'one ledger row for the spec');
+  assert.match(rows[0], /^\| .*#600.* \| staged \| .* via \[fork #41\]\(.*\) \(`[0-9a-f]{8}`\) \| staged \| — \|$/, 'the landed row');
+  assert.equal(ledger.at(-1), rows[0], 'appended as the last line of the table');
 });
 
 test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after phase 1 and Landed via fork PR after phase 2 for a staged feature', () => {

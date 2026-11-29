@@ -2826,3 +2826,10 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - red (against a mutant): `bin/feature.mjs` `resumableReservation()` without `&& samePr` resumes 600's reservation for the 601 run -> U239 `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^feature: refused: name …/`. The old test file passes it (`tests=71 pass=71 fail=0`). Restored.
 - green: suite tests=485 pass=485.
 - commit: (this commit)
+
+## Remediation T122: A24 asserts the committed ledger row (re-audit T107 Finding 14)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs` A24, after its existing checks, reads `main:.fork/staged-prs.md` and asserts exactly one line names `[specs/<id>/]` (`one ledger row for the spec`), that line matches the landed row shape (upstream `#600`, kind `staged`, `… via [fork #41](…) (`<8-hex sha>`)`, status `staged`, notes `—`; `the landed row`), and it is the file's last line (`appended as the last line of the table`). A24 stays separate from A28: A28 walks phase 2's ordering, A24 the ledger content.
+- red (against a mutant): `bin/feature.mjs` `phase2()` `writeFileSync(ledger, upsertLedger(readFileSync(ledger, 'utf8'), row))` -> `writeFileSync(ledger, readFileSync(ledger, 'utf8') + '\n')` -> new A24 `AssertionError [ERR_ASSERTION]: one ledger row for the spec`. The old A24 passes it (`tests=1 pass=1 fail=0`): the commit still touches only the ledger. Restored.
+- green: suite tests=485 pass=485.
+- commit: (this commit)
