@@ -416,6 +416,9 @@ test('U221 new on a stale clone-wide lock refuses at once, names it stale and ho
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
   assert.ok(Date.now() - started < 10_000, 'refused without waiting out the 30 s lock timeout');
   assert.equal(r.status, 1, r.stderr);
+  // Re-audit T107 Finding 7: a refusal like any other (contracts/feature-cli.md Common rules), not a stack trace.
+  assert.match(r.stderr, /^feature: refused: lock is held by /m, 'reported as feature: refused:');
+  assert.doesNotMatch(r.stderr, /^\s+at /m, 'no stack trace');
   assert.match(r.stderr, new RegExp(`lock is held by pid ${dead} since .*: ${escape(lock)}; it looks stale \\(older than 10 minutes and pid ${dead} is gone\\)\\. It is never removed automatically: check that no feature\\.mjs command is running, then remove it by hand: rm -r '${escape(lock)}'`));
   assert.ok(existsSync(join(lock, 'owner.json')), 'the stale lock is left in place');
   assert.equal(git(repo, ['rev-list', '--count', 'main']), '1', 'nothing was reserved');

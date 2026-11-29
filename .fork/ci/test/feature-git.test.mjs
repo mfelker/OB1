@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addRemoteRef, branch, checkout, commit, git, makeRepo, merge, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
-import { acquireLock, commitPaths, countAhead, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
+import { LockBusy, acquireLock, commitPaths, countAhead, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
 function repoWithCommit() {
@@ -139,6 +139,7 @@ test('U226 acquireLock on an hour-old lock whose pid is alive waits out its time
   const lock = leftLock(repo, { pid: process.pid, ageMs: 60 * MINUTE, now: Date.now() });
   let err;
   assert.throws(() => acquireLock(repo.dir, { timeoutMs: 300 }), e => (err = e, true));
+  assert.ok(err instanceof LockBusy, 'the timeout refusal is a LockBusy, which feature.mjs reports as feature: refused:');
   assert.match(err.message, new RegExp(`^lock is held by pid ${process.pid} since `), 'the timeout refusal');
   assert.doesNotMatch(err.message, /stale/, 'a live session\'s lock is never called stale');
   assert.ok(existsSync(lock), 'the lock is left in place');

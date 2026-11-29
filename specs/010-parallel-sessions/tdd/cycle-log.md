@@ -2748,3 +2748,16 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   - `findSnapshot()` without `?? null` -> U67 (seen while going green).
 - green: suite tests=478 pass=478.
 - commit: (this commit)
+
+## T115: the lock refusals are `feature: refused:` lines (re-audit T107 Finding 7)
+
+- red (tests first, against `3e93895f`):
+  - U221 (`feature-cli.acceptance.test.mjs`) also asserts `/^feature: refused: lock is held by /m` and no `/^\s+at /m` line -> `AssertionError [ERR_ASSERTION]: reported as feature: refused:` (stderr was the uncaught `Error` and its stack);
+  - U226 (`feature-git.test.mjs`) asserts the timeout refusal is a `LockBusy` -> `SyntaxError: The requested module '../lib/feature-git.mjs' does not provide an export named 'LockBusy'`.
+- green: `lib/feature-git.mjs` exports `class LockBusy extends Error`, and `acquireLock()` throws it for the stale refusal and the timeout refusal. `bin/feature.mjs`'s top-level handler reports `Refusal` or `LockBusy` as `feature: refused: <message>`, exit 1 (`contracts/feature-cli.md` Common rules). Both tests pass.
+- mutants (each killed, restored to the fixed code):
+  - the timeout `throw new LockBusy(` -> `throw new Error(` -> U226 `the timeout refusal is a LockBusy, which feature.mjs reports as feature: refused:`;
+  - the handler without `|| e instanceof LockBusy` -> U221 `reported as feature: refused:`.
+- not covered end to end: the timeout refusal through the CLI, which would wait out the 30 s timeout. U226 pins its class; the handler mapping is the one U221 pins.
+- green: suite tests=478 pass=478.
+- commit: (this commit)

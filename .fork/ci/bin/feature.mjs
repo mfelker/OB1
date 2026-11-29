@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
 import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
 import {
-  acquireLock, commitPaths, countAhead, featureStateDir, git, mainCheckout, mergeSubjects, operationInProgress, toplevel, worktreePaths,
+  LockBusy, acquireLock, commitPaths, countAhead, featureStateDir, git, mainCheckout, mergeSubjects, operationInProgress, toplevel, worktreePaths,
 } from '../lib/feature-git.mjs';
 import { proposeStatus, specBranchState, statusProblem } from '../lib/feature-status.mjs';
 import { gateProblems, ledgerRow, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';
@@ -461,7 +461,7 @@ try {
   if (args.command === 'land') land(args);
   if (args.command === 'abandon') abandon(args);
 } catch (e) {
-  if (e instanceof Refusal) {
+  if (e instanceof Refusal || e instanceof LockBusy) {
     process.stderr.write(`feature: refused: ${e.message}\n`);
     process.exit(1);
   }

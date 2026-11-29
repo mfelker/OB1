@@ -63,6 +63,9 @@ function holder(lock) {
   }
 }
 
+/** The clone-wide lock is held by someone else; feature.mjs reports it as `feature: refused:` (contracts/feature-cli.md). */
+export class LockBusy extends Error {}
+
 /** Take the clone-wide lock; returns a function that releases it. */
 export function acquireLock(dir, { timeoutMs = 30_000 } = {}) {
   const lock = lockPath(dir);
@@ -77,10 +80,10 @@ export function acquireLock(dir, { timeoutMs = 30_000 } = {}) {
       // A stale lock (data-model: reported, never removed automatically) is refused at once: its pid is gone, so waiting can't help (U221).
       if (lockIsStale(dir)) {
         const { pid } = JSON.parse(readFileSync(join(lock, 'owner.json'), 'utf8'));
-        throw new Error(`lock is held by ${holder(lock)}: ${lock}; it looks stale (older than 10 minutes and pid ${pid} is gone). `
+        throw new LockBusy(`lock is held by ${holder(lock)}: ${lock}; it looks stale (older than 10 minutes and pid ${pid} is gone). `
           + `It is never removed automatically: check that no feature.mjs command is running, then remove it by hand: rm -r '${lock}'`);
       }
-      if (Date.now() >= deadline) throw new Error(`lock is held by ${holder(lock)}: ${lock}`);
+      if (Date.now() >= deadline) throw new LockBusy(`lock is held by ${holder(lock)}: ${lock}`);
       sleep(100);
     }
   }
