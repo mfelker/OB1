@@ -386,6 +386,27 @@ test('U169 set <id> in a checkout held by another feature exits 1', () => {
   assert.equal(JSON.parse(readFileSync(join(repo.dir, '.specify', 'feature.json'), 'utf8')).feature_directory, 'specs/009-f9');
 });
 
+test('U234 set <id> --checkout <path> writes that checkout only', () => {
+  // Re-audit T107 Finding 11.
+  const repo = forkRepo();
+  const side = { dir: join(repo.dir, '.worktrees', 'side') };
+  worktreeAdd(repo, side.dir, 'side', 'main');
+  const r = feature(repo, ['set', '009-f9', '--checkout', side.dir]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, new RegExp(`^set 009-f9 in ${escape(side.dir)}$`, 'm'));
+  assert.equal(JSON.parse(readFileSync(join(side.dir, '.specify', 'feature.json'), 'utf8')).feature_directory, 'specs/009-f9', 'the named checkout is set');
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'the current checkout is left unheld');
+});
+
+test('U235 set <id> in a session held through SPECIFY_FEATURE_DIRECTORY exits 1 and writes nothing', () => {
+  // FR-014: a session held through the env var keeps that feature for its whole life.
+  const repo = forkRepo();
+  const r = feature(repo, ['set', '009-f9'], { env: { SPECIFY_FEATURE_DIRECTORY: 'specs/010-f10' } });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /^feature: refused: .*010-f10/m);
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'nothing written');
+});
+
 const CI = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** forkRepo with this worktree's .fork/ci tools and commit hooks committed and enabled. */

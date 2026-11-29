@@ -2793,3 +2793,15 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
   - W2, `lane: -` always -> U180 `the lane from the reservation record on main`.
 - green: suite tests=479 pass=479.
 - commit: (this commit)
+
+## Remediation T119: set honours --checkout and an env holder (re-audit T107 Finding 11)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs`, two tests:
+  - U234 (FR-011): from the unheld fork-main checkout, `set 009-f9 --checkout <.worktrees/side>` prints `set 009-f9 in <side>`, writes the side worktree's `feature.json`, and leaves fork-main unheld;
+  - U235 (FR-014): `set 009-f9` with `SPECIFY_FEATURE_DIRECTORY=specs/010-f10` exits 1 with `feature: refused: … 010-f10` and writes no `feature.json`.
+- red (against mutants, `bin/feature.mjs` `set()`):
+  - SC, `toplevel(checkout ?? process.cwd())` -> `toplevel(process.cwd())` -> U234 `The input did not match the regular expression /^set 009-f9 in …/`;
+  - SE, `holder(root)` -> `holder(root, {})` -> U235 `Expected values to be strictly equal` (exit 0, not 1).
+  The old test file passes both (`tests=69 pass=69 fail=0`). Restored.
+- green: suite tests=481 pass=481.
+- commit: (this commit)

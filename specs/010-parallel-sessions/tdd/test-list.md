@@ -299,6 +299,8 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U231 | Several `--bash-pre` processes at once over old snapshots all allow | FR-015 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U231 several --bash-pre processes at once over old snapshots all allow` |
 | U232 | `--bash-post` deletes the snapshot of its tool call once it has checked | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U232 --bash-post deletes the snapshot of its tool call once it has checked` |
 | U233 | A staged phase-2 `land` writes the local calendar date, not UTC, in the Status and the ledger row (TZ `Pacific/Kiritimati` and `Pacific/Pago_Pago`) | FR-026 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U233 a staged phase-2 land writes the local calendar date, not UTC, in the Status and the ledger row` |
+| U234 | `set <id> --checkout <path>` writes that checkout only | FR-011 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U234 set <id> --checkout <path> writes that checkout only` |
+| U235 | `set <id>` in a session held through `SPECIFY_FEATURE_DIRECTORY` exits 1 and writes nothing | FR-014 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U235 set <id> in a session held through SPECIFY_FEATURE_DIRECTORY exits 1 and writes nothing` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 
