@@ -3046,3 +3046,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-land.test.mjs` under X29 and under X45: 24 of 24 pass each (the gap was real).
 - green: suite tests=498 pass=498.
 - commit: (this commit)
+
+## Remediation T144 U246: no tautology, and the prune continues past the raced snapshot (re-audit T139 Finding 2)
+
+- `.fork/ci/test/feature-state.test.mjs` U246: `assert.ok(!existsSync(old))` removed (the read wrapper deletes `old` itself, so it held whatever the prune did). New: a second old snapshot `older`; `raced` counts the wrapper's removals and must be 1; `older` must be gone. The `fs.readFileSync` assignment and `syncBuiltinESMExports()` moved inside the `try`, so a throw there still restores.
+- first run: pass against the existing code (fork first-run rule).
+- K4 (`rmSync(join(dir, file), { force: true })` → without `force`): U246 fails, `Got unwanted exception`. Restored.
+- mutant (return from `pruneSnapshots` after its first delete): U246 fails, `the prune continued past the raced snapshot`. Either readdir order is caught: if `older` comes first, `raced` stays 0. Restored.
+- HEAD's `feature-state.test.mjs` under the early-return mutant: 20 of 20 pass (the gap was real).
+- green: suite tests=498 pass=498.
+- commit: (this commit)

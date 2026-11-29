@@ -157,21 +157,29 @@ test('U229 pruning skips a snapshot it cannot parse and still removes the old on
 test('U246 pruning tolerates an old snapshot that another session removes between its read and its delete', () => {
   const state = checkout();
   writeSnapshot(state, { ...SNAP, toolUseId: 'old', now: T0 - DAY - 1 });
+  writeSnapshot(state, { ...SNAP, toolUseId: 'older', now: T0 - DAY - 2 });
   const old = join(state, 'snapshots', 's1', 'old.json');
+  const older = join(state, 'snapshots', 's1', 'older.json');
   const read = fs.readFileSync;
-  fs.readFileSync = (path, ...rest) => {
-    const text = read(path, ...rest);
-    if (path === old) rmSync(old);
-    return text;
-  };
-  syncBuiltinESMExports();
+  let raced = 0;
   try {
+    fs.readFileSync = (path, ...rest) => {
+      const text = read(path, ...rest);
+      if (path === old) {
+        raced += 1;
+        rmSync(old);
+      }
+      return text;
+    };
+    syncBuiltinESMExports();
     assert.doesNotThrow(() => pruneSnapshots(state, T0), 'a snapshot gone before its delete does not stop the prune');
   } finally {
     fs.readFileSync = read;
     syncBuiltinESMExports();
   }
-  assert.ok(!existsSync(old));
+  // Re-audit T139 Finding 2: the race ran (once), and the prune went on to the other old snapshot.
+  assert.equal(raced, 1, 'the parallel removal happened between the read and the delete');
+  assert.ok(!existsSync(older), 'the prune continued past the raced snapshot');
 });
 
 test('U230 pruning never removes a session folder, so a writer in that session never finds it gone', () => {
