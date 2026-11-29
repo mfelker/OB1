@@ -35,7 +35,8 @@ test('U54 there is no holder when neither the variable nor feature.json is prese
 });
 
 test('U55 an unreadable or invalid feature.json is an error, never "not held"', () => {
-  for (const bad of ['{not json', '{}', JSON.stringify({ feature_directory: 7 })]) {
+  // An empty feature_directory names no feature, so it too is invalid (re-audit T139 Finding 4).
+  for (const bad of ['{not json', '{}', JSON.stringify({ feature_directory: 7 }), JSON.stringify({ feature_directory: '' })]) {
     assert.throws(() => holder(checkout(bad), {}), /\.specify\/feature\.json is not valid/, bad);
   }
 });

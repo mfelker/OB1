@@ -3027,3 +3027,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-guard.acceptance.test.mjs` under X1: 40 of 40 pass (the gap was real).
 - green: suite tests=497 pass=497.
 - commit: (this commit)
+
+## Remediation T142 U55: an empty feature_directory is invalid, never "not held" (re-audit T139 Finding 4)
+
+- `.fork/ci/test/feature-state.test.mjs` U55: the bad inputs add `{"feature_directory": ""}`.
+- first run: pass against the existing code (fork first-run rule).
+- mutant X30 (`lib/feature-state.mjs` `holder`: `typeof dir !== 'string' || dir === ''` → `typeof dir !== 'string'`): U55 fails, `Missing expected exception: {"feature_directory":""}`. Restored.
+- HEAD's `feature-state.test.mjs` under X30: 20 of 20 pass (the gap was real).
+- green: suite tests=497 pass=497.
+- commit: (this commit)
