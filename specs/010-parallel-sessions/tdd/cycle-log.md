@@ -2364,3 +2364,12 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - green: suite tests=456 pass=456 (457 minus U162's test).
 - note: this narrows the audit finding from seven pairs to one, on evidence. The re-audit (T082) should re-judge the six kept pairs on its own.
 - commit: (this commit)
+
+## Remediation T078: the grant TTL is named (verification Finding 13)
+
+- change: `const GRANT_TTL_MS = 60_000` is defined, citing data-model.md's Commit grant (`expires` +60 s), in `.fork/ci/test/feature-state.test.mjs` and `.fork/ci/test/feature-guard.acceptance.test.mjs`. The literals now read as boundaries:
+  - `60_001` -> `GRANT_TTL_MS + 1` (U60);
+  - `59_000` -> `GRANT_TTL_MS - 1000` (U61);
+  - `120_000` -> `2 * GRANT_TTL_MS` (U109).
+- check: mutant `lib/feature-state.mjs` `createGrant()` default `ttlMs = 61_000` -> `feature-state.test.mjs` `tests=17 pass=16 fail=1` (U60); restored (`git diff --quiet`). Suite tests=456 pass=456.
+- commit: (this commit)

@@ -11,6 +11,9 @@ import { createGrant } from '../lib/feature-state.mjs';
 
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature-guard.mjs');
 
+
+/** A commit grant lives 60 s (data-model.md Commit grant); a grant issued twice that long ago has expired. */
+const GRANT_TTL_MS = 60_000;
 /** A repo on main with specs 009 and 011; `held` (a specs/ dir) becomes its active feature. */
 function heldRepo(held) {
   const repo = makeRepo();
@@ -172,7 +175,7 @@ test('U109 --staged refuses a commit with an expired grant', () => {
   const repo = heldRepo('specs/009-f9');
   writeFiles(repo, { 'specs/012-new/reservation.json': '{}\n' });
   git(repo, ['add', 'specs/012-new/reservation.json']);
-  const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new', now: Date.now() - 120_000 });
+  const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new', now: Date.now() - 2 * GRANT_TTL_MS });
   const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
   assert.equal(r.status, 1);
   // The expired grant is ignored, so the normal rules refuse the path (not a guard failure, U111).

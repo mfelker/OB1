@@ -17,6 +17,9 @@ function checkout(json) {
 
 const active = dir => JSON.stringify({ feature_directory: dir });
 
+/** A commit grant lives 60 s (data-model.md Commit grant: `expires` is +60 s). */
+const GRANT_TTL_MS = 60_000;
+
 test('U52 the holder is SPECIFY_FEATURE_DIRECTORY when set, even if feature.json names another feature', () => {
   const root = checkout(active('specs/009-a'));
   assert.equal(holder(root, { SPECIFY_FEATURE_DIRECTORY: 'specs/011-b' }), 'specs/011-b');
@@ -73,13 +76,13 @@ test('U59 a grant for this checkout, before its expiry, is valid', () => {
 test('U60 a grant past its expiry is invalid', () => {
   const state = checkout();
   const nonce = createGrant(state, GRANT);
-  assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 + 60_001 }), null);
+  assert.equal(validGrant(state, nonce, { checkout: '/repo', now: T0 + GRANT_TTL_MS + 1 }), null);
 });
 
 test('U61 a grant one second before its expiry is valid', () => {
   const state = checkout();
   const nonce = createGrant(state, GRANT);
-  assert.notEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + 59_000 }), null);
+  assert.notEqual(validGrant(state, nonce, { checkout: '/repo', now: T0 + GRANT_TTL_MS - 1000 }), null);
 });
 
 test('U62 a grant for another checkout is invalid', () => {
