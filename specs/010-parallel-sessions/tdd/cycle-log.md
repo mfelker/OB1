@@ -2348,3 +2348,19 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   - Both restored (`git diff --quiet`).
 - green: U109 `tests=1 pass=1`; suite tests=457 pass=457.
 - commit: (this commit)
+
+## Remediation T077: same-level duplicates (verification Finding 11)
+
+- vetted each pair the smell pass named, by reading both tests:
+  - **U162 / A1: duplicate.** A1 asserts `deepEqual(feature.json, { feature_directory: 'specs/011-foo-bar' })`, which is everything U162 asserted. U162's test is removed from `feature-cli.acceptance.test.mjs`; its row in `tdd/test-list.md` now traces to A1, with a note.
+  - **U96 / A12: kept.** U96 pins `hookEventName: 'PreToolUse'` and `permissionDecision: 'deny'` (the hook JSON contract); A12 reads only the reason.
+  - **U98 / A15: kept.** U98 pins the next step `run it by hand: node .fork/ci/bin/feature-guard.mjs --hook`; A15 matches only `^feature-guard failed:`.
+  - **U99 / A18: kept.** U99 pins the full message `only the owner may run feature.mjs land; ask the owner to run it in their own terminal`; A18 matches `only the owner may run`.
+  - **U101 / A19: kept.** U101 pins `changed the active feature of a checkout held by 011-foo; it was restored`; A19 matches `it was restored`.
+  - **U163 / A1: kept.** U163 pins the `reserved 011-foo-bar` and `spec worktree: <path>` lines, which A1 never checks.
+  - **A30 / U203: kept.** A30 runs both lanes end to end (fork, staged phase 1, staged phase 2). U203 pins the fork-lane format exactly. That is double-loop testing, not duplication.
+  In each kept pair, one wrong-decision bug fails both tests, but a message or format bug fails only the U-test. The rubric's "pins what another test at the same level already pins" does not hold for them.
+- check: mutant `lib/feature-state.mjs` `setActive()` writing `dir + 'x'` -> A1 `Expected values to be strictly deep-equal` (A1 still carries U162's assertion; it passes on clean code); restored (`git diff --quiet`).
+- green: suite tests=456 pass=456 (457 minus U162's test).
+- note: this narrows the audit finding from seven pairs to one, on evidence. The re-audit (T082) should re-judge the six kept pairs on its own.
+- commit: (this commit)
