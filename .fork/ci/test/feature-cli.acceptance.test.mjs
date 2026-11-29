@@ -23,6 +23,7 @@ function datesAround(act, timeZone) {
   act();
   return [...new Set([before, calendarDate(timeZone)])];
 }
+const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const anyOf = dates => `(?:${dates.join('|')})`;
 
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
@@ -771,21 +772,28 @@ test('U176 abandon removes a clean worktree and branch whose commits are all on 
 });
 
 test('A31 abandon of a feature with a dirty worktree and an unmerged branch commits Abandoned, releases it, keeps and lists both, and merges nothing', () => {
-  const repo = forkRepo();
-  feature(repo, ['new', 'dropped', '--lane', 'fork']);
-  const wt = { dir: join(repo.dir, '.worktrees', 'spec-011-dropped') };
-  writeFiles(wt, { 'specs/011-dropped/spec.md': '# dropped\n\n**Status**: Draft\n' });
-  commit(wt, 'work that never lands');
+  // US3-AS10: a dirty spec worktree and a code branch holding 2 unmerged commits (a PR lane has both).
+  const { repo, wt, code, id } = finishedStaged();
+  writeFiles(code, { 'integrations/x.ts': '// 1\n' });
+  commit(code, 'unmerged 1');
+  writeFiles(code, { 'integrations/x.ts': '// 2\n' });
+  commit(code, 'unmerged 2');
   writeFiles(wt, { 'scratch.txt': 'dirty\n' });
-  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-dropped' }) });
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
   const before = git(repo, ['rev-parse', 'main']);
-  const r = feature(repo, ['abandon', '011-dropped']);
+  const r = feature(repo, ['abandon', id]);
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(git(repo, ['rev-parse', 'main~1']), before);
-  assert.equal(git(repo, ['log', '--merges', `${before}..main`, '--format=%h']), '');
-  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')));
-  assert.ok(existsSync(wt.dir));
-  assert.match(r.stdout, /^kept .*spec-011-dropped: uncommitted changes$/m);
+  assert.equal(git(repo, ['rev-parse', 'main~1']), before, 'one commit on main');
+  assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Abandoned \d{4}-\d{2}-\d{2}$/m);
+  assert.equal(git(repo, ['log', '--merges', `${before}..main`, '--format=%h']), '', 'nothing merged');
+  assert.ok(!existsSync(join(repo.dir, '.specify', 'feature.json')), 'released');
+  // Both kept ...
+  assert.ok(existsSync(wt.dir) && existsSync(code.dir), 'both worktrees kept');
+  assert.notEqual(git(repo, ['branch', '--list', `fork/spec-${id}`]), '', 'spec branch kept');
+  assert.notEqual(git(repo, ['branch', '--list', 'stage/pr-600-foo-bar']), '', 'code branch kept');
+  // ... and both listed, each with its reason.
+  assert.match(r.stdout, new RegExp(`^kept ${escape(wt.dir)}: uncommitted changes$`, 'm'));
+  assert.match(r.stdout, new RegExp(`^kept ${escape(code.dir)}: stage/pr-600-foo-bar has commits that are not on main$`, 'm'));
 });
 
 test('A41 with another feature\'s file staged throughout, no tool commit carries a path beyond what that tool needs', () => {

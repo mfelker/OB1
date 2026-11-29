@@ -2391,3 +2391,22 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - declined alternative: a `check-status` rule failing a staged or upstream spec whose Feature Branch differs from its reservation's `codeBranch`.
 - no code or test change.
 - commit: (this commit)
+
+## Remediation T081: A31 builds the scenario it claims (verification Finding 16)
+
+- finding, made sharper: A31 used a fork-lane feature, which has no code branch. Its dirty spec worktree hit `cleanUp()`'s "uncommitted changes" `continue`, so the test checked one kept worktree and one line, and never the unmerged branch. US3-AS10 describes a dirty spec worktree *and* a code branch with 2 unmerged commits, and wants "both worktrees and branches kept and listed".
+- change: A31 now uses `finishedStaged()`. It adds 2 commits in the code worktree, dirties the spec worktree, holds the feature, and abandons. It asserts:
+  - one commit on main;
+  - `Abandoned <date>`;
+  - no merge;
+  - the feature is released;
+  - both worktrees exist and both branches are listed;
+  - `kept <spec wt>: uncommitted changes` and `kept <code wt>: stage/pr-600-foo-bar has commits that are not on main`.
+  Name unchanged, since it is now true. A shared `escape()` builds the path regexes (and closes the unescaped-path LOW for these lines).
+- result on current code: pass. The code already met the scenario; only the test fixture fell short of it.
+- red (against mutants of `bin/feature.mjs` `cleanUp()`):
+  - the "has commits that are not on main" `console.log` dropped -> new A31 fails (`…did not match … ^kept`), while the old A31 (from `HEAD`) `tests=1 pass=1`;
+  - the unmerged branch force-removed with its worktree -> new A31 fails (`both worktrees kept`), the old A31 passes.
+  Restored (`git checkout`, `git diff --quiet`).
+- green: suite tests=456 pass=456.
+- commit: (this commit)
