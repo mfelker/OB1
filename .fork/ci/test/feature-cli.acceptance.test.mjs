@@ -8,7 +8,7 @@ import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { commit, git, makeRepo, merge, writeFiles } from './helpers/git-fixture.mjs';
+import { bareRemote, commit, git, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
 const IDENTITY = {
@@ -74,17 +74,13 @@ function forkWithUpstream() {
   repo.dir = realpathSync(repo.dir);
   writeFiles(repo, { 'README.md': '# upstream\n' });
   const base = commit(repo, 'upstream base');
-  const upstream = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-upstream-'))) };
-  git(upstream, ['init', '-q', '--bare', '-b', 'main']);
-  git(repo, ['push', '-q', upstream.dir, 'main:main']);
+  const upstream = bareRemote(repo, 'upstream');
   git(repo, ['checkout', '-q', '-b', 'pr']);
   writeFiles(repo, { 'recipes/x/README.md': '# pr\n' });
   const prHead = commit(repo, 'PR 600 work', { author: { name: 'Contributor', email: 'c@example.test' } });
-  git(repo, ['push', '-q', upstream.dir, 'pr:refs/pull/600/head']);
+  pushPullHead(repo, 'upstream', 'pr', 600);
   git(repo, ['checkout', '-q', 'main']);
   git(repo, ['branch', '-q', '-D', 'pr']);
-  git(repo, ['remote', 'add', 'upstream', upstream.dir]);
-  git(repo, ['fetch', '-q', 'upstream']);
   const specs = { '.worktrees/.gitignore': WORKTREES_IGNORE, '.specify/.gitignore': 'feature.json\n' };
   for (let n = 1; n <= 10; n++) specs[`specs/${String(n).padStart(3, '0')}-f${n}/spec.md`] = `# f${n}\n`;
   writeFiles(repo, specs);
@@ -132,7 +128,7 @@ test('A3 new --lane staged --pr 600 reserves specs/011-stage-pr-600-foo-bar and 
 test('A4 two new runs started together from different checkouts end with two different numbers', async () => {
   const repo = forkRepo();
   const other = join(repo.dir, '.worktrees', 'side');
-  git(repo, ['worktree', 'add', '-q', '-b', 'side', other, 'main']);
+  worktreeAdd(repo, other, 'side', 'main');
   const [a, b] = await Promise.all([
     featureAsync(repo, ['new', 'aaa', '--lane', 'fork']),
     featureAsync(repo, ['new', 'bbb', '--lane', 'fork'], { cwd: other }),
@@ -147,7 +143,7 @@ test('A4 two new runs started together from different checkouts end with two dif
 test('A6 new leaves another worktree\'s active feature, staged changes and files unchanged', () => {
   const repo = forkRepo();
   const other = { dir: join(repo.dir, '.worktrees', 'spec-010-f10') };
-  git(repo, ['worktree', 'add', '-q', '-b', 'fork/spec-010-f10', other.dir, 'main']);
+  worktreeAdd(repo, other.dir, 'fork/spec-010-f10', 'main');
   writeFiles(other, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/010-f10' }), 'specs/010-f10/plan.md': '# wip\n' });
   git(other, ['add', 'specs/010-f10/plan.md']);
   writeFiles(other, { 'specs/010-f10/spec.md': '# f10 edited\n' });
@@ -272,7 +268,7 @@ test('U158 new refuses a name already used by a branch', () => {
 
 test('U159 new refuses a name already used by a worktree', () => {
   const repo = forkRepo();
-  git(repo, ['worktree', 'add', '-q', '--detach', join(repo.dir, '.worktrees', 'contrib-foo-bar'), 'main']);
+  worktreeAdd(repo, join(repo.dir, '.worktrees', 'contrib-foo-bar'), null, 'main');
   const r = feature(repo, ['new', 'foo-bar', '--lane', 'fork']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature: refused: name "foo-bar" is already used by worktree .*\.worktrees\/contrib-foo-bar/m);
@@ -556,7 +552,7 @@ test('U203 a fork-lane land writes Status Landed <date> via <merge sha>', () => 
 test('U170 land removes feature.json in every checkout whose holder is the landed feature', () => {
   const { repo, id } = finishedFeature();
   const other = { dir: join(repo.dir, '.worktrees', 'side') };
-  git(repo, ['worktree', 'add', '-q', '-b', 'side', other.dir, 'main']);
+  worktreeAdd(repo, other.dir, 'side', 'main');
   for (const r of [repo, other]) writeFiles(r, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
   const r0 = feature(repo, ['land', id]);
   assert.equal(r0.status, 0, r0.stderr);
@@ -572,19 +568,9 @@ test('A25 land keeps a worktree with uncommitted or unmerged work and lists it',
   assert.match(r.stdout, new RegExp(`^kept ${wt.dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: uncommitted changes$`, 'm'));
 });
 
-/** Give `repo` a local bare `origin` holding its current main. */
-function withOrigin(repo) {
-  const origin = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-origin-'))) };
-  git(origin, ['init', '-q', '--bare', '-b', 'main']);
-  git(repo, ['remote', 'add', 'origin', origin.dir]);
-  git(repo, ['push', '-q', 'origin', 'main']);
-  git(repo, ['fetch', '-q', 'origin']);
-  return origin;
-}
-
 test('A26 after land the bare origin is unchanged and the report gives how many commits main is ahead', () => {
   const { repo, id } = finishedFeature();
-  const origin = withOrigin(repo);
+  const origin = bareRemote(repo, 'origin');
   const before = git(origin, ['rev-parse', 'main']);
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
@@ -650,7 +636,7 @@ function finishedStaged() {
     [`specs/${id}/tdd/verification.md`]: PASS_REPORT,
   });
   commit(wt, '[fork] Spec 011: staged PR 600');
-  const origin = withOrigin(repo);
+  const origin = bareRemote(repo, 'origin');
   git(repo, ['push', '-q', 'origin', 'stage/pr-600-foo-bar']);
   return { repo, origin, wt, code, id };
 }
@@ -678,19 +664,11 @@ test('A27 a land rerun after phase 1 with main still ahead of origin stops, repo
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
 
-/** Simulate merging fork PR #41 for `codeBranch` on the bare origin, with GitHub's merge subject. */
-function mergeForkPr(origin, codeBranch, number = 41) {
-  const work = { dir: realpathSync(mkdtempSync(join(tmpdir(), 'fork-gh-'))) };
-  git(work, ['clone', '-q', origin.dir, '.']);
-  git(work, ['merge', '-q', '--no-ff', '-m', `Merge pull request #${number} from mfelker/${codeBranch}`, `origin/${codeBranch}`], IDENTITY);
-  git(work, ['push', '-q', 'origin', 'main']);
-}
-
 test('A28 after a simulated fork PR merge, land phase 2 fast-forwards main, adds the ledger row last, releases and cleans up', () => {
   const { repo, origin, wt, code, id } = finishedStaged();
   assert.equal(feature(repo, ['land', id]).status, 0);
   git(repo, ['push', '-q', 'origin', 'main']);
-  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: `specs/${id}` }) });
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
@@ -706,7 +684,7 @@ test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged i
   const { repo, origin, id } = finishedStaged();
   feature(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
-  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   feature(repo, ['land', id]);
   const row = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').trim().split('\n').at(-1).split('|').map(c => c.trim());
   const head = git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar']);
@@ -724,7 +702,7 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
   git(repo, ['push', '-q', 'origin', 'main']);
   feature(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
-  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   assert.equal(feature(repo, ['land', id]).status, 0);
   const rows = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').split('\n').filter(l => l.includes(`[specs/${id}/]`));
   assert.equal(rows.length, 1);
@@ -735,7 +713,7 @@ test('A24 when a PR-lane feature lands, the ledger row is the last commit, after
   const { repo, origin, id } = finishedStaged();
   feature(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
-  mergeForkPr(origin, 'stage/pr-600-foo-bar');
+  mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
   feature(repo, ['land', id]);
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'main']), '.fork/staged-prs.md');
   git(repo, ['merge-base', '--is-ancestor', 'origin/stage/pr-600-foo-bar', 'main~1']);
@@ -749,7 +727,7 @@ test('A30 Status reads Landed via sha after a fork-lane land; Spec landed after 
   feature(staged.repo, ['land', staged.id]);
   assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m);
   git(staged.repo, ['push', '-q', 'origin', 'main']);
-  mergeForkPr(staged.origin, 'stage/pr-600-foo-bar');
+  mergeRemotePr(staged.origin, 'stage/pr-600-foo-bar', 41);
   feature(staged.repo, ['land', staged.id]);
   assert.match(git(staged.repo, ['show', `main:specs/${staged.id}/spec.md`]), /^\*\*Status\*\*: Landed \d{4}-\d{2}-\d{2} via fork PR #41$/m);
 });
