@@ -2496,3 +2496,16 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
   - `date: '2000-01-01'` -> new A30 fails (`staged phase 2: Landed 2000-01-01 …`); the old A30 (from `HEAD`) passed (`tests=1 pass=1`).
 - green: A30 `tests=1 pass=1`; suite tests=459 pass=459.
 - commit: (this commit)
+
+## Remediation T091: U172 and U173 use real ledger values; U65 can't pass by directory order (re-audit Findings 9, 10)
+
+- change: `.fork/ci/test/feature-cli.acceptance.test.mjs`:
+  - U172 runs phase 2 inside `datesAround()` and asserts exit 0. It compares the nine cells exactly to `head` (`rev-parse --short=12 origin/stage/pr-600-foo-bar`), `mergeSha` (`rev-parse --short=8 origin/main`) and one of the dates. Before, it masked the date and the merge sha as `DATE` and `` `MERGE` ``.
+  - U173 also checks that the replaced Title (`foo-bar`), Head SHA and "Merged into fork" cells hold the new values.
+- change: `.fork/ci/test/feature-state.test.mjs` U65 writes `tu-z` (T0), `tu-m` (T0+5 s, the newest) and `tu-a` (T0+1 s). The newest is neither first nor last by name, nor first or last written.
+- mutants (each restored, `git checkout`, `git diff --quiet`):
+  - `bin/feature.mjs` ledger `mergeSha` from `record.codeBranch` (the PR head) -> new U172 fails (row mismatch) and new U173 fails (`Merged into fork replaced`). The old U172 (from `HEAD`) passes it (`tests=1 pass=1`).
+  - `lib/feature-state.mjs` `findSnapshot()` returns `all.at(-1)` -> new U65 fails; the old U65 passes it.
+  - `findSnapshot()` returns `all[0]` -> new U65 fails (the old one failed too).
+- green: suite tests=459 pass=459.
+- commit: (this commit)

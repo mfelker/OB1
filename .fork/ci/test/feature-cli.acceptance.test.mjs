@@ -696,13 +696,18 @@ test('U172 land writes ledger cells PR, Kind, Title, Spec, Head SHA and Merged i
   feature(repo, ['land', id]);
   git(repo, ['push', '-q', 'origin', 'main']);
   mergeRemotePr(origin, 'stage/pr-600-foo-bar', 41);
-  feature(repo, ['land', id]);
+  let r;
+  const dates = datesAround(() => { r = feature(repo, ['land', id]); });
+  assert.equal(r.status, 0, r.stderr);
   const row = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').trim().split('\n').at(-1).split('|').map(c => c.trim());
+  // The real values, not placeholders (re-audit Finding 9): the PR head, and the fork PR's merge commit on origin/main.
   const head = git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar']);
-  assert.deepEqual(row.slice(1, 10).map((c, i) => [1, 3, 7].includes(i) ? c : c.replace(/\d{4}-\d{2}-\d{2}/, 'DATE').replace(/`[0-9a-f]{8}`/, '`MERGE`')), [
+  const mergeSha = git(repo, ['rev-parse', '--short=8', 'origin/main']);
+  const expected = date => [
     '[#600](https://github.com/NateBJones-Projects/OB1/pull/600)', 'staged', 'foo-bar', `[specs/${id}/](../specs/${id}/)`,
-    `\`${head}\``, '—', 'DATE via [fork #41](https://github.com/mfelker/OB1/pull/41) (`MERGE`)', 'staged', '—',
-  ]);
+    `\`${head}\``, '—', `${date} via [fork #41](https://github.com/mfelker/OB1/pull/41) (\`${mergeSha}\`)`, 'staged', '—',
+  ];
+  assert.ok(dates.some(d => JSON.stringify(row.slice(1, 10)) === JSON.stringify(expected(d))), `${JSON.stringify(row.slice(1, 10))}\nexpected ${JSON.stringify(expected(dates[0]))}`);
 });
 
 test('U173 land replaces the cells of an existing ledger row with the same Spec link instead of adding a second row', () => {
@@ -718,6 +723,11 @@ test('U173 land replaces the cells of an existing ledger row with the same Spec 
   const rows = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8').split('\n').filter(l => l.includes(`[specs/${id}/]`));
   assert.equal(rows.length, 1);
   assert.doesNotMatch(rows[0], /000000000000/);
+  // The replaced cells carry the new values (re-audit Finding 9).
+  const cells = rows[0].split('|').map(c => c.trim());
+  assert.equal(cells[3], 'foo-bar', 'Title replaced');
+  assert.equal(cells[5], `\`${git(repo, ['rev-parse', '--short=12', 'origin/stage/pr-600-foo-bar'])}\``, 'Head SHA replaced');
+  assert.match(cells[7], new RegExp(`via \\[fork #41\\]\\(https://github\\.com/mfelker/OB1/pull/41\\) \\(\`${git(repo, ['rev-parse', '--short=8', 'origin/main'])}\`\\)$`), 'Merged into fork replaced');
 });
 
 test('A24 when a PR-lane feature lands, the ledger row is the last commit, after the code is on main', () => {
