@@ -7,7 +7,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rea
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 import { createGrant, writeSnapshot } from '../lib/feature-state.mjs';
 
 /** A path as one POSIX shell word: single-quoted, with embedded quotes escaped. */
@@ -541,4 +541,120 @@ test('U260 a parallel Bash call checks its --bash-post against its own snapshot,
   assert.equal(JSON.parse(r.stdout).decision, 'block', 'tu-other compares with its own snapshot, from before the change');
   assert.equal(readFileSync(activeFile(repo), 'utf8'), before, 'restored to the bytes tu-other saw');
   assert.ok(existsSync(snapshotFile(repo, 'tu-same')), 'tu-same, still running, keeps its snapshot');
+});
+
+// Spec 013 (guard cwd fixes). Test ids S013-A<n> = specs/013-guard-cwd-fixes/tdd/test-list.md A<n>.
+
+/** A checkout held by 011-foo (X) plus a worktree of the same clone held by 009-f9 (Y), as dogfood step 4 had them. */
+function twoHeldCheckouts() {
+  const x = heldRepo('specs/011-foo');
+  const y = worktreeAdd(x, join(realpathSync(mkdtempSync(join(tmpdir(), 's013-'))), 'spec-009'), 'fork/spec-009');
+  writeFiles(y, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  return { x, y };
+}
+
+test('S013-A1 a command that cds from a checkout held by X into a worktree held by Y leaves both active features alone and says nothing', () => {
+  const { x, y } = twoHeldCheckouts();
+  const xBefore = readFileSync(activeFile(x), 'utf8');
+  const yBefore = readFileSync(activeFile(y), 'utf8');
+  const command = `cd ${shQuote(y.dir)}; git status`;
+  guard('--bash-pre', bash(x, command, 'tu-cd'));
+  const r = guard('--bash-post', post(y, command, 'tu-cd')); // the harness reports the cwd after the command
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(activeFile(y), 'utf8'), yBefore, 'FR-002: Y keeps its own active feature');
+  assert.equal(readFileSync(activeFile(x), 'utf8'), xBefore, 'FR-002: X is unchanged');
+  assert.equal(r.stdout, '', 'FR-002: no restored message');
+});
+
+test('S013-A2 a command that changes X then cds into a worktree held by Y restores X, leaves Y alone, and names X', () => {
+  const { x, y } = twoHeldCheckouts();
+  const xBefore = readFileSync(activeFile(x), 'utf8');
+  const yBefore = readFileSync(activeFile(y), 'utf8');
+  const command = `./switch.sh; cd ${shQuote(y.dir)}`;
+  guard('--bash-pre', bash(x, command, 'tu-cd-switch'));
+  writeFiles(x, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = guard('--bash-post', post(y, command, 'tu-cd-switch'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(activeFile(x), 'utf8'), xBefore, 'FR-001: the snapshotted checkout X is restored');
+  assert.equal(readFileSync(activeFile(y), 'utf8'), yBefore, 'FR-001: Y, where the command ended, is untouched');
+  assert.match(JSON.parse(r.stdout).reason, /^the command changed the active feature of a checkout held by 011-foo; it was restored\./);
+});
+
+test('S013-A4 a command that removes the held worktree it ran in does not have that worktree recreated, and says nothing', () => {
+  const { x, y } = twoHeldCheckouts();
+  const command = `git worktree remove --force ${shQuote(y.dir)}`;
+  guard('--bash-pre', bash(y, command, 'tu-rm-wt'));
+  git(x, ['worktree', 'remove', '--force', y.dir]);
+  const r = guard('--bash-post', post(x, command, 'tu-rm-wt'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!existsSync(y.dir), 'FR-003: the removed worktree is not recreated');
+  assert.equal(r.stdout, '', 'FR-003: no restore is reported');
+});
+
+/** Dogfood step 6: a held worktree that land removed while a session's cwd was still inside it. */
+function removedCwd() {
+  const { x, y } = twoHeldCheckouts();
+  git(x, ['worktree', 'remove', '--force', y.dir]);
+  return { x, gone: y };
+}
+
+const additionalContextOf = (r, event) => {
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(out.hookEventName, event);
+  assert.equal(out.permissionDecision, undefined, 'not a deny');
+  return out.additionalContext;
+};
+
+test('S013-A5 --bash-pre in a cwd that no longer exists allows the command with a warning naming it and writes no snapshot', () => {
+  const { x, gone } = removedCwd();
+  const r = guard('--bash-pre', bash(gone, 'git status', 'tu-gone'));
+  const note = additionalContextOf(r, 'PreToolUse');
+  assert.ok(note.includes(gone.dir), `FR-004: names the missing directory: ${note}`);
+  assert.match(note, /no longer exists.*the active feature was not checked/, 'FR-004');
+  assert.ok(!existsSync(snapshotFile(x, 'tu-gone')), 'FR-004: no snapshot written');
+});
+
+test('S013-A6 --bash-pre in a cwd that no longer exists still refuses an owner-only subcommand', () => {
+  const { gone } = removedCwd();
+  assert.match(reasonOf(guard('--bash-pre', bash(gone, 'node .fork/ci/bin/feature.mjs land 011-foo', 'tu-gone-owner'))),
+    /^only the owner may run feature\.mjs land; ask the owner to run it in their own terminal$/, 'FR-004: the owner-only check still applies');
+});
+
+test('S013-A7 --bash-post in a cwd that no longer exists returns a warning naming it, not a feature-guard failed block', () => {
+  const { gone } = removedCwd();
+  const r = guard('--bash-post', post(gone, 'git status', 'tu-gone-post'));
+  assert.equal(JSON.parse(r.stdout).decision, undefined, 'FR-005: no block');
+  const note = additionalContextOf(r, 'PostToolUse');
+  assert.ok(note.includes(gone.dir), `FR-005: names the missing directory: ${note}`);
+  assert.match(note, /no longer exists.*the active feature was not checked/, 'FR-005');
+});
+
+test('S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an existing directory outside any checkout', () => {
+  const x = heldRepo('specs/011-foo');
+  const notACheckout = realpathSync(mkdtempSync(join(tmpdir(), 's013-plain-')));
+  const cases = {
+    'absent cwd': (({ cwd, ...rest }) => rest)(bash(x, 'git status', 'tu-a8-absent')),
+    'relative cwd': { ...bash(x, 'git status', 'tu-a8-relative'), cwd: 's013-no-such-dir' },
+    'not a checkout': { ...bash(x, 'git status', 'tu-a8-plain'), cwd: notACheckout },
+  };
+  for (const [label, input] of Object.entries(cases)) {
+    assert.match(reasonOf(guard('--bash-pre', input)), /^feature-guard failed: .*The command was refused/s, `FR-006: ${label}`); // s: git's stderr in the reason spans lines
+  }
+});
+
+// Audit T013 (Finding 1, mutant M10): the post-check's removed-cwd branch is as narrow as the pre-check's.
+test('S013-A9 --bash-post still blocks with feature-guard failed when cwd is absent or relative', () => {
+  const x = heldRepo('specs/011-foo');
+  const cases = {
+    'absent cwd': (({ cwd, ...rest }) => rest)(post(x, 'git status', 'tu-a9-absent')),
+    'relative cwd': { ...post(x, 'git status', 'tu-a9-relative'), cwd: 's013-no-such-dir' },
+  };
+  for (const [label, input] of Object.entries(cases)) {
+    const r = guard('--bash-post', input);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.decision, 'block', `FR-005: ${label} is not a removed cwd`);
+    assert.match(out.reason, /^feature-guard failed: .*could not check whether the command changed the active feature/s, `FR-005: ${label}`);
+  }
 });

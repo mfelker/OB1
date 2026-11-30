@@ -2,7 +2,7 @@
 // Spec 010 parallel-sessions guard CLI (contracts/guard.md). Modes: --hook (agent file writes),
 // --bash-pre / --bash-post (agent shell commands), --staged (git pre-commit). Fails closed.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 
 const lib = async name => import(new URL(`../lib/${name}`, import.meta.url));
 
@@ -49,12 +49,19 @@ async function hook() {
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
+/** Spec 013: a cwd that was removed (land removed its worktree) has no active feature to protect. Only an absolute
+ *  path that does not exist counts; an absent or relative cwd is bad input and still fails closed (FR-006). */
+const cwdRemoved = cwd => typeof cwd === 'string' && isAbsolute(cwd) && !existsSync(cwd);
+const removedCwdNote = (hookEventName, cwd) => JSON.stringify({ hookSpecificOutput: { hookEventName,
+  additionalContext: `feature-guard: the working directory ${cwd} no longer exists (was its worktree removed?); the active feature was not checked. cd to a checkout to restore the check.` } });
+
 /** PreToolUse on Bash: owner-only commands are denied everywhere (FR-025). */
 async function bashPre() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const { ownerOnlyCommand, writesActiveFeature } = await lib('feature-shell.mjs');
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
   if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
+  if (cwdRemoved(input.cwd)) return console.log(removedCwdNote('PreToolUse', input.cwd));
   const { holder, writeSnapshot, activePath, pruneSnapshots } = await lib('feature-state.mjs');
   const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const held = holder(root);
@@ -73,6 +80,7 @@ async function bashPre() {
 /** PostToolUse on Bash: undo a change of a held checkout's active feature (FR-011, research R3). */
 async function bashPost() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
+  if (cwdRemoved(input.cwd)) return console.log(removedCwdNote('PostToolUse', input.cwd));
   const { activePath, deleteSnapshot, findSnapshot } = await lib('feature-state.mjs');
   const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const snap = findSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
@@ -82,7 +90,8 @@ async function bashPost() {
   }
   deleteSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
   if (!snap.holder) return;
-  const file = activePath(root);
+  if (!existsSync(snap.checkout)) return; // the command removed that checkout: no active feature left to restore
+  const file = activePath(snap.checkout); // the checkout snapshotted before the command, not the cwd after it (spec 013)
   const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
   if (now === snap.featureJson) return;
   if (snap.featureJson === null) rmSync(file, { force: true });
