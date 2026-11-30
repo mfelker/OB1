@@ -21,3 +21,16 @@ existed and failed before the implementation.
 - note: the test has its own small `phase()` slicer rather than reusing `section()` from `tdd-docs.test.mjs`: that
   one is exported from a test file (importing it would re-register its tests) and collapses whitespace, while the
   identity check here compares raw block text
+
+## Cycle 2: A2 Phase 1 makes a characterization cycle record its killed mutant, in both copies
+
+- test: `.fork/ci/test/tdd-run-baseline.test.mjs::S014-A2 both copies of /speckit-tdd-run make a characterization cycle record its killed mutant before setting BASELINE`
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/tdd-run-baseline.test.mjs "S014-A2 both copies of /speckit-tdd-run make a characterization cycle record its killed mutant before setting BASELINE"`
+  -> `AssertionError [ERR_ASSERTION]: source copy: expected one baseline-tick fork block in "### Phase 1"` (tests=1 pass=0 fail=1)
+- green: wrapped Phase 1's characterization bullet in a `<!-- fork: baseline tick (spec 014) -->` block, identical in
+  both copies, adding "record the mutant, the test's failure output under it, and the exact restore in the behavior's
+  cycle-log entry". First wording put the clauses the other way round and failed the same single test
+  (`AssertionError [ERR_ASSERTION]: the mutant, its failure output and the restore are recorded in the cycle log`,
+  suite 517/516/1); the prose was reordered to the test, the test left as written. Single -> pass; suite -> tests=517
+  pass=517 fail=0
+- refactor: none

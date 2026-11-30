@@ -50,3 +50,14 @@ test('S014-A1 both copies of /speckit-tdd-run tick a task whose behaviors are DO
       `${name} copy still forbids ticking BASELINE outright`);
   }
 });
+
+test('S014-A2 both copies of /speckit-tdd-run make a characterization cycle record its killed mutant before setting BASELINE', () => {
+  const [source, rendered] = oneBlockPerCopy('### Phase 1');
+  assert.equal(rendered, source, 'the Phase 1 fork block must be identical in both copies');
+
+  const block = flat(source);
+  assert.match(block, /`characterization` behavior/, 'the block is the characterization bullet');
+  assert.match(block, /record[^.]*the mutant, the test's failure output under it, and the exact restore[^.]*cycle-log entry/,
+    'the mutant, its failure output and the restore are recorded in the cycle log');
+  assert.match(block, /then set the state to `BASELINE`/, 'BASELINE is set after the mutant is recorded');
+});

@@ -175,10 +175,13 @@ Before writing anything, confirm the behavior is still the right next step:
 - It is not already covered by an existing passing test. If it is, verify that test
   really asserts the behavior, mark the item `DONE` with the test named, and move
   to the next behavior.
+<!-- fork: baseline tick (spec 014) -->
 - For a `characterization` behavior, follow the playbook's brownfield section
   instead of the red-green steps: the test captures what the code does today and is
-  expected to pass immediately. Verify it with a deliberate mutant, then set the
-  state to `BASELINE`.
+  expected to pass immediately. Verify it with a deliberate mutant, and record the
+  mutant, the test's failure output under it, and the exact restore in the
+  behavior's cycle-log entry; then set the state to `BASELINE`.
+<!-- /fork -->
 
 ### Phase 2: Write exactly one test
 
