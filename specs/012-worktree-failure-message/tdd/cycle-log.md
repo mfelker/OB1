@@ -59,3 +59,13 @@ existed and failed before the implementation.
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=509 pass=509 fail=0
 - refactor: none
 - note (pre-existing, not fixed, out of scope): under `LC_ALL=de_DE.UTF-8`, `node --test .fork/ci/test/` -> pass 507, fail 2: spec 010 `A2 new --lane upstream also creates contrib/mfelker/<name> …` and git-fixture `bareRemote with no branches creates an empty remote under the given name`. Neither is in this branch's diff; they depend on English git output the same way
+
+## Cycle 6: T009 remediation, audit Finding 2: A5 a rerun after a spec-worktree partial keeps the number
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::S012-A5 after a spec-worktree partial, the same command run again creates the spec worktree with the same number` (new; `forkRepo()`, the blocked-spec helper, then a plain rerun)
+- first run: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A5 after a spec-worktree partial, the same command run again creates the spec worktree with the same number"` -> `tests=1 pass=1 fail=0 → pass`. Expected: the resume path is spec 010's and unchanged here; this pins its spec-step half (AS4 "any of the above"), which U161 (code-step rerun) cannot reach. Recorded as a first-run pass, not a red
+- mutant a (`feature.mjs:390` resume never matches, `? null : null`) -> `AssertionError [ERR_ASSERTION]: feature: refused: name "foo" is already used by specs/011-foo`; restored, clean
+- mutant b (resumed run skips the spec step, `if (!resumed && !existsSync(wt))`) -> `Error: spawnSync git ENOENT` (the test's `git symbolic-ref` in the missing spec worktree); restored, clean. Caught, but by a thrown error rather than a labelled assertion
+- mutant c (resumed spec step skips `setActive`) -> `Error: ENOENT: no such file or directory, open '…/.worktrees/spec-011-foo/.specify/feature.json'`; restored, clean. Caught likewise by a throw
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=510 pass=510 fail=0
+- refactor: none

@@ -427,6 +427,19 @@ test('S012-A2 an upstream-lane new whose spec worktree cannot be created says th
   assert.doesNotMatch(r.stderr, /code worktree failed/);
 });
 
+test('S012-A5 after a spec-worktree partial, the same command run again creates the spec worktree with the same number', () => {
+  const repo = forkRepo();
+  const first = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'fork']);
+  assert.equal(first.status, 3, first.stderr);
+  const again = feature(repo, ['new', 'foo', '--lane', 'fork']);
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, /^reserved 011-foo$/m, 'US1-AS4 the rerun keeps number 011');
+  const spec = join(repo.dir, '.worktrees', 'spec-011-foo');
+  assert.equal(git({ dir: spec }, ['symbolic-ref', '--short', 'HEAD']), 'fork/spec-011-foo', 'the spec worktree the first run could not create');
+  assert.deepEqual(JSON.parse(readFileSync(join(spec, '.specify', 'feature.json'), 'utf8')), { feature_directory: 'specs/011-foo' }, 'its active feature is set');
+  assert.deepEqual(reservedNumbers(repo).filter(n => Number(n) > 10), ['011'], 'no second number taken');
+});
+
 test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {
   // Re-audit T107 Finding 10 (owner: print the lane, 2026-11-29): the whole output, line for line.
   const repo = forkRepo();
