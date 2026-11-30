@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Draft
+**Status**: Landed 2026-11-29 via c4cf4fcf
 
 **Input**: User description: "write specs for fork issue 38" — fork issue mfelker/OB1#38, *Fork tooling: safe parallel sessions (one feature per worktree, spec-number reservation, guard)*. Scope from the issue: a feature bootstrap command that reserves the spec number on fork `main` and creates the spec worktree plus the lane's code worktree; a guard hook against cross-feature collisions; a landing and cleanup helper; docs and a constitution rule; the documented interim fallback. Dogfooded: this spec is written from its own spec worktree.
 
