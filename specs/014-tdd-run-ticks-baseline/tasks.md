@@ -37,16 +37,18 @@ None.
 
 ### Tests for User Story 1 (mandatory; write first, confirm red; the symlink test T001 is a characterization that passes at once and runs after T004/T005, so the amended loop ticks it)
 
-- [ ] T001 [US1] Characterization test: `.claude/skills/speckit-tdd-run/SKILL.md` resolves to `<SKILL>`, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs (verify with a deliberate mutant: repoint the link in a temp copy or swap the expected target, record it in the cycle log)
-- [ ] T002 [US1] Test: in both `<SRC>` and `<SKILL>`, Phase 6 holds exactly one `<!-- fork: baseline tick (spec 014) -->` block that ticks a task whose behaviors are `DONE` or `BASELINE` with a recorded killed mutant, keeps `RED`/`GREEN`/`BLOCKED`/unmarked/`BASELINE`-without-mutant open, and the old "never tick … `BASELINE`" sentence is gone; the block text is identical in both copies, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
-- [ ] T003 [US1] Test: in both copies, Phase 1's characterization bullet sits in a fork block that tells the agent to record the mutant, its failure output and the exact restore in the cycle log; identical in both copies, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
+- [ ] T001 [US1] [A3] Characterization test: `.claude/skills/speckit-tdd-run/SKILL.md` resolves to `<SKILL>`, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs (verify with a deliberate mutant: repoint the link in a temp copy or swap the expected target, record it in the cycle log)
+- [ ] T002 [US1] [A1] Test: in both `<SRC>` and `<SKILL>`, Phase 6 holds exactly one `<!-- fork: baseline tick (spec 014) -->` block that ticks a task whose behaviors are `DONE` or `BASELINE` with a recorded killed mutant, keeps `RED`/`GREEN`/`BLOCKED`/unmarked/`BASELINE`-without-mutant open, and the old "never tick … `BASELINE`" sentence is gone; the block text is identical in both copies, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
+- [ ] T003 [US1] [A2] Test: in both copies, Phase 1's characterization bullet sits in a fork block that tells the agent to record the mutant, its failure output and the exact restore in the cycle log; identical in both copies, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Amend Phase 6's tick rule per contracts/tick-rule.md, identically, in `<SRC>` and `<SKILL>`
-- [ ] T005 [US1] Amend Phase 1's characterization bullet per contracts/tick-rule.md, identically, in `<SRC>` and `<SKILL>`
+- [ ] T004 [US1] [A1] Amend Phase 6's tick rule per contracts/tick-rule.md, identically, in `<SRC>` and `<SKILL>`
+- [ ] T005 [US1] [A2] Amend Phase 1's characterization bullet per contracts/tick-rule.md, identically, in `<SRC>` and `<SKILL>`
 
 **Checkpoint**: T001–T003 green; `tdd-overrides`, `tdd-docs` tests still green.
+
+- [ ] T008 [US1] Outer loop green: A1–A3 pass in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
@@ -55,7 +57,7 @@ None.
 
 ## Dependencies & Execution Order
 
-- T002, T003 (red) → T004, T005 (green) → T001 (characterization, green at once, run last on purpose so the amended rule is the one that ticks it) → T006, T007.
+- T002, T003 (red) → T004, T005 (green) → T001 (characterization, green at once, run last on purpose so the amended rule is the one that ticks it) → T008 → T006, T007.
 - All tests share one file and both edits share two files, so no [P] parallelism.
 
 ## Implementation Strategy
