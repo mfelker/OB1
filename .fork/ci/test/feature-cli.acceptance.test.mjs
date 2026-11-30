@@ -1,6 +1,8 @@
 // Spec 010 outer loop: feature.mjs through its real entry point on throwaway git repos.
 // Each acceptance test is written first as `todo` (its red recorded in tdd/cycle-log.md) and
 // flipped to a plain test in the commit that makes it pass.
+// Tests added by a later spec carry an `S<spec>-` id prefix (spec 012: `S012-A1`…), so their ids, which come from
+// that spec's own test list, cannot clash with spec 010's `A<n>`/`U<n>` under the adapter's exact-name `single`.
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -337,13 +339,14 @@ test('U160 new --lane staged refuses when the PR head cannot be fetched, and res
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
 
+// Also carries spec 012 A3 (the `S012-A3` assertion): a code-worktree partial does not blame the spec worktree.
 test('U161 new exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number', () => {
   const { repo } = forkWithUpstream();
   writeFiles(repo, { '.worktrees/contrib-foo-bar': 'in the way\n' });
   const first = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
   assert.equal(first.status, 3, first.stderr);
   assert.match(first.stderr, /^feature: partial: reserved 011-foo-bar and created .*spec-011-foo-bar; code worktree failed/m);
-  assert.doesNotMatch(first.stderr, /spec worktree failed/, 'spec 012 A3: only the code worktree failed');
+  assert.doesNotMatch(first.stderr, /spec worktree failed/, 'S012-A3: only the code worktree failed (FR-002, FR-003)');
   assert.match(first.stderr, /run the same command again/);
   writeFiles(repo, { '.worktrees/contrib-foo-bar': null });
   const again = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
@@ -420,8 +423,8 @@ test('S012-A1 a fork-lane new whose spec worktree cannot be created says the spe
   const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'fork']);
   assert.equal(r.status, 3, r.stderr);
   assert.match(r.stderr, GIT_SPEC_FAILURE, 'the failed step and git\'s error text (FR-004)');
-  assert.doesNotMatch(r.stderr, /code worktree/, 'a fork-lane feature has no code worktree');
-  assert.match(r.stderr, /Fix the cause, then run the same command again \(it keeps number 011\)/);
+  assert.doesNotMatch(r.stderr, /code worktree/, 'FR-003 a fork-lane feature has no code worktree');
+  assert.match(r.stderr, /Fix the cause, then run the same command again \(it keeps number 011\)/, 'FR-004 the rerun advice is unchanged');
 });
 
 test('S012-A2 an upstream-lane new whose spec worktree cannot be created says the spec worktree failed, not the code worktree', t => {
@@ -430,7 +433,7 @@ test('S012-A2 an upstream-lane new whose spec worktree cannot be created says th
   const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'upstream']);
   assert.equal(r.status, 3, r.stderr);
   assert.match(r.stderr, GIT_SPEC_FAILURE, 'FR-001 names the spec step, with git\'s error text (FR-004)');
-  assert.doesNotMatch(r.stderr, /code worktree failed/);
+  assert.doesNotMatch(r.stderr, /code worktree/, 'FR-003 names no worktree that did not fail');
 });
 
 test('S012-A5 after a spec-worktree partial, the same command run again creates the spec worktree with the same number', t => {

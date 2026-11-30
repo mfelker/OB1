@@ -77,3 +77,11 @@ existed and failed before the implementation.
 - wiring check: with the reason forced non-null -> pass 0, fail 0, skipped 4; file restored byte-for-byte (`cmp`)
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=510 pass=510 fail=0
 - not run: a real root or Windows host
+
+## Cycle 7: T011 remediation, round-1 Findings 4, 5, 9 and round-2 Finding 5: naming, labels, A2 tightened
+
+- docs/labels (no behavior change): file header explains the `S<spec>-` id prefix; U161 gets a comment that it also carries spec 012 A3 (commented, not renamed, so spec 010's references to `U161 …` still resolve); its label is now `S012-A3: … (FR-002, FR-003)`; A1's last `match` and A2's assertions carry their FR
+- test strengthened: S012-A2 `doesNotMatch(/code worktree failed/)` -> `doesNotMatch(/code worktree/, 'FR-003 names no worktree that did not fail')`, as A1 already does
+- first run on the real code: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A2 …"` -> pass
+- red (mutant: `feature.mjs:47` appends ` (code worktree not attempted)` to a spec-step partial): new A2 -> `AssertionError [ERR_ASSERTION]: FR-003 names no worktree that did not fail` (1 failed); the old regex is blind to that text (`/code worktree failed/` does not match it). Restored, diff clean
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=510 pass=510 fail=0
