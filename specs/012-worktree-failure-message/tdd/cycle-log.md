@@ -26,3 +26,18 @@ existed and failed before the implementation.
   -> `AssertionError [ERR_ASSERTION]: the failed step and git's error text` with actual `feature: partial: reserved 011-foo and created no worktree; code worktree failed: fatal: could not create leading directories of '…/.worktrees/spec-011-foo/.git': Permission denied. …` (1 failed)
 - green: `.fork/ci/bin/feature.mjs` `newFeature`: `let step = 'spec'` before the spec step, `step = 'code'` before the code step, message uses `${step} worktree failed`. Single -> pass; suite `node .fork/ci/bin/tdd.mjs suite` -> tests=508 pass=508 fail=0
 - refactor: none needed (U254's chmod block wraps two calls in one window, so it does not take the one-call helper)
+
+## Cycle 3: A2 an upstream-lane spec-worktree failure says "spec worktree failed", not "code worktree failed"
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::S012-A2 an upstream-lane new whose spec worktree cannot be created says the spec worktree failed, not the code worktree` (new)
+- first run: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A2 an upstream-lane new whose spec worktree cannot be created says the spec worktree failed, not the code worktree"` -> `tests=1 pass=1 fail=0 → pass`. Expected: cycle 2's fix is lane-independent, so A2 was already implemented when its test was written. Recorded as a first-run pass, not a red.
+- mutant 1: `let step = 'spec'` -> `'code'` -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: \S/m` with actual `…; code worktree failed: fatal: could not create leading directories …` (1 failed); restored, re-run -> pass
+- mutant 2 (pins the code step): deleted `step = 'code';` -> U161 `AssertionError … /…; code worktree failed/m` (1 failed); restored
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=509 pass=509 fail=0
+- refactor: none
+
+## Notes and deviations
+
+- Commits: cycle 1 `c189c9a3`, cycle 2 `f36ec26d`, cycle 3 is the commit that adds this entry.
+- A4 (rerun keeps the number) was credited DONE at planning to U161's existing rerun assertions; it still passes in every suite run above.
+- New tests are named `S012-A<n>`, not the next `U2xx`, so they cannot collide with a parallel feature (011) taking the same next U-number.

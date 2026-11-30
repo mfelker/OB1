@@ -36,12 +36,12 @@ None.
 ### Tests for User Story 1 (mandatory; write first, confirm red — A3 is a characterization that must stay green)
 
 - [X] T001 [US1] [A1] Acceptance test: a fork-lane `new` whose spec worktree cannot be created exits 3, says "spec worktree failed" with git's error text, and does not mention a code worktree, in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
-- [ ] T002 [US1] [A2] Acceptance test: an upstream-lane `new` whose spec worktree cannot be created says "spec worktree failed" and not "code worktree failed", in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
+- [X] T002 [US1] [A2] Acceptance test: an upstream-lane `new` whose spec worktree cannot be created says "spec worktree failed" and not "code worktree failed", in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
 - [ ] T003 [US1] [A3] Characterization (green before T004) test: an upstream-lane `new` whose code worktree is blocked still says "code worktree failed" and not "spec worktree failed", and the rerun finishes with the same number (extend U161), in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] [A1] [A2] Label the partial failure with the step that failed (contracts/new-partial-message.md) in `newFeature` in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/bin/feature.mjs
+- [X] T004 [US1] [A1] [A2] Label the partial failure with the step that failed (contracts/new-partial-message.md) in `newFeature` in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/bin/feature.mjs
 
 **Checkpoint**: T001–T003 green; U161, U239, U254 still green.
 

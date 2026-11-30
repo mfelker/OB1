@@ -410,6 +410,14 @@ test('S012-A1 a fork-lane new whose spec worktree cannot be created says the spe
   assert.match(r.stderr, /Fix the cause, then run the same command again \(it keeps number 011\)/);
 });
 
+test('S012-A2 an upstream-lane new whose spec worktree cannot be created says the spec worktree failed, not the code worktree', () => {
+  const { repo } = forkWithUpstream();
+  const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'upstream']);
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.stderr, /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: \S/m);
+  assert.doesNotMatch(r.stderr, /code worktree failed/);
+});
+
 test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {
   // Re-audit T107 Finding 10 (owner: print the lane, 2026-11-29): the whole output, line for line.
   const repo = forkRepo();
