@@ -73,7 +73,8 @@ None.
 ## Phase 5: Polish & Cross-Cutting Concerns
 
 - [X] T010 Run the quickstart (focused file + full suite) per `<ROOT>/specs/013-guard-cwd-fixes/quickstart.md` and record the result here — guard acceptance file 52/52 pass; suite tests=522 pass=522 fail=0 (sql-unverified, advisory); contract message text matches `removedCwdNote`
-- [ ] T011 (post-merge) Update the dogfood record's repair table only with a pointer to this spec (`specs/010-parallel-sessions/evidence/dogfood.md`, steps 4 and 6: "fixed by spec 013"). This is a post-land task for the owner: spec 010 is landed, and its folder is not writable from this held checkout (fork issue #39)
+- [X] T011 (post-merge) Update the dogfood record's repair table only with a pointer to this spec (`specs/010-parallel-sessions/evidence/dogfood.md`, steps 4 and 6: "fixed by spec 013"). This is a post-land task for the owner: spec 010 is landed, and its folder is not writable from this held checkout (fork issue #39)
+  - Done 2026-11-30: steps 4 and 6 of the dogfood record now say "fixed by spec 013", committed together with spec 010's T067 tick.
 
 ## Dependencies & Execution Order
 
