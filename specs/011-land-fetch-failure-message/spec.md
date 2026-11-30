@@ -61,7 +61,7 @@ The owner runs `land` for a staged or upstream-bound feature whose spec branch i
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of runs where origin cannot be fetched after the spec branch is merged, the stop message names the fetch failure and never advises merging the fork PR.
-- **SC-002**: Every existing `land` test still passes unchanged.
+- **SC-002**: Every existing `land` test still passes. The only existing test changed is U245, whose stop-line assertion pinned the misleading message and is corrected on purpose (research R3); every other existing `land` test passes unchanged.
 
 ## Assumptions
 
