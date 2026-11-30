@@ -54,3 +54,12 @@ existed and failed before the implementation.
 - suite -> tests=520 pass=520 fail=0
 - refactor: none
 - note: mid-cycle the live session's own Bash hook (`$CLAUDE_PROJECT_DIR` = this worktree) ran the half-edited guard and refused every shell command (`feature-guard failed: isAbsolute is not defined`) until the import was added with the file tool. Fail closed worked as designed; an editor of the guard should add imports first
+
+## Cycle 6: A6 a removed cwd still refuses an owner-only subcommand
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A6 --bash-pre in a cwd that no longer exists still refuses an owner-only subcommand`
+- red: none observed. The test passed on its first run (`tests=1 pass=1 fail=0`), because cycle 4 placed the removed-cwd check after the owner-only check
+- mutant: owner check made `if (owner && !cwdRemoved(input.cwd)) return …` (applied, confirmed by grep) -> `AssertionError … actual: undefined, expected: 'deny'` (`tests=1 pass=0 fail=1`); restored, diff empty
+- green: no source change; suite: see cycle 7
+- refactor: none
+- note: test-only cycle; it pins the ordering cycle 4 chose (FR-004's "after the owner-only check")

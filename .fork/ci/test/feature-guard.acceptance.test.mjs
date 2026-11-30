@@ -615,6 +615,12 @@ test('S013-A5 --bash-pre in a cwd that no longer exists allows the command with 
   assert.ok(!existsSync(snapshotFile(x, 'tu-gone')), 'FR-004: no snapshot written');
 });
 
+test('S013-A6 --bash-pre in a cwd that no longer exists still refuses an owner-only subcommand', () => {
+  const { gone } = removedCwd();
+  assert.match(reasonOf(guard('--bash-pre', bash(gone, 'node .fork/ci/bin/feature.mjs land 011-foo', 'tu-gone-owner'))),
+    /^only the owner may run feature\.mjs land; ask the owner to run it in their own terminal$/, 'FR-004: the owner-only check still applies');
+});
+
 test('S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an existing directory outside any checkout', () => {
   const { x } = removedCwd();
   const notACheckout = realpathSync(mkdtempSync(join(tmpdir(), 's013-plain-')));
