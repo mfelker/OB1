@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: Landed 2026-11-30 via 58c0f5e5
 
 **Input**: User description: "Fix two feature-guard bugs found in the spec 010 T067 dogfood run (specs/010-parallel-sessions/evidence/dogfood.md, steps 4 and 6). (1) The Bash post-hook works out the checkout from the cwd after the command, not from the checkout it snapshotted, so a command that `cd`s from one held checkout into another copied the first checkout's feature.json over the second's. (2) When the session's cwd no longer exists (land removed that worktree), the Bash pre-hook fails closed on every command, so the session has no shell. Keep it fail-closed for real errors. Keep small."
 
