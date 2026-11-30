@@ -1,0 +1,8 @@
+{
+  "number": "012",
+  "name": "worktree-failure-message",
+  "lane": "fork",
+  "specBranch": "fork/spec-012-worktree-failure-message",
+  "codeBranch": "fork/spec-012-worktree-failure-message",
+  "reserved": "2026-11-29"
+}
