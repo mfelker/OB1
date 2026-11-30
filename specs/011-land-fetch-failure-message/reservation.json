@@ -1,0 +1,8 @@
+{
+  "number": "011",
+  "name": "land-fetch-failure-message",
+  "lane": "fork",
+  "specBranch": "fork/spec-011-land-fetch-failure-message",
+  "codeBranch": "fork/spec-011-land-fetch-failure-message",
+  "reserved": "2026-11-29"
+}
