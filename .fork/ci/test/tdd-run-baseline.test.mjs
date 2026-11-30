@@ -34,6 +34,28 @@ function oneBlockPerCopy(heading) {
 
 const flat = s => s.replace(/\s+/g, ' ');
 
+// The amended blocks as contracts/tick-rule.md defines them, whitespace-flattened. The phrase checks in each test name
+// the rule that broke; this whole-block comparison also catches a flipped verb or an inserted clause (audit round 2,
+// mutants M8 and M10).
+const EXPECTED_PHASE1 = [
+  '<!-- fork: baseline tick (spec 014) -->',
+  "- For a `characterization` behavior, follow the playbook's brownfield section instead of the red-green steps:",
+  'the test captures what the code does today and is expected to pass immediately.',
+  "Verify it with a deliberate mutant, and record the mutant, the test's failure output under it, and the exact restore",
+  "in the behavior's cycle-log entry; then set the state to `BASELINE`.",
+  '<!-- /fork -->',
+].join(' ');
+const EXPECTED_PHASE6 = [
+  '<!-- fork: baseline tick (spec 014) -->',
+  '- Mark `[X]` every open task whose text references this behavior id, once each behavior it names is `DONE`,',
+  'or `BASELINE` with a recorded killed mutant (the characterization entry in the cycle log records the mutant,',
+  "the test's failure under it, and the exact restore).",
+  'A task that names several behaviors is ticked only when all of them qualify.',
+  '- Touch nothing else. Never tick a task with no behavior marker, never tick one whose behavior is',
+  '`RED`, `GREEN`, or `BLOCKED`, or `BASELINE` without a recorded killed mutant, and never renumber or reword a task.',
+  '<!-- /fork -->',
+].join(' ');
+
 test('S014-A1 both copies of /speckit-tdd-run tick a task whose behaviors are DONE or BASELINE with a recorded killed mutant, and keep the rest open', () => {
   const [source, rendered] = oneBlockPerCopy('### Phase 6');
   assert.equal(rendered, source, 'the Phase 6 fork block must be identical in both copies');
@@ -47,6 +69,7 @@ test('S014-A1 both copies of /speckit-tdd-run tick a task whose behaviors are DO
     'the stay-open states are forbidden, not permitted');
   assert.match(block, /A task that names several behaviors is ticked only when all of them qualify/,
     'a task naming several behaviors needs every one of them to qualify');
+  assert.equal(block, EXPECTED_PHASE6, 'the Phase 6 block ticks exactly as contracts/tick-rule.md says, nothing flipped or added');
 
   for (const [name, rel] of Object.entries(COPIES)) {
     const phase6 = flat(phase(readFileSync(join(ROOT, rel), 'utf8'), '### Phase 6'));
@@ -65,6 +88,7 @@ test('S014-A2 both copies of /speckit-tdd-run make a characterization cycle reco
   assert.match(block, /record[^.]*the mutant, the test's failure output under it, and the exact restore[^.]*cycle-log entry/,
     'the mutant, its failure output and the restore are recorded in the cycle log');
   assert.match(block, /then set the state to `BASELINE`/, 'BASELINE is set after the mutant is recorded');
+  assert.equal(block, EXPECTED_PHASE1, 'the Phase 1 block reads exactly as contracts/tick-rule.md says, nothing flipped or added');
 });
 
 test('S014-A3 the project skill .claude/skills/speckit-tdd-run/SKILL.md resolves to the rendered copy', () => {

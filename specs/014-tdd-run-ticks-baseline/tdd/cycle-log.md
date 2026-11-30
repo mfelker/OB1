@@ -77,3 +77,23 @@ existed and failed before the implementation.
   -> `AssertionError [ERR_ASSERTION]: the deliberate mutant is still required` (1 failed); restored, clean, single -> pass
 - suite after the last restore: `node .fork/ci/bin/tdd.mjs suite` -> tests=518 pass=518 fail=0
 - refactor: none
+
+## Cycle 6: A1/A2 remediation round 2 (T015, clears T014): compare each fork block to fixed expected text
+
+- test: `.fork/ci/test/tdd-run-baseline.test.mjs::S014-A1 …` and `::S014-A2 …` each gain a whole-block check,
+  `assert.equal(block, EXPECTED_PHASE6)` / `assert.equal(block, EXPECTED_PHASE1)`, against hand-written constants
+  matching contracts/tick-rule.md (not read from the copies). The phrase checks stay first so a failure still names
+  the rule that broke (audit round 2, Findings 1, 2)
+- first run: `node .fork/ci/bin/tdd.mjs file .fork/ci/test/tdd-run-baseline.test.mjs` -> tests=3 pass=3 fail=0 (the
+  prose is unchanged; the red is the recorded mutants)
+- mutant M10: append "A `BASELINE` task may also be ticked without a mutant." after "only when all of them qualify." in
+  both copies -> A1 single `AssertionError [ERR_ASSERTION]: the Phase 6 block ticks exactly as contracts/tick-rule.md
+  says, nothing flipped or added` (tests=1 pass=0 fail=1)
+- mutant M8: `- Mark `[X]` every open task whose text` -> `- Leave open every task whose text` in both copies -> same
+  A1 failure (1 failed)
+- mutants M9 (drop Phase 6's "(the characterization entry … exact restore)"), M11 (drop ", and never renumber or reword
+  a task") -> same A1 failure; M12 (`expected to pass immediately` -> `expected to fail first`) -> A2 single
+  `AssertionError [ERR_ASSERTION]: the Phase 1 block reads exactly as contracts/tick-rule.md says, nothing flipped or added`
+- restore: `git checkout --` on both copies after each mutant, `git status --short` on them empty, single -> pass
+- suite after the last restore: `node .fork/ci/bin/tdd.mjs suite` -> tests=518 pass=518 fail=0
+- refactor: none
