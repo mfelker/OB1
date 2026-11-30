@@ -40,6 +40,10 @@ test('U263 PR lane, spec merged, origin fetch failed with no git output: stops w
   assert.equal(d.message, 'cannot fetch origin; fix access to origin, then run land again');
 });
 
+test('U264 PR lane, spec branch not merged, origin fetch failed: still selects phase 1, which needs no origin', () => {
+  for (const lane of ['staged', 'upstream']) assert.equal(selectPhase({ lane, status: DRAFT, specMerged: false, fetchError: FETCH_ERROR }).action, 'phase1', lane);
+});
+
 test('U119 PR lane, fork PR merged: selects phase 2', () => {
   assert.equal(selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 0 }).action, 'phase2');
 });
