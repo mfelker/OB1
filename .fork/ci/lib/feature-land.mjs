@@ -13,7 +13,7 @@ export function selectPhase(state) {
   if (state.fetchError !== undefined) {
     return { action: 'stop', message: `cannot fetch origin${state.fetchError ? `: ${state.fetchError}` : ''}; fix access to origin, then run land again` };
   }
-  if (state.prMerged &&state.fastForward === false) {
+  if (state.prMerged && state.fastForward === false) {
     return { action: 'stop', message: 'origin/main is not a fast-forward of main; run git merge --no-ff origin/main (never a rebase), then land again' };
   }
   if (state.prMerged) return { action: 'phase2' };
