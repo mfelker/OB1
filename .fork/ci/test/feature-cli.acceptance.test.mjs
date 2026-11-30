@@ -390,6 +390,12 @@ test('U254 a rerun with a different --lane after a partial failure is refused as
   assert.equal(git(repo, ['branch', '--list', 'contrib/*']), '', 'no code branch');
 });
 
+/**
+ * The partial line for a blocked spec worktree, with git's own error text between the label and the rerun advice
+ * (spec 012 FR-004): a message that dropped git's text would leave `failed: . Fix the cause`, which this rejects.
+ */
+const GIT_SPEC_FAILURE = /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: fatal: .*Permission denied\. Fix the cause/m;
+
 /** Run `new` with .worktrees/ read-only, so the spec worktree (the first one) cannot be created. */
 function newWithSpecWorktreeBlocked(repo, args) {
   const worktrees = join(repo.dir, '.worktrees');
@@ -405,7 +411,7 @@ test('S012-A1 a fork-lane new whose spec worktree cannot be created says the spe
   const { repo } = forkWithUpstream();
   const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'fork']);
   assert.equal(r.status, 3, r.stderr);
-  assert.match(r.stderr, /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: \S/m, 'the failed step and git\'s error text');
+  assert.match(r.stderr, GIT_SPEC_FAILURE, 'the failed step and git\'s error text (FR-004)');
   assert.doesNotMatch(r.stderr, /code worktree/, 'a fork-lane feature has no code worktree');
   assert.match(r.stderr, /Fix the cause, then run the same command again \(it keeps number 011\)/);
 });
@@ -414,7 +420,7 @@ test('S012-A2 an upstream-lane new whose spec worktree cannot be created says th
   const { repo } = forkWithUpstream();
   const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'upstream']);
   assert.equal(r.status, 3, r.stderr);
-  assert.match(r.stderr, /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: \S/m);
+  assert.match(r.stderr, GIT_SPEC_FAILURE, 'FR-001 names the spec step, with git\'s error text (FR-004)');
   assert.doesNotMatch(r.stderr, /code worktree failed/);
 });
 

@@ -41,3 +41,12 @@ existed and failed before the implementation.
 - Commits: cycle 1 `c189c9a3`, cycle 2 `f36ec26d`, cycle 3 is the commit that adds this entry.
 - A4 (rerun keeps the number) was credited DONE at planning to U161's existing rerun assertions; it still passes in every suite run above.
 - New tests are named `S012-A<n>`, not the next `U2xx`, so they cannot collide with a parallel feature (011) taking the same next U-number.
+
+## Cycle 4: T008 remediation, audit Finding 1: A1 and A2 pin git's error text (FR-004)
+
+- corrects: cycles 2 and 3, whose `spec worktree failed: \S` let mutant M4 survive (`tdd/verification.md` at `f84ae82d`)
+- test: S012-A1 and S012-A2 now assert the shared `GIT_SPEC_FAILURE` regex (`…; spec worktree failed: fatal: .*Permission denied\. Fix the cause`); assertions labelled with their FR. Behavior unchanged, test strengthened
+- first run on the real code: both `tests=1 pass=1 fail=0 → pass`
+- red (mutant M4, `feature.mjs:47` drops `${(e.stderr ?? e.message).trim()}`): `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A1 …"` -> `AssertionError [ERR_ASSERTION]: the failed step and git's error text (FR-004)`; `"S012-A2 …"` -> `AssertionError [ERR_ASSERTION]: FR-001 names the spec step, with git's error text (FR-004)` (each 1 failed). Restored with `git checkout`, diff clean
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=509 pass=509 fail=0
+- refactor: the regex is one named constant used by both tests
