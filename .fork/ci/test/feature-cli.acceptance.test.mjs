@@ -1000,9 +1000,16 @@ test('U245 a PR-lane land rerun with origin unreachable stops and changes nothin
   git(repo, ['remote', 'set-url', 'origin', join(repo.dir, 'no-such-remote.git')]);
   const head = git(repo, ['rev-parse', 'main']);
   const ledger = readFileSync(join(repo.dir, '.fork', 'staged-prs.md'), 'utf8');
+  const heldPath = join(wt.dir, '.specify', 'feature.json');
+  const hold = () => (existsSync(heldPath) ? JSON.parse(readFileSync(heldPath, 'utf8')) : null);
+  assert.deepEqual(hold(), { feature_directory: `specs/${id}` }, 'precondition: the spec worktree holds the feature');
   const r = feature(repo, ['land', id]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^merge the fork PR, then run land again$/m, 'the stop line');
+  // Spec 011 A47 (FR-004): the stop releases nothing.
+  assert.deepEqual(hold(), { feature_directory: `specs/${id}` }, 'hold kept');
+  // Spec 011 A45: the stop names the failed fetch and carries git's error, not "merge the fork PR".
+  assert.match(r.stdout, /^cannot fetch origin: .*no-such-remote\.git.*; fix access to origin, then run land again$/m, 'the stop line');
+  assert.doesNotMatch(r.stdout, /merge the fork PR|push main/, 'no advice that needs origin');
   assert.doesNotMatch(`${r.stdout}${r.stderr}`, /^\s+at /m, 'no stack trace');
   assert.equal(git(repo, ['rev-parse', 'main']), head, 'main unchanged');
   assert.match(git(repo, ['show', `main:specs/${id}/spec.md`]), /^\*\*Status\*\*: Spec landed — awaiting fork PR$/m, 'Status unchanged');

@@ -26,6 +26,36 @@ test('U118 PR lane, spec merged, main 0 ahead, fork PR not merged: stops with me
   assert.match(d.message, /merge the fork PR, then run land again/);
 });
 
+const FETCH_ERROR = "fatal: '/x/no-such-remote.git' does not appear to be a git repository";
+
+test('U262 PR lane, spec merged, origin fetch failed: stops naming the fetch failure with git error, not the fork PR', () => {
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, fetchError: FETCH_ERROR });
+  assert.equal(d.action, 'stop');
+  assert.equal(d.message, `cannot fetch origin: ${FETCH_ERROR}; fix access to origin, then run land again`);
+});
+
+test('U263 PR lane, spec merged, origin fetch failed with no git output: stops without an empty error part', () => {
+  const d = selectPhase({ lane: 'upstream', status: SPEC_LANDED, specMerged: true, fetchError: '' });
+  assert.equal(d.action, 'stop');
+  assert.equal(d.message, 'cannot fetch origin; fix access to origin, then run land again');
+});
+
+test('U264 PR lane, spec branch not merged, origin fetch failed: still selects phase 1, which needs no origin', () => {
+  for (const lane of ['staged', 'upstream']) assert.equal(selectPhase({ lane, status: DRAFT, specMerged: false, fetchError: FETCH_ERROR }).action, 'phase1', lane);
+});
+
+test('U265 PR lane, origin fetch failed with several lines of git output: the stop is one line carrying the first', () => {
+  const output = `\n${FETCH_ERROR}\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights`;
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, fetchError: output });
+  assert.equal(d.message, `cannot fetch origin: ${FETCH_ERROR}; fix access to origin, then run land again`);
+});
+
+test('U266 PR lane, origin fetch failed: blank, padded and CRLF lines of git output are trimmed out of the stop', () => {
+  const output = `  \r\n  ${FETCH_ERROR}  \r\nfatal: Could not read from remote repository.\r\n`;
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, fetchError: output });
+  assert.equal(d.message, `cannot fetch origin: ${FETCH_ERROR}; fix access to origin, then run land again`);
+});
+
 test('U119 PR lane, fork PR merged: selects phase 2', () => {
   assert.equal(selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 0 }).action, 'phase2');
 });

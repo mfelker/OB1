@@ -161,8 +161,8 @@ function remoteState(main, record) {
   if (record.lane === 'fork') return {};
   try {
     git(main, ['fetch', '-q', 'origin']);
-  } catch {
-    return { prMerged: false, ahead: 0, fastForward: true };
+  } catch (e) {
+    return { fetchError: String(e.stderr ?? e.message ?? '') };
   }
   const ancestor = (a, b) => {
     try {
