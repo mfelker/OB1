@@ -37,7 +37,7 @@ None.
 
 ### Tests for User Story 1 (mandatory; write first, confirm red; the symlink test T001 is a characterization that passes at once and runs after T004/T005, so the amended loop ticks it)
 
-- [ ] T001 [US1] [A3] Characterization test: `.claude/skills/speckit-tdd-run/SKILL.md` resolves to `<SKILL>`, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs (verify with a deliberate mutant: repoint the link in a temp copy or swap the expected target, record it in the cycle log)
+- [X] T001 [US1] [A3] Characterization test: `.claude/skills/speckit-tdd-run/SKILL.md` resolves to `<SKILL>`, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs (verify with a deliberate mutant: repoint the link in a temp copy or swap the expected target, record it in the cycle log)
 - [X] T002 [US1] [A1] Test: in both `<SRC>` and `<SKILL>`, Phase 6 holds exactly one `<!-- fork: baseline tick (spec 014) -->` block that ticks a task whose behaviors are `DONE` or `BASELINE` with a recorded killed mutant, keeps `RED`/`GREEN`/`BLOCKED`/unmarked/`BASELINE`-without-mutant open, and the old "never tick … `BASELINE`" sentence is gone; the block text is identical in both copies, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
 - [X] T003 [US1] [A2] Test: in both copies, Phase 1's characterization bullet sits in a fork block that tells the agent to record the mutant, its failure output and the exact restore in the cycle log; identical in both copies, in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
 

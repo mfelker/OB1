@@ -1,7 +1,7 @@
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,4 +60,9 @@ test('S014-A2 both copies of /speckit-tdd-run make a characterization cycle reco
   assert.match(block, /record[^.]*the mutant, the test's failure output under it, and the exact restore[^.]*cycle-log entry/,
     'the mutant, its failure output and the restore are recorded in the cycle log');
   assert.match(block, /then set the state to `BASELINE`/, 'BASELINE is set after the mutant is recorded');
+});
+
+test('S014-A3 the project skill .claude/skills/speckit-tdd-run/SKILL.md resolves to the rendered copy', () => {
+  const skill = realpathSync(join(ROOT, '.claude', 'skills', 'speckit-tdd-run', 'SKILL.md'));
+  assert.equal(skill, realpathSync(join(ROOT, COPIES.rendered)), 'the project skill must be the rendered copy the test pins');
 });

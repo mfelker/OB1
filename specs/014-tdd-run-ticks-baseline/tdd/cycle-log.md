@@ -34,3 +34,20 @@ existed and failed before the implementation.
   suite 517/516/1); the prose was reordered to the test, the test left as written. Single -> pass; suite -> tests=517
   pass=517 fail=0
 - refactor: none
+
+## Cycle 3: A3 the project skill resolves to the rendered copy (characterization)
+
+- test: `.fork/ci/test/tdd-run-baseline.test.mjs::S014-A3 the project skill .claude/skills/speckit-tdd-run/SKILL.md resolves to the rendered copy`
+- baseline: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/tdd-run-baseline.test.mjs "S014-A3 the project skill .claude/skills/speckit-tdd-run/SKILL.md resolves to the rendered copy"`
+  -> `tests=1 pass=1 fail=0 → pass` against the untouched symlink
+- mutant: `ln -sfn ../../../.specify/extensions/tdd/commands/speckit.tdd.run.md .claude/skills/speckit-tdd-run/SKILL.md`
+  (project skill pointed at the source copy) -> `AssertionError [ERR_ASSERTION]: the project skill must be the rendered copy the test pins`
+  (tests=1 pass=0 fail=1)
+- restore: `git checkout -- .claude/skills/speckit-tdd-run/SKILL.md` -> link target back to
+  `../../../.specify/extensions/tdd/.specify-dev/agent-commands/claude/speckit-tdd-run/SKILL.md`, `git status --short .claude`
+  empty; single -> pass
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=518 pass=518 fail=0
+- refactor: none
+- note (dogfood, SC-001): run after A1/A2 on purpose. Under the amended Phase 1 this entry records the mutant, its
+  failure and the restore; under the amended Phase 6, A3 is `BASELINE` with a recorded killed mutant, so the loop
+  ticked T001 `[A3]` in this cycle, with no manual tick
