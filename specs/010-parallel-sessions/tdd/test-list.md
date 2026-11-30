@@ -322,6 +322,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U254 | A rerun of `new` with a different `--lane` after a partial failure is refused as a used name and does not resume the other reservation | FR-010 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U254 a rerun with a different --lane after a partial failure is refused as a used name and does not resume the other reservation` |
 | U255 | With `upstream/main` exactly 1 commit ahead of `main`, `new --lane upstream` is refused (`1 commit behind`) and creates nothing | FR-005 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U255 with upstream/main exactly 1 commit ahead of main, new --lane upstream is refused and creates nothing` |
 | U256 | A `land` rerun on a fork-lane feature that has fully landed (spec branch removed) exits 0, reports `has already landed: Landed …` and changes nothing | FR-017 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U256 land rerun on a fork-lane feature that has fully landed reports it and changes nothing` |
+| U257 | In a session held through `SPECIFY_FEATURE_DIRECTORY` with no `feature.json`, `--bash-post` removes one a command added, with the block message | FR-011, FR-014 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U257 --bash-post removes a feature.json a command created in a session held through SPECIFY_FEATURE_DIRECTORY` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

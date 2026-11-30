@@ -138,6 +138,19 @@ test('U102 --bash-post restores a feature.json removed while held', () => {
   assert.equal(readFileSync(activeFile(repo), 'utf8'), before);
 });
 
+// Re-audit T139 Finding 11: "added" (contracts/guard.md:34). Held by env, so no feature.json existed before.
+test('U257 --bash-post removes a feature.json a command created in a session held through SPECIFY_FEATURE_DIRECTORY', () => {
+  const repo = heldRepo(null);
+  const env = { SPECIFY_FEATURE_DIRECTORY: 'specs/011-foo' };
+  guard('--bash-pre', bash(repo, './switch.sh', 'tu-env'), env);
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = guard('--bash-post', post(repo, './switch.sh', 'tu-env'), env);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!existsSync(activeFile(repo)), 'the added feature.json is removed');
+  assert.equal(JSON.parse(r.stdout).decision, 'block');
+  assert.match(JSON.parse(r.stdout).reason, /^the command changed the active feature of a checkout held by 011-foo; it was restored\./);
+});
+
 test('U103 --bash-post leaves a change alone when the checkout was unheld before the command', () => {
   const repo = heldRepo(null);
   guard('--bash-pre', bash(repo, 'echo', 'tu-6'));

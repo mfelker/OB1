@@ -3105,3 +3105,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-cli.acceptance.test.mjs` under X13: 79 of 79 pass (the gap was real).
 - green: suite tests=502 pass=502.
 - commit: (this commit)
+
+## Remediation T150 U257: --bash-post removes a feature.json added in an env-held session (re-audit T139 Finding 11)
+
+- `.fork/ci/test/feature-guard.acceptance.test.mjs` new U257, next to U101/U102: an unheld checkout, the guard run with `SPECIFY_FEATURE_DIRECTORY=specs/011-foo`; `--bash-pre`, then a feature.json naming 009-f9 is written, then `--bash-post`: exit 0, the file is gone, `decision: block`, reason `^the command changed the active feature of a checkout held by 011-foo; it was restored.`
+- first run: pass against the existing code (fork first-run rule).
+- mutant X15 (`bin/feature-guard.mjs` `bashPost`: `if (snap.featureJson === null) rmSync(file, { force: true });` → `… {}`): U257 fails, `the added feature.json is removed`. Restored.
+- HEAD's `feature-guard.acceptance.test.mjs` under X15: 41 of 41 pass (the gap was real).
+- green: suite tests=503 pass=503.
+- commit: (this commit)
