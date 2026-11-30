@@ -25,3 +25,11 @@ existed and failed before the implementation.
 - green: no source change; suite -> tests=517 pass=517 fail=0
 - refactor: none
 - note: test-only cycle; A2 pins the restore half of FR-001 (A1 pins the leave-alone half)
+
+## Cycle 3: A4 a command that removes the held worktree it ran in does not get it recreated
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A4 a command that removes the held worktree it ran in does not have that worktree recreated, and says nothing`
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "S013-A4 …"`
+  -> `AssertionError [ERR_ASSERTION]: FR-003: the removed worktree is not recreated` / `actual: false, expected: true` (`tests=1 pass=0 fail=1`): the restore path's recursive `mkdirSync` recreated the removed worktree directory to write `feature.json` into it
+- green: `bashPost` returns after deleting the snapshot when `snap.checkout` no longer exists (one line); single -> pass; suite -> tests=518 pass=518 fail=0
+- refactor: none

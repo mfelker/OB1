@@ -579,3 +579,14 @@ test('S013-A2 a command that changes X then cds into a worktree held by Y restor
   assert.equal(readFileSync(activeFile(y), 'utf8'), yBefore, 'FR-001: Y, where the command ended, is untouched');
   assert.match(JSON.parse(r.stdout).reason, /^the command changed the active feature of a checkout held by 011-foo; it was restored\./);
 });
+
+test('S013-A4 a command that removes the held worktree it ran in does not have that worktree recreated, and says nothing', () => {
+  const { x, y } = twoHeldCheckouts();
+  const command = `git worktree remove --force ${shQuote(y.dir)}`;
+  guard('--bash-pre', bash(y, command, 'tu-rm-wt'));
+  git(x, ['worktree', 'remove', '--force', y.dir]);
+  const r = guard('--bash-post', post(x, command, 'tu-rm-wt'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!existsSync(y.dir), 'FR-003: the removed worktree is not recreated');
+  assert.equal(r.stdout, '', 'FR-003: no restore is reported');
+});
