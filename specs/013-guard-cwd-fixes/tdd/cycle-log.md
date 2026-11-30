@@ -16,3 +16,12 @@ existed and failed before the implementation.
   -> `AssertionError [ERR_ASSERTION]: FR-002: Y keeps its own active feature` / `actual: '{"feature_directory":"specs/011-foo"}', expected: '{"feature_directory":"specs/009-f9"}'` (`tests=1 pass=0 fail=1`): X's active feature copied over Y's, exactly as in the dogfood run
 - green: `bashPost` compares and restores `activePath(snap.checkout)` instead of `activePath(root)` (one line, `.fork/ci/bin/feature-guard.mjs`); single -> pass; suite -> tests=516 pass=516 fail=0
 - refactor: none (`root` still locates the clone's snapshot store, research R1)
+
+## Cycle 2: A2 a command that changes X then cds into Y restores X and leaves Y alone
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A2 a command that changes X then cds into a worktree held by Y restores X, leaves Y alone, and names X`
+- red: none observed. The test passed on its first run (`tests=1 pass=1 fail=0`), because cycle 1's one-line change already covers it
+- mutant (playbook Step 3): `bashPost`'s `activePath(snap.checkout)` -> `activePath(root)` (applied, confirmed by grep) -> `AssertionError [ERR_ASSERTION]: FR-001: the snapshotted checkout X is restored` / `actual: '{"feature_directory":"specs/009-f9"}', expected: '{"feature_directory":"specs/011-foo"}'` (`tests=1 pass=0 fail=1`); restored with `git checkout`, diff empty
+- green: no source change; suite -> tests=517 pass=517 fail=0
+- refactor: none
+- note: test-only cycle; A2 pins the restore half of FR-001 (A1 pins the leave-alone half)

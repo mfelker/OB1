@@ -565,3 +565,17 @@ test('S013-A1 a command that cds from a checkout held by X into a worktree held 
   assert.equal(readFileSync(activeFile(x), 'utf8'), xBefore, 'FR-002: X is unchanged');
   assert.equal(r.stdout, '', 'FR-002: no restored message');
 });
+
+test('S013-A2 a command that changes X then cds into a worktree held by Y restores X, leaves Y alone, and names X', () => {
+  const { x, y } = twoHeldCheckouts();
+  const xBefore = readFileSync(activeFile(x), 'utf8');
+  const yBefore = readFileSync(activeFile(y), 'utf8');
+  const command = `./switch.sh; cd ${shQuote(y.dir)}`;
+  guard('--bash-pre', bash(x, command, 'tu-cd-switch'));
+  writeFiles(x, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  const r = guard('--bash-post', post(y, command, 'tu-cd-switch'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(activeFile(x), 'utf8'), xBefore, 'FR-001: the snapshotted checkout X is restored');
+  assert.equal(readFileSync(activeFile(y), 'utf8'), yBefore, 'FR-001: Y, where the command ended, is untouched');
+  assert.match(JSON.parse(r.stdout).reason, /^the command changed the active feature of a checkout held by 011-foo; it was restored\./);
+});
