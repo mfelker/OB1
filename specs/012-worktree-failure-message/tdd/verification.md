@@ -1,94 +1,94 @@
 ---
 feature: 012-worktree-failure-message
-verdict: FAIL
+verdict: PASS_WITH_GAPS
 standard: .specify/templates/overrides/tdd-test-quality-rubric.md # fork override of spec-kit-tdd 2.0.1
-verified_at: f84ae82d
+verified_at: 4b356f28
+round: 2 # round 1 FAIL at f84ae82d (M4 survived); cleared by T008 a532908d
 behaviors: 4
 proven: 1
 likely: 1 # A2, fork rule "first-run pass with a recorded mutant"
 not_applicable: 2 # A3 characterization, A4 pre-existing behavior credited to U161
 test_after: 0
 no_test: 0
-high_smells: 1
+high_smells: 0
 criteria_total: 4
-criteria_covered: 4 # AS4 only on the code-worktree path, see Finding 2
-mutation_score: unmeasured # no mutation tool in the profile; 4 deliberate mutants, 3 killed
-mutants_survived: 1
-suite: 509 passed, 0 failed, 51s
+criteria_covered: 4 # AS4 on the code-worktree path only (Finding 2)
+mutation_score: unmeasured # no mutation tool; 5 deliberate mutants, 5 killed
+mutants_survived: 0
+suite: 509 passed, 0 failed, 44s
 ---
 
 # TDD Verification: `new` names the worktree that failed
 
-**Verdict: FAIL.** A mutant that drops git's error text from the partial message survives every test, inside DONE
-behavior A1, which claims FR-004 ("git's error text"): `spec worktree failed: \S` matches the `.` of the rerun advice.
+**Verdict: PASS_WITH_GAPS.** All 5 deliberate mutants are killed (the round-1 survivor M4 included) and there is no
+HIGH smell. What remains is weaker evidence: A2 is `LIKELY`, there is no mutation tool, and three MED gaps are open,
+the newest being a locale dependency that T008 introduced.
 
-The discipline itself holds. The one real red (A1) is recorded and corroborated by history. The label fix is pinned
-on both sides by killed mutants. No existing test was weakened. The failing gap is a vacuous regex, and it is cheap
-to fix (T008).
-
-**Independence:** the session that wrote the tests ran this audit. The smell pass was delegated to a fresh-context
-subagent; every finding it cited was re-opened at its `file:line` and the decisive one replayed as a mutant (M4) here.
+**Independence:** the session that wrote the tests ran this audit. The smell pass was a fresh-context subagent (a
+different one from round 1); its cited lines were re-opened, and its locale claim was reproduced here
+(`LC_ALL=de_DE.UTF-8` → S012-A1 fails).
 
 ## Test-first evidence
 
 | Behavior | Class | Evidence |
 | -------- | ----- | -------- |
-| A1 | PROVEN | cycle 2 red recorded (`…; code worktree failed: fatal: could not create leading directories …`); `f36ec26d` adds the test and the `feature.mjs` change together |
-| A2 | LIKELY | cycle 3 first-run pass (code landed in `f36ec26d`, test in `c0e47fef`); a killed mutant (`step` starts `'code'`) and its restore are recorded, so the fork rule applies. Replayed here as M1: caught |
-| A3 | NOT_APPLICABLE | characterization; `c189c9a3` (test only) precedes the source change in `f36ec26d`; mutant recorded in cycle 1, replayed as M2: caught |
-| A4 | NOT_APPLICABLE | pre-existing behavior (resume keeps the number) the feature did not change; credited to U161's existing rerun assertions |
+| A1 | PROVEN | cycle 2 red recorded; `f36ec26d` adds the test and the `feature.mjs` change together; T008 (`a532908d`, cycle 4) strengthened it, red = M4 recorded |
+| A2 | LIKELY | cycle 3 first-run pass after the code landed (`f36ec26d` → `c0e47fef`); killed mutant and restore recorded (fork rule); replayed as M1/M3: caught |
+| A3 | NOT_APPLICABLE | characterization; `c189c9a3` (test only) precedes the source change; replayed as M2: caught |
+| A4 | NOT_APPLICABLE | pre-existing resume behavior, unchanged by the feature; credited to U161's rerun assertions |
 
 Behaviors classified by the first-run-mutant rule: 1 (A2).
 
-Existing tests: `git diff main -- .fork/ci/test/feature-cli.acceptance.test.mjs` removes no line; U161 gained one assertion
-(strengthened, not weakened). No skip, filter, or threshold change.
+Existing tests vs `main`: no line removed; U161 gained one assertion. `a532908d` replaced two of the feature's own
+`\S` assertions with the stricter `GIT_SPEC_FAILURE`: strengthened, and its M4 red is in cycle 4. No skip, filter or threshold change.
 
-tasks.md vs list: T001, T002, T004 ticked with A1/A2 `DONE`, consistent. T003 `[A3]` is unticked and A3 is `BASELINE`;
-that is what the loop's rule requires, but `/speckit-implement` would read T003 as open work (Finding 8).
+tasks.md vs list: T001, T002, T004 `[X]` with A1/A2 `DONE`; T008 `[X]` with its finding cleared (M4 killed). T003 `[A3]` open with A3 `BASELINE` (Finding 6).
 
 ## Findings
 
 | # | Severity | Finding | Evidence |
 | - | -------- | ------- | -------- |
-| 1 | HIGH | Vacuous assertion / surviving mutant in DONE A1 (and A2): `spec worktree failed: \S` is meant to pin "git's error text" (FR-004, US1-AS1) but `\S` matches the `.` in `. Fix the cause…`. Mutant M4 (drop `${(e.stderr ?? e.message).trim()}`) passes A1, A2 and U161. Should assert text only git produces, e.g. `spec worktree failed: fatal: .*Permission denied` | `.fork/ci/test/feature-cli.acceptance.test.mjs:407,417`; `.fork/ci/bin/feature.mjs:47` |
-| 2 | MED | AS4 ("any of the above … rerun finishes with the same number") is tested only on the code-worktree path (U161). No test reruns after a spec-step partial; U254's rerun is a refusal (different lane), not a resume. The list's A4 overstates coverage for the paths A1/A2 create | test list A4 row; `…acceptance.test.mjs:340-352, 371-389` |
-| 3 | MED | Non-deterministic under root or Windows: the spec-step failure relies on `chmod 0o555`, which root ignores (exit 0, A1/A2 go falsely red, e.g. in a root scratch CT); shared with pre-existing U254. CI runs non-root, so it is green there. Should skip with a reason on `process.getuid?.() === 0` / win32, as `principle-v-guard.test.mjs:103` does with `t.skip` | `…acceptance.test.mjs:394-401` (helper), `371-383` (U254) |
-| 4 | MED | Foreign style: the file is "Spec 010 outer loop" with `U<n>` ids; the new `S012-A<n>` scheme is unexplained in the file. A2's assertions and A1's last `match` carry no message, unlike their neighbours | `…acceptance.test.mjs:1-3, 404, 410, 413, 417-418` |
-| 5 | MED | Eager test: U161 now pins two features' behaviors (spec 010 resume + spec 012 A3 label); its name does not mention the label | `…acceptance.test.mjs:340, 346` |
-| 6 | LOW | Duplicated setup: U254 keeps its own chmod try/finally beside the new helper (it needs several calls in the window); a `withWorktreesReadOnly(repo, fn)` would serve both and hold Finding 3's guard once | `…acceptance.test.mjs:371-383, 394-401` |
-| 7 | LOW | A1 builds `forkWithUpstream()` though a fork-lane `new` needs only `forkRepo()` | `…acceptance.test.mjs:405` |
-| 8 | LOW | Process: T003 `[A3]` stays unticked because A3 is `BASELINE`, so the handoff to `/speckit-implement` shows a finished test task as open | `specs/012-worktree-failure-message/tasks.md:40` |
-| 9 | LOW | A2 asserts `doesNotMatch(/code worktree failed/)`, weaker than FR-003 ("MUST NOT name a worktree that did not fail"); A1 uses `/code worktree/` | `…acceptance.test.mjs:418` |
+| 1 | MED | Non-deterministic (locale): `GIT_SPEC_FAILURE` matches git's English `fatal:` and the C-locale `Permission denied`; `feature()` passes the host `LANG`/`LC_ALL` through and nothing pins them. Reproduced: `LC_ALL=de_DE.UTF-8` → S012-A1 fails. Introduced by T008. Should pin `LC_ALL=C` in the spawned env, or match a locale-free part of git's text (the quoted `spec-011-foo` target path, which feature.mjs itself does not print here) | `.fork/ci/test/feature-cli.acceptance.test.mjs:397, 413, 421` |
+| 2 | MED | AS4 ("any of the above … same number") is tested only after a code-step partial (U161); no same-lane rerun after a spec-step partial. Carried from round 1 (T009 open) | test-list A4; `…acceptance.test.mjs:340-352` |
+| 3 | MED | Non-deterministic (root/Windows): the chmod-based failure is ignored by root and largely by Windows, so A1/A2/U254 go loudly red (never falsely green) there; no stated skip. CI (ubuntu, non-root `runner`) is fine. Carried from round 1 (T010 open) | `…acceptance.test.mjs:400-408`, `372-383` |
+| 4 | LOW | Duplicated setup: U254's hand-written chmod try/finally beside the new helper. Carried (T010) | `…acceptance.test.mjs:372-383, 400-408` |
+| 5 | LOW | Label style: U161's new label says `spec 012 A3:` while the new tests use `S012-A<n>` | `…acceptance.test.mjs:346` |
+| 6 | LOW | Process: T003 `[A3]` stays open because the loop never ticks a `BASELINE` task, so `/speckit-implement` sees it as open | `specs/012-worktree-failure-message/tasks.md:40` |
+
+Round-1 Findings 4 (foreign `S012-` naming), 5 (eager U161) and 9 (A2's weaker `doesNotMatch`) were graded clean by
+this round's independent pass: the prefix avoids a name clash with spec 010's own ids under exact-name `single`, and
+U161's extra assertion is a cheap labelled guard. They are not re-reported; T011 stays open as an owner option.
 
 ## Mutation results
 
-No mutation tool in the profile. Deliberate mutants on `.fork/ci/bin/feature.mjs` (the only source the feature changed),
-each restored with `git checkout` and checked clean; suite re-run after the last: 509/509.
+No mutation tool in the profile. Deliberate mutants on `.fork/ci/bin/feature.mjs` only, one at a time, each restored
+with `git checkout` and checked clean; suite after the last: 509/509.
 
 | Mutant | Behavior | Survived | Judgment |
 | ------ | -------- | -------- | -------- |
 | M1 `let step = 'spec'` → `'code'` | A1, A2 | No | caught by both |
 | M2 delete `step = 'code';` | A3 | No | caught by U161 |
-| M3 label by lane: `${code ? "code" : "spec"}` | A2 | No | A1 passes, A2 fails: A2 is not redundant with A1 |
-| M4 drop `${(e.stderr ?? e.message).trim()}` | A1 (FR-004) | **Yes** | real survivor; Finding 1 |
+| M3 label by lane `${code ? "code" : "spec"}` | A2 | No | caught by A2 only: A2 is not redundant |
+| M4 drop `${(e.stderr ?? e.message).trim()}` | A1, A2 (FR-004) | No | round-1 survivor, now caught by both |
+| M5 `(e.stderr ?? e.message)` → `(e.message)` | A1 (FR-004) | No | caught: git's own stderr, not node's `Command failed`, is pinned |
 
-Sampled: all 4 behaviors' code paths; 4 mutants. Not exhaustive.
+Sampled: every changed line's behavior, 5 mutants. Not exhaustive.
 
 ## Traceability
 
 | Criterion | Tests | End to end |
 | --------- | ----- | ---------- |
-| US1-AS1 (FR-001, FR-003, FR-004) | A1 `S012-A1 …` | Yes (CLI); FR-004 git text not pinned (F1) |
+| US1-AS1 (FR-001, FR-003, FR-004) | A1 `S012-A1 …` | Yes (CLI) |
 | US1-AS2 (FR-001, FR-003) | A2 `S012-A2 …` | Yes |
 | US1-AS3 (FR-002, FR-003) | A3 `U161 …` | Yes |
-| US1-AS4 (FR-004) | A4 `U161 …` | Yes, code path only (F2) |
+| US1-AS4 (FR-004) | A4 `U161 …` | Yes, code-step path only (Finding 2) |
 
-All claimed tests exist and run. Untested criteria: none outright (AS4 partial). Tests tracing to nothing: none.
+All claimed tests exist and run. Untested criteria: none outright. Tests tracing to nothing: none.
 
 ## What was not audited
 
-- Staged lane: no test runs `new --lane staged` into a spec-step failure; the list puts it out of scope (same step as upstream).
-- Mutation by tool: none available; 4 hand mutants only, on one file.
+- Staged lane spec-step failure: out of scope on the list (same step as upstream); not run.
+- Mutation by tool: none available; 5 hand mutants on one file.
 - Coverage: no coverage command in the profile.
-- Root / Windows runs: reasoned about (Finding 3), not executed.
-- `setActive` failing after a successful spec `git worktree add` (labelled `spec` by design, plan R1): no test.
+- Root and Windows runs: reasoned about, not executed. Locale: one non-English locale (de_DE) tried.
+- `setActive` failing after a successful spec `git worktree add`: no test (labelled `spec` by design, plan R1).

@@ -71,3 +71,9 @@ Audit `tdd/verification.md` (verdict FAIL at `f84ae82d`). The feature is not don
 - [ ] T011 [US1] Findings 4, 5, 9 (MED/LOW): note the `S<spec>-` test-id scheme in the file header, label A2's and A1's unlabelled assertions with their FR, rename or comment U161 as also carrying spec 012 A3, and tighten A2 to `doesNotMatch(/code worktree/)` in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs; done when the suite is green
 
 Not tasked: Finding 7 (cosmetic fixture choice) and Finding 8 (a rule of the loop, not of this feature; report upstream to the TDD extension instead).
+
+## Phase 6: TDD remediation (round 2)
+
+Audit `tdd/verification.md` round 2 (PASS_WITH_GAPS at `4b356f28`). Nothing blocking; T009–T011 above stay open.
+
+- [ ] T012 [US1] Round-2 Finding 1 (MED): make S012-A1/S012-A2 locale-independent (pin `LC_ALL=C`, clear `LANGUAGE` for the spawned `new`, or match the quoted `spec-011-foo` path instead of `fatal:`/`Permission denied`) in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs:397; done when `LC_ALL=de_DE.UTF-8 node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "<A1 name>"` passes and mutant M4 still fails A1
