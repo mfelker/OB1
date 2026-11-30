@@ -51,3 +51,29 @@ existed and failed before the implementation.
 - note (dogfood, SC-001): run after A1/A2 on purpose. Under the amended Phase 1 this entry records the mutant, its
   failure and the restore; under the amended Phase 6, A3 is `BASELINE` with a recorded killed mutant, so the loop
   ticked T001 `[A3]` in this cycle, with no manual tick
+
+## Cycle 4: A1 remediation (T010, T011): pin the tick rule's polarity and the several-behaviors rule
+
+- test: `.fork/ci/test/tdd-run-baseline.test.mjs::S014-A1 …` strengthened with two assertions: the full prohibition
+  sentence ("Never tick a task with no behavior marker, never tick one whose behavior is `RED`, `GREEN`, or `BLOCKED`,
+  or `BASELINE` without a recorded killed mutant") and "A task that names several behaviors is ticked only when all of
+  them qualify" (audit Findings 1, 2)
+- first run: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/tdd-run-baseline.test.mjs "S014-A1 …"` -> tests=1 pass=1
+  fail=0 (the prose already said this; the test strengthening is on green code, so the red is a recorded mutant)
+- mutant M3: `perl -0pi -e 's/Never tick a task with no behavior marker, never tick one/Always tick a task with no behavior marker, always tick one/'` on both copies
+  -> `AssertionError [ERR_ASSERTION]: the stay-open states are forbidden, not permitted` (tests=1 pass=0 fail=1);
+  restored with `git checkout --` on both copies, `git status --short` clean, single -> pass
+- mutant M2: `s/only when all of them qualify/only when any of them qualify/` on both copies
+  -> `AssertionError [ERR_ASSERTION]: a task naming several behaviors needs every one of them to qualify` (1 failed);
+  restored the same way, clean, single -> pass
+- refactor: none
+
+## Cycle 5: A2 remediation (T012): pin "Verify it with a deliberate mutant"
+
+- test: `.fork/ci/test/tdd-run-baseline.test.mjs::S014-A2 …` strengthened with
+  `/Verify it with a deliberate mutant, and record/` (audit Finding 3)
+- first run: single -> tests=1 pass=1 fail=0
+- mutant M7: `s/Verify it with a deliberate mutant, and record/Skip the deliberate mutant; just record/` on both copies
+  -> `AssertionError [ERR_ASSERTION]: the deliberate mutant is still required` (1 failed); restored, clean, single -> pass
+- suite after the last restore: `node .fork/ci/bin/tdd.mjs suite` -> tests=518 pass=518 fail=0
+- refactor: none

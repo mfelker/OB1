@@ -4,7 +4,7 @@ loop: outside-in
 profile: .specify/memory/tdd-profile.md
 spec_criteria: 5
 planned_at: 4fd424a7
-updated_at: 4fd424a7
+updated_at: 28c18967 # last behavior state change (A3 BASELINE); audit Finding 4, T013
 suite_baseline: green
 ---
 

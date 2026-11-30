@@ -43,6 +43,10 @@ test('S014-A1 both copies of /speckit-tdd-run tick a task whose behaviors are DO
   assert.match(block, /`BASELINE` without a recorded killed mutant/, 'BASELINE without a killed mutant stays open');
   assert.match(block, /`RED`, `GREEN`, or `BLOCKED`/, 'RED, GREEN and BLOCKED stay open');
   assert.match(block, /no behavior marker/, 'unmarked tasks stay open');
+  assert.match(block, /Never tick a task with no behavior marker, never tick one whose behavior is `RED`, `GREEN`, or `BLOCKED`, or `BASELINE` without a recorded killed mutant/,
+    'the stay-open states are forbidden, not permitted');
+  assert.match(block, /A task that names several behaviors is ticked only when all of them qualify/,
+    'a task naming several behaviors needs every one of them to qualify');
 
   for (const [name, rel] of Object.entries(COPIES)) {
     const phase6 = flat(phase(readFileSync(join(ROOT, rel), 'utf8'), '### Phase 6'));
@@ -57,6 +61,7 @@ test('S014-A2 both copies of /speckit-tdd-run make a characterization cycle reco
 
   const block = flat(source);
   assert.match(block, /`characterization` behavior/, 'the block is the characterization bullet');
+  assert.match(block, /Verify it with a deliberate mutant, and record/, 'the deliberate mutant is still required');
   assert.match(block, /record[^.]*the mutant, the test's failure output under it, and the exact restore[^.]*cycle-log entry/,
     'the mutant, its failure output and the restore are recorded in the cycle log');
   assert.match(block, /then set the state to `BASELINE`/, 'BASELINE is set after the mutant is recorded');
