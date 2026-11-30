@@ -45,12 +45,12 @@ None.
 
 **Checkpoint**: T001–T003 green; U161, U239, U254 still green.
 
-- [ ] T007 [US1] Outer loop green: A1–A4 pass in feature-cli.acceptance.test.mjs (A4 = existing U161 rerun)
+- [X] T007 [US1] Outer loop green: A1–A4 pass in feature-cli.acceptance.test.mjs (A4 = existing U161 rerun) — 83/83 in the file, 2026-11-29
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T005 Amend the `new` exit-3 wording in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/specs/010-parallel-sessions/contracts/feature-cli.md only if it quotes "code worktree failed" (it currently does not; confirm and note)
-- [ ] T006 Run the quickstart (focused file + full suite) per /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/specs/012-worktree-failure-message/quickstart.md and record the result
+- [X] T005 Amend the `new` exit-3 wording in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/specs/010-parallel-sessions/contracts/feature-cli.md only if it quotes "code worktree failed" (it currently does not; confirm and note) — confirmed: the contract states exit 3 only, no wording; no edit. The gap was recorded in specs/010-parallel-sessions/tdd/verification.md:36, left unedited (spec 010 is landed)
+- [X] T006 Run the quickstart (focused file + full suite) per /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/specs/012-worktree-failure-message/quickstart.md and record the result — feature-cli file 83/83 pass; suite tests=509 pass=509 fail=0 (sql-unverified, advisory)
 
 ## Dependencies & Execution Order
 
