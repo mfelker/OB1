@@ -69,3 +69,11 @@ existed and failed before the implementation.
 - mutant c (resumed spec step skips `setActive`) -> `Error: ENOENT: no such file or directory, open '…/.worktrees/spec-011-foo/.specify/feature.json'`; restored, clean. Caught likewise by a throw
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=510 pass=510 fail=0
 - refactor: none
+
+## Structural: T010, audit Findings 3 and 6: one read-only helper and a stated skip
+
+- change: `withWorktreesReadOnly(repo, fn)` holds the only chmod 0555/0755 try/finally; U254 and `newWithSpecWorktreeBlocked` use it. `READ_ONLY_DIRS_IGNORED` (root via `process.getuid?.() === 0`, or win32) makes U254, S012-A1, S012-A2 and S012-A5 `t.skip` with that reason instead of going falsely red, the `t.skip` pattern of `principle-v-guard.test.mjs:103`
+- no behavior change: `git diff` changes no `assert` line; the four tests pass (pass 4, skipped 0) via `node --test --test-name-pattern='^(U254|S012-A1|S012-A2|S012-A5) ' .fork/ci/test/feature-cli.acceptance.test.mjs`
+- wiring check: with the reason forced non-null -> pass 0, fail 0, skipped 4; file restored byte-for-byte (`cmp`)
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=510 pass=510 fail=0
+- not run: a real root or Windows host
