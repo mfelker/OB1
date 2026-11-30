@@ -390,6 +390,26 @@ test('U254 a rerun with a different --lane after a partial failure is refused as
   assert.equal(git(repo, ['branch', '--list', 'contrib/*']), '', 'no code branch');
 });
 
+/** Run `new` with .worktrees/ read-only, so the spec worktree (the first one) cannot be created. */
+function newWithSpecWorktreeBlocked(repo, args) {
+  const worktrees = join(repo.dir, '.worktrees');
+  chmodSync(worktrees, 0o555);
+  try {
+    return feature(repo, ['new', ...args]);
+  } finally {
+    chmodSync(worktrees, 0o755);
+  }
+}
+
+test('S012-A1 a fork-lane new whose spec worktree cannot be created says the spec worktree failed and never mentions a code worktree', () => {
+  const { repo } = forkWithUpstream();
+  const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'fork']);
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.stderr, /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: \S/m, 'the failed step and git\'s error text');
+  assert.doesNotMatch(r.stderr, /code worktree/, 'a fork-lane feature has no code worktree');
+  assert.match(r.stderr, /Fix the cause, then run the same command again \(it keeps number 011\)/);
+});
+
 test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {
   // Re-audit T107 Finding 10 (owner: print the lane, 2026-11-29): the whole output, line for line.
   const repo = forkRepo();

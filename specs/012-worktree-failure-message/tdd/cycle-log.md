@@ -18,3 +18,11 @@ existed and failed before the implementation.
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=508 pass=507 fail=1; the one failure is the uncommitted S012-A1 red (cycle 2), not in this commit
 - refactor: none
 - note: the profile's `single` anchors the name (`^…$`), so the full test title is needed; a bare `U161` matches nothing
+
+## Cycle 2: A1 a fork-lane spec-worktree failure says "spec worktree failed" and no code worktree
+
+- test: `.fork/ci/test/feature-cli.acceptance.test.mjs::S012-A1 a fork-lane new whose spec worktree cannot be created says the spec worktree failed and never mentions a code worktree` (new, with helper `newWithSpecWorktreeBlocked`: `.worktrees/` read-only, the U254 technique)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A1 a fork-lane new whose spec worktree cannot be created says the spec worktree failed and never mentions a code worktree"`
+  -> `AssertionError [ERR_ASSERTION]: the failed step and git's error text` with actual `feature: partial: reserved 011-foo and created no worktree; code worktree failed: fatal: could not create leading directories of '…/.worktrees/spec-011-foo/.git': Permission denied. …` (1 failed)
+- green: `.fork/ci/bin/feature.mjs` `newFeature`: `let step = 'spec'` before the spec step, `step = 'code'` before the code step, message uses `${step} worktree failed`. Single -> pass; suite `node .fork/ci/bin/tdd.mjs suite` -> tests=508 pass=508 fail=0
+- refactor: none needed (U254's chmod block wraps two calls in one window, so it does not take the one-call helper)
