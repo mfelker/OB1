@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-26
 
-**Status**: Draft
+**Status**: Landed 2026-11-27 via fork PR #34
 
 **Input**: User description: "Spec 007: attachments, meaning files linked to thoughts, such as a product's service manual (PDF) or photos of where things are stored, so the owner's AI can attach a file to a thought, fetch it back later, and find it through the normal thought search. A new standalone integration on upstream/main with no dependency on spec 004 or upstream PR 533; works on Supabase Cloud and on spec 006's self-hosted stack; fork first, then upstream. Signed upload and download URLs so file bytes never pass through the MCP call; a new attachments table; PDF text chunks and photo captions saved as ordinary thoughts following the upstream ingestion metadata contract; inline extraction within Cloud limits (resumable worker deferred, fork issue 26); scanned PDFs flagged, not OCR'd (fork issue 30); captions from an owner-configured OpenAI-compatible vision model; PDF, JPEG, PNG, WebP only (HEIC rejected); configurable size and page caps validated by measurement; thumbnails deferred (fork issue 31)."
 

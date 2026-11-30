@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-24
 
-**Status**: Draft
+**Status**: Landed 2026-11-24 via fork PR #9
 
 **Input**: User description: "Fork CI workflow (fork-ci) for the mfelker/OB1 fork. Lane: fork feature, branch fork/fork-ci, base fork main. A fork-only GitHub Actions workflow (fork-only file name, e.g. .github/workflows/fork-ci.yml, never sent upstream) that enforces constitution Principle IV (Test-First) because upstream CI runs no contribution tests. On pull requests into fork main (and on push to main), it detects which contribution folders changed (recipes/, schemas/, integrations/, dashboards/, skills/, extensions/, primitives/, server/) and runs each folder's tests with the right runner: deno test for Deno Edge Functions, Vitest/npm test for Node TypeScript apps, node --test or node test-*.mjs for plain Node, pytest for Python importers. Folders with executable code but no tests fail the check (strict TDD), while docs-only folders are exempt. Must never require live credentials. Complements, not duplicates, upstream's OB1 PR Gate and Markdown Lint, which stay enabled under the Option C fork CI policy; fork-only paths (.specify/, specs/, .fork/, .claude/skills/speckit-*) are treated as valid and skipped."
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-26
 
-**Status**: Draft
+**Status**: Landed 2026-11-26 via fork PR #21
 
 **Input**: User description: "Spec 006: self-hosted Supabase stack for Open Brain (the follow-up OS-001 from spec 004). A new upstream-bound recipe that stands up a LEAN self-hosted Supabase instead of Kubernetes or the full stack: always-on db, rest, api-gw, functions and storage (so later features can keep files such as product service manuals and photos of where things are stored; imgproxy optional), with studio + meta as an optional profile. No auth, realtime or supavisor. Reuse the official supabase/supabase Compose stack via a setup script that clones it at a pinned commit plus an overlay compose file using `include:` — never vendor Supabase's compose file. Creates the docs/01 schema at 1536 with the GRANT step and deploys spec 004's integrations/self-hosted-llm-mcp as the six-tool MCP server. Model server: any OpenAI-compatible server the owner runs. New, empty brain; migration and re-embedding are a later spec (008); file attachments, attach/fetch tools, PDF text extraction and vision captions are a later spec (007) — 006 only provides a working Storage service. README states what the lean stack drops and costs, and positions against local-brain-no-mcp and kubernetes-deployment. Upstream PR only after upstream #533 merges; land on the fork first. Research: does Storage work without the auth service?"
 

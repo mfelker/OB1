@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-24
 
-**Status**: Implemented
+**Status**: Landed 2026-11-24 via fork PR #15
 
 **Input**: User description: "Stage upstream PR #532 atomizer default model"
 

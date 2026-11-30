@@ -2,7 +2,7 @@
 
 **Feature Branch**: `contrib/mfelker/self-hosted-llm`
 **Created**: 2026-11-25
-**Status**: Draft
+**Status**: Landed 2026-11-26 via fork PR #20
 **Input**: User description: "I would like to create a feature that upon completion can be pushed upstream, said feature will replace the dependency on open router or other cloud API's with the ability to point at a self hosted LLM"
 
 ## Lane & Contribution Target *(mandatory)*
