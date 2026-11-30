@@ -590,3 +590,27 @@ test('S013-A4 a command that removes the held worktree it ran in does not have t
   assert.ok(!existsSync(y.dir), 'FR-003: the removed worktree is not recreated');
   assert.equal(r.stdout, '', 'FR-003: no restore is reported');
 });
+
+/** Dogfood step 6: a held worktree that land removed while a session's cwd was still inside it. */
+function removedCwd() {
+  const { x, y } = twoHeldCheckouts();
+  git(x, ['worktree', 'remove', '--force', y.dir]);
+  return { x, gone: y };
+}
+
+const additionalContextOf = (r, event) => {
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(out.hookEventName, event);
+  assert.equal(out.permissionDecision, undefined, 'not a deny');
+  return out.additionalContext;
+};
+
+test('S013-A5 --bash-pre in a cwd that no longer exists allows the command with a warning naming it and writes no snapshot', () => {
+  const { x, gone } = removedCwd();
+  const r = guard('--bash-pre', bash(gone, 'git status', 'tu-gone'));
+  const note = additionalContextOf(r, 'PreToolUse');
+  assert.ok(note.includes(gone.dir), `FR-004: names the missing directory: ${note}`);
+  assert.match(note, /no longer exists.*the active feature was not checked/, 'FR-004');
+  assert.ok(!existsSync(snapshotFile(x, 'tu-gone')), 'FR-004: no snapshot written');
+});

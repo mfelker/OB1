@@ -49,12 +49,17 @@ async function hook() {
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
+/** Spec 013: a cwd that was removed (land removed its worktree) has no active feature to protect. */
+const removedCwdNote = (hookEventName, cwd) => JSON.stringify({ hookSpecificOutput: { hookEventName,
+  additionalContext: `feature-guard: the working directory ${cwd} no longer exists (was its worktree removed?); the active feature was not checked. cd to a checkout to restore the check.` } });
+
 /** PreToolUse on Bash: owner-only commands are denied everywhere (FR-025). */
 async function bashPre() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const { ownerOnlyCommand, writesActiveFeature } = await lib('feature-shell.mjs');
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
   if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
+  if (!existsSync(input.cwd)) return console.log(removedCwdNote('PreToolUse', input.cwd));
   const { holder, writeSnapshot, activePath, pruneSnapshots } = await lib('feature-state.mjs');
   const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const held = holder(root);

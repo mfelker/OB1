@@ -33,3 +33,12 @@ existed and failed before the implementation.
   -> `AssertionError [ERR_ASSERTION]: FR-003: the removed worktree is not recreated` / `actual: false, expected: true` (`tests=1 pass=0 fail=1`): the restore path's recursive `mkdirSync` recreated the removed worktree directory to write `feature.json` into it
 - green: `bashPost` returns after deleting the snapshot when `snap.checkout` no longer exists (one line); single -> pass; suite -> tests=518 pass=518 fail=0
 - refactor: none
+
+## Cycle 4: A5 --bash-pre in a removed cwd allows the command with a warning (dogfood step 6)
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A5 --bash-pre in a cwd that no longer exists allows the command with a warning naming it and writes no snapshot`
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "S013-A5 …"`
+  -> `AssertionError [ERR_ASSERTION]: not a deny` / `actual: 'deny', expected: undefined` (`tests=1 pass=0 fail=1`): the pre-hook fails closed on the missing cwd, as in the dogfood run
+- green: after the owner-only check, `if (!existsSync(input.cwd))` prints a PreToolUse `additionalContext` (`removedCwdNote`) and returns before any snapshot; single -> pass; suite -> tests=519 pass=519 fail=0
+- refactor: none
+- note: the check is deliberately the smallest one. It also lets an *absent* `cwd` through (`existsSync(undefined)` is false), which no existing test catches (U218 sends unparseable JSON). Cycle 5 (A8) pins FR-006 against exactly this
