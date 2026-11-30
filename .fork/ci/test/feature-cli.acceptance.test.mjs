@@ -808,6 +808,20 @@ test('A29 land with a missing, FAIL or BLOCKED verdict, or an open pre-merge tas
   }
 });
 
+// Re-audit T139 Finding 10: end to end, after land has removed the spec branch (FR-017).
+test('U256 land rerun on a fork-lane feature that has fully landed reports it and changes nothing', () => {
+  const { repo, id } = finishedFeature();
+  mustRun(repo, ['land', id]);
+  assert.equal(git(repo, ['branch', '--list', `fork/spec-${id}`]), '', 'the first land removed the spec branch');
+  const head = git(repo, ['rev-parse', 'main']);
+  const status = git(repo, ['status', '--short']);
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, new RegExp(`^${id} has already landed: Landed \\d{4}-\\d{2}-\\d{2} via [0-9a-f]{7,}$`, 'm'));
+  assert.equal(git(repo, ['rev-parse', 'main']), head, 'main unchanged');
+  assert.equal(git(repo, ['status', '--short']), status, 'working tree unchanged');
+});
+
 test('A35 land refuses while the fork-main checkout has a staged file, listing it and changing nothing', () => {
   const staged = finishedFeature();
   writeFiles(staged.repo, { 'specs/009-f9/spec.md': '# other session\n' });

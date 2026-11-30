@@ -3096,3 +3096,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-cli.acceptance.test.mjs` under X9: 78 of 78 pass (the gap was real).
 - green: suite tests=501 pass=501.
 - commit: (this commit)
+
+## Remediation T149 U256: a land rerun after a fork-lane landing reports and changes nothing (re-audit T139 Finding 10)
+
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` new U256: `finishedFeature`, `land` (the spec branch is gone afterwards, asserted), then `land` again: exit 0, `^<id> has already landed: Landed \d{4}-\d{2}-\d{2} via [0-9a-f]{7,}$`, `main` and `git status --short` unchanged. U120 covers `selectPhase`'s report alone; this is the end-to-end rerun.
+- first run: pass against the existing code (fork first-run rule).
+- mutant X13 (`bin/feature.mjs` `land`: the Status source `${specMerged ? 'main' : branch}` → `${branch}`): U256 fails, `actual: 1, expected: 0`, `Command failed: git … show fork/spec-011-foo-bar:specs/011-foo-bar/spec.md`. Restored.
+- HEAD's `feature-cli.acceptance.test.mjs` under X13: 79 of 79 pass (the gap was real).
+- green: suite tests=502 pass=502.
+- commit: (this commit)
