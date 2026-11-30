@@ -1,3 +1,4 @@
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gateProblems, ledgerRow, ledgerTitle, mainBlockers, selectPhase, upsertLedger } from '../lib/feature-land.mjs';

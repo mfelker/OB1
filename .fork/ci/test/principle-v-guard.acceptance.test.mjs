@@ -1,6 +1,7 @@
 // Spec 005 outer loop (A1–A9): the Principle V guards through their real entry points.
 // Written first as `todo` (recorded reds, T029); stream G flipped each to a plain test in the
 // commit that makes it pass (T012, T015).
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

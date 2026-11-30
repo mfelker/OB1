@@ -3141,3 +3141,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-guard.acceptance.test.mjs` under the lookup mutant: 43 of 43 pass (the gap was real).
 - green: suite tests=506 pass=506.
 - commit: (this commit)
+
+## Remediation T154: the suite removes its fixture repos (re-audit T139 Finding 15)
+
+- red (measured at `4d800313`): `T=$(mktemp -d) && TMPDIR=$T node --test test/` in `.fork/ci` left 120868 KB in `$T`: 218 `fork-ci-` repos (about 68 MB), a `fork-ci-venv-` Python venv from `run-folder` (29 MB), `fork-tdd-cli-` (7 MB), `fork-gh-`, `fork-origin-` and `fork-upstream-` remotes, and Node 26's `node-compile-cache` (2.6 MB).
+- green: new `.fork/ci/test/helpers/temp-root.mjs` makes one `fork-ci-run-` folder, sets `TMPDIR` (and `FORK_CI_TEMP_ROOT`, so it runs once per process) to it, and removes it on `exit`. `os.tmpdir()` reads `TMPDIR` on each call and child processes inherit it, so none of the 33 `mkdtempSync(join(tmpdir(), …))` call sites changed. Every `*.test.mjs` imports it first (36 files, one line each). `run-folder` and `tdd.mjs` (specs 001 and 003) are unchanged: their temp folders now land inside the removed one when run from the tests.
+- green: the same measurement leaves 0 KB; `node --test test/` 506 of 506.
+- green: suite tests=506 pass=506.
+- commit: (this commit)

@@ -1,3 +1,4 @@
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

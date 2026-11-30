@@ -1,4 +1,5 @@
 // Spec 010 docs and wiring: the files agents read and the config that wires the tools.
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

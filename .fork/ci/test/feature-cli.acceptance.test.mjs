@@ -1,6 +1,7 @@
 // Spec 010 outer loop: feature.mjs through its real entry point on throwaway git repos.
 // Each acceptance test is written first as `todo` (its red recorded in tdd/cycle-log.md) and
 // flipped to a plain test in the commit that makes it pass.
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';

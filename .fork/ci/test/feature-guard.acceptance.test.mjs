@@ -1,4 +1,5 @@
 // Spec 010: the parallel-sessions guard through its real entry point, with hook-shaped JSON on stdin.
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
