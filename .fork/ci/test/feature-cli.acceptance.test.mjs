@@ -1,6 +1,8 @@
 // Spec 010 outer loop: feature.mjs through its real entry point on throwaway git repos.
 // Each acceptance test is written first as `todo` (its red recorded in tdd/cycle-log.md) and
 // flipped to a plain test in the commit that makes it pass.
+// Tests added by a later spec carry an `S<spec>-` id prefix (spec 012: `S012-A1`…), so their ids, which come from
+// that spec's own test list, cannot clash with spec 010's `A<n>`/`U<n>` under the adapter's exact-name `single`.
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -337,12 +339,14 @@ test('U160 new --lane staged refuses when the PR head cannot be fetched, and res
   assert.equal(git(repo, ['rev-parse', 'main']), head);
 });
 
+// Also carries spec 012 A3 (the `S012-A3` assertion): a code-worktree partial does not blame the spec worktree.
 test('U161 new exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number', () => {
   const { repo } = forkWithUpstream();
   writeFiles(repo, { '.worktrees/contrib-foo-bar': 'in the way\n' });
   const first = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
   assert.equal(first.status, 3, first.stderr);
   assert.match(first.stderr, /^feature: partial: reserved 011-foo-bar and created .*spec-011-foo-bar; code worktree failed/m);
+  assert.doesNotMatch(first.stderr, /spec worktree failed/, 'S012-A3: only the code worktree failed (FR-002, FR-003)');
   assert.match(first.stderr, /run the same command again/);
   writeFiles(repo, { '.worktrees/contrib-foo-bar': null });
   const again = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
@@ -365,21 +369,33 @@ test('U239 a rerun with a different --pr after a partial failure is refused as a
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'stage-pr-601-foo-bar')), 'no PR 601 worktree');
 });
 
-// Re-audit T139 Finding 8: the lane is part of the match too, not only the PR.
-test('U254 a rerun with a different --lane after a partial failure is refused as a used name and does not resume the other reservation', () => {
-  const { repo } = forkWithUpstream();
+/**
+ * Why a test that blocks a worktree with a read-only .worktrees/ cannot run here, or null when it can: root ignores
+ * directory permissions and Windows chmod does not make a folder read-only, so `new` would succeed (spec 012 T010).
+ */
+const READ_ONLY_DIRS_IGNORED = process.getuid?.() === 0 ? 'running as root: directory permissions are not enforced'
+  : process.platform === 'win32' ? 'Windows: chmod does not make a directory read-only' : null;
+
+/** Run `fn` with .worktrees/ read-only, so no worktree can be created in it, and restore the mode afterwards. */
+function withWorktreesReadOnly(repo, fn) {
   const worktrees = join(repo.dir, '.worktrees');
   chmodSync(worktrees, 0o555);
-  let first;
-  let again;
-  let head;
   try {
-    first = feature(repo, ['new', 'foo', '--lane', 'fork']);
-    head = git(repo, ['rev-parse', 'main']);
-    again = feature(repo, ['new', 'foo', '--lane', 'upstream']);
+    return fn();
   } finally {
     chmodSync(worktrees, 0o755);
   }
+}
+
+// Re-audit T139 Finding 8: the lane is part of the match too, not only the PR.
+test('U254 a rerun with a different --lane after a partial failure is refused as a used name and does not resume the other reservation', t => {
+  if (READ_ONLY_DIRS_IGNORED) return t.skip(READ_ONLY_DIRS_IGNORED);
+  const { repo } = forkWithUpstream();
+  const { first, head, again } = withWorktreesReadOnly(repo, () => {
+    const first = feature(repo, ['new', 'foo', '--lane', 'fork']);
+    const head = git(repo, ['rev-parse', 'main']);
+    return { first, head, again: feature(repo, ['new', 'foo', '--lane', 'upstream']) };
+  });
   assert.equal(first.status, 3, first.stderr);
   assert.match(first.stderr, /^feature: partial: reserved 011-foo and created no worktree/m);
   assert.equal(again.status, 1, `refused, not resumed: ${again.stderr}`);
@@ -387,6 +403,51 @@ test('U254 a rerun with a different --lane after a partial failure is refused as
   assert.equal(git(repo, ['rev-parse', 'main']), head, 'nothing reserved');
   assert.ok(!existsSync(join(repo.dir, '.worktrees', 'contrib-foo')), 'no code worktree');
   assert.equal(git(repo, ['branch', '--list', 'contrib/*']), '', 'no code branch');
+});
+
+/**
+ * The partial line for a blocked spec worktree, with git's own error text between the label and the rerun advice
+ * (spec 012 FR-004): a message that dropped git's text would leave `failed: . Fix the cause`, which this rejects.
+ */
+const GIT_SPEC_FAILURE = /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: fatal: .*Permission denied\. Fix the cause/m;
+
+/** git's messages and strerror in English whatever the host locale, so GIT_SPEC_FAILURE can match them (spec 012 T012). */
+const C_LOCALE = { LC_ALL: 'C', LANGUAGE: '' };
+
+/** Run `new` with .worktrees/ read-only, so the spec worktree (the first one) cannot be created. */
+const newWithSpecWorktreeBlocked = (repo, args) => withWorktreesReadOnly(repo, () => feature(repo, ['new', ...args], { env: C_LOCALE }));
+
+test('S012-A1 a fork-lane new whose spec worktree cannot be created says the spec worktree failed and never mentions a code worktree', t => {
+  if (READ_ONLY_DIRS_IGNORED) return t.skip(READ_ONLY_DIRS_IGNORED);
+  const { repo } = forkWithUpstream();
+  const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'fork']);
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.stderr, GIT_SPEC_FAILURE, 'the failed step and git\'s error text (FR-004)');
+  assert.doesNotMatch(r.stderr, /code worktree/, 'FR-003 a fork-lane feature has no code worktree');
+  assert.match(r.stderr, /Fix the cause, then run the same command again \(it keeps number 011\)/, 'FR-004 the rerun advice is unchanged');
+});
+
+test('S012-A2 an upstream-lane new whose spec worktree cannot be created says the spec worktree failed, not the code worktree', t => {
+  if (READ_ONLY_DIRS_IGNORED) return t.skip(READ_ONLY_DIRS_IGNORED);
+  const { repo } = forkWithUpstream();
+  const r = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'upstream']);
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.stderr, GIT_SPEC_FAILURE, 'FR-001 names the spec step, with git\'s error text (FR-004)');
+  assert.doesNotMatch(r.stderr, /code worktree/, 'FR-003 names no worktree that did not fail');
+});
+
+test('S012-A5 after a spec-worktree partial, the same command run again creates the spec worktree with the same number', t => {
+  if (READ_ONLY_DIRS_IGNORED) return t.skip(READ_ONLY_DIRS_IGNORED);
+  const repo = forkRepo();
+  const first = newWithSpecWorktreeBlocked(repo, ['foo', '--lane', 'fork']);
+  assert.equal(first.status, 3, first.stderr);
+  const again = feature(repo, ['new', 'foo', '--lane', 'fork']);
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, /^reserved 011-foo$/m, 'US1-AS4 the rerun keeps number 011');
+  const spec = join(repo.dir, '.worktrees', 'spec-011-foo');
+  assert.equal(git({ dir: spec }, ['symbolic-ref', '--short', 'HEAD']), 'fork/spec-011-foo', 'the spec worktree the first run could not create');
+  assert.deepEqual(JSON.parse(readFileSync(join(spec, '.specify', 'feature.json'), 'utf8')), { feature_directory: 'specs/011-foo' }, 'its active feature is set');
+  assert.deepEqual(reservedNumbers(repo).filter(n => Number(n) > 10), ['011'], 'no second number taken');
 });
 
 test('U180 where prints the holder and its source (env, feature.json or none), the checkout and the lane', () => {

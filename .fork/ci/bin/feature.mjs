@@ -32,16 +32,18 @@ function newFeature({ name, lane, pr }) {
   const id = featureId(feature);
   const wt = specWorktree(main, feature);
   const code = codeWorktree(main, feature);
+  let step = 'spec';
   try {
     if (!existsSync(wt)) {
       addWorktree(main, wt, specBranch(feature), ['main']);
       setActive(wt, `specs/${id}`);
     }
+    step = 'code';
     if (code && !existsSync(join(code, '.git'))) {
       addWorktree(main, code, codeBranch(feature), lane === 'upstream' ? ['--no-track', 'upstream/main'] : [prHead]);
     }
   } catch (e) {
-    throw new Partial(`reserved ${id} and created ${existsSync(wt) ? wt : 'no worktree'}; code worktree failed: `
+    throw new Partial(`reserved ${id} and created ${existsSync(wt) ? wt : 'no worktree'}; ${step} worktree failed: `
       + `${(e.stderr ?? e.message).trim()}. Fix the cause, then run the same command again (it keeps number ${feature.number})`);
   }
   console.log(`reserved ${id}`);
