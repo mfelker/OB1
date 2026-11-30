@@ -50,6 +50,12 @@ test('U265 PR lane, origin fetch failed with several lines of git output: the st
   assert.equal(d.message, `cannot fetch origin: ${FETCH_ERROR}; fix access to origin, then run land again`);
 });
 
+test('U266 PR lane, origin fetch failed: blank, padded and CRLF lines of git output are trimmed out of the stop', () => {
+  const output = `  \r\n  ${FETCH_ERROR}  \r\nfatal: Could not read from remote repository.\r\n`;
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, fetchError: output });
+  assert.equal(d.message, `cannot fetch origin: ${FETCH_ERROR}; fix access to origin, then run land again`);
+});
+
 test('U119 PR lane, fork PR merged: selects phase 2', () => {
   assert.equal(selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 0 }).action, 'phase2');
 });
