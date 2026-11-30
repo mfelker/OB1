@@ -39,7 +39,7 @@ None.
 
 ### Tests for User Story 1 (mandatory; write first, confirm red)
 
-- [ ] T001 [US1] [A1] Acceptance test, first red, the dogfood step 4 replay: pre-hook cwd = a checkout held by X, post-hook cwd = a worktree of the same clone held by Y, no file changed. Y's `feature.json` is byte-for-byte unchanged, X's too, and stdout is empty, in `<TEST>`
+- [X] T001 [US1] [A1] Acceptance test, first red, the dogfood step 4 replay: pre-hook cwd = a checkout held by X, post-hook cwd = a worktree of the same clone held by Y, no file changed. Y's `feature.json` is byte-for-byte unchanged, X's too, and stdout is empty, in `<TEST>`
 - [ ] T002 [US1] [A2] Acceptance test: same move, but X's `feature.json` was changed by the command. X's is restored, Y's is untouched, and the reason names X, in `<TEST>`
 - [ ] T003 [US1] [A4] Acceptance test: the snapshotted checkout was removed by the command (pre-hook in a held worktree, worktree removed, post-hook cwd = the main checkout). The removed directory is not recreated, and stdout is empty, in `<TEST>`
 

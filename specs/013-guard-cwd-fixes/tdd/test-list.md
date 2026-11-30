@@ -18,7 +18,7 @@ All are observed through the real entry point, `node .fork/ci/bin/feature-guard.
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| A1  | Pre-hook in a checkout held by X, post-hook cwd = a worktree of the same clone held by Y, no file changed: both `feature.json` files are byte-for-byte unchanged and stdout is empty (dogfood step 4 replay; first red) | US1-AS1, FR-001, FR-002, SC-001 | example | PENDING | |
+| A1  | Pre-hook in a checkout held by X, post-hook cwd = a worktree of the same clone held by Y, no file changed: both `feature.json` files are byte-for-byte unchanged and stdout is empty (dogfood step 4 replay; first red) | US1-AS1, FR-001, FR-002, SC-001 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A1 a command that cds from a checkout held by X into a worktree held by Y leaves both active features alone and says nothing` |
 | A2  | Same move, but the command changed X's `feature.json`: X's is restored, Y's is untouched, and the reason names X | US1-AS2, FR-001 | example | PENDING | |
 | A3  | A command that stays in one held checkout and changes its active feature is restored | US1-AS3 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U101 --bash-post restores a feature.json changed while held, and returns a message` |
 | A4  | Pre-hook in a held worktree, the command removed that worktree, post-hook cwd = the main checkout: the removed directory is not recreated and stdout is empty | EC-1, FR-003 | example | PENDING | |
