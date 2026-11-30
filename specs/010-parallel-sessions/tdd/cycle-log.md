@@ -3149,3 +3149,14 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - green: the same measurement leaves 0 KB; `node --test test/` 506 of 506.
 - green: suite tests=506 pass=506.
 - commit: (this commit)
+
+## Remediation T155 U261, U39, U226, U86, U93: the LOW batch (re-audit T139 Finding 16)
+
+- R15 Title (owner's call, 2026-11-29): the code follows R15; done separately in `138946c2` (U250, U172).
+- X10: new U261 in `feature-cli.acceptance.test.mjs`: a fork-lane `land`, `git push origin main`, one more local commit, then `land` again: `^main is 1 commit ahead of origin/main; nothing was pushed$`. First run passed (fork first-run rule). Mutant (`reportAhead` always `commits`): fails, `actual: '… has already landed: … \nmain is 1 commits ahead of origin/main; nothing was pushed'`. Restored.
+- X44: U39 (`feature-git.test.mjs`) loops over `git rebase --merge` and `git rebase --apply`, asserts the backend's state folder (`rebase-merge`, `rebase-apply`) exists, then `operationInProgress` is `rebase`. First run passed. Mutant (`|| existsSync(join(gitDir, 'rebase-apply'))` removed): fails, `--apply`, `actual: null`. Restored.
+- Y2: U226 measures the time to the throw and requires at least its 300 ms timeout. First run passed. Mutant (`if (Date.now() >= deadline)` → `if (true)`): fails, `refused after 8 ms, before its 300 ms timeout`. Restored. Its hand-rolled escaper is replaced by `escapeRegExp` from new `test/helpers/text.mjs`; the CLI tests' `escape` is that function (81 of 81).
+- U86 is renamed `… each feature.mjs backfill-status call without its own --dry-run …, whatever the separator` and adds `| grep --dry-run`, a newline, and `echo $(F backfill-status) --dry-run`. Mutants: dropping `|` from the argument class fails it on the pipe case; dropping `)` fails it on the `$( … )` case. Restored. U93 is renamed `… with cat, jq, grep, sed -n or perl -ne`, its cases since T131.
+- not done: X2 (`replace_all` ignored), judged near-equivalent by the audit for a one-key `feature.json`.
+- green: suite tests=507 pass=507.
+- commit: (this commit)

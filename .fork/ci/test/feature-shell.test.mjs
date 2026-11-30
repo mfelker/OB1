@@ -19,7 +19,7 @@ test('U85 classifies feature.mjs abandon <id> as owner-only', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs abandon 012-demo'), 'abandon');
 });
 
-test('U86 classifies feature.mjs backfill-status without --dry-run as owner-only', () => {
+test('U86 classifies each feature.mjs backfill-status call without its own --dry-run as owner-only, whatever the separator', () => {
   assert.equal(ownerOnlyCommand('node .fork/ci/bin/feature.mjs backfill-status --repo /Users/me/ob1'), 'backfill-status');
   // A --dry-run that belongs to another command does not exempt it (re-audit T125 Finding 10).
   for (const cmd of ['node .fork/ci/bin/feature.mjs backfill-status && git push --dry-run origin x', 'node .fork/ci/bin/feature.mjs backfill-status; echo --dry-run']) {
@@ -31,6 +31,10 @@ test('U86 classifies feature.mjs backfill-status without --dry-run as owner-only
     [`${F} backfill-status --dry-run && ${F} backfill-status`, 'backfill-status'],
     [`${F} backfill-status --dry-run; ${F} land 010-x`, 'land'],
     [`${F} backfill-status # --dry-run`, 'backfill-status'],
+    // The other separators the argument scan stops at: a pipe, a newline, a closing parenthesis.
+    [`${F} backfill-status | grep --dry-run`, 'backfill-status'],
+    [`${F} backfill-status\necho --dry-run`, 'backfill-status'],
+    [`echo $(${F} backfill-status) --dry-run`, 'backfill-status'],
   ]) {
     assert.equal(ownerOnlyCommand(cmd), owner, cmd);
   }
@@ -72,7 +76,7 @@ test('U92 detects inline python -c, node -e or --eval, or deno eval code naming 
   ]) assert.equal(writesActiveFeature(cmd), true, cmd);
 });
 
-test('U93 does not flag reading .specify/feature.json with cat, jq or grep', () => {
+test('U93 does not flag reading .specify/feature.json with cat, jq, grep, sed -n or perl -ne', () => {
   // sed and perl without -i only read (re-audit T125 Finding 6).
   for (const cmd of ['cat .specify/feature.json', 'jq -r .feature_directory .specify/feature.json', 'grep feature_directory .specify/feature.json', 'sed -n 1p .specify/feature.json', 'perl -ne print .specify/feature.json']) {
     assert.equal(writesActiveFeature(cmd), false, cmd);

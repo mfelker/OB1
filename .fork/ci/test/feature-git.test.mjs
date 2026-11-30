@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { escapeRegExp } from './helpers/text.mjs';
 import { addRemoteRef, branch, checkout, commit, git, makeRepo, merge, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 import { LockBusy, acquireLock, commitPaths, countAhead, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 
@@ -51,11 +52,16 @@ test('U38 reports a merge in progress', () => {
   assert.equal(operationInProgress(repo.dir), 'merge');
 });
 
-test('U39 reports a rebase in progress', () => {
-  const repo = conflictingBranches();
-  checkout(repo, 'side');
-  attempt(repo, ['rebase', 'main']);
-  assert.equal(operationInProgress(repo.dir), 'rebase');
+test('U39 reports a rebase in progress, merge-based or apply-based', () => {
+  // Both backends (re-audit T139 Finding 16, X44): rebase-merge, and rebase-apply from git rebase --apply or git am.
+  for (const backend of ['--merge', '--apply']) {
+    const repo = conflictingBranches();
+    checkout(repo, 'side');
+    attempt(repo, ['rebase', backend, 'main']);
+    const gitDir = git(repo, ['rev-parse', '--absolute-git-dir']);
+    assert.ok(existsSync(join(gitDir, backend === '--merge' ? 'rebase-merge' : 'rebase-apply')), `${backend} left its state folder`);
+    assert.equal(operationInProgress(repo.dir), 'rebase', backend);
+  }
 });
 
 test('U40 reports a cherry-pick in progress', () => {
@@ -140,10 +146,13 @@ test('U226 acquireLock on an hour-old lock whose pid is alive waits out its time
   const lock = leftLock(repo, { pid: process.pid, ageMs: 60 * MINUTE, now: Date.now() });
   // A LockBusy, which feature.mjs reports as feature: refused:. The message is the timeout refusal, which ends
   // at the lock path; the stale refusal goes on with "; it looks stale", so a live session's lock is never called stale.
+  const started = Date.now();
   assert.throws(() => acquireLock(repo.dir, { timeoutMs: 300 }), {
     constructor: LockBusy,
-    message: new RegExp(`^lock is held by pid ${process.pid} since [^;]*: ${lock.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
+    message: new RegExp(`^lock is held by pid ${process.pid} since [^;]*: ${escapeRegExp(lock)}$`),
   });
+  // It waited (re-audit T139 Finding 16): an immediate LockBusy would match the message too.
+  assert.ok(Date.now() - started >= 300, `refused after ${Date.now() - started} ms, before its 300 ms timeout`);
   assert.ok(existsSync(lock), 'the lock is left in place');
 });
 

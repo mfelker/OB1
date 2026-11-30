@@ -117,7 +117,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U36 | Finds the fork-`main` checkout from a linked worktree | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U36 finds the fork-main checkout from a linked worktree` |
 | U37 | Reports an error when no worktree has `main` checked out | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U37 reports an error when no worktree has main checked out` |
 | U38 | Reports a merge in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U38 reports a merge in progress` |
-| U39 | Reports a rebase in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U39 reports a rebase in progress` |
+| U39 | Reports a rebase in progress, merge-based or apply-based | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U39 reports a rebase in progress, merge-based or apply-based` |
 | U40 | Reports a cherry-pick in progress | FR-003 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U40 reports a cherry-pick in progress` |
 | U41 | Acquires the clone-wide lock when it is free (research R5) | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U41 acquires the clone-wide lock when it is free` |
 | U42 | A second acquire while the lock is held times out with the holder's pid and start time | FR-002 | example | DONE | `.fork/ci/test/feature-git.test.mjs::U42 a second acquire while the lock is held times out with the holder pid and start time` |
@@ -179,14 +179,14 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U83 | Classifies an absolute-path `feature.mjs release` with `node` flags as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U83 classifies an absolute-path feature.mjs release with node flags as owner-only` |
 | U84 | Classifies `feature.mjs land <id>` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U84 classifies feature.mjs land <id> as owner-only` |
 | U85 | Classifies `feature.mjs abandon <id>` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U85 classifies feature.mjs abandon <id> as owner-only` |
-| U86 | Classifies `feature.mjs backfill-status` without `--dry-run` as owner-only | FR-032 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U86 classifies feature.mjs backfill-status without --dry-run as owner-only` |
+| U86 | Classifies each `feature.mjs backfill-status` call without its own `--dry-run` as owner-only, whatever the separator or a comment | FR-032 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U86 classifies each feature.mjs backfill-status call without its own --dry-run as owner-only, whatever the separator` |
 | U87 | Doesn't classify `feature.mjs backfill-status --dry-run` as owner-only | FR-032 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U87 does not classify feature.mjs backfill-status --dry-run as owner-only` |
 | U88 | Doesn't classify `feature.mjs new`, `where`, `list`, `set` or `check-status` as owner-only | FR-025 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U88 does not classify feature.mjs new, where, list, set or check-status as owner-only` |
 | U89 | Detects a redirection (`>`, `>>`) into `.specify/feature.json` as a write (research R4) | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U89 detects a redirection into .specify/feature.json as a write` |
 | U90 | Detects `tee`, `cp`, `mv`, `rm`, `ln` or `truncate` on `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U90 detects tee, cp, mv, rm, ln or truncate on .specify/feature.json as a write` |
 | U91 | Detects an in-place `sed -i` or `perl -i` on `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U91 detects an in-place sed -i or perl -i on .specify/feature.json as a write` |
 | U92 | Detects inline `python -c`, `node -e` or `--eval`, or `deno eval` code naming `.specify/feature.json` as a write | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U92 detects inline python -c, node -e or --eval, or deno eval code naming .specify/feature.json as a write` |
-| U93 | Doesn't flag reading `.specify/feature.json` with `cat`, `jq` or `grep` | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U93 does not flag reading .specify/feature.json with cat, jq or grep` |
+| U93 | Doesn't flag reading `.specify/feature.json` with `cat`, `jq`, `grep`, `sed -n` or `perl -ne` | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U93 does not flag reading .specify/feature.json with cat, jq, grep, sed -n or perl -ne` |
 | U94 | Doesn't flag a write to a `feature.json` outside `.specify/` | FR-011 | example | DONE | `.fork/ci/test/feature-shell.test.mjs::U94 does not flag a write to a feature.json outside .specify/` |
 
 ### `.fork/ci/bin/feature-guard.mjs`
@@ -326,6 +326,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U258 | In an unheld checkout, the shell pre-hook allows a direct write of `.specify/feature.json` (the negative control for A19) | FR-011, FR-013 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U258 in an unheld checkout, the shell pre-hook allows a direct write of feature.json` |
 | U259 | `--bash-post` keeps the snapshot of a parallel Bash call in the same session | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U259 --bash-post keeps the snapshot of a parallel Bash call in the same session` |
 | U260 | A parallel Bash call's `--bash-post` checks against its own snapshot, not the newest in the session | FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U260 a parallel Bash call checks its --bash-post against its own snapshot, not the newest in the session` |
+| U261 | A `land` report counts a single unpushed commit as `1 commit` | FR-021 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U261 a land report counts a single unpushed commit as 1 commit` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 

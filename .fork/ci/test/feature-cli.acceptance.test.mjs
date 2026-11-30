@@ -9,6 +9,7 @@ import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeRegExp } from './helpers/text.mjs';
 import { bareRemote, branch, checkout, commit, git, hookSafeEnv, identityEnv, makeRepo, merge, mergeRemotePr, pushPullHead, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 
 /** A path as one POSIX shell word: single-quoted, with embedded quotes escaped. */
@@ -27,7 +28,7 @@ function datesAround(act, timeZone) {
   act();
   return [...new Set([before, calendarDate(timeZone)])];
 }
-const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escape = escapeRegExp;
 const anyOf = dates => `(?:${dates.join('|')})`;
 
 const FEATURE = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'feature.mjs');
@@ -821,6 +822,19 @@ test('U256 land rerun on a fork-lane feature that has fully landed reports it an
   assert.match(r.stdout, new RegExp(`^${id} has already landed: Landed \\d{4}-\\d{2}-\\d{2} via [0-9a-f]{7,}$`, 'm'));
   assert.equal(git(repo, ['rev-parse', 'main']), head, 'main unchanged');
   assert.equal(git(repo, ['status', '--short']), status, 'working tree unchanged');
+});
+
+// Re-audit T139 Finding 16 (X10): the count's singular, through the real report.
+test('U261 a land report counts a single unpushed commit as 1 commit', () => {
+  const { repo, id } = finishedFeature();
+  bareRemote(repo, 'origin');
+  mustRun(repo, ['land', id]);
+  git(repo, ['push', '-q', 'origin', 'main']);
+  writeFiles(repo, { 'notes.md': 'one more\n' });
+  commit(repo, 'one unpushed commit');
+  const r = feature(repo, ['land', id]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^main is 1 commit ahead of origin\/main; nothing was pushed$/m);
 });
 
 test('A35 land refuses while the fork-main checkout has a staged file, listing it and changing nothing', () => {
