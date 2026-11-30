@@ -24,6 +24,15 @@ test('U86 classifies feature.mjs backfill-status without --dry-run as owner-only
   for (const cmd of ['node .fork/ci/bin/feature.mjs backfill-status && git push --dry-run origin x', 'node .fork/ci/bin/feature.mjs backfill-status; echo --dry-run']) {
     assert.equal(ownerOnlyCommand(cmd), 'backfill-status', cmd);
   }
+  // Every feature.mjs call in the command counts, and a comment is not an argument (re-audit T139 Finding 13).
+  const F = 'node .fork/ci/bin/feature.mjs';
+  for (const [cmd, owner] of [
+    [`${F} backfill-status --dry-run && ${F} backfill-status`, 'backfill-status'],
+    [`${F} backfill-status --dry-run; ${F} land 010-x`, 'land'],
+    [`${F} backfill-status # --dry-run`, 'backfill-status'],
+  ]) {
+    assert.equal(ownerOnlyCommand(cmd), owner, cmd);
+  }
 });
 
 test('U87 does not classify feature.mjs backfill-status --dry-run as owner-only', () => {

@@ -3123,3 +3123,11 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-guard.acceptance.test.mjs` under X16: 42 of 42 pass (the gap was real).
 - green: suite tests=504 pass=504.
 - commit: (this commit)
+
+## Remediation T152 U86: every feature.mjs call is checked, and a comment is not an argument (re-audit T139 Finding 13)
+
+- `.fork/ci/test/feature-shell.test.mjs` U86 adds, with `F = node .fork/ci/bin/feature.mjs`: `F backfill-status --dry-run && F backfill-status` → `backfill-status`; `F backfill-status --dry-run; F land 010-x` → `land`; `F backfill-status # --dry-run` → `backfill-status`.
+- red (against `b0afb276`'s `lib/feature-shell.mjs`): `actual: null, expected: 'backfill-status'` for the first; a probe of the same function gave `null` for all three. The exemption read only the first call, and `# --dry-run` counted as its argument.
+- green: `lib/feature-shell.mjs` `ownerOnlyCommand` loops over `matchAll` with the `g` flag, skips a `backfill-status` whose own arguments hold `--dry-run`, and returns the first other owner-only call; the argument class adds `#`. U87 (`--dry-run --repo …` → null) and U213 (the dry run in an agent shell) still pass.
+- green: suite tests=504 pass=504.
+- commit: (this commit)
