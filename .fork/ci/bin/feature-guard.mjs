@@ -82,7 +82,7 @@ async function bashPost() {
   }
   deleteSnapshot(await stateDir(root), { sessionId: input.session_id, toolUseId: input.tool_use_id });
   if (!snap.holder) return;
-  const file = activePath(root);
+  const file = activePath(snap.checkout); // the checkout snapshotted before the command, not the cwd after it (spec 013)
   const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
   if (now === snap.featureJson) return;
   if (snap.featureJson === null) rmSync(file, { force: true });

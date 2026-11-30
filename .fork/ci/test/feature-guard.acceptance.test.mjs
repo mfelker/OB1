@@ -7,7 +7,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rea
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 import { createGrant, writeSnapshot } from '../lib/feature-state.mjs';
 
 /** A path as one POSIX shell word: single-quoted, with embedded quotes escaped. */
@@ -541,4 +541,27 @@ test('U260 a parallel Bash call checks its --bash-post against its own snapshot,
   assert.equal(JSON.parse(r.stdout).decision, 'block', 'tu-other compares with its own snapshot, from before the change');
   assert.equal(readFileSync(activeFile(repo), 'utf8'), before, 'restored to the bytes tu-other saw');
   assert.ok(existsSync(snapshotFile(repo, 'tu-same')), 'tu-same, still running, keeps its snapshot');
+});
+
+// Spec 013 (guard cwd fixes). Test ids S013-A<n> = specs/013-guard-cwd-fixes/tdd/test-list.md A<n>.
+
+/** A checkout held by 011-foo (X) plus a worktree of the same clone held by 009-f9 (Y), as dogfood step 4 had them. */
+function twoHeldCheckouts() {
+  const x = heldRepo('specs/011-foo');
+  const y = worktreeAdd(x, join(realpathSync(mkdtempSync(join(tmpdir(), 's013-'))), 'spec-009'), 'fork/spec-009');
+  writeFiles(y, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
+  return { x, y };
+}
+
+test('S013-A1 a command that cds from a checkout held by X into a worktree held by Y leaves both active features alone and says nothing', () => {
+  const { x, y } = twoHeldCheckouts();
+  const xBefore = readFileSync(activeFile(x), 'utf8');
+  const yBefore = readFileSync(activeFile(y), 'utf8');
+  const command = `cd ${shQuote(y.dir)}; git status`;
+  guard('--bash-pre', bash(x, command, 'tu-cd'));
+  const r = guard('--bash-post', post(y, command, 'tu-cd')); // the harness reports the cwd after the command
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(activeFile(y), 'utf8'), yBefore, 'FR-002: Y keeps its own active feature');
+  assert.equal(readFileSync(activeFile(x), 'utf8'), xBefore, 'FR-002: X is unchanged');
+  assert.equal(r.stdout, '', 'FR-002: no restored message');
 });
