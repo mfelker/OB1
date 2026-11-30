@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Landed 2026-11-30 via e017bbd1
 
 **Input**: User description: "When `land` cannot fetch origin, it says 'merge the fork PR, then run land again'. The real cause is the failed fetch, so it should say that." Dogfood run for spec 010 T067.
 
