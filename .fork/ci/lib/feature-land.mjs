@@ -11,7 +11,8 @@ export function selectPhase(state) {
   if (state.lane === 'fork') return { action: 'land' };
   if (!state.specMerged) return { action: 'phase1' };
   if (state.fetchError !== undefined) {
-    return { action: 'stop', message: `cannot fetch origin${state.fetchError ? `: ${state.fetchError}` : ''}; fix access to origin, then run land again` };
+    const first = state.fetchError.split('\n').map(l => l.trim()).find(Boolean);
+    return { action: 'stop', message: `cannot fetch origin${first ? `: ${first}` : ''}; fix access to origin, then run land again` };
   }
   if (state.prMerged && state.fastForward === false) {
     return { action: 'stop', message: 'origin/main is not a fast-forward of main; run git merge --no-ff origin/main (never a rebase), then land again' };

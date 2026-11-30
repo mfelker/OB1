@@ -44,6 +44,12 @@ test('U264 PR lane, spec branch not merged, origin fetch failed: still selects p
   for (const lane of ['staged', 'upstream']) assert.equal(selectPhase({ lane, status: DRAFT, specMerged: false, fetchError: FETCH_ERROR }).action, 'phase1', lane);
 });
 
+test('U265 PR lane, origin fetch failed with several lines of git output: the stop is one line carrying the first', () => {
+  const output = `\n${FETCH_ERROR}\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights`;
+  const d = selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, fetchError: output });
+  assert.equal(d.message, `cannot fetch origin: ${FETCH_ERROR}; fix access to origin, then run land again`);
+});
+
 test('U119 PR lane, fork PR merged: selects phase 2', () => {
   assert.equal(selectPhase({ lane: 'staged', status: SPEC_LANDED, specMerged: true, prMerged: true, ahead: 0 }).action, 'phase2');
 });
