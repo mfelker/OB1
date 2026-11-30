@@ -63,3 +63,11 @@ existed and failed before the implementation.
 - green: no source change; suite: see cycle 7
 - refactor: none
 - note: test-only cycle; it pins the ordering cycle 4 chose (FR-004's "after the owner-only check")
+
+## Cycle 7: A7 --bash-post in a removed cwd warns instead of blocking
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A7 --bash-post in a cwd that no longer exists returns a warning naming it, not a feature-guard failed block`
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "S013-A7 …"`
+  -> `AssertionError [ERR_ASSERTION]: FR-005: no block` / `actual: 'block', expected: undefined` (`tests=1 pass=0 fail=1`)
+- green: `bashPost` returns `removedCwdNote('PostToolUse', …)` first when `cwdRemoved(input.cwd)`; single -> pass; suite -> tests=522 pass=522 fail=0 (cycle 6's suite, run before its commit, was 521/521)
+- refactor: none (`cwdRemoved` and `removedCwdNote` already shared with `bashPre`)

@@ -621,6 +621,15 @@ test('S013-A6 --bash-pre in a cwd that no longer exists still refuses an owner-o
     /^only the owner may run feature\.mjs land; ask the owner to run it in their own terminal$/, 'FR-004: the owner-only check still applies');
 });
 
+test('S013-A7 --bash-post in a cwd that no longer exists returns a warning naming it, not a feature-guard failed block', () => {
+  const { gone } = removedCwd();
+  const r = guard('--bash-post', post(gone, 'git status', 'tu-gone-post'));
+  assert.equal(JSON.parse(r.stdout).decision, undefined, 'FR-005: no block');
+  const note = additionalContextOf(r, 'PostToolUse');
+  assert.ok(note.includes(gone.dir), `FR-005: names the missing directory: ${note}`);
+  assert.match(note, /no longer exists.*the active feature was not checked/, 'FR-005');
+});
+
 test('S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an existing directory outside any checkout', () => {
   const { x } = removedCwd();
   const notACheckout = realpathSync(mkdtempSync(join(tmpdir(), 's013-plain-')));

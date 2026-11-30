@@ -59,12 +59,12 @@ None.
 
 - [X] T005 [US2] [A5] Acceptance test, the dogfood step 6 replay: `--bash-pre` with an absolute cwd that does not exist and the command `git status` exits 0, prints no deny, prints a PreToolUse `additionalContext` that names the directory and says the active feature was not checked, and writes no snapshot, in `<TEST>`
 - [X] T006 [US2] [A6] Acceptance test: `--bash-pre` with a cwd that does not exist still denies an owner-only `feature.mjs land` with the owner-only reason, in `<TEST>`
-- [ ] T007 [US2] [A7] Acceptance test: `--bash-post` with a cwd that does not exist returns a PostToolUse `additionalContext` warning naming the directory, and no `decision: "block"`, in `<TEST>`
+- [X] T007 [US2] [A7] Acceptance test: `--bash-post` with a cwd that does not exist returns a PostToolUse `additionalContext` warning naming the directory, and no `decision: "block"`, in `<TEST>`
 - [X] T008 [US2] [A8] Acceptance test: `--bash-pre` still fails closed with `feature-guard failed:` when `cwd` is missing from the input, when it is relative, and when it is an existing directory outside any git checkout, in `<TEST>`
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] [A5] [A6] [A7] [A8] In `bashPre` (after the owner-only check) and `bashPost`, treat a cwd that is a string, absolute, and does not exist as removed: print the contract's warning, and write or restore nothing (contracts/guard-cwd.md, research R3, R4), in `<GUARD>`
+- [X] T009 [US2] [A5] [A6] [A7] [A8] In `bashPre` (after the owner-only check) and `bashPost`, treat a cwd that is a string, absolute, and does not exist as removed: print the contract's warning, and write or restore nothing (contracts/guard-cwd.md, research R3, R4), in `<GUARD>`
 
 **Checkpoint**: T005–T008 green; U99, U218, U219, U227 still green.
 
