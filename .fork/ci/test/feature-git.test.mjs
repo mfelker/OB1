@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { escapeRegExp } from './helpers/text.mjs';
-import { addRemoteRef, branch, checkout, commit, git, makeRepo, merge, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
+import { addRemoteRef, branch, checkout, commit, git, identityEnv, makeRepo, merge, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
 import { LockBusy, acquireLock, commitPaths, countAhead, lockIsStale, lockPath, mainCheckout, mergeSubjects, operationInProgress } from '../lib/feature-git.mjs';
 
 /** A repo on main with one commit, its dir resolved through symlinks (macOS /var → /private/var). */
@@ -160,7 +160,7 @@ test('U46 a path-limited commit contains exactly the named paths', () => {
   const repo = repoWithCommit();
   writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'other.txt': 'o\n' });
   git(repo, ['add', 'other.txt']);
-  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
+  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011', identityEnv());
   assert.equal(git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']), 'specs/011-x/reservation.json');
 });
 
@@ -168,14 +168,14 @@ test('U47 a path-limited commit leaves an unrelated staged change staged', () =>
   const repo = repoWithCommit();
   writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'other.txt': 'o\n' });
   git(repo, ['add', 'other.txt']);
-  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
+  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011', identityEnv());
   assert.equal(git(repo, ['status', '--short', '--', 'other.txt']), 'A  other.txt');
 });
 
 test('U48 a path-limited commit leaves an unrelated unstaged edit in place', () => {
   const repo = repoWithCommit();
   writeFiles(repo, { 'specs/011-x/reservation.json': '{}\n', 'README.md': '# edited, not staged\n' });
-  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011');
+  commitPaths(repo.dir, ['specs/011-x/reservation.json'], '[fork] reserve 011', identityEnv());
   assert.equal(git(repo, ['status', '--short', '--', 'README.md']), 'M README.md');
   assert.equal(readFileSync(join(repo.dir, 'README.md'), 'utf8'), '# edited, not staged\n');
 });
