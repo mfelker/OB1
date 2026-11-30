@@ -379,6 +379,12 @@ test('A19 held by 011, the shell pre-hook denies a direct write of feature.json'
   assert.match(reasonOf(guard('--bash-pre', bash(repo, `echo '{}' > .specify/feature.json`, 'tu-a19'))), /held by 011-foo/);
 });
 
+// Re-audit T139 Finding 12: the negative control for A19. The rule is for held checkouts only (contracts/guard.md:29).
+test('U258 in an unheld checkout, the shell pre-hook allows a direct write of feature.json', () => {
+  const repo = heldRepo(null);
+  assertAllowed(guard('--bash-pre', bash(repo, `echo '{}' > .specify/feature.json`, 'tu-u258')), 'an unheld checkout may set its feature');
+});
+
 test('A43 held by 011, the shell post-hook restores an indirect change of feature.json and says so', () => {
   const repo = heldRepo('specs/011-foo');
   const before = readFileSync(activeFile(repo), 'utf8');

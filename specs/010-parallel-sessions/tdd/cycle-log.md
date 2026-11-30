@@ -3114,3 +3114,12 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - HEAD's `feature-guard.acceptance.test.mjs` under X15: 41 of 41 pass (the gap was real).
 - green: suite tests=503 pass=503.
 - commit: (this commit)
+
+## Remediation T151 U258: an unheld checkout may write its feature.json from the shell (re-audit T139 Finding 12)
+
+- `.fork/ci/test/feature-guard.acceptance.test.mjs` new U258, after A19: `heldRepo(null)`, `--bash-pre` on `echo '{}' > .specify/feature.json` is allowed (`assertAllowed`: exit 0, empty stdout and stderr).
+- first run: pass against the existing code (fork first-run rule).
+- mutant X16 (`bin/feature-guard.mjs` `bashPre`: `if (held && writesActiveFeature(` → `if (writesActiveFeature(`): U258 fails with a deny (`feature-guard failed: Cannot read properties of null (reading 'replace')`, the fail-closed path). Restored.
+- HEAD's `feature-guard.acceptance.test.mjs` under X16: 42 of 42 pass (the gap was real).
+- green: suite tests=504 pass=504.
+- commit: (this commit)

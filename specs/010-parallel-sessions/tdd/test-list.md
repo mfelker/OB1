@@ -323,6 +323,7 @@ suite_baseline: green # 202 node-plain tests pass; sql advisory (no tests/verify
 | U255 | With `upstream/main` exactly 1 commit ahead of `main`, `new --lane upstream` is refused (`1 commit behind`) and creates nothing | FR-005 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U255 with upstream/main exactly 1 commit ahead of main, new --lane upstream is refused and creates nothing` |
 | U256 | A `land` rerun on a fork-lane feature that has fully landed (spec branch removed) exits 0, reports `has already landed: Landed …` and changes nothing | FR-017 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U256 land rerun on a fork-lane feature that has fully landed reports it and changes nothing` |
 | U257 | In a session held through `SPECIFY_FEATURE_DIRECTORY` with no `feature.json`, `--bash-post` removes one a command added, with the block message | FR-011, FR-014 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U257 --bash-post removes a feature.json a command created in a session held through SPECIFY_FEATURE_DIRECTORY` |
+| U258 | In an unheld checkout, the shell pre-hook allows a direct write of `.specify/feature.json` (the negative control for A19) | FR-011, FR-013 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::U258 in an unheld checkout, the shell pre-hook allows a direct write of feature.json` |
 
 ### `.fork/ci/bin/feature.mjs` and `.fork/ci/lib/args.mjs`
 
