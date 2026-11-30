@@ -162,7 +162,7 @@ function remoteState(main, record) {
   try {
     git(main, ['fetch', '-q', 'origin']);
   } catch (e) {
-    return { fetchError: String(e.stderr ?? e.message ?? '').trim() };
+    return { fetchError: String(e.stderr ?? e.message ?? '') };
   }
   const ancestor = (a, b) => {
     try {
