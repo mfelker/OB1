@@ -71,3 +71,13 @@ existed and failed before the implementation.
   -> `AssertionError [ERR_ASSERTION]: FR-005: no block` / `actual: 'block', expected: undefined` (`tests=1 pass=0 fail=1`)
 - green: `bashPost` returns `removedCwdNote('PostToolUse', …)` first when `cwdRemoved(input.cwd)`; single -> pass; suite -> tests=522 pass=522 fail=0 (cycle 6's suite, run before its commit, was 521/521)
 - refactor: none (`cwdRemoved` and `removedCwdNote` already shared with `bashPre`)
+
+## Cycle 8: A9 (audit remediation T013-T015) --bash-post still fails closed for an absent or relative cwd
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A9 --bash-post still blocks with feature-guard failed when cwd is absent or relative`
+- red: none observed, by design. This is a test-only remediation of the audit's surviving mutant M10 (`verification.md` Finding 1), on code already written in cycle 7. First run `tests=1 pass=1 fail=0`
+- mutant M10: `bashPost`'s `if (cwdRemoved(input.cwd))` -> `if (!existsSync(input.cwd ?? ''))` (applied, grep count 1) -> `AssertionError [ERR_ASSERTION]: FR-005: absent cwd is not a removed cwd` (`tests=1 pass=0 fail=1`); restored with `git checkout`, diff empty
+- T015: S013-A8 now builds its input from `heldRepo('specs/011-foo')` instead of the unused `removedCwd()` fixture; A8 single -> pass
+- T014: test list notes U218 and U227 as the other two US2-AS4 conditions
+- suite -> tests=523 pass=523 fail=0
+- refactor: none

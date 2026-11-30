@@ -631,7 +631,7 @@ test('S013-A7 --bash-post in a cwd that no longer exists returns a warning namin
 });
 
 test('S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an existing directory outside any checkout', () => {
-  const { x } = removedCwd();
+  const x = heldRepo('specs/011-foo');
   const notACheckout = realpathSync(mkdtempSync(join(tmpdir(), 's013-plain-')));
   const cases = {
     'absent cwd': (({ cwd, ...rest }) => rest)(bash(x, 'git status', 'tu-a8-absent')),
@@ -640,5 +640,21 @@ test('S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an 
   };
   for (const [label, input] of Object.entries(cases)) {
     assert.match(reasonOf(guard('--bash-pre', input)), /^feature-guard failed: .*The command was refused/s, `FR-006: ${label}`); // s: git's stderr in the reason spans lines
+  }
+});
+
+// Audit T013 (Finding 1, mutant M10): the post-check's removed-cwd branch is as narrow as the pre-check's.
+test('S013-A9 --bash-post still blocks with feature-guard failed when cwd is absent or relative', () => {
+  const x = heldRepo('specs/011-foo');
+  const cases = {
+    'absent cwd': (({ cwd, ...rest }) => rest)(post(x, 'git status', 'tu-a9-absent')),
+    'relative cwd': { ...post(x, 'git status', 'tu-a9-relative'), cwd: 's013-no-such-dir' },
+  };
+  for (const [label, input] of Object.entries(cases)) {
+    const r = guard('--bash-post', input);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.decision, 'block', `FR-005: ${label} is not a removed cwd`);
+    assert.match(out.reason, /^feature-guard failed: .*could not check whether the command changed the active feature/s, `FR-005: ${label}`);
   }
 });
