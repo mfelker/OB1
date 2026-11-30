@@ -2,7 +2,7 @@
 // Spec 010 parallel-sessions guard CLI (contracts/guard.md). Modes: --hook (agent file writes),
 // --bash-pre / --bash-post (agent shell commands), --staged (git pre-commit). Fails closed.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 
 const lib = async name => import(new URL(`../lib/${name}`, import.meta.url));
 
@@ -49,7 +49,9 @@ async function hook() {
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
-/** Spec 013: a cwd that was removed (land removed its worktree) has no active feature to protect. */
+/** Spec 013: a cwd that was removed (land removed its worktree) has no active feature to protect. Only an absolute
+ *  path that does not exist counts; an absent or relative cwd is bad input and still fails closed (FR-006). */
+const cwdRemoved = cwd => typeof cwd === 'string' && isAbsolute(cwd) && !existsSync(cwd);
 const removedCwdNote = (hookEventName, cwd) => JSON.stringify({ hookSpecificOutput: { hookEventName,
   additionalContext: `feature-guard: the working directory ${cwd} no longer exists (was its worktree removed?); the active feature was not checked. cd to a checkout to restore the check.` } });
 
@@ -59,7 +61,7 @@ async function bashPre() {
   const { ownerOnlyCommand, writesActiveFeature } = await lib('feature-shell.mjs');
   const owner = ownerOnlyCommand(input.tool_input?.command ?? '');
   if (owner) return console.log(denyJson(`only the owner may run feature.mjs ${owner}; ask the owner to run it in their own terminal`));
-  if (!existsSync(input.cwd)) return console.log(removedCwdNote('PreToolUse', input.cwd));
+  if (cwdRemoved(input.cwd)) return console.log(removedCwdNote('PreToolUse', input.cwd));
   const { holder, writeSnapshot, activePath, pruneSnapshots } = await lib('feature-state.mjs');
   const root = (await lib('feature-git.mjs')).toplevel(input.cwd);
   const held = holder(root);

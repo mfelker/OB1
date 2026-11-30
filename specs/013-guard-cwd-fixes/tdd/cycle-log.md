@@ -42,3 +42,15 @@ existed and failed before the implementation.
 - green: after the owner-only check, `if (!existsSync(input.cwd))` prints a PreToolUse `additionalContext` (`removedCwdNote`) and returns before any snapshot; single -> pass; suite -> tests=519 pass=519 fail=0
 - refactor: none
 - note: the check is deliberately the smallest one. It also lets an *absent* `cwd` through (`existsSync(undefined)` is false), which no existing test catches (U218 sends unparseable JSON). Cycle 5 (A8) pins FR-006 against exactly this
+
+## Cycle 5: A8 --bash-pre still fails closed for an absent, relative or non-checkout cwd
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an existing directory outside any checkout`
+- red (against cycle 4's minimal green): `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "S013-A8 …"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + undefined - 'deny'` at `reasonOf` (`tests=1 pass=0 fail=1`): the absent-cwd case was allowed with the removed-cwd warning
+- green: `cwdRemoved(cwd) = typeof cwd === 'string' && isAbsolute(cwd) && !existsSync(cwd)` replaces the bare `!existsSync` (`.fork/ci/bin/feature-guard.mjs`)
+- test correction (before green was reached, stated): the first green run still failed with `FR-006: absent cwd`, `actual: "feature-guard failed: Command failed: git -C  rev-parse …\nfatal: cannot change to 'undefined' …"`. The behavior was right (denied). The test's `/^feature-guard failed: .*The command was refused/` could not cross the newline in git's stderr, so the regex gained the `s` flag. Same text asserted, not loosened
+- mutant: drop `isAbsolute(cwd) &&` (applied, confirmed by grep) -> `actual: undefined, expected: 'deny'` (`tests=1 pass=0 fail=1`): the relative case is allowed; restored, diff empty
+- suite -> tests=520 pass=520 fail=0
+- refactor: none
+- note: mid-cycle the live session's own Bash hook (`$CLAUDE_PROJECT_DIR` = this worktree) ran the half-edited guard and refused every shell command (`feature-guard failed: isAbsolute is not defined`) until the import was added with the file tool. Fail closed worked as designed; an editor of the guard should add imports first
