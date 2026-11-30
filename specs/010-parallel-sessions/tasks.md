@@ -336,7 +336,8 @@ description: "Tasks for spec 010: safe parallel sessions"
   - Done 2026-11-29/30: land merge `c4cf4fcf` (subject as expected), Status `Landed 2026-11-29 via c4cf4fcf` (`41bdd93e`), spec worktree and branch cleaned up. First push run 46330961349 failed: U46-U48 called `commitPaths` without the fixture identity and the Linux runner has none (Spec Status check step passed). Fixed in `c13d9334`; push run 46338690846 passed (Spec Status check and `fork-ci-verdict` success).
 - [X] T067 Dogfood run (SC-005): start two real sessions with `feature.mjs new` on two small features, take them to landing, and record in `/Users/mfelker/Projects/ob1/specs/010-parallel-sessions/evidence/dogfood.md` that no manual repair of the active feature, numbering, staging area or tracker pin was needed. Commit it on `main` as a `[fork]` commit.
   - Done 2026-11-30: first run (011 `e017bbd1`, 012 `2ad37188`) needed one active-feature repair, so SC-005 was not met (record `9d9c08d8`). The two guard bugs it found were fixed by spec 013 (`58c0f5e5`). Rerun with 013 and 014 (`6c533abd`) in parallel: both landed with no repair, so SC-005 is met. Combined `main` suite 526/526, `check-status` exit 0.
-- [ ] T068 Close fork issue #38 with a comment linking the landing merge and the dogfood record (`gh issue close 38 -R mfelker/OB1 --comment …`), with the owner's approval.
+- [X] T068 Close fork issue #38 with a comment linking the landing merge and the dogfood record (`gh issue close 38 -R mfelker/OB1 --comment …`), with the owner's approval.
+  - Done 2026-11-30: owner approved; #38 closed as completed with comment issuecomment-7285458191 (landing `c4cf4fcf`, dogfood record, Fork CI run 46467025908 on `37b32c29`). Follow-ups stay open as #38 sub-issues: #39 (post-land bookkeeping) and #40 (filed now: TDD adapter and a landed spec's removed worktree, rerun step R4).
 
 ---
 
