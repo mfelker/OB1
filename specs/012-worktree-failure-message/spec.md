@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Landed 2026-11-30 via 2ad37188
 
 **Input**: User description: "In bin/feature.mjs:44, `new` says 'code worktree failed' even when it was the spec worktree that failed (a fork-lane feature has no code worktree). Make the message name the worktree that actually failed." Dogfood run for spec 010 T067.
 
