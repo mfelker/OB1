@@ -46,7 +46,7 @@ None.
 
 - [X] T005 Add the fetch-failure stop to the land recipe in `/Users/mfelker/Projects/ob1/.worktrees/spec-011-land-fetch-failure-message/.fork/README.md`
 - [X] T006 Run the full suite through the fork adapter (`suite` mode) → green (SC-002)
-- [ ] T007 Run `/speckit-tdd-verify` and record the verdict in `specs/011-land-fetch-failure-message/tdd/verification.md`
+- [X] T007 Run `/speckit-tdd-verify` and record the verdict in `specs/011-land-fetch-failure-message/tdd/verification.md`
 
 ## Phase 5: Post-merge
 
@@ -63,3 +63,11 @@ T001 and T002 touch different files and can be written together.
 ## Implementation Strategy
 
 US1 is the whole feature (MVP = everything). Keep the change to one stop rule and one catch block.
+
+## Phase 6: TDD remediation
+
+From `tdd/verification.md` (verdict PASS_WITH_GAPS at `3f9f5ea3`). All findings are LOW, and none blocks landing.
+
+- [ ] T010 [US1] Finding 1: pin or drop the per-line trim in the fetch-failure stop (`.fork/ci/lib/feature-land.mjs:14`, with `.fork/ci/bin/feature.mjs:165`). Either add a `selectPhase` unit test with a whitespace-only first line and a trailing-space error line, after stating the rule in `contracts/land-fetch-failure.md`, or remove the redundant trim. Done when mutant M5 (drop `.map(l => l.trim())`) fails `node .fork/ci/bin/tdd.mjs file .fork/ci/test/feature-land.test.mjs`, or the trim is gone and the file stays green
+- [ ] T011 [US1] Finding 2: extend U245 (`.fork/ci/test/feature-cli.acceptance.test.mjs:993-1013`) to assert the feature's active marker in its worktrees is unchanged after the stop (FR-004 "release"). Done when `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "U245 a PR-lane land rerun with origin unreachable stops and changes nothing"` passes and fails with a mutant that calls `releaseEverywhere` before the stop
+- [ ] T012 Finding 3: reword `spec.md` SC-002 so it matches research R3 (U245's stop-line assertion was deliberately corrected; every other existing `land` test passes unchanged). Done when SC-002 and R3 agree (`grep -n "SC-002" specs/011-land-fetch-failure-message/spec.md`)
