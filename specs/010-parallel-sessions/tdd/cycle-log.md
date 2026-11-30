@@ -3131,3 +3131,13 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 - green: `lib/feature-shell.mjs` `ownerOnlyCommand` loops over `matchAll` with the `g` flag, skips a `backfill-status` whose own arguments hold `--dry-run`, and returns the first other owner-only call; the argument class adds `#`. U87 (`--dry-run --repo …` → null) and U213 (the dry run in an agent shell) still pass.
 - green: suite tests=504 pass=504.
 - commit: (this commit)
+
+## Remediation T153 U232, U259, U260: one test per snapshot behavior, and "its own snapshot" observable (re-audit T139 Finding 14)
+
+- `.fork/ci/test/feature-guard.acceptance.test.mjs`: shared `snapshotFile(repo, id)`. U232 now holds only its own behavior: `tu-same` deleted after an unchanged command, `tu-changed` after a restore. New U259: `tu-other` and `tu-same` pre-hooks, `tu-same`'s post; `tu-other`'s snapshot still exists. New U260: `tu-other`'s pre-hook, then feature.json rewritten pretty-printed (same holder, different bytes), then `tu-same`'s pre-hook; `tu-other`'s post blocks and restores the compact bytes it saw, and `tu-same`'s snapshot is kept.
+- first run: all three pass against the existing code (fork first-run rule).
+- mutant (`lib/feature-state.mjs` `findSnapshot`: the exact-match line `if (existsSync(exact)) return …` removed): U260 fails, `SyntaxError: Unexpected end of JSON input` (no block: it compared with `tu-same`'s newer snapshot). Restored.
+- mutant SN5 (`deleteSnapshot` removes the whole session folder): U259 fails, `the still-running call keeps its snapshot`; U260 fails, `tu-same, still running, keeps its snapshot`. Restored.
+- HEAD's `feature-guard.acceptance.test.mjs` under the lookup mutant: 43 of 43 pass (the gap was real).
+- green: suite tests=506 pass=506.
+- commit: (this commit)

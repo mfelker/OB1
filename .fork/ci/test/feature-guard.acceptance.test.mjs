@@ -504,21 +504,40 @@ test('U244 --bash-post in an unheld checkout deletes its snapshot too', () => {
   assert.ok(!existsSync(snap), 'the snapshot is deleted');
 });
 
+const snapshotFile = (repo, id) => join(state(repo), 'snapshots', 's1', `${id}.json`);
+
 test('U232 --bash-post deletes the snapshot of its tool call once it has checked', () => {
   // Re-audit T107 Finding 6, data-model Shell snapshot: read and deleted by --bash-post.
   const repo = heldRepo('specs/011-foo');
-  const snap = id => join(state(repo), 'snapshots', 's1', `${id}.json`);
-  // A parallel Bash call in the same session, still running (re-audit T125 Finding 2): its snapshot must survive.
-  guard('--bash-pre', bash(repo, 'sleep 5', 'tu-other'));
+  const snap = id => snapshotFile(repo, id);
   guard('--bash-pre', bash(repo, 'ls', 'tu-same'));
   assert.ok(existsSync(snap('tu-same')), 'the pre-hook wrote a snapshot');
   assert.equal(guard('--bash-post', post(repo, 'ls', 'tu-same')).stdout, '', 'nothing changed');
   assert.ok(!existsSync(snap('tu-same')), 'deleted after an unchanged command');
-  assert.ok(existsSync(snap('tu-other')), 'the snapshot of a parallel call in the same session is kept');
-  assert.equal(guard('--bash-post', post(repo, 'sleep 5', 'tu-other')).stdout, '', 'the parallel call checks against its own snapshot');
-  assert.ok(!existsSync(snap('tu-other')), 'and deletes it');
   guard('--bash-pre', bash(repo, './switch.sh', 'tu-changed'));
   writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/009-f9' }) });
   assert.equal(JSON.parse(guard('--bash-post', post(repo, './switch.sh', 'tu-changed')).stdout).decision, 'block');
   assert.ok(!existsSync(snap('tu-changed')), 'deleted after a restore');
+});
+
+// Re-audit T125 Finding 2 and T139 Finding 14: Claude Code runs Bash calls in parallel within one session.
+test('U259 --bash-post keeps the snapshot of a parallel Bash call in the same session', () => {
+  const repo = heldRepo('specs/011-foo');
+  guard('--bash-pre', bash(repo, 'sleep 5', 'tu-other'));
+  guard('--bash-pre', bash(repo, 'ls', 'tu-same'));
+  assert.equal(guard('--bash-post', post(repo, 'ls', 'tu-same')).stdout, '', 'nothing changed');
+  assert.ok(existsSync(snapshotFile(repo, 'tu-other')), 'the still-running call keeps its snapshot');
+});
+
+test('U260 a parallel Bash call checks its --bash-post against its own snapshot, not the newest in the session', () => {
+  const repo = heldRepo('specs/011-foo');
+  const before = readFileSync(activeFile(repo), 'utf8');
+  guard('--bash-pre', bash(repo, './switch.sh', 'tu-other'));
+  // While tu-other runs, feature.json changes, so the session's next snapshot (tu-same) holds different bytes.
+  writeFiles(repo, { '.specify/feature.json': `${JSON.stringify({ feature_directory: 'specs/011-foo' }, null, 2)}\n` });
+  guard('--bash-pre', bash(repo, 'ls', 'tu-same'));
+  const r = guard('--bash-post', post(repo, './switch.sh', 'tu-other'));
+  assert.equal(JSON.parse(r.stdout).decision, 'block', 'tu-other compares with its own snapshot, from before the change');
+  assert.equal(readFileSync(activeFile(repo), 'utf8'), before, 'restored to the bytes tu-other saw');
+  assert.ok(existsSync(snapshotFile(repo, 'tu-same')), 'tu-same, still running, keeps its snapshot');
 });
