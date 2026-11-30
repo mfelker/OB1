@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: Landed 2026-11-30 via 6c533abd
 
 **Input**: User description: "In spec 012, land refused because T003 stayed open: /speckit-tdd-run never ticks a task whose behavior is BASELINE (characterization), even after it is verified with a deliberate mutant. Make the loop tick a characterization task once its behavior is BASELINE with a recorded killed mutant. Decide whether to edit the installed copies or add a fork override, keep the copies consistent, pin the rule with a test in .fork/ci/test." Dogfood rerun for spec 010 T067; evidence: `specs/012-worktree-failure-message/tdd/verification.md` Finding 6, `specs/010-parallel-sessions/evidence/dogfood.md` step 7.
 
