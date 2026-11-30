@@ -62,7 +62,7 @@ node .fork/ci/bin/feature.mjs land <id>            # owner only
 It refuses until `tdd/verification.md` reads PASS or PASS_WITH_GAPS and no pre-merge task is open (tasks under a "Post-merge" heading, or tagged `(post-merge)`, don't count), and while the fork-`main` checkout has staged work in the way. It never pushes.
 
 - **Fork lane:** one run merges the spec branch (`--no-ff`), writes `Landed <date> via <sha>`, releases the feature and removes clean worktrees.
-- **Staged and upstream lanes:** phase 1 merges the spec branch and writes `Spec landed — awaiting fork PR`; then push `main`, merge the fork PR, then run land again. Phase 2 fast-forwards `main`, writes `Landed <date> via fork PR #N`, adds the ledger row last, releases and cleans up.
+- **Staged and upstream lanes:** phase 1 merges the spec branch and writes `Spec landed — awaiting fork PR`; then push `main`, merge the fork PR, then run land again. Phase 2 fast-forwards `main`, writes `Landed <date> via fork PR #N`, adds the ledger row last, releases and cleans up. If `git fetch origin` fails after phase 1, land stops with `cannot fetch origin: <git's first error line>; fix access to origin, then run land again` and changes nothing.
 
 ### Abandon a feature
 

@@ -4,6 +4,6 @@ Amends the phase table in [spec 010 contracts/feature-cli.md](../../010-parallel
 
 | Lane | State | Action |
 |------|-------|--------|
-| upstream, staged | spec merged, `git fetch origin` failed | stop, exit `0`, nothing changed: `cannot fetch origin: <git error>; fix access to origin, then run land again` (with no `: <git error>` part when git printed nothing) |
+| upstream, staged | spec merged, `git fetch origin` failed | stop, exit `0`, nothing changed: `cannot fetch origin: <first non-empty line of git's error>; fix access to origin, then run land again` (with no `: …` part when git printed nothing) |
 
 The message never contains "merge the fork PR" or "push main".
