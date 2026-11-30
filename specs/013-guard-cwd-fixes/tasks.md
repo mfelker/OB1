@@ -39,13 +39,13 @@ None.
 
 ### Tests for User Story 1 (mandatory; write first, confirm red)
 
-- [ ] T001 [US1] Acceptance test, first red, the dogfood step 4 replay: pre-hook cwd = a checkout held by X, post-hook cwd = a worktree of the same clone held by Y, no file changed. Y's `feature.json` is byte-for-byte unchanged, X's too, and stdout is empty, in `<TEST>`
-- [ ] T002 [US1] Acceptance test: same move, but X's `feature.json` was changed by the command. X's is restored, Y's is untouched, and the reason names X, in `<TEST>`
-- [ ] T003 [US1] Acceptance test: the snapshotted checkout was removed by the command (pre-hook in a held worktree, worktree removed, post-hook cwd = the main checkout). The removed directory is not recreated, and stdout is empty, in `<TEST>`
+- [ ] T001 [US1] [A1] Acceptance test, first red, the dogfood step 4 replay: pre-hook cwd = a checkout held by X, post-hook cwd = a worktree of the same clone held by Y, no file changed. Y's `feature.json` is byte-for-byte unchanged, X's too, and stdout is empty, in `<TEST>`
+- [ ] T002 [US1] [A2] Acceptance test: same move, but X's `feature.json` was changed by the command. X's is restored, Y's is untouched, and the reason names X, in `<TEST>`
+- [ ] T003 [US1] [A4] Acceptance test: the snapshotted checkout was removed by the command (pre-hook in a held worktree, worktree removed, post-hook cwd = the main checkout). The removed directory is not recreated, and stdout is empty, in `<TEST>`
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] In `bashPost`, compare and restore `activePath(snap.checkout)`, and return silently when `snap.checkout` no longer exists (contracts/guard-cwd.md, research R1, R2), in `<GUARD>`
+- [ ] T004 [US1] [A1] [A2] [A4] In `bashPost`, compare and restore `activePath(snap.checkout)`, and return silently when `snap.checkout` no longer exists (contracts/guard-cwd.md, research R1, R2), in `<GUARD>`
 
 **Checkpoint**: T001–T003 green; U101–U104 and U257 still green.
 
@@ -57,16 +57,18 @@ None.
 
 ### Tests for User Story 2 (mandatory; write first, confirm red)
 
-- [ ] T005 [US2] Acceptance test, the dogfood step 6 replay: `--bash-pre` with an absolute cwd that does not exist and the command `git status` exits 0, prints no deny, prints a PreToolUse `additionalContext` that names the directory and says the active feature was not checked, and writes no snapshot, in `<TEST>`
-- [ ] T006 [US2] Acceptance test: `--bash-pre` with a cwd that does not exist still denies an owner-only `feature.mjs land` with the owner-only reason, in `<TEST>`
-- [ ] T007 [US2] Acceptance test: `--bash-post` with a cwd that does not exist returns a PostToolUse `additionalContext` warning naming the directory, and no `decision: "block"`, in `<TEST>`
-- [ ] T008 [US2] Acceptance test: `--bash-pre` still fails closed with `feature-guard failed:` when `cwd` is missing from the input, when it is relative, and when it is an existing directory outside any git checkout, in `<TEST>`
+- [ ] T005 [US2] [A5] Acceptance test, the dogfood step 6 replay: `--bash-pre` with an absolute cwd that does not exist and the command `git status` exits 0, prints no deny, prints a PreToolUse `additionalContext` that names the directory and says the active feature was not checked, and writes no snapshot, in `<TEST>`
+- [ ] T006 [US2] [A6] Acceptance test: `--bash-pre` with a cwd that does not exist still denies an owner-only `feature.mjs land` with the owner-only reason, in `<TEST>`
+- [ ] T007 [US2] [A7] Acceptance test: `--bash-post` with a cwd that does not exist returns a PostToolUse `additionalContext` warning naming the directory, and no `decision: "block"`, in `<TEST>`
+- [ ] T008 [US2] [A8] Acceptance test: `--bash-pre` still fails closed with `feature-guard failed:` when `cwd` is missing from the input, when it is relative, and when it is an existing directory outside any git checkout, in `<TEST>`
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] In `bashPre` (after the owner-only check) and `bashPost`, treat a cwd that is a string, absolute, and does not exist as removed: print the contract's warning, and write or restore nothing (contracts/guard-cwd.md, research R3, R4), in `<GUARD>`
+- [ ] T009 [US2] [A5] [A6] [A7] [A8] In `bashPre` (after the owner-only check) and `bashPost`, treat a cwd that is a string, absolute, and does not exist as removed: print the contract's warning, and write or restore nothing (contracts/guard-cwd.md, research R3, R4), in `<GUARD>`
 
 **Checkpoint**: T005–T008 green; U99, U218, U219, U227 still green.
+
+- [ ] T012 [US1] [US2] Outer loop green: A1–A8 pass in `<TEST>` (A3 = existing U101)
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
@@ -76,7 +78,7 @@ None.
 ## Dependencies & Execution Order
 
 - US1: T001 (first red) → T002, T003 (red) → T004 (green).
-- US2: T005–T007 (red), T008 (green from the start; it guards the fail-closed boundary while T009 is written) → T009.
+- US2: T005 (red) → minimal T009 green → T008 (red against that minimal green: an absent cwd is let through) → T006, T007 → T009 complete.
 - US1 and US2 touch the same two files, so no [P] parallelism. US2 does not depend on US1.
 - T010 after both; T011 post-land.
 
