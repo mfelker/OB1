@@ -73,7 +73,7 @@ None.
 ## Phase 5: Polish & Cross-Cutting Concerns
 
 - [ ] T010 Run the quickstart (focused file + full suite) per `<ROOT>/specs/013-guard-cwd-fixes/quickstart.md` and record the result here
-- [ ] T011 Update the dogfood record's repair table only with a pointer to this spec (`specs/010-parallel-sessions/evidence/dogfood.md`, steps 4 and 6: "fixed by spec 013"). This is a post-land task for the owner: spec 010 is landed, and its folder is not writable from this held checkout (fork issue #39)
+- [ ] T011 (post-merge) Update the dogfood record's repair table only with a pointer to this spec (`specs/010-parallel-sessions/evidence/dogfood.md`, steps 4 and 6: "fixed by spec 013"). This is a post-land task for the owner: spec 010 is landed, and its folder is not writable from this held checkout (fork issue #39)
 
 ## Dependencies & Execution Order
 
