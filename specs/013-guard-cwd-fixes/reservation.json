@@ -1,0 +1,8 @@
+{
+  "number": "013",
+  "name": "guard-cwd-fixes",
+  "lane": "fork",
+  "specBranch": "fork/spec-013-guard-cwd-fixes",
+  "codeBranch": "fork/spec-013-guard-cwd-fixes",
+  "reserved": "2026-11-30"
+}
