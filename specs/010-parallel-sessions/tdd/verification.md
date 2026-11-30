@@ -1,6 +1,8 @@
 ---
 feature: 010-parallel-sessions
-verdict: FAIL
+verdict: PASS_WITH_GAPS # owner closure 2026-11-29 at a98d2db9, NOT an independent audit; the T139 audit below read FAIL at b0afb276
+closed_by: owner # ended the audit loop after 6 rounds (T063, T082, T094, T107, T125, T139); T156 not run
+closed_at: a98d2db9
 standard: .specify/templates/overrides/tdd-test-quality-rubric.md # fork override of spec-kit-tdd 2.0.1, with the T069 first-run rule; fork lane, so the staged-PR rule does not apply
 verified_at: b0afb276
 behaviors: 292 # 289 DONE + 3 BASELINE
@@ -18,6 +20,23 @@ mutation_score: null # no mutation tool (profile mutation: null); 73 deliberate 
 mutants_survived: 16
 suite: 494 passed, 0 failed, 43s
 ---
+
+## Owner closure (2026-11-29, at `a98d2db9`)
+
+**This is the owner's decision, not an independent audit.** The owner ended the audit loop after six rounds (T063, T082, T094, T107, T125, T139) because the later rounds were finding untested mutants in code nobody had sampled yet, not defects in the deliverable. The verdict above is set to `PASS_WITH_GAPS` on that basis. T156, the seventh re-audit, was not run.
+
+What stands behind it:
+- Every finding of the T139 audit below was remediated in Phase 14 (T140–T155). Each fix is recorded in `cycle-log.md` with its red, or its killed mutant, and a check that HEAD's test file passed that mutant (so each gap was real).
+- The one real defect T139 found (Finding 1: the ledger merge SHA was `origin/main`'s tip) is fixed in T140. T148 and T152 also changed code: a `1 commit` count, and an owner-only check that reads every `feature.mjs` call.
+- Suite: 507 of 507 at `a98d2db9`; a run now leaves no fixture folders (T154).
+
+The gaps accepted with this closure:
+- No audit has read the Phase 14 work cold. Its smells and mutation strength are unmeasured, except where the cycle log records a mutant.
+- Code not sampled by any of the six audits may still hold surviving mutants of the kinds Phase 14 fixed (a missing negative control, or a boundary).
+- Left as noted in the cycle log: X2 (near-equivalent); a failed fetch's stop line names the PR, not the fetch; a fork-lane spec worktree failure says `code worktree failed`.
+
+The T139 report follows unchanged, as the record of the last independent audit.
+
 
 # TDD Verification: Safe parallel sessions (re-audit, T139)
 
