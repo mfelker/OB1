@@ -112,6 +112,50 @@ Enforces constitution Principle V on the fork-`main` checkout. One CLI, two mode
 
 Run the hook by hand: `echo '{"tool_input":{"file_path":"README.md"},"cwd":"."}' | node .fork/ci/bin/principle-v-guard.mjs --hook`.
 
+## Parallel sessions (`bin/feature.mjs`, `bin/feature-guard.mjs`)
+
+Spec 010 lets several Claude Code sessions work on different features of one clone without sharing a checkout. CI calls only `check-status`. Workflow: the "Parallel sessions" section of [`.fork/README.md`](../README.md); contracts: `specs/010-parallel-sessions/contracts/feature-cli.md` and `guard.md`.
+
+### `bin/feature.mjs`
+
+Run it from any checkout of the clone; it finds the fork-`main` checkout itself. Output goes to stdout and every refusal starts with `feature: refused:` and names the next step. It never pushes, stashes, resets, rebases or forces.
+
+| Subcommand | Who | Does |
+|------------|-----|------|
+| `new <name> --lane fork\|upstream\|staged [--pr <N>]` | agents allowed | Reserves the next spec number with one path-limited commit on `main` (`specs/<id>/reservation.json`), creates the spec worktree (plus a code worktree for `upstream` and `staged`) and prints the `cd '<spec worktree>' && claude` start line. `--pr` is required for, and only allowed with, `staged`. A re-run after exit 3 completes the missing steps with the same number |
+| `release [--checkout <path>]` | owner only | Ends the hold of a checkout (default: the current one) by removing its `.specify/feature.json`; refused for a holder that comes from `SPECIFY_FEATURE_DIRECTORY` |
+| `set <id> [--checkout <path>]` | agents allowed in unheld checkouts | Sets the active feature of an unheld checkout; refused in a held one |
+| `land <id>` | owner only | Gates on the audit verdict, open tasks and a clean fork-`main` checkout, then merges the spec branch (fork lane) or runs phase 1 and phase 2 around the fork PR (upstream and staged lanes); sets Status, releases and cleans up |
+| `abandon <id>` | owner only | Sets Status `Abandoned <date>` in one path-limited commit, releases the feature and removes clean, fully merged worktrees and branches; refused once `Landed`; the number stays taken |
+| `check-status [--repo <path>]` | anyone; the fork-ci step | Checks the Status line of every `specs/*/spec.md`; exit 1 lists each failing spec and the rule it breaks |
+| `backfill-status [--dry-run] [--repo <path>]` | owner only, except `--dry-run` | Proposes a Status with its evidence for each spec without a valid one; without `--dry-run` it commits them as one `[fork] Spec status backfill` commit |
+| `where` | anyone | Prints this session's holder and its source (`env`, `feature.json` or `none`), the checkout and the lane |
+| `list` | anyone | Prints every feature on `main` with its Status, lane and the worktrees where it is the holder |
+
+| Exit | Meaning |
+|------|---------|
+| 0 | Success |
+| 1 | Refused: a precondition failed and nothing changed unless the output says so |
+| 2 | Usage error (unknown subcommand or option, missing `--lane`, bad `--pr`) |
+| 3 | Partial failure: something was created, and the report says what and how to retry |
+
+The guard refuses the owner-only subcommands when an agent runs them (`--bash-pre`): run them in your own terminal.
+
+### `bin/feature-guard.mjs`
+
+Keeps a session that holds a feature inside that feature's folder. The holder is `SPECIFY_FEATURE_DIRECTORY` if set, else the checkout's `.specify/feature.json`, else none. It sits next to the Principle V guard and never replaces it.
+
+| Mode | Called by | Does |
+|------|-----------|------|
+| `--hook` | `PreToolUse` on `Write\|Edit\|MultiEdit\|NotebookEdit`, after the Principle V guard | Denies a write that changes the held feature, touches another feature's `specs/` folder or starts a new one; always exit 0, with a `permissionDecision: "deny"` JSON to refuse |
+| `--bash-pre` | `PreToolUse` on `Bash` | Denies owner-only `feature.mjs` subcommands, and shell writes to `.specify/feature.json` in a held checkout; otherwise records a snapshot |
+| `--bash-post` | `PostToolUse` on `Bash` | Restores the snapshot's `feature.json` if the command changed the active feature of a held checkout, and tells the model; says so when it has no snapshot to compare |
+| `--staged` | git `pre-commit`, after `principle-v-guard.mjs --staged` | In a held checkout refuses staged paths under another feature's `specs/` folder; a commit under a valid `FORK_FEATURE_GRANT` may stage only the granted paths. Exit 1 with the paths listed; `git commit --no-verify` bypasses it |
+
+**Fail closed.** If the guard can't read its input, the checkout's state or git, it refuses: hook modes deny with a reason starting `feature-guard failed:`, and `--staged` exits 1.
+
+State shared by every worktree lives under `<git-common-dir>/fork-feature/`: `lock/` (the clone-wide lock held while `feature.mjs` commits in the fork-`main` checkout), `grants/` (commit grants naming the paths a tool commit may stage) and `snapshots/` (per-session copies of `feature.json` for `--bash-post`).
+
 ## Run locally
 
 ```bash
@@ -130,7 +174,7 @@ SQL verification needs `psql` and `PG*` environment variables pointing at a Post
 | Path | Contents |
 |------|----------|
 | `lib/` | Logic: `paths`, `changes`, `runtimes`, `exec`, `origin`, `verdict`, `report`, `bypass`, `self-test-needed`, `args`; TDD: `tdd-target`, `tdd-commands`, `tdd-env`, `tdd-status`; Principle V: `principle-v`, `principle-v-paths` |
-| `bin/` | CLIs called by the workflow: `detect`, `run-folder`, `verdict`, `self-test-needed` (contract: `specs/001-fork-ci/contracts/cli.md`); `tdd` is called by the TDD loop and `principle-v-guard` by the Claude Code and git hooks, not by CI |
+| `bin/` | CLIs called by the workflow: `detect`, `run-folder`, `verdict`, `self-test-needed` (contract: `specs/001-fork-ci/contracts/cli.md`); `tdd` is called by the TDD loop, `principle-v-guard` and `feature-guard` by the Claude Code and git hooks, and `feature` by the owner and agents (CI runs only its `check-status`) |
 | `sql/bootstrap.sql` | Postgres bootstrap, drift-checked against `docs/01-getting-started.md` |
 | `test/` | `node:test` suites; fixtures are in-memory file maps (`fixtures.mjs`) so their sample tests are never picked up by `node --test` |
 

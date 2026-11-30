@@ -1,3 +1,4 @@
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -52,4 +53,17 @@ test('U30 true for .fork/githooks/ paths and .claude/settings.json, not look-ali
   assert.equal(selfTestNeeded(['.claude/settings.json']), true, '.claude/settings.json');
   for (const p of ['.claude/settings.local.json', '.claude/skills/review-pr.md', '.fork/githooks', '.fork/githooksx/a', 'docs/.claude/settings.json'])
     assert.equal(selfTestNeeded([p]), false, p);
+});
+
+test('U197 a change to the plan or tasks template triggers the self-test (spec 010 docs tests read them)', () => {
+  assert.equal(selfTestNeeded(['.specify/templates/tasks-template.md']), true, 'tasks template');
+  assert.equal(selfTestNeeded(['.specify/templates/plan-template.md']), true, 'plan template');
+});
+
+test('U198 a change to .claude/skills/speckit-specify/ triggers the self-test', () => {
+  assert.equal(selfTestNeeded(['.claude/skills/speckit-specify/SKILL.md']), true);
+});
+
+test('U199 a change to another skill, such as .claude/skills/speckit-plan/, does not trigger it', () => {
+  assert.equal(selfTestNeeded(['.claude/skills/speckit-plan/SKILL.md']), false);
 });

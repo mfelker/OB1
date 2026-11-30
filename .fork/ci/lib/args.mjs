@@ -1,5 +1,6 @@
 // CLI argument contract for fork-ci bin scripts (specs/001-fork-ci/contracts/cli.md).
 import { parseArgs } from 'node:util';
+import { checkLane } from './feature-model.mjs';
 
 export class UsageError extends Error {
   constructor(message, usage) {
@@ -104,4 +105,41 @@ export function cliArgs(name, argv = process.argv.slice(2)) {
     }
     throw err;
   }
+}
+
+// feature.mjs (spec 010, contracts/feature-cli.md): a subcommand, then its options.
+export const FEATURE_USAGE = 'usage: feature.mjs new <name> --lane fork|upstream|staged [--pr <N>] | release [--checkout <path>] | set <id> [--checkout <path>] | land <id> | abandon <id> | check-status [--repo <path>] | backfill-status [--dry-run] [--repo <path>] | where | list';
+
+export const FEATURE_COMMANDS = {
+  new: { positional: 'name', options: { lane: { required: true }, pr: {} } },
+  release: { options: { checkout: {} } }, set: { positional: 'id', options: { checkout: {} } }, land: { positional: 'id' }, abandon: { positional: 'id' }, 'check-status': { options: { repo: {} } }, 'backfill-status': { options: { 'dry-run': { boolean: true }, repo: {} } }, where: {}, list: {},
+};
+
+/** Parse feature.mjs argv into { command, ... }. Throws UsageError. */
+export function parseFeatureArgs(argv) {
+  const [command] = argv;
+  if (!Object.hasOwn(FEATURE_COMMANDS, command)) throw new UsageError(`unknown subcommand "${command}"`, FEATURE_USAGE);
+  const spec = FEATURE_COMMANDS[command];
+  const options = spec.options ?? {};
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv.slice(1),
+      options: Object.fromEntries(Object.entries(options).map(([k, rule]) => [k, { type: rule.boolean ? 'boolean' : 'string' }])),
+      strict: true,
+      allowPositionals: true,
+    });
+  } catch (err) {
+    throw new UsageError(err.message, FEATURE_USAGE);
+  }
+  const out = { command, ...parsed.values };
+  if (spec.positional) out[spec.positional] = parsed.positionals[0];
+  for (const [key, rule] of Object.entries(options)) {
+    if (rule.required && out[key] === undefined) throw new UsageError(`missing --${key}`, FEATURE_USAGE);
+  }
+  if (command === 'new') {
+    const problem = checkLane(out.lane, out.pr);
+    if (problem) throw new UsageError(problem, FEATURE_USAGE);
+  }
+  return out;
 }

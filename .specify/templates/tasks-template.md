@@ -23,7 +23,7 @@ description: "Task list template for feature implementation"
 
 ## Path Conventions
 
-- `[folder]` = `<ROOT>/[category]/[kebab-name]` where `<ROOT>` is the plan's **Worktree** absolute path for upstream-bound and staged lanes, or the fork-`main` checkout for fork features. Write every task path with that absolute root so `/speckit-implement` never edits fork `main` by accident
+- `[folder]` = `<ROOT>/[category]/[kebab-name]` where `<ROOT>` is the plan's **Worktree** absolute path for upstream-bound and staged lanes, or the feature's spec worktree for fork features. Write every task path with that absolute root so `/speckit-implement` never edits fork `main` by accident
 - All paths are inside ONE contribution folder (from plan.md Structure Decision)
 - Edge Function: `index.ts`, `deno.json`, `index_test.ts` / `tests/*_test.ts`, `schema.sql`
 - Schema: `schema.sql` or `migrations/*.sql`, `tests/verify.sql`
@@ -168,6 +168,16 @@ Examples of foundational tasks (adjust based on your project):
   - fork feature → merge `fork/<desc>` into `main`
   - upstream-bound → `gh pr create -R NateBJones-Projects/OB1` with title `[category] …`, then land the `contrib/` branch on fork `main` through a fork PR (`--merge`)
   - staged PR → fork PR (`gh pr create -R mfelker/OB1 --base main`, title `<upstream title> (staged #N)`); merge with `gh pr merge --merge` only after all pre-merge tasks (including the `tdd.verify` audit) are `[X]` and `fork-ci-verdict` + `OB1 Review` are green; then post-merge recording: ledger row in `.fork/staged-prs.md`, optional upstream comment (owner approval), worktree removal
+
+---
+
+## Phase N+1: Post-merge recording
+
+**Purpose**: work that happens after the merge. `feature.mjs land` does not count open tasks under this heading as pre-merge (spec 010, FR-017), so the land step above is not blocked by them.
+
+- [ ] TXXX Ledger row in `.fork/staged-prs.md` (staged and upstream-bound lanes; `land` phase 2 writes it)
+- [ ] TXXX Optional upstream comment offering the tests (owner approval)
+- [ ] TXXX Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass
 
 ---
 

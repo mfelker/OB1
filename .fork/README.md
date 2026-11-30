@@ -20,9 +20,77 @@ Authoritative rules: `.specify/memory/constitution.md` (Principles IV, V, VII).
 
 Every lane follows the [TDD workflow](#tdd-workflow).
 
+## Parallel sessions
+
+One feature per checkout (constitution, Lanes & Branching). Every new feature gets its own spec worktree, so each session has its own active feature, staging area and tracker key.
+
+### Start a new feature
+
+```bash
+node .fork/ci/bin/feature.mjs new <name> --lane fork|upstream|staged [--pr <N>]
+```
+
+It reserves the next spec number on `main`, creates `.worktrees/spec-NNN-<name>` with its active feature set, and for the upstream and staged lanes also creates the code worktree. Then start the session with the line it prints:
+
+```bash
+cd '<spec worktree>' && claude
+```
+
+Run `/speckit-specify` there: it fills the reserved folder instead of taking a new number.
+
+### Who runs what
+
+`release`, `land`, `abandon` and a real `backfill-status` are owner-only: run them in your own terminal, outside Claude Code. Two layers refuse them to agents. The Bash guard matches the command text, which a shell function or alias can get past. `feature.mjs` itself refuses them whenever `CLAUDECODE` is set, which Claude Code sets in every agent shell, so a wrapped command is refused too. Agents may run `new`, `set`, `where`, `list`, `check-status` and `backfill-status --dry-run`. A `!` command typed in Claude Code skips the agent hooks but runs with `CLAUDECODE` set, so `feature.mjs` refuses it as well (checked 2026-11-28, spec 010 quickstart §6): use a terminal.
+
+### Switch a checkout to another feature
+
+The guard refuses any change of a held checkout's active feature. Release, then set:
+
+```bash
+node .fork/ci/bin/feature.mjs release            # owner only
+node .fork/ci/bin/feature.mjs set <id>
+```
+
+This replaces the old "switch `.specify/feature.json`, then switch back".
+
+### Land a finished feature
+
+```bash
+node .fork/ci/bin/feature.mjs land <id>            # owner only
+```
+
+It refuses until `tdd/verification.md` reads PASS or PASS_WITH_GAPS and no pre-merge task is open (tasks under a "Post-merge" heading, or tagged `(post-merge)`, don't count), and while the fork-`main` checkout has staged work in the way. It never pushes.
+
+- **Fork lane:** one run merges the spec branch (`--no-ff`), writes `Landed <date> via <sha>`, releases the feature and removes clean worktrees.
+- **Staged and upstream lanes:** phase 1 merges the spec branch and writes `Spec landed — awaiting fork PR`; then push `main`, merge the fork PR, then run land again. Phase 2 fast-forwards `main`, writes `Landed <date> via fork PR #N`, adds the ledger row last, releases and cleans up.
+
+### Abandon a feature
+
+```bash
+node .fork/ci/bin/feature.mjs abandon <id>         # owner only
+```
+
+For a feature that has not landed: it commits `Abandoned <date>` on `main`, releases the feature, and removes only worktrees and branches that are clean and fully on `main` (the rest are kept and listed). Nothing is merged, and the number stays taken.
+
+### Tracker panel
+
+The speckit-companion tracker keys its saved pin by the checkout's folder. Open one tracker per worktree and pin it per worktree, or set it to `auto` so it follows that checkout's active feature. Never pin one tracker to another worktree's feature.
+
+### Fallback: a second session without a worktree
+
+When a second worktree isn't wanted, start the session with its feature in the environment:
+
+```bash
+SPECIFY_FEATURE_DIRECTORY=specs/<id> SPECIFY_FEATURE_NO_PERSIST=1 claude
+```
+
+The guard holds that session to `<id>` for its whole life. This fixes the active feature only, not the shared staging area, spec numbering or the tracker's saved pin, so prefer a worktree.
+
 ## Where spec-kit runs
 
-Run every `/speckit-*` command from the **fork-`main` checkout** (`~/Projects/ob1`). Worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills. The plan records the worktree's absolute path, and tasks write into it from there.
+In a feature's own spec worktree (see [Parallel sessions](#parallel-sessions)), made by `feature.mjs new`. Code worktrees cut from `upstream/main` or a PR head contain no `.specify/`, `specs/`, or speckit skills: the plan records the code worktree's absolute path, and tasks write into it from the spec worktree.
+
+Features started before spec 010 (006, 007 and 009) finish under the old procedure: run their `/speckit-*` commands from the fork-`main` checkout (`~/Projects/ob1`), one feature at a time.
 
 ## TDD workflow
 
@@ -42,7 +110,7 @@ Every lane runs its tests through the spec-kit-tdd extension (installed in `.spe
 ### The active feature, per checkout
 
 - `.specify/feature.json` is gitignored, per-checkout state, and the adapter reads it (unless `SPECIFY_FEATURE_DIRECTORY` is set). Every checkout or worktree that runs the loop needs its own local `.specify/feature.json`, for example `{"feature_directory": "specs/003-tdd-extension"}`.
-- Before running against a feature that isn't the active one, switch `.specify/feature.json` to it and confirm with `node .fork/ci/bin/tdd.mjs where` (it prints `featureDir`, `lane`, `tree` and `folder`). Switch back afterwards. Every adapter summary line also names `feature=` and `folder=`.
+- A checkout's active feature holds it (see [Parallel sessions](#parallel-sessions)). To run against another feature, release, then set it, and confirm with `node .fork/ci/bin/tdd.mjs where` (it prints `featureDir`, `lane`, `tree` and `folder`). Every adapter summary line also names `feature=` and `folder=`.
 - The adapter blanks credential variables (known provider keys and any name ending in `_API_KEY`, `_TOKEN`, `_SECRET` or `_SERVICE_ROLE_KEY`) for every test it starts, so a live sanity script takes its skip path and the loop never makes a live call.
 
 ### Disabling the mandatory hook
@@ -89,6 +157,8 @@ Constitution Principle V keeps the fork-`main` checkout free of upstream-owned p
 ```bash
 git config core.hooksPath .fork/githooks
 ```
+
+Keep the path relative. Git then uses each worktree's own `.fork/githooks`, and skips the hook in code worktrees cut from upstream, which have none. With an absolute path every worktree would run the fork-`main` checkout's hook; the hook also exits 0, with a note, in any checkout without `.fork/ci` (spec 010).
 
 **What is refused**, only on a checkout of `main`: changing a file that exists in `upstream/main`, creating a new file inside a folder that exists upstream, and any path when `upstream/main` cannot be read (run `git fetch upstream`). The message names the reason and where to make the change instead: an upstream-bound worktree (`contrib/mfelker/<desc>` from `upstream/main`) or a staged PR. A refused write under `docs/domain_knowledge/` points to `.fork/domain-knowledge/`.
 
@@ -179,7 +249,7 @@ Never rebase or force-push fork `main`.
 
 **Every staged upstream PR is its own spec-kit feature** (constitution v1.2.0, Principle VII): one PR = one `specs/###-stage-pr-<N>-<desc>/` folder, never batched with other PRs. Run all `/speckit-*` commands from the fork-`main` checkout (`~/Projects/ob1`); code changes happen in a worktree cut from the PR head.
 
-### 1. Specify (fork-`main` checkout)
+### 1. Specify (fork-`main` checkout; 006, 007 and 009 only)
 
 ```bash
 N=532; DESC=atomizer-default

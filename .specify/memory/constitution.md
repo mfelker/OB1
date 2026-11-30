@@ -1,5 +1,12 @@
 <!--
 Sync Impact Report
+- Version: 1.3.0 → 1.4.0 (MINOR: parallel sessions, spec 010. One holding feature per checkout;
+  spec-kit runs in the feature's spec worktree, replacing "spec-kit runs only from the fork-main
+  checkout")
+  - Modified sections: Lanes & Branching (spec worktree per feature, code worktree for PR lanes)
+  - Added/removed sections: none
+  - Templates: plan-template.md ✅ and tasks-template.md ✅ (Worktree wording, Post-merge phase)
+  - Fork-only docs: .fork/README.md ✅ (Parallel sessions section); .fork/ci/README.md ✅
 - Version: 1.2.0 → 1.3.0 (MINOR: spec-kit-tdd adoption, spec 003. Principle IV's rule "a
   failing test committed or demonstrably run red" is unchanged; the amendment names the
   evidence form and the enforcement)
@@ -217,11 +224,15 @@ shared fixtures from `docs/` is tolerated; importing another contribution's code
 - Specs for upstream-bound work are authored on fork `main`; implementation happens in a
   separate git worktree on the `contrib/` (or `stage/`) branch, per upstream's
   one-worktree-per-task rule.
-- **Spec-kit commands (`/speckit-*`) MUST run from the fork-`main` checkout.** Worktrees cut
-  from `upstream/main` or a PR head have no `.specify/`, `specs/`, or speckit skills, and
-  `.specify/feature.json` is per-checkout. For those lanes, the plan MUST record the worktree's
-  absolute path and every task path MUST be rooted at it, so `/speckit-implement` writes into
-  the worktree, never onto fork `main`.
+- **Parallel sessions: one holding feature per checkout (spec 010).** A checkout's active
+  feature (`.specify/feature.json`, or `SPECIFY_FEATURE_DIRECTORY` for a session) holds it until
+  the owner releases or lands it. Each feature gets its own spec worktree, made by
+  `node .fork/ci/bin/feature.mjs new`, and spec-kit commands (`/speckit-*`) run in that spec
+  worktree, or in the fork-`main` checkout for at most one feature at a time.
+- **Code worktrees for PR lanes.** Worktrees cut from `upstream/main` or a PR head have no
+  `.specify/`, `specs/`, or speckit skills. For those lanes, the plan MUST record the code
+  worktree's absolute path and every task path MUST be rooted at it, so `/speckit-implement`
+  writes into the code worktree, never onto fork `main`.
 - Naming: kebab-case for folders and branch suffixes; files follow category templates
   (`schema.sql`, `index.ts`, `deno.json`, `metadata.json`, `README.md`).
 - Commit and PR titles: `[category] Short description` (`[recipes]`, `[schemas]`, …);
@@ -284,4 +295,4 @@ deleted; they are enabled or disabled through repo settings only.
 - Re-run `/speckit-brownfield-validate` after upstream syncs that change `CONTRIBUTING.md`,
   `CLAUDE.md`, or `.github/metadata.schema.json`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-25
+**Version**: 1.4.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-28

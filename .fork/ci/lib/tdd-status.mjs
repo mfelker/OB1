@@ -15,7 +15,7 @@ function featureBranch(specText) {
 }
 
 /** `verdict:` from the report's leading `---` frontmatter only; `unreadable` when absent or invalid. */
-function reportVerdict(text) {
+export function reportVerdict(text) {
   const lines = text.split(/\r?\n/);
   if (lines[0].trim() !== '---') return 'unreadable';
   for (const line of lines.slice(1)) {

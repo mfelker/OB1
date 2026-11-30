@@ -210,6 +210,9 @@ jobs:
           needed=$(node .fork/ci/bin/self-test-needed.mjs "$@")
           echo "needed=$needed"
           echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - name: Spec Status check
+        # Spec 010 FR-031: always on, not gated by `needed`, because Status lines live in specs/.
+        run: node .fork/ci/bin/feature.mjs check-status
       - uses: actions/setup-python@v5
         if: steps.need.outputs.needed == 'true'
         with:
