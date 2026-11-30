@@ -85,3 +85,11 @@ None.
 ## Implementation Strategy
 
 US1 is the MVP: it removes the only manual repair that kept spec 010's SC-005 from being met. US2 follows in the same branch.
+
+## Phase 6: TDD remediation
+
+From `specs/013-guard-cwd-fixes/tdd/verification.md` (verdict PASS_WITH_GAPS at `bc6b2b1b`). No blocking findings; these close the listed gaps.
+
+- [ ] T013 [US2] Finding 1 (MED, surviving mutant M10 at `<GUARD>:83`): add an acceptance test that `--bash-post` with `cwd` absent, and with a relative `cwd`, returns `decision: "block"` with a `feature-guard failed:` reason (FR-005 "absolute", spec Assumptions), in `<TEST>`. Done when the test passes on the current code and fails with `<GUARD>:83` mutated to `if (!existsSync(input.cwd ?? ''))`, restored after: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "<new title>"`
+- [ ] T014 Finding 2 (LOW, `specs/013-guard-cwd-fixes/tdd/test-list.md:28`): add U218 and U227 to the traces of US2-AS4 in the test list (or a note under A8), so the list names every test covering the five fail-closed conditions. Done when `grep -n "U218\|U227" specs/013-guard-cwd-fixes/tdd/test-list.md` shows them tied to US2-AS4
+- [ ] T015 Finding 3 (LOW, `<TEST>:634`): S013-A8 builds its base input from a plain `heldRepo(...)` instead of `removedCwd()`, since no case uses the removed worktree. Done when `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.acceptance.test.mjs "S013-A8 --bash-pre still fails closed when cwd is absent, relative, or an existing directory outside any checkout"` passes
