@@ -396,12 +396,15 @@ test('U254 a rerun with a different --lane after a partial failure is refused as
  */
 const GIT_SPEC_FAILURE = /^feature: partial: reserved 011-foo and created no worktree; spec worktree failed: fatal: .*Permission denied\. Fix the cause/m;
 
+/** git's messages and strerror in English whatever the host locale, so GIT_SPEC_FAILURE can match them (spec 012 T012). */
+const C_LOCALE = { LC_ALL: 'C', LANGUAGE: '' };
+
 /** Run `new` with .worktrees/ read-only, so the spec worktree (the first one) cannot be created. */
 function newWithSpecWorktreeBlocked(repo, args) {
   const worktrees = join(repo.dir, '.worktrees');
   chmodSync(worktrees, 0o555);
   try {
-    return feature(repo, ['new', ...args]);
+    return feature(repo, ['new', ...args], { env: C_LOCALE });
   } finally {
     chmodSync(worktrees, 0o755);
   }

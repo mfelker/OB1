@@ -50,3 +50,12 @@ existed and failed before the implementation.
 - red (mutant M4, `feature.mjs:47` drops `${(e.stderr ?? e.message).trim()}`): `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A1 …"` -> `AssertionError [ERR_ASSERTION]: the failed step and git's error text (FR-004)`; `"S012-A2 …"` -> `AssertionError [ERR_ASSERTION]: FR-001 names the spec step, with git's error text (FR-004)` (each 1 failed). Restored with `git checkout`, diff clean
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=509 pass=509 fail=0
 - refactor: the regex is one named constant used by both tests
+
+## Cycle 5: T012 remediation, audit round 2 Finding 1: S012-A1/A2 hold under a non-English locale
+
+- corrects: cycle 4, whose `GIT_SPEC_FAILURE` assumed English git messages and strerror while `feature()` passed the host locale through
+- red: `LC_ALL=de_DE.UTF-8 LANG=de_DE.UTF-8 node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A1 …"` -> `AssertionError [ERR_ASSERTION]: the failed step and git's error text (FR-004)`, actual `…; spec worktree failed: Schwerwiegend: Konnte führende Verzeichnisse von '…` (1 failed)
+- green: `newWithSpecWorktreeBlocked` spawns `new` with `C_LOCALE = { LC_ALL: 'C', LANGUAGE: '' }`. S012-A1 and S012-A2 pass under de_DE (`LANGUAGE=de` too) and under the host locale. M4 under de_DE still fails both (`… git's error text (FR-004)`, `FR-001 names the spec step, with git's error text (FR-004)`); restored, diff clean
+- suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=509 pass=509 fail=0
+- refactor: none
+- note (pre-existing, not fixed, out of scope): under `LC_ALL=de_DE.UTF-8`, `node --test .fork/ci/test/` -> pass 507, fail 2: spec 010 `A2 new --lane upstream also creates contrib/mfelker/<name> …` and git-fixture `bareRemote with no branches creates an empty remote under the given name`. Neither is in this branch's diff; they depend on English git output the same way
