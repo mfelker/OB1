@@ -167,10 +167,13 @@ Before writing anything, confirm the behavior is still the right next step:
 - It is not already covered by an existing passing test. If it is, verify that test
   really asserts the behavior, mark the item `DONE` with the test named, and move
   to the next behavior.
+<!-- fork: baseline tick (spec 014) -->
 - For a `characterization` behavior, follow the playbook's brownfield section
   instead of the red-green steps: the test captures what the code does today and is
-  expected to pass immediately. Verify it with a deliberate mutant, then set the
-  state to `BASELINE`.
+  expected to pass immediately. Verify it with a deliberate mutant, and record the
+  mutant, the test's failure output under it, and the exact restore in the
+  behavior's cycle-log entry; then set the state to `BASELINE`.
+<!-- /fork -->
 
 ### Phase 2: Write exactly one test
 
@@ -258,12 +261,16 @@ filled with the test's file and name.
 
 Then tick the work off in `FEATURE_DIR/tasks.md`, using the map from Phase 0:
 
-- Mark `[X]` every open task whose text references this behavior id, once the
-  behavior is `DONE`. A task that names several behaviors is ticked only when all
-  of them are `DONE`.
+<!-- fork: baseline tick (spec 014) -->
+- Mark `[X]` every open task whose text references this behavior id, once each
+  behavior it names is `DONE`, or `BASELINE` with a recorded killed mutant (the
+  characterization entry in the cycle log records the mutant, the test's failure
+  under it, and the exact restore). A task that names several behaviors is ticked
+  only when all of them qualify.
 - Touch nothing else. Never tick a task with no behavior marker, never tick one
-  whose behavior is `RED`, `GREEN`, `BLOCKED`, or `BASELINE`, and never renumber or
-  reword a task.
+  whose behavior is `RED`, `GREEN`, or `BLOCKED`, or `BASELINE` without a recorded
+  killed mutant, and never renumber or reword a task.
+<!-- /fork -->
 - This is not bookkeeping. `__SPECKIT_COMMAND_IMPLEMENT__` decides what to implement from the
   checkboxes alone, so an unticked task the loop already drove is a second
   implementation written over freshly test-driven code. Ticking it is what makes

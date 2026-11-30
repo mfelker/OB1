@@ -1,5 +1,6 @@
 // Fork-only: spec-kit extensions are vendored third-party content (verified at install,
-// overwritten on upgrade, never edited); exempt from lint like .claude/skills.
+// overwritten on upgrade, not edited except in delimited `<!-- fork: … -->` blocks that a
+// .fork/ci test pins, e.g. spec 014 in tdd/); exempt from lint like .claude/skills.
 {
   "config": { "default": false }
 }
