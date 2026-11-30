@@ -15,6 +15,10 @@
   (b) a separate fork skill wrapping the command: rejected, a second entry point the hooks (`before_implement`
   runs `speckit.tdd.run`) would not call; (c) a fork script that ticks `BASELINE` tasks after the loop:
   rejected, more moving parts than two paragraphs, and it would tick without knowing whether a mutant was killed.
+- **Policy note**: `.specify/extensions/.markdownlint-cli2.jsonc` described the vendored extensions as "never
+  edited". This is the first in-place amendment, so its comment now says "not edited except in delimited
+  `<!-- fork: … -->` blocks that a `.fork/ci` test pins" (T009). An upgrade of spec-kit-tdd must re-apply the
+  blocks; `tdd-run-baseline.test.mjs` goes red until it does.
 
 ## R2: How many copies, and how do they relate?
 

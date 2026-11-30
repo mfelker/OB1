@@ -48,12 +48,13 @@ None.
 
 **Checkpoint**: T001–T003 green; `tdd-overrides`, `tdd-docs` tests still green.
 
-- [ ] T008 [US1] Outer loop green: A1–A3 pass in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs
+- [X] T008 [US1] Outer loop green: A1–A3 pass in <ROOT>/.fork/ci/test/tdd-run-baseline.test.mjs — 3/3, 2026-11-30
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T006 Run the quickstart per <ROOT>/specs/014-tdd-run-ticks-baseline/quickstart.md (pin file + full suite) and record the result here
-- [ ] T007 Dogfood SC-001: confirm T001 (characterization) was ticked by the amended loop with no manual edit, and note it in <ROOT>/specs/014-tdd-run-ticks-baseline/tdd/cycle-log.md
+- [X] T006 Run the quickstart per <ROOT>/specs/014-tdd-run-ticks-baseline/quickstart.md (pin file + full suite) and record the result here — pin file 3/3; 2 fork blocks in each copy; the unconditional BASELINE ban is gone; suite tests=518 pass=518 fail=0 (sql-unverified, advisory), 515 + 3 new
+- [X] T007 Dogfood SC-001: confirm T001 (characterization) was ticked by the amended loop with no manual edit, and note it in <ROOT>/specs/014-tdd-run-ticks-baseline/tdd/cycle-log.md — confirmed, cycle 3 note (28c18967)
+- [X] T009 Update the vendored-content comment in <ROOT>/.specify/extensions/.markdownlint-cli2.jsonc (it said "never edited") to allow delimited, test-pinned fork blocks, and record the policy change in research.md R1 — found during cycle 1
 
 ## Dependencies & Execution Order
 
