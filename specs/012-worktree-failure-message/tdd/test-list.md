@@ -20,7 +20,7 @@ All are observed through the real entry point, `node .fork/ci/bin/feature.mjs ne
 | --- | -------- | ------ | ---- | ----- | ---- |
 | A1  | A fork-lane `new` whose spec worktree cannot be created exits 3 with "spec worktree failed: <git error>" and no mention of a code worktree | US1-AS1, FR-001, FR-003, FR-004 | example | PENDING | |
 | A2  | An upstream-lane `new` whose spec worktree cannot be created says "spec worktree failed" and not "code worktree failed" | US1-AS2, FR-001, FR-003 | example | PENDING | |
-| A3  | An upstream-lane `new` whose code worktree is blocked says "code worktree failed" and not "spec worktree failed" | US1-AS3, FR-002, FR-003 | characterization | PENDING | `.fork/ci/test/feature-cli.acceptance.test.mjs::U161` (extend) |
+| A3  | An upstream-lane `new` whose code worktree is blocked says "code worktree failed" and not "spec worktree failed" | US1-AS3, FR-002, FR-003 | characterization | BASELINE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U161 new exits 3 when the code worktree fails after the reservation, and a rerun finishes with the same number` |
 | A4  | After a partial failure, the same command run again finishes with the same number | US1-AS4, FR-004 | example | DONE | `.fork/ci/test/feature-cli.acceptance.test.mjs::U161` |
 
 ## Inner loop: unit behaviors

@@ -343,6 +343,7 @@ test('U161 new exits 3 when the code worktree fails after the reservation, and a
   const first = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
   assert.equal(first.status, 3, first.stderr);
   assert.match(first.stderr, /^feature: partial: reserved 011-foo-bar and created .*spec-011-foo-bar; code worktree failed/m);
+  assert.doesNotMatch(first.stderr, /spec worktree failed/, 'spec 012 A3: only the code worktree failed');
   assert.match(first.stderr, /run the same command again/);
   writeFiles(repo, { '.worktrees/contrib-foo-bar': null });
   const again = feature(repo, ['new', 'foo-bar', '--lane', 'upstream']);
