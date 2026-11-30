@@ -85,3 +85,7 @@ existed and failed before the implementation.
 - first run on the real code: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-cli.acceptance.test.mjs "S012-A2 …"` -> pass
 - red (mutant: `feature.mjs:47` appends ` (code worktree not attempted)` to a spec-step partial): new A2 -> `AssertionError [ERR_ASSERTION]: FR-003 names no worktree that did not fail` (1 failed); the old regex is blind to that text (`/code worktree failed/` does not match it). Restored, diff clean
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=510 pass=510 fail=0
+
+## Notes and deviations (2)
+
+- T003 `[A3]` was ticked by hand on the owner's say-so (2026-11-30). A3 is a `BASELINE` characterization (cycle 1, `c189c9a3`), and the loop's rule never ticks a `BASELINE` task, so `land`'s open-task gate would otherwise refuse the feature.

@@ -37,7 +37,7 @@ None.
 
 - [X] T001 [US1] [A1] Acceptance test: a fork-lane `new` whose spec worktree cannot be created exits 3, says "spec worktree failed" with git's error text, and does not mention a code worktree, in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
 - [X] T002 [US1] [A2] Acceptance test: an upstream-lane `new` whose spec worktree cannot be created says "spec worktree failed" and not "code worktree failed", in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
-- [ ] T003 [US1] [A3] Characterization (green before T004) test: an upstream-lane `new` whose code worktree is blocked still says "code worktree failed" and not "spec worktree failed", and the rerun finishes with the same number (extend U161), in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs
+- [X] T003 [US1] [A3] Characterization (green before T004) test: an upstream-lane `new` whose code worktree is blocked still says "code worktree failed" and not "spec worktree failed", and the rerun finishes with the same number (extend U161), in /Users/mfelker/Projects/ob1/.worktrees/spec-012-worktree-failure-message/.fork/ci/test/feature-cli.acceptance.test.mjs — ticked by hand on the owner's say-so 2026-11-30: A3 is BASELINE (cycle 1, c189c9a3), which the loop never ticks
 
 ### Implementation for User Story 1
 
