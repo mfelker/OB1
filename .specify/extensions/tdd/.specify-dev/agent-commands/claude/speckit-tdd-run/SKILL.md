@@ -266,12 +266,16 @@ filled with the test's file and name.
 
 Then tick the work off in `FEATURE_DIR/tasks.md`, using the map from Phase 0:
 
-- Mark `[X]` every open task whose text references this behavior id, once the
-  behavior is `DONE`. A task that names several behaviors is ticked only when all
-  of them are `DONE`.
+<!-- fork: baseline tick (spec 014) -->
+- Mark `[X]` every open task whose text references this behavior id, once each
+  behavior it names is `DONE`, or `BASELINE` with a recorded killed mutant (the
+  characterization entry in the cycle log records the mutant, the test's failure
+  under it, and the exact restore). A task that names several behaviors is ticked
+  only when all of them qualify.
 - Touch nothing else. Never tick a task with no behavior marker, never tick one
-  whose behavior is `RED`, `GREEN`, `BLOCKED`, or `BASELINE`, and never renumber or
-  reword a task.
+  whose behavior is `RED`, `GREEN`, or `BLOCKED`, or `BASELINE` without a recorded
+  killed mutant, and never renumber or reword a task.
+<!-- /fork -->
 - This is not bookkeeping. `/speckit-implement` decides what to implement from the
   checkboxes alone, so an unticked task the loop already drove is a second
   implementation written over freshly test-driven code. Ticking it is what makes

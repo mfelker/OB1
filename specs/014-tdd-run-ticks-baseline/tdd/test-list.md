@@ -21,7 +21,7 @@ The feature's real entry point is the command text the agent reads: each install
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| A1  | In both copies, Phase 6 holds exactly one `fork: baseline tick (spec 014)` block, identical in both, that ticks a task whose behaviors are each `DONE` or `BASELINE` with a recorded killed mutant, keeps `BASELINE`-without-mutant, `RED`, `GREEN`, `BLOCKED` and unmarked tasks open, and the unconditional "never tick … `BASELINE`" wording is gone | US1-AS1, US1-AS2, US1-AS3, US1-AS4, US1-AS5, FR-001, FR-002, FR-004, FR-005, FR-006 | example | PENDING | |
+| A1  | In both copies, Phase 6 holds exactly one `fork: baseline tick (spec 014)` block, identical in both, that ticks a task whose behaviors are each `DONE` or `BASELINE` with a recorded killed mutant, keeps `BASELINE`-without-mutant, `RED`, `GREEN`, `BLOCKED` and unmarked tasks open, and the unconditional "never tick … `BASELINE`" wording is gone | US1-AS1, US1-AS2, US1-AS3, US1-AS4, US1-AS5, FR-001, FR-002, FR-004, FR-005, FR-006 | example | DONE | `.fork/ci/test/tdd-run-baseline.test.mjs::S014-A1 both copies of /speckit-tdd-run tick a task whose behaviors are DONE or BASELINE with a recorded killed mutant, and keep the rest open` |
 | A2  | In both copies, Phase 1's characterization bullet sits in one `fork: baseline tick (spec 014)` block, identical in both, that requires recording the mutant, its failure output and the exact restore in the cycle log before setting `BASELINE` | FR-003, FR-004, FR-005, FR-006 | example | PENDING | |
 | A3  | `.claude/skills/speckit-tdd-run/SKILL.md` resolves to `<SKILL>` | FR-004, FR-005 | characterization | PENDING | |
 
