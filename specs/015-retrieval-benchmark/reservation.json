@@ -1,0 +1,8 @@
+{
+  "number": "015",
+  "name": "retrieval-benchmark",
+  "lane": "upstream",
+  "specBranch": "fork/spec-015-retrieval-benchmark",
+  "codeBranch": "contrib/mfelker/retrieval-benchmark",
+  "reserved": "2026-12-02"
+}
