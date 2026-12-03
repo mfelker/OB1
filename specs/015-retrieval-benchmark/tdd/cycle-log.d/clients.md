@@ -21,3 +21,10 @@
 - green: harness/http.py:_lower applied to both Response paths. Suite -> 17 passed, 13 skipped
 - refactor: none
 - commit: `3255196a`
+
+## Cycle: U18 refused connection raises TransportError
+- test: `tests/test_http.py::test_U18_...` (new)
+- red: `cd F && uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider -k "test_U18_" tests/` -> `urllib.error.URLError: <urlopen error [Errno 61] Connection refused>` (1 failed)
+- green: harness/http.py: URLError/OSError -> TransportError('request failed: <type>'). Suite -> 18 passed, 13 skipped
+- refactor: none
+- commit: `ee2fc828`

@@ -82,3 +82,8 @@ Each row's test passes on untouched code (characterization). Each was verified o
 - A2 `test_A2_pytest_collects_and_passes_dannys_twelve_tests_unchanged`: mutant `rate`: `… if denominator else None` → `else 0` -> `AssertionError: ....F....... (11 passed, 1 failed: test_frozen_reference_and_sample_report)` (killed); restore: copy deleted
 
 Finding (not fixable here, frozen): the first U4 mutant, `rank <= 5` → `rank < 5`, **survived** Danny's whole `test_frozen_reference_and_sample_report` (1 passed). No supporting record in the contract observations sits at exactly rank 5, so the inclusive edge of the @5 cutoff is unpinned by the frozen suite. The other side (`<= 6`) is pinned (c-exact's support is at rank 6). Reported for the owner and for #529; the harness never computes recall itself, so it carries no own test for this.
+
+## Stream D merged (T022, T023; docs, no behavior rows)
+
+- Commits `c1df6046` (metadata) and `f5973daf` (README) on `contrib/mfelker/retrieval-benchmark-docs`; they touch only `README.md` and `metadata.json`, and both carry the trailers. Stream gates: markdownlint 0 issues, `metadata.json` valid against `.github/metadata.schema.json`, no key-like strings, relative links resolve.
+- Merged into `W` as `8922b3e0` (`--no-ff`). Suite after: tests=17 pass=17 fail=0.
