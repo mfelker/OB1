@@ -4,11 +4,11 @@ Commands run in the code worktree's recipe folder, `/Users/mfelker/Projects/ob1/
 
 | # | Validates | Do | Expect |
 |---|-----------|----|--------|
-| V1 | Story 1, SC-001 | `python3 -B score.py > /tmp/r.json` and compare with `sample-report.json` as parsed JSON | equal |
+| V1 | Story 1, SC-001 | `python3 -B score.py > "$(mktemp -d)/r.json"` and compare with `sample-report.json` as parsed JSON | equal |
 | V2 | Story 1, FR-020 | `python3 -m pytest -q` (venv with only pytest) | Danny's 12 tests plus every harness test pass, with no network (run it once with networking off) |
 | V3 | FR-001 | `git show --stat <import commit>`, then compare each file with the unpacked ZIP (`cmp`) | 9 files, byte-identical; message has the ZIP SHA-256 and Danny's `Co-authored-by` trailer |
 | V4 | FR-002 | change one byte of `score.py` locally, run pytest, then restore it | the frozen-import test fails, then passes again |
-| V5 | R4 (deferred spike) | against the spare Cloud project and a scratch 006 stack: run a count, then a DELETE with `id=eq.00000000-0000-0000-0000-000000000000` | count read accepted; DELETE 2xx with nothing removed; key style recorded |
+| V5 | R4 (deferred spike) | against the spare Cloud project and a scratch 006 stack: run a count, then a DELETE with `id=eq.00000000-0000-0000-0000-000000000000` | count read accepted; DELETE 2xx with nothing removed; key style recorded; OpenRouter `GET /api/v1/key` returns 200 (R11) |
 | V6 | Story 2, SC-004 | Cloud: `wipe` (owner confirms the contents first), then `run --target cloud …`, then `scan` | one command from empty to `report.json`; scan clean |
 | V7 | Story 3, SC-002 | read `report.json` from V6 | recall@5 7/7, recall@10 7/7, abstentions 3/3; decisions compared with Danny's 10/10 |
 | V8 | FR-013 | `cleanup --run-dir <V6 dir>` | 19 deleted; count 0 |

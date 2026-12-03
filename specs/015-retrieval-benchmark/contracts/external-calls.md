@@ -30,6 +30,8 @@ No DELETE is ever sent without a filter.
 
 ## OpenRouter
 
+Preflight: `GET https://openrouter.ai/api/v1/key` with the same `authorization` header; 200 passes, and nothing from the body is recorded (R11).
+
 `POST https://openrouter.ai/api/v1/chat/completions` with `authorization: Bearer {OPENROUTER_API_KEY}`. The body is `{"model", "messages":[{"role":"system","content":<ob1-consumer-v1 text>},{"role":"user","content":<json {question,evidence}>}], …consumer settings}`. From the reply the harness reads only `choices[0].message.content`, `model`, `provider` and `usage`, or `error.message` (R5, FR-025).
 
 ## Child processes

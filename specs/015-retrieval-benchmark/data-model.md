@@ -18,7 +18,7 @@ One per run, created fresh; the harness refuses an existing path (FR-011). It is
 
 | # | File | Written when | Content |
 |---|------|--------------|---------|
-| 1 | `run.json` | start | run metadata: harness version, start time (UTC), target kind (`cloud`/`selfhosted`) and identifier, MCP URL host (no key), backend revision, embedding model and measured dimensions, consumer model, consumer settings, prompt version |
+| 1 | `run.json` | start; rewritten once at the end | run metadata: harness version, start time (UTC), target kind (`cloud`/`selfhosted`) and identifier, MCP URL host (no key), backend revision, embedding model, consumer model, consumer settings, prompt version. The final rewrite adds `finished_at`, `status` (`complete` or `stopped`), `stop_reason` and `embedding_dimensions` (measured after loading, R6). It is the only file rewritten in place |
 | 2 | `load.json` | after loading | per corpus record in order: fixture ID, the `capture_thought` result text or error (no backend IDs exist, VP-002) |
 | 3 | `stored-rows.json` | after loading | REST export, `[{"id","content"}]` (R2) |
 | 4 | `verified-map.json` | by `verify_mapping.py` only | 19 × `{fixture_id, backend_id, text_sha256}` |

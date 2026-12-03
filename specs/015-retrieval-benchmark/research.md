@@ -62,8 +62,21 @@ Each entry gives the decision, why, and what else was weighed. "Read" means chec
 
 ## R9: No secrets in artifacts (design)
 
-- **Decision**: credentials come only from the environment, or from `--env-file` when that file is mode 600 or stricter; any other mode is refused (FR-012). Artifacts are built from explicit allow-listed fields, never by dumping request objects. A `scan` subcommand checks every file in a run directory for the exact values of the four credentials it was given and for generic key shapes (`sb_secret_`, `sk-or-`, JWT triples). It exits non-zero on any hit, which is the SC-005 gate before evidence is committed.
+- **Decision**: credentials come only from the environment, or from `--env-file` when that file is mode 600 or stricter; any other mode is refused (FR-012). Artifacts are built from explicit allow-listed fields, never by dumping request objects. A `scan` subcommand checks every file in a run directory for the exact values of every credential that is set (`OB1_MCP_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY`, and a `key=` value embedded in `OB1_MCP_URL`) and for generic key shapes (`sb_secret_`, `sk-or-`, JWT triples). It exits non-zero on any hit, which is the SC-005 gate before evidence is committed.
 
 ## R10: Overlap (read at specify; unchanged)
 
 Upstream #298 (exact vs indexed latency) and open PR #354 (psql `match_thoughts` snapshot diff) are adjacent, not overlapping. Neither has judged answers, an MCP path or consumer decisions.
+
+## R11: Preflight order (design; the key-check endpoint is confirmed live in V5)
+
+- **Decision**: `run` checks everything it can before its first write to the brain, in this order:
+  1. flags and environment (presence, `SHA40` shape, settings JSON);
+  2. the run directory does not exist, then it is created and `run.json` written;
+  3. MCP `tools/list` lists `capture_thought` and `search`;
+  4. OpenRouter `GET https://openrouter.ai/api/v1/key` returns 200 (it checks the key without spending credit);
+  5. the REST count is 0.
+
+  Any failure here exits before loading, so the brain stays as it was.
+- **Why**: everything that can fail after loading leaves 19 rows behind (FR-024) and forces a `wipe`. A wrong OpenRouter key is the most likely operator slip, and without step 4 it would surface only at the first consumer call, after loading. The consumer model ID is not pre-checked: OpenRouter's catalogue call needs no key, so it proves nothing about access. An unknown model fails at the first consumer call, which is a stop after loading.
+- **Alternatives**: a one-token chat completion as the key check was rejected, because it spends credit and leaves a generation record.

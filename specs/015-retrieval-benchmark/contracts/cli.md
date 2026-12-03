@@ -22,10 +22,14 @@ No credential value is ever printed, logged or written to the run directory.
 live_run.py run --run-dir DIR --target {cloud,selfhosted}
                 --backend-revision SHA40 --embedding-model NAME
                 --consumer-model OPENROUTER_ID [--consumer-settings JSON]
+                [--timeout SECONDS]
 ```
 
+- `--consumer-settings` defaults to `{"max_tokens": 32}`. It is merged into the chat request body and recorded verbatim (R5).
+- `--timeout` is per network call, default 60. A timed-out `search` is an error case (R3); any other timeout is a stop.
+
 - It refuses if `DIR` exists.
-- It refuses before any write if preflight fails: a missing variable, a bad `SHA40`, `tools/list` without `capture_thought` and `search`, or a brain count other than 0.
+- It refuses before any write to the brain if preflight fails (R11, in order): a missing variable or bad flag, `tools/list` without `capture_thought` and `search`, an OpenRouter key check that does not return 200, or a brain count other than 0.
 - Order: load 19, export, verify, search 10, consumer, observations, score.
 - On success it prints the run directory, the headline metrics, and the reminder to run `cleanup`.
 - On any stop after loading, it prints that the rows remain and names `wipe`. It deletes nothing.

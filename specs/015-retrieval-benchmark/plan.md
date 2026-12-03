@@ -10,7 +10,7 @@ A new recipe, `recipes/retrieval-benchmark/`, ships Danny Mitchell's synthetic r
 
 - **Frozen import first.** The ZIP (SHA-256 `ee89358d…094054`, re-downloaded and re-hashed 2026-12-03) goes in byte for byte as the first code commit, with Danny as co-author. Two follow-up commits extract `verify_mapping.py` verbatim from his README and rename his README to `BENCHMARK.md`. A pinned-hash test guards all of it (R1, R8). His 12 tests pass here on Python 3.15.2, and the default score equals `sample-report.json`.
 - **Harness (`live_run.py`).** It automates his manual procedure:
-  - Preflight: the MCP `tools/list` call and a REST count of 0.
+  - Preflight, before any write: the MCP `tools/list` call, an OpenRouter key check and a REST count of 0 (R11).
   - Load: 19 `capture_thought` calls.
   - Map: a REST export, then his `verify_mapping.py` as a child process.
   - Search and decide: 10 `search` calls, then the fixed `ob1-consumer-v1` prompt through OpenRouter.
@@ -68,7 +68,7 @@ A new recipe, `recipes/retrieval-benchmark/`, ships Danny Mitchell's synthetic r
 specs/015-retrieval-benchmark/
 ├── spec.md
 ├── plan.md            # this file
-├── research.md        # R1–R10
+├── research.md        # R1–R11
 ├── data-model.md      # run directory, artifacts, stop rules
 ├── quickstart.md      # V1–V12
 ├── contracts/
@@ -113,4 +113,6 @@ recipes/retrieval-benchmark/
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Danny's `score.py` and `test_score.py` were not written test-first in this repo | They are an imported, MIT-licensed baseline whose bytes are fixed (FR-001, FR-002); Principle IV is met by `BASELINE` rows ticked by recorded killed mutants | Rewriting them test-first would change his code and break the frozen import the owner chose (option B) |
+| The `wipe` subcommand can delete every row (`id=not.is.null`) | A disposable brain must start empty, and the owner chose a harness step over manual SQL (FR-023) | A manual delete in the dashboard has no typed confirmation and no filter |
+| The live adapter check (V5) runs at the start of the live phase, not at plan time | Owner decision 2026-12-03: don't touch the spare Cloud project or a 006 stack during planning (R4) | Probing now would need the owner's spare project before the harness exists |
 | Two live v1 runs need real credentials and are not repeatable in CI | They are the feature's purpose (Story 3) | Fakes alone cannot reproduce Danny's numbers; CI stays offline (FR-020), and the live runs are evidenced by committed run directories |
