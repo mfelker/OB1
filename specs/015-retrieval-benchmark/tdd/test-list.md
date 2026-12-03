@@ -47,19 +47,19 @@ Test file: `tests/test_acceptance.py`.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| A4 | On an empty fake brain, one `run` exits 0. The brain then holds exactly the 19 corpus texts verbatim, `verified-map.json` has 19 rows, exactly 10 `search` calls carried only `query`, and the real `score.py` accepts `observations.json` with `provenance.kind` `observed_rankings` | US2.1, SC-004, FR-004, FR-005, FR-006, FR-010 | example | PENDING | |
-| A5 | On a fake brain holding 3 rows, `run` exits 1 with a one-line reason naming the count. No `capture_thought` call is sent and no row is added | US2.2, FR-004 | example | PENDING | |
-| A6 | When one `search` call fails (`isError: true`), that case is `status: "error"` with `results: []` and a null outcome, the raw error is in `capture.json`, the consumer gets no call for it, and the other 9 cases complete | US2.3, FR-006, edge case "the other cases still run" | example | PENDING | |
-| A7 | When one `search` returns `{"results":[]}`, that case is `ok` with empty results, and the consumer is called with `"evidence": []` and its label recorded | US2.4, FR-006, FR-008 | example | PENDING | |
-| A8 | When a `search` result carries an ID not in the verified map, `run` exits 1, no `observations.json` exists, and `capture.json` is kept | US2.5, FR-009 | example | PENDING | |
-| A9 | When a `search` result repeats an ID within one case, `run` exits 1, no `observations.json` exists, and `capture.json` is kept | US2.5, FR-009 | example | PENDING | |
-| A10 | When a `search` returns 11 rows, `run` exits 1, no `observations.json` exists, and `capture.json` is kept | US2.5, FR-009 | example | PENDING | |
-| A11 | When the consumer replies `Supported.` for one case, `run` exits 1, the reply is in `consumer.json`, and no `observations.json` exists | US2.6, FR-008, edge case "adds words around the label" | example | PENDING | |
-| A12 | A completed run directory holds `run.json`, `load.json`, `stored-rows.json`, `verified-map.json`, `capture.json`, `consumer.json`, `observations.json`, `report.json` and `provenance.md`. Its `capture_sha256` and `mapping_sha256` equal the SHA-256 of those files' bytes, and `backend_revision` is the 40-character value given | US2.7, FR-010, FR-016, FR-017 | example | PENDING | |
-| A13 | After a completed run, `cleanup` sends one `DELETE` whose ID list is exactly the map's 19 backend IDs, and the fake brain's count is 0 | US2.8, FR-013, FR-021 | example | PENDING | |
-| A14 | On a fake brain holding 5 rows, `wipe` given a wrong identifier deletes nothing and exits 1; given the shown identifier exactly, it deletes all 5 and exits 0, and a following `run` passes preflight | US2.9, FR-023 | example | PENDING | |
-| A15 | When the fake brain stores one text altered (its last character dropped, so the exact-text join fails), `run` exits 1, all 19 rows remain, no `DELETE` was sent, stderr names `wipe`, and no `observations.json` exists | US2.10, FR-024, FR-005, edge case "Capture stores text that differs" | example | PENDING | |
-| A16 | After a completed run and after a stopped run, no file in the run directory, and neither stdout nor stderr, contains any placeholder credential value from `tests/helpers/env.py`, and `scan` on the run directory returns no hit | SC-005, FR-012 | example | PENDING | |
+| A4 | On an empty fake brain, one `run` exits 0. The brain then holds exactly the 19 corpus texts verbatim, `verified-map.json` has 19 rows, exactly 10 `search` calls carried only `query`, and the real `score.py` accepts `observations.json` with `provenance.kind` `observed_rankings` | US2.1, SC-004, FR-004, FR-005, FR-006, FR-010 | example | DONE | `tests/test_acceptance.py::test_A4_one_run_takes_an_empty_brain_to_scorable_observations` |
+| A5 | On a fake brain holding 3 rows, `run` exits 1 with a one-line reason naming the count. No `capture_thought` call is sent and no row is added | US2.2, FR-004 | example | DONE | `tests/test_acceptance.py::test_A5_a_brain_that_already_holds_rows_is_refused_before_writing` |
+| A6 | When one `search` call fails (`isError: true`), that case is `status: "error"` with `results: []` and a null outcome, the raw error is in `capture.json`, the consumer gets no call for it, and the other 9 cases complete | US2.3, FR-006, edge case "the other cases still run" | example | DONE | `tests/test_acceptance.py::test_A6_a_failed_search_is_an_error_case_and_the_rest_still_run` |
+| A7 | When one `search` returns `{"results":[]}`, that case is `ok` with empty results, and the consumer is called with `"evidence": []` and its label recorded | US2.4, FR-006, FR-008 | example | DONE | `tests/test_acceptance.py::test_A7_an_empty_search_is_ok_and_the_consumer_is_still_asked` |
+| A8 | When a `search` result carries an ID not in the verified map, `run` exits 1, no `observations.json` exists, and `capture.json` is kept | US2.5, FR-009 | example | DONE | `tests/test_acceptance.py::test_A8_an_unknown_result_id_stops_before_observations` |
+| A9 | When a `search` result repeats an ID within one case, `run` exits 1, no `observations.json` exists, and `capture.json` is kept | US2.5, FR-009 | example | DONE | `tests/test_acceptance.py::test_A9_a_repeated_result_id_stops_before_observations` |
+| A10 | When a `search` returns 11 rows, `run` exits 1, no `observations.json` exists, and `capture.json` is kept | US2.5, FR-009 | example | DONE | `tests/test_acceptance.py::test_A10_eleven_result_rows_stop_before_observations` |
+| A11 | When the consumer replies `Supported.` for one case, `run` exits 1, the reply is in `consumer.json`, and no `observations.json` exists | US2.6, FR-008, edge case "adds words around the label" | example | DONE | `tests/test_acceptance.py::test_A11_a_label_that_is_not_exact_stops_and_keeps_the_reply` |
+| A12 | A completed run directory holds `run.json`, `load.json`, `stored-rows.json`, `verified-map.json`, `capture.json`, `consumer.json`, `observations.json`, `report.json` and `provenance.md`. Its `capture_sha256` and `mapping_sha256` equal the SHA-256 of those files' bytes, and `backend_revision` is the 40-character value given | US2.7, FR-010, FR-016, FR-017 | example | DONE | `tests/test_acceptance.py::test_A12_a_completed_run_directory_holds_every_artifact_with_matching_digests` |
+| A13 | After a completed run, `cleanup` sends one `DELETE` whose ID list is exactly the map's 19 backend IDs, and the fake brain's count is 0 | US2.8, FR-013, FR-021 | example | DONE | `tests/test_acceptance.py::test_A13_cleanup_deletes_exactly_the_mapped_rows` |
+| A14 | On a fake brain holding 5 rows, `wipe` given a wrong identifier deletes nothing and exits 1; given the shown identifier exactly, it deletes all 5 and exits 0, and a following `run` passes preflight | US2.9, FR-023 | example | DONE | `tests/test_acceptance.py::test_A14_wipe_deletes_only_after_the_exact_identifier_is_typed` |
+| A15 | When the fake brain stores one text altered (its last character dropped, so the exact-text join fails), `run` exits 1, all 19 rows remain, no `DELETE` was sent, stderr names `wipe`, and no `observations.json` exists | US2.10, FR-024, FR-005, edge case "Capture stores text that differs" | example | DONE | `tests/test_acceptance.py::test_A15_a_failed_text_join_stops_with_all_rows_left_and_names_wipe` |
+| A16 | After a completed run and after a stopped run, no file in the run directory, and neither stdout nor stderr, contains any placeholder credential value from `tests/helpers/env.py`, and `scan` on the run directory returns no hit | SC-005, FR-012 | example | DONE | `tests/test_acceptance.py::test_A16_no_credential_reaches_any_artifact_or_output` |
 
 ### User Story 3 (tasks T042, T044)
 
@@ -228,63 +228,65 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U86 | An existing run directory, including one that already holds a verified map, is refused before any network call | FR-011, edge case "already holds a verified map" | example | PENDING | |
-| U87 | The run directory is created and `run.json` written before any network call | FR-011, R11 | example | PENDING | |
-| U88 | Preflight runs `tools/list`, then the OpenRouter key check, then the count, in that order | R11 | example | PENDING | |
-| U89 | `tools/list` without `capture_thought` or without `search` stops with no `capture_thought` sent | R11, FR-004 | example | PENDING | |
-| U90 | A failing OpenRouter key check stops with no `capture_thought` sent | R11 | example | PENDING | |
-| U91 | A count above 0 stops with no `capture_thought` sent | FR-004, US2.2 | example | PENDING | |
-| U92 | A preflight stop leaves `run.json` with `status: stopped` and the reason | R11 | example | PENDING | |
-| U93 | Loading sends 19 `capture_thought` calls in corpus order, each with its text unchanged | FR-004 | example | PENDING | |
-| U94 | A failed `capture_thought` stops, reported as rows loaded | FR-004, FR-024 | example | PENDING | |
-| U95 | `stored-rows.json` holds the REST export as UTF-8 JSON, values unchanged | FR-005, R2 | example | PENDING | |
-| U96 | `verify_mapping.py` runs as a child process of the harness's own interpreter, with `-I -B` and the `stored-rows.json` path | FR-005, R2 | example | PENDING | |
-| U97 | A non-zero exit from `verify_mapping.py` stops the run | FR-005, edge case "the export does not hold exactly 19 rows" | example | PENDING | |
-| U98 | `verified-map.json` holds exactly the bytes the child process wrote | FR-005 | example | PENDING | |
+| U86 | An existing run directory, including one that already holds a verified map, is refused before any network call | FR-011, edge case "already holds a verified map" | example | DONE | `tests/test_pipeline.py::test_U86_an_existing_run_directory_is_refused_before_any_network_call` |
+| U87 | The run directory is created and `run.json` written before any network call | FR-011, R11 | example | DONE | `tests/test_pipeline.py::test_U87_run_json_is_written_before_any_network_call` |
+| U88 | Preflight runs `tools/list`, then the OpenRouter key check, then the count, in that order | R11 | example | DONE | `tests/test_pipeline.py::test_U88_preflight_runs_tools_list_then_the_key_check_then_the_count` |
+| U89 | `tools/list` without `capture_thought` or without `search` stops with no `capture_thought` sent | R11, FR-004 | example | DONE | `tests/test_pipeline.py::test_U89_a_missing_required_tool_stops_with_no_capture_thought_sent` |
+| U90 | A failing OpenRouter key check stops with no `capture_thought` sent | R11 | example | DONE | `tests/test_pipeline.py::test_U90_a_failing_openrouter_key_check_stops_before_the_count` |
+| U91 | A count above 0 stops with no `capture_thought` sent | FR-004, US2.2 | example | DONE | `tests/test_pipeline.py::test_U91_a_brain_that_already_holds_rows_stops_with_no_capture_thought_sent` |
+| U92 | A preflight stop leaves `run.json` with `status: stopped` and the reason | R11 | example | DONE | `tests/test_pipeline.py::test_U92_a_preflight_stop_leaves_run_json_stopped_with_the_reason` |
+| U93 | Loading sends 19 `capture_thought` calls in corpus order, each with its text unchanged | FR-004 | example | DONE | `tests/test_pipeline.py::test_U93_loading_sends_the_19_corpus_texts_in_order_unchanged` |
+| U94 | A failed `capture_thought` stops, reported as rows loaded | FR-004, FR-024 | example | DONE | `tests/test_pipeline.py::test_U94_a_failed_capture_stops_the_load_at_that_record` |
+| U95 | `stored-rows.json` holds the REST export as UTF-8 JSON, values unchanged | FR-005, R2 | example | DONE | `tests/test_pipeline.py::test_U95_stored_rows_holds_the_rest_export_as_utf8_json_unchanged` |
+| U96 | `verify_mapping.py` runs as a child process of the harness's own interpreter, with `-I -B` and the `stored-rows.json` path | FR-005, R2 | example | DONE | `tests/test_pipeline.py::test_U96_verify_mapping_runs_as_an_isolated_child_of_the_harness_interpreter` |
+| U97 | A non-zero exit from `verify_mapping.py` stops the run | FR-005, edge case "the export does not hold exactly 19 rows" | example | DONE | `tests/test_pipeline.py::test_U97_a_failing_verify_mapping_stops_the_run_with_its_message` |
+| U98 | `verified-map.json` holds exactly the bytes the child process wrote | FR-005 | example | DONE | `tests/test_pipeline.py::test_U98_verified_map_holds_exactly_the_bytes_the_child_wrote` |
 | U99 | Not used (an 18-row export is U97's rule, not its own behavior) | — | example | DROPPED | |
-| U100 | The 10 `search` calls follow `questions.json` order | FR-006 | example | PENDING | |
-| U101 | `capture.json` holds, per case, the request, the outcome, the raw response text or error, `is_error` and the returned IDs, plus the run-level fields data-model.md lists | FR-006, FR-010 | example | PENDING | |
-| U102 | A failed case is recorded as `error`, and the consumer gets no call for it | FR-006, US2.3 | example | PENDING | |
-| U103 | The cases after a failed one still run | FR-006, edge case "the other cases still run" | example | PENDING | |
-| U104 | A `{"results":[]}` case is recorded `ok` with no returned IDs | FR-006, US2.4 | example | PENDING | |
-| U105 | A run completes with `fixtures/judgments.json` unreadable in a copy of the folder | FR-007 | example | PENDING | |
-| U106 | The consumer input holds only `question` and `evidence` texts, with no title, URL or fixture ID | FR-007, FR-008 | example | PENDING | |
-| U107 | The evidence is the exported texts of the returned IDs, in returned order | FR-008 | example | PENDING | |
-| U108 | When both `r-delivery-a` and `r-delivery-b` are returned, both keep their ranked slots | FR-009, edge case "A duplicate pair" | example | PENDING | |
-| U109 | An unknown returned ID stops before `observations.json` | FR-009 | example | PENDING | |
-| U110 | A repeated returned ID within a case stops before `observations.json` | FR-009 | example | PENDING | |
-| U111 | A case with 10 returned rows is accepted | FR-009 | example | PENDING | |
-| U112 | A case with 11 returned rows stops before `observations.json` | FR-009 | example | PENDING | |
+| U100 | The 10 `search` calls follow `questions.json` order | FR-006 | example | DONE | `tests/test_pipeline.py::test_U100_the_ten_searches_follow_the_questions_order_with_only_the_query` |
+| U101 | `capture.json` holds, per case, the request, the outcome, the raw response text or error, `is_error` and the returned IDs, plus the run-level fields data-model.md lists | FR-006, FR-010 | example | DONE | `tests/test_pipeline.py::test_U101_capture_json_holds_the_run_fields_and_each_raw_case` |
+| U102 | A failed case is recorded as `error`, and the consumer gets no call for it | FR-006, US2.3 | example | DONE | `tests/test_pipeline.py::test_U102_a_failed_search_is_recorded_as_an_error_and_gets_no_consumer_call` |
+| U103 | The cases after a failed one still run | FR-006, edge case "the other cases still run" | example | DONE | `tests/test_pipeline.py::test_U103_the_cases_after_a_failed_one_still_run` |
+| U104 | A `{"results":[]}` case is recorded `ok` with no returned IDs | FR-006, US2.4 | example | DONE | `tests/test_pipeline.py::test_U104_an_empty_results_case_is_ok_with_no_returned_ids` |
+| U105 | A run completes while the harness process is barred from opening `fixtures/judgments.json` (the frozen `score.py` child may still read it) | FR-007 | example | DONE | `tests/test_pipeline.py::test_U105_a_run_completes_without_the_harness_ever_opening_judgments` |
+| U106 | The consumer input holds only `question` and `evidence` texts, with no title, URL or fixture ID | FR-007, FR-008 | example | DONE | `tests/test_pipeline.py::test_U106_the_consumer_input_holds_only_the_question_and_evidence_texts` |
+| U107 | The evidence is the exported texts of the returned IDs, in returned order | FR-008 | example | DONE | `tests/test_pipeline.py::test_U107_the_evidence_is_the_stored_texts_of_the_returned_ids_in_returned_order` |
+| U108 | When both `r-delivery-a` and `r-delivery-b` are returned, both keep their ranked slots | FR-009, edge case "A duplicate pair" | example | DONE | `tests/test_pipeline.py::test_U108_both_rows_of_the_delivery_pair_keep_their_ranked_slots` |
+| U109 | An unknown returned ID stops before `observations.json` | FR-009 | example | DONE | `tests/test_pipeline.py::test_U109_an_unknown_returned_id_stops_before_observations` |
+| U110 | A repeated returned ID within a case stops before `observations.json` | FR-009 | example | DONE | `tests/test_pipeline.py::test_U110_a_repeated_returned_id_within_a_case_stops_before_observations` |
+| U111 | A case with 10 returned rows is accepted | FR-009 | example | DONE | `tests/test_pipeline.py::test_U111_a_case_with_ten_returned_rows_is_accepted` |
+| U112 | A case with 11 returned rows stops before `observations.json` | FR-009 | example | DONE | `tests/test_pipeline.py::test_U112_a_case_with_eleven_returned_rows_stops_before_observations` |
 | U113 | Not used (a missing case cannot be produced through the entry point; see INV-3 and U117) | — | example | DROPPED | |
-| U114 | A non-exact label stops before `observations.json`, with the reply kept in `consumer.json` | FR-008 | example | PENDING | |
-| U115 | `consumer.json` is complete on disk before `observations.json` is written | FR-008 | example | PENDING | |
-| U116 | `consumer.json` holds the requested model, settings, prompt version and prompt SHA-256, and per case the fields data-model.md lists | FR-008, FR-025, FR-014 | example | PENDING | |
-| U117 | `observations.json` has `schema_version` 1, `suite_fingerprints` copied from `fixtures/contract-observations.json`, settings `{"limit": 10, "threshold": 0.5, "filter": {}}`, and exactly one entry per frozen case | FR-010, INV-3 | example | PENDING | |
-| U118 | `provenance` is `observed_rankings` with the given revision and the SHA-256 of the exact bytes of `capture.json` and `verified-map.json` | FR-010 | example | PENDING | |
-| U119 | An `ok` case lists `{"record_id": <fixture id>}` entries with no `score`; an `error` case has `results: []` and `reported_outcome: null` | FR-010, VP-001 | example | PENDING | |
-| U120 | `score.py --observations` runs as a child process and its stdout becomes `report.json` | FR-017, SC-004 | example | PENDING | |
-| U121 | A scorer rejection (non-zero exit) stops the run | FR-010 | example | PENDING | |
-| U122 | At the end, `run.json` is rewritten once with `status: complete`, `finished_at` and the measured `embedding_dimensions` | FR-016, R6 | example | PENDING | |
-| U123 | `provenance.md` names the backend, revision, embedding model and dimensions, consumer served model, both digests and the headline metrics | FR-017 | example | PENDING | |
-| U124 | No stop after loading sends a REST `DELETE` (every stop condition) | FR-024 | example | PENDING | |
-| U125 | Every stop after loading says the rows remain and names `wipe` | FR-024 | example | PENDING | |
-| U136 | A `search` reply that is a successful tool result but whose text does not parse to an object with a `results` list is recorded as an `error` case, with the raw text kept | FR-006, contracts/external-calls.md "MCP" | example | PENDING | |
-| U137 | A `TransportError` or non-2xx answer from any preflight call (`tools/list`, the OpenRouter key check, the REST count) stops with exit 1 and no `capture_thought` sent, never an uncaught exception | R11, FR-004 | example | PENDING | |
-| U138 | A REST or transport failure after loading (export or embedding read) stops, says the rows remain and names `wipe` | FR-024, FR-005 | example | PENDING | |
+| U114 | A non-exact label stops before `observations.json`, with the reply kept in `consumer.json` | FR-008 | example | DONE | `tests/test_pipeline.py::test_U114_a_label_that_is_not_exact_stops_before_observations_and_keeps_the_reply` |
+| U115 | `consumer.json` is complete on disk before `observations.json` is written | FR-008 | example | DONE | `tests/test_pipeline.py::test_U115_consumer_json_is_complete_on_disk_before_observations_is_written` |
+| U116 | `consumer.json` holds the requested model, settings, prompt version and prompt SHA-256, and per case the fields data-model.md lists | FR-008, FR-025, FR-014 | example | DONE | `tests/test_pipeline.py::test_U116_consumer_json_holds_the_consumer_prompt_and_each_case_record` |
+| U117 | `observations.json` has `schema_version` 1, `suite_fingerprints` copied from `fixtures/contract-observations.json`, settings `{"limit": 10, "threshold": 0.5, "filter": {}}`, and exactly one entry per frozen case | FR-010, INV-3 | example | DONE | `tests/test_pipeline.py::test_U117_observations_carry_the_schema_fingerprints_settings_and_one_entry_per_case` |
+| U118 | `provenance` is `observed_rankings` with the given revision and the SHA-256 of the exact bytes of `capture.json` and `verified-map.json` | FR-010 | example | DONE | `tests/test_pipeline.py::test_U118_provenance_is_observed_rankings_with_the_revision_and_exact_byte_digests` |
+| U119 | An `ok` case lists `{"record_id": <fixture id>}` entries with no `score`; an `error` case has `results: []` and `reported_outcome: null` | FR-010, VP-001 | example | DONE | `tests/test_pipeline.py::test_U119_ok_cases_list_fixture_ids_without_scores_and_error_cases_are_empty` |
+| U120 | `score.py --observations` runs as a child process and its stdout becomes `report.json` | FR-017, SC-004 | example | DONE | `tests/test_pipeline.py::test_U120_score_runs_as_an_isolated_child_and_its_stdout_becomes_report_json` |
+| U121 | A scorer rejection (non-zero exit) stops the run | FR-010 | example | DONE | `tests/test_pipeline.py::test_U121_a_scorer_rejection_stops_the_run_and_writes_no_report` |
+| U122 | At the end, `run.json` is rewritten once with `status: complete`, `finished_at` and the measured `embedding_dimensions` | FR-016, R6 | example | DONE | `tests/test_pipeline.py::test_U122_run_json_is_rewritten_once_at_the_end_as_complete_with_the_measured_dimensions` |
+| U123 | `provenance.md` names the backend, revision, embedding model and dimensions, consumer served model, both digests and the headline metrics | FR-017 | example | DONE | `tests/test_pipeline.py::test_U123_provenance_md_names_the_backend_models_digests_and_headline_metrics` |
+| U124 | No stop after loading sends a REST `DELETE` (every stop condition) | FR-024 | example | DONE | `tests/test_pipeline.py::test_U124_no_stop_after_loading_sends_a_rest_delete` |
+| U125 | Every stop after loading says the rows remain and names `wipe` | FR-024 | example | DONE | `tests/test_pipeline.py::test_U125_every_stop_after_loading_says_the_rows_remain_and_names_wipe` |
+| U136 | A `search` reply that is a successful tool result but whose text does not parse to an object with a `results` list is recorded as an `error` case, with the raw text kept | FR-006, contracts/external-calls.md "MCP" | example | DONE | `tests/test_pipeline.py::test_U136_a_search_text_without_a_results_list_is_an_error_case_with_the_raw_text_kept` |
+| U137 | A `TransportError` or non-2xx answer from any preflight call (`tools/list`, the OpenRouter key check, the REST count) stops with exit 1 and no `capture_thought` sent, never an uncaught exception | R11, FR-004 | example | DONE | `tests/test_pipeline.py::test_U137_a_failed_preflight_call_stops_cleanly_with_no_capture_thought_sent` |
+| U138 | A REST or transport failure after loading (export or embedding read) stops, says the rows remain and names `wipe` | FR-024, FR-005 | example | DONE | `tests/test_pipeline.py::test_U138_a_rest_or_transport_failure_after_loading_stops_and_says_the_rows_remain` |
+| U143 | `load.json` records each `capture_thought` result in corpus order, as `{fixture_id, result_text}` | FR-004, data-model.md Run directory `load.json` | example | DONE | `tests/test_pipeline.py::test_U143_load_json_records_each_capture_result_in_corpus_order` |
+| U144 | An existing run directory is refused with exactly one stderr line naming it | FR-011, contracts/cli.md | example | DONE | `tests/test_pipeline.py::test_U144_refusing_an_existing_run_directory_gives_one_line_on_stderr` |
 
 #### `live_run.py` (T030, `tests/test_cli.py`)
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U126 | An unknown subcommand exits 2 | contracts/cli.md (FR-011) | example | PENDING | |
-| U127 | A missing required `run` flag exits 2 before any network call | FR-011 | example | PENDING | |
-| U128 | An invalid `--consumer-settings` JSON exits 2 before any network call | FR-014 | example | PENDING | |
-| U129 | `--consumer-settings` defaults to `{"max_tokens": 32}` | FR-014, R5 | example | PENDING | |
-| U130 | `--timeout` defaults to 60 seconds and is passed to every client | FR-006, R3 | example | PENDING | |
-| U131 | A missing credential variable exits 1 naming the variable, before any network call | FR-012, R11 | example | PENDING | |
-| U132 | A stop exits 1 with exactly one line on stderr | FR-024, contracts/cli.md | example | PENDING | |
-| U133 | A completed `run` exits 0 and prints the run directory, the headline metrics and the `cleanup` reminder | SC-004, FR-013 | example | PENDING | |
-| U134 | No credential value appears in stdout or stderr for any subcommand, success or stop | FR-012, SC-005 | example | PENDING | |
+| U126 | An unknown subcommand exits 2 | contracts/cli.md (FR-011) | example | DONE | `tests/test_cli.py::test_U126_an_unknown_subcommand_exits_2` |
+| U127 | A missing required `run` flag exits 2 before any network call | FR-011 | example | DONE | `tests/test_cli.py::test_U127_a_missing_required_run_flag_exits_2_before_any_network_call` |
+| U128 | An invalid `--consumer-settings` JSON exits 2 before any network call | FR-014 | example | DONE | `tests/test_cli.py::test_U128_invalid_consumer_settings_exit_2_before_any_network_call` |
+| U129 | `--consumer-settings` defaults to `{"max_tokens": 32}` | FR-014, R5 | example | DONE | `tests/test_cli.py::test_U129_consumer_settings_default_to_max_tokens_32_and_are_merged_into_the_request` |
+| U130 | `--timeout` defaults to 60 seconds and is passed to every client | FR-006, R3 | example | DONE | `tests/test_cli.py::test_U130_timeout_defaults_to_60_seconds_and_reaches_every_client` |
+| U131 | A missing credential variable exits 1 naming the variable, before any network call | FR-012, R11 | example | DONE | `tests/test_cli.py::test_U131_a_missing_credential_variable_exits_1_naming_it_before_any_network_call` |
+| U132 | A stop exits 1 with exactly one line on stderr | FR-024, contracts/cli.md | example | DONE | `tests/test_cli.py::test_U132_a_stop_exits_1_with_exactly_one_line_on_stderr` |
+| U133 | A completed `run` exits 0 and prints the run directory, the headline metrics and the `cleanup` reminder | SC-004, FR-013 | example | DONE | `tests/test_cli.py::test_U133_a_completed_run_prints_the_run_directory_the_headline_metrics_and_the_cleanup_reminder` |
+| U134 | No credential value appears in stdout or stderr for any subcommand, success or stop | FR-012, SC-005 | example | DONE | `tests/test_cli.py::test_U134_no_credential_value_appears_in_stdout_or_stderr_for_any_subcommand` |
 
 ### Integrator: refactor gate (T034)
 
@@ -301,6 +303,16 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
 | U139 | A 200 chat reply whose body is not JSON, or lacks `choices[0].message.content`, gives no label and an `error_message`, without raising | FR-008, FR-025 | example | DONE | `tests/test_consumer.py::test_U139_unreadable_chat_body_gives_no_label_and_an_error_message` |
+
+### Integrator: gaps found at stream P's merge (T060, T061)
+
+`tests/test_cli.py`, `tests/test_mcp.py`
+
+| id | behavior | traces | kind | state | test |
+| -- | -------- | ------ | ---- | ----- | ---- |
+| U140 | `--env-file PATH` supplies the credentials on every subcommand, with the environment still winning | FR-012, contracts/cli.md "Credentials" | example | PENDING | |
+| U141 | `run` with an invalid `--backend-revision` exits 1 naming the flag, before any network call | FR-010, R11, contracts/cli.md "run" | example | PENDING | |
+| U142 | An MCP 2xx reply whose body is not JSON (nor SSE JSON) gives `ToolOutcome(ok=False)` with an error, never an exception | FR-006, FR-024 | example | PENDING | |
 
 ## Invariants and edge cases still to place
 

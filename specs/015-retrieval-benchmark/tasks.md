@@ -124,7 +124,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 - [X] T007 Write the seams in `F/harness/__init__.py`, `F/harness/types.py` and the throwing stubs in `F/harness/{http,mcp,rest,consumer,settings,ops,pipeline}.py`, exactly as listed under **Seams**. `python3 -m compileall -q F/harness` passes, and so does `python3 -m pytest -q` from `F` (Danny's 12 plus T006's test). Commit `[recipes] Harness seams`.
 - [X] T008 Write `F/tests/helpers/{__init__,env,fake_transport,fake_brain,fake_openrouter,paths}.py` per **Seams**. Prove the fakes with one throwaway check that runs `verify_mapping.py` (as a child process, R2) on a `fake_brain` export of the 19 corpus texts and gets `Verified 19/19 backend IDs.`. Keep that check as `tests/test_helpers_selfcheck.py` only if it is fast and offline. Commit.
-- [ ] T009 [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Outer loop first: write `F/tests/test_acceptance.py` with one test per Story 2 acceptance scenario (spec US2 scenarios 1–10) plus the SC-004 single-command path. Each test drives `live_run.main(argv, deps)` against `fake_brain` and `fake_openrouter`, and is marked `@pytest.mark.skipif(not os.environ.get("RUN_TODO"), reason="todo")`. Run `RUN_TODO=1 python3 -m pytest -q tests/test_acceptance.py` and record each `[A#]` red (`NotImplementedError` from a stub counts only if it is the stub the scenario needs). Commit with them skipped. The suite stays green.
+- [X] T009 [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Outer loop first: write `F/tests/test_acceptance.py` with one test per Story 2 acceptance scenario (spec US2 scenarios 1–10) plus the SC-004 single-command path. Each test drives `live_run.main(argv, deps)` against `fake_brain` and `fake_openrouter`, and is marked `@pytest.mark.skipif(not os.environ.get("RUN_TODO"), reason="todo")`. Run `RUN_TODO=1 python3 -m pytest -q tests/test_acceptance.py` and record each `[A#]` red (`NotImplementedError` from a stub counts only if it is the stub the scenario needs). Commit with them skipped. The suite stays green.
 - [X] T010 Fork-ci proof: from `W`'s root, `node S/.fork/ci/bin/run-folder.mjs --path recipes/retrieval-benchmark --mode strict --origin fork --out "$TMPDIR/rb-r.json"`. The python runtime is detected and passes with the skipped todos. If the runner cannot reach `S/.fork`, use `/Users/mfelker/Projects/ob1/.fork/ci/bin/run-folder.mjs`.
 - [ ] T011 Owner questions, **asked one at a time** (say how many remain). Record each answer in `S/specs/015-retrieval-benchmark/spec.md` Clarifications and the contract it affects, then commit in `S`. Questions 1–2 must be answered before T012, and 3–6 before T036:
   1. Streams or one sequential loop? Recommend three streams (C, O, D in wave 1; P in wave 2), as planned here.
@@ -202,37 +202,37 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream P: pipeline and CLI (`rb-pipeline`, wave 2, after C and O merge)
 
-- [ ] T024 [US2] [U86] [U87] [U88] [U89] [U90] [U91] [U92] [U137] Tests first in `F/tests/test_pipeline.py`, then `run` in `F/harness/pipeline.py`, preflight and run directory (research R11, FR-011, FR-004; data-model.md Run directory `run.json`):
+- [X] T024 [US2] [U86] [U87] [U88] [U89] [U90] [U91] [U92] [U137] Tests first in `F/tests/test_pipeline.py`, then `run` in `F/harness/pipeline.py`, preflight and run directory (research R11, FR-011, FR-004; data-model.md Run directory `run.json`):
   - the run directory must not exist; it is created and `run.json` is written before any network call
   - the preflight order is `tools/list`, then the OpenRouter key check, then the count. Each failure stops with no `capture_thought` call sent, and `run.json` ends `status: stopped` with the reason
   - a count above 0 stops before writing (spec US2 scenario 2)
-- [ ] T025 [US2] [U93] [U94] [U95] [U96] [U97] [U98] [U99] Tests first in `F/tests/test_pipeline.py`, then load and map (FR-004, FR-005; data-model.md Run directory `load.json`, `stored-rows.json`, `verified-map.json`):
+- [X] T025 [US2] [U93] [U94] [U95] [U96] [U97] [U98] [U99] [U143] Tests first in `F/tests/test_pipeline.py`, then load and map (FR-004, FR-005; data-model.md Run directory `load.json`, `stored-rows.json`, `verified-map.json`):
   - 19 `capture_thought` calls in corpus order with the texts verbatim
   - any failed capture stops (rows loaded)
   - the export is written as UTF-8 JSON, unchanged
   - `verify_mapping.py` runs as a child process with the harness's interpreter, `-I -B`
   - a non-zero exit stops, and the harness never writes `verified-map.json` itself (a test asserts that the map file's bytes are what the child wrote)
-- [ ] T026 [US2] [U100] [U101] [U102] [U103] [U104] [U105] [U106] [U136] Tests first in `F/tests/test_pipeline.py`, then search and capture (FR-006, FR-007; data-model.md Raw capture):
+- [X] T026 [US2] [U100] [U101] [U102] [U103] [U104] [U105] [U106] [U136] Tests first in `F/tests/test_pipeline.py`, then search and capture (FR-006, FR-007; data-model.md Raw capture):
   - 10 `search` calls in `questions.json` order, `query` only
   - a failed case is `error`, with the raw error kept and no consumer call
   - `{"results": []}` is `ok` with an empty list
   - `capture.json` has the fields data-model.md lists
   - the harness never opens `fixtures/judgments.json`: a test makes it unreadable in a copy of `F` and the run still completes
-- [ ] T027 [US2] [U107] [U108] [U109] [U110] [U111] [U112] [U113] [U114] [U115] [U116] Tests first in `F/tests/test_pipeline.py`, then translation and consumer (FR-008, FR-009, FR-025; data-model.md Consumer record):
+- [X] T027 [US2] [U107] [U108] [U109] [U110] [U111] [U112] [U113] [U114] [U115] [U116] Tests first in `F/tests/test_pipeline.py`, then translation and consumer (FR-008, FR-009, FR-025; data-model.md Consumer record):
   - the evidence is the exported texts of the returned IDs, in returned order (both rows of the `r-delivery-a`/`r-delivery-b` pair stay in their slots)
   - an unknown ID, a repeated ID, more than 10 rows, or a missing case stops before `observations.json`
   - a non-exact label stops, with the reply kept in `consumer.json`
   - `consumer.json` is written before `observations.json`
-- [ ] T028 [US2] [U117] [U118] [U119] [U120] [U121] [U122] [U123] Tests first in `F/tests/test_pipeline.py`, then observations, scoring and the end of the run (FR-010; data-model.md Observations, Run directory `report.json`, `provenance.md`):
+- [X] T028 [US2] [U117] [U118] [U119] [U120] [U121] [U122] [U123] Tests first in `F/tests/test_pipeline.py`, then observations, scoring and the end of the run (FR-010; data-model.md Observations, Run directory `report.json`, `provenance.md`):
   - `suite_fingerprints` copied from `fixtures/contract-observations.json`
   - settings `{"limit": 10, "threshold": 0.5, "filter": {}}`
   - provenance `observed_rankings` with the revision and the SHA-256 of the exact bytes of `capture.json` and `verified-map.json`
   - `score.py --observations` run as a child process into `report.json`; a scorer rejection stops
   - `run.json` is rewritten once with `complete` and the embedding dimensions
   - `provenance.md` is written
-- [ ] T029 [US2] [U124] [U125] [U138] Tests first in `F/tests/test_pipeline.py`: no stop ever sends a REST `DELETE` (FR-024). Parametrize over every stop condition after loading, and assert that the message names `wipe` and says the rows remain (spec US2 scenario 10).
-- [ ] T030 [US2] [U126] [U127] [U128] [U129] [U130] [U131] [U132] [U133] [U134] Tests first in `F/tests/test_cli.py`, then `F/live_run.py` (contracts/cli.md): `main(argv, deps=None)` dispatches `run`, `cleanup`, `wipe` and `scan`; flags, `--consumer-settings` default `{"max_tokens": 32}`, and `--timeout` default 60. Exit codes are 0, 1 (stop, one line on stderr) and 2 (usage). No credential value appears in stdout or stderr for any path (the test captures both). Runs as `python3 -B live_run.py` from `F`.
-- [ ] T031 [US2] [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Flip every `[A#]` todo in `F/tests/test_acceptance.py` (remove the skip) in the commit that makes it pass, recording each green in P's cycle log. The end-to-end test runs the real `score.py` and `verify_mapping.py` on the fake brain's output and asserts `provenance.kind == "observed_rankings"`.
+- [X] T029 [US2] [U124] [U125] [U138] Tests first in `F/tests/test_pipeline.py`: no stop ever sends a REST `DELETE` (FR-024). Parametrize over every stop condition after loading, and assert that the message names `wipe` and says the rows remain (spec US2 scenario 10).
+- [X] T030 [US2] [U126] [U127] [U128] [U129] [U130] [U131] [U132] [U133] [U134] [U144] Tests first in `F/tests/test_cli.py`, then `F/live_run.py` (contracts/cli.md): `main(argv, deps=None)` dispatches `run`, `cleanup`, `wipe` and `scan`; flags, `--consumer-settings` default `{"max_tokens": 32}`, and `--timeout` default 60. Exit codes are 0, 1 (stop, one line on stderr) and 2 (usage). No credential value appears in stdout or stderr for any path (the test captures both). Runs as `python3 -B live_run.py` from `F`.
+- [X] T031 [US2] [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Flip every `[A#]` todo in `F/tests/test_acceptance.py` (remove the skip) in the commit that makes it pass, recording each green in P's cycle log. The end-to-end test runs the real `score.py` and `verify_mapping.py` on the fake brain's output and asserts `provenance.kind == "observed_rankings"`.
 
 ### Integration (integrator)
 
@@ -248,6 +248,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 - [ ] T035 [US2] Offline end-to-end by hand: from a scratch copy of `F`, drive `live_run.main` against the fakes once (a short script outside `F`), then run `scan` on the run directory. The scan is clean, and `python3 -B score.py --observations <run>/observations.json` from the copy equals `report.json`.
 
 - [X] T059 [US2] [U139] Integrator, after stream C merges (gap found at the merge): test first in `F/tests/test_consumer.py`, then `F/harness/consumer.py`: a 200 chat reply that is not JSON or lacks `choices[0].message.content` gives `label=None` and an `error_message`, without raising (FR-008, FR-025). Stream P can then treat every `decide()` return as a recorded reply.
+- [ ] T060 [US2] [U140] [U141] Integrator, after stream P merges (gaps found at the merge): tests first in `F/tests/test_cli.py`, then `F/live_run.py`: `--env-file` is passed to `settings.load_credentials` for every subcommand, and `run` validates `--backend-revision` with `settings.validate_revision` before any network call (exit 1).
+- [ ] T061 [US2] [U142] Integrator: test first in `F/tests/test_mcp.py`, then `F/harness/mcp.py`: a 2xx reply that is not JSON gives `ToolOutcome(ok=False, error=…)` instead of raising, so a failed capture stops naming `wipe` and a failed search is an error case.
 - [ ] T058 [US2] Outer loop closed: in `F`, `python3 -m pytest -q tests/test_acceptance.py` and the same with `RUN_TODO=1` report identical counts with 0 skipped, and A4–A16 are `DONE` in `tdd/test-list.md`. Story 2 is not complete before this.
 
 **Checkpoint**: Story 2 is done against fakes. The live adapter check (T037) is the first contact with a real backend.
