@@ -44,6 +44,11 @@
 - Q: May we comment on #529? → A: Only with wording the owner has approved.
 - Q: What does "BASELINE" mean in this spec? → A: Two terms. "Frozen import" names the files that must stay byte-identical (FR-002's check). `BASELINE` keeps the TDD tooling's meaning only: a test-list row for one of Danny's test behaviors, green against untouched code, ticked only with a recorded killed mutant of `score.py`.
 
+### Session 2026-12-03 (implementation, T011)
+
+- Q: Streams or one sequential loop for the build? → A: Sonnet subagent streams (owner: "via sonnet subagents"), as tasks.md plans: C, O and D in wave 1, P in wave 2, with the main session as integrator.
+- Q: Does `run` keep an explicit `--target cloud|selfhosted`, or derive it from `SUPABASE_URL`? → A: Keep it explicit. A host rule would misclassify custom domains; the target is recorded in `run.json` as given.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score the shipped contract observations offline (Priority: P1)
