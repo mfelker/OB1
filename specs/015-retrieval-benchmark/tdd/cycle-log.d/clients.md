@@ -158,3 +158,10 @@
 - refactor: none
 - mutant: count return wrapped in max(1, ...); failing line: assert 1 == 0; restored via git checkout (clean)
 - commit: `ccedb4e2`
+
+## Cycle: U38 export returns array unchanged
+- test: `tests/test_rest.py::test_U38_...` (new)
+- red: `cd F && uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider -k "test_U38_" tests/` -> `NotImplementedError: RestClient.export` (1 failed)
+- green: harness/rest.py:export GETs select=id,content and json-decodes the body. Suite -> 38 passed, 13 skipped
+- refactor: none
+- commit: `c97e4261`
