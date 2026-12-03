@@ -1154,3 +1154,58 @@ Each flip: the `@todo` decorator removed in its own commit, `-k "test_A<n>_"` ->
 - A15 `1c779b30` (152, 1)
 - A16 `e4090d46` (153 passed, 0 skipped)
 - `83ba429c` removes the now-unused `todo` definition. `RUN_TODO=1` and a plain run both report 153 passed, 3 subtests passed, 0 skipped.
+
+## Integrator: gaps found at stream P's merge, and the refactor gate (T060, T061, T034)
+
+## Cycle: U140 `--env-file` supplies the credentials on every subcommand
+
+- test: `tests/test_cli.py::test_U140_env_file_supplies_the_credentials_on_every_subcommand` (new)
+- red: `node .fork/ci/bin/tdd.mjs single tests/test_cli.py "test_U140_"`
+  -> `E       AssertionError: usage error: unrecognized arguments: --env-file …/bench.env` (fail=1)
+- green: `live_run.py` adds `--env-file` to every subparser and passes it to `load_credentials`. Suite -> tests=154 pass=154
+- refactor: none
+- commit: `e2272a3b`
+
+## Cycle: U141 an invalid `--backend-revision` exits 1 before any network call
+
+- test: `tests/test_cli.py::test_U141_an_invalid_backend_revision_exits_1_before_any_network_call` (new)
+- red: `node .fork/ci/bin/tdd.mjs single tests/test_cli.py "test_U141_"`
+  -> `E       assert [Request(meth...ut=60.0), ...] == []` (fail=1)
+- green: `live_run.py` calls `validate_revision` before building the clients; a `Stop` prints one line and exits 1. Suite -> tests=155 pass=155
+- refactor: none
+- commit: `db3289b4`
+
+## Cycle: U145 a refused env file exits 1 with one line naming its mode
+
+- test: `tests/test_cli.py::test_U145_a_refused_env_file_exits_1_with_one_line_naming_its_mode` (new; behavior found while doing U140: the refusal escaped as a traceback)
+- red: `node .fork/ci/bin/tdd.mjs single tests/test_cli.py "test_U145_"`
+  -> `E           harness.types.Stop: env file mode 0640 grants group or other access; run chmod 600 on it` (fail=1)
+- green: `live_run.py` catches a `Stop` from `load_credentials`, prints one line, exits 1. Suite -> tests=156 pass=156
+- refactor: none
+- commit: `872cb3b8`
+
+## Cycle: U142 a non-JSON 2xx MCP reply is a failed call, not an exception
+
+- test: `tests/test_mcp.py::test_U142_a_2xx_reply_that_is_not_json_is_a_failed_call_not_an_exception` (new)
+- red: `node .fork/ci/bin/tdd.mjs single tests/test_mcp.py "test_U142_"`
+  -> `E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` (fail=1)
+- green: `harness/mcp.py` `call_tool` returns `ToolOutcome(False, None, None, "unreadable MCP reply (HTTP 200)")` when the body can't be decoded. Suite -> tests=157 pass=157
+- refactor: none
+- commit: `b9692fa4`
+
+## Cycle: U135 the harness imports only the standard library (INV-2)
+
+- test: `tests/test_stdlib_only.py::test_U135_harness_imports_only_the_standard_library_and_its_own_modules` (new; AST scan against `sys.stdlib_module_names`)
+- red: passed on its first run (the code was already stdlib-only), so the deliberate mutant: `import requests  # mutant` appended to `harness/ops.py` in `W`, then `node .fork/ci/bin/tdd.mjs single tests/test_stdlib_only.py "test_U135_"`
+  -> `E       AssertionError: assert {'ops.py': ['requests']} == {}` (fail=1)
+- restore: `git checkout -- harness/ops.py`; status clean
+- green: suite -> tests=158 pass=158
+- refactor: `8306c602` (structural) drops the todo-era docstring and the unused `import os` from `tests/test_acceptance.py`; suite unchanged at 158
+- commit: `b681f29a`
+- note: the task asked for the mutant on a scratch copy; it was applied to `W` and restored with `git checkout`, with the tree clean afterwards.
+
+## Refactor gate and closing checks (T034, T035, T058)
+
+- T034: `grep -rn NotImplementedError harness live_run.py` is empty; no skip marks remain; `RUN_TODO=1` and plain suites both give tests=158 pass=158. Python floor: `uv run -q --no-project --python 3.10 --with pytest python -B -m pytest -q -p no:cacheprovider` from `F` → `158 passed, 3 subtests passed` on Python 3.10.22.
+- T035: from a scratch copy of `F`, a driver outside it ran `live_run.main` against the fakes: `run` exit 0 (report recall@5 5.5/7, recall@10 7/7, abstentions 2/3, decisions 9/10, the same as Danny's contract reference, since the fake brain answers with his contract rankings); `scan` exit 0 with no hits; re-scoring `observations.json` with the copy's `score.py` equals `report.json` (`True`); `cleanup` exit 0, brain at 0 rows. `run.json` holds `status: complete` and `embedding_dimensions: 1536`, with no credential.
+- T058: the outer loop is closed: A4–A16 are `DONE`, and plain and `RUN_TODO=1` runs give identical counts with 0 skipped.

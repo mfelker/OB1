@@ -236,21 +236,21 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Integration (integrator)
 
-- [ ] T032 [US2] Merge each stream into `W` only after verifying it yourself (the [fork-feature-pipeline] recipe):
+- [X] T032 [US2] Merge each stream into `W` only after verifying it yourself (the [fork-feature-pipeline] recipe):
   - check out each of its commits in a throwaway worktree and run `python3 -m pytest -q` there
   - `git diff --name-only` touches only its owned files, and every commit has its trailers
   - replay one red per task (the test from its commit, the code from the parent)
   - re-apply a sample of its recorded mutants on a copy, confirmed by grep, and see each fail
 
   Merge with `git -C W merge --no-ff contrib/mfelker/retrieval-benchmark-<s>`. C, O and D merge before P's worktree is cut.
-- [ ] T033 [US2] After each merge, fold `S/specs/015-retrieval-benchmark/tdd/cycle-log.d/<s>.md` into `tdd/cycle-log.md` in behavior order. Set the test-list rows to `DONE` with `file::test name`, tick the tasks whose behaviors are all `DONE`, normalize for markdownlint, and commit in `S`.
-- [ ] T034 [US2] [U135] Red first: `F/tests/test_stdlib_only.py` (INV-2) fails against a deliberately added third-party import in a scratch copy. Then refactor with the suite green in `W`. `grep -rn NotImplementedError F/harness` is empty, `RUN_TODO=1` runs no skipped test, and the suite passes on the 3.10 floor: `uv run --python 3.10 --with pytest python -m pytest -q` from `F`, or a 3.10 container if `uv` is missing.
-- [ ] T035 [US2] Offline end-to-end by hand: from a scratch copy of `F`, drive `live_run.main` against the fakes once (a short script outside `F`), then run `scan` on the run directory. The scan is clean, and `python3 -B score.py --observations <run>/observations.json` from the copy equals `report.json`.
+- [X] T033 [US2] After each merge, fold `S/specs/015-retrieval-benchmark/tdd/cycle-log.d/<s>.md` into `tdd/cycle-log.md` in behavior order. Set the test-list rows to `DONE` with `file::test name`, tick the tasks whose behaviors are all `DONE`, normalize for markdownlint, and commit in `S`.
+- [X] T034 [US2] [U135] Red first: `F/tests/test_stdlib_only.py` (INV-2) fails against a deliberately added third-party import in a scratch copy. Then refactor with the suite green in `W`. `grep -rn NotImplementedError F/harness` is empty, `RUN_TODO=1` runs no skipped test, and the suite passes on the 3.10 floor: `uv run --python 3.10 --with pytest python -m pytest -q` from `F`, or a 3.10 container if `uv` is missing.
+- [X] T035 [US2] Offline end-to-end by hand: from a scratch copy of `F`, drive `live_run.main` against the fakes once (a short script outside `F`), then run `scan` on the run directory. The scan is clean, and `python3 -B score.py --observations <run>/observations.json` from the copy equals `report.json`.
 
 - [X] T059 [US2] [U139] Integrator, after stream C merges (gap found at the merge): test first in `F/tests/test_consumer.py`, then `F/harness/consumer.py`: a 200 chat reply that is not JSON or lacks `choices[0].message.content` gives `label=None` and an `error_message`, without raising (FR-008, FR-025). Stream P can then treat every `decide()` return as a recorded reply.
-- [ ] T060 [US2] [U140] [U141] Integrator, after stream P merges (gaps found at the merge): tests first in `F/tests/test_cli.py`, then `F/live_run.py`: `--env-file` is passed to `settings.load_credentials` for every subcommand, and `run` validates `--backend-revision` with `settings.validate_revision` before any network call (exit 1).
-- [ ] T061 [US2] [U142] Integrator: test first in `F/tests/test_mcp.py`, then `F/harness/mcp.py`: a 2xx reply that is not JSON gives `ToolOutcome(ok=False, error=…)` instead of raising, so a failed capture stops naming `wipe` and a failed search is an error case.
-- [ ] T058 [US2] Outer loop closed: in `F`, `python3 -m pytest -q tests/test_acceptance.py` and the same with `RUN_TODO=1` report identical counts with 0 skipped, and A4–A16 are `DONE` in `tdd/test-list.md`. Story 2 is not complete before this.
+- [X] T060 [US2] [U140] [U141] [U145] Integrator, after stream P merges (gaps found at the merge): tests first in `F/tests/test_cli.py`, then `F/live_run.py`: `--env-file` is passed to `settings.load_credentials` for every subcommand, and `run` validates `--backend-revision` with `settings.validate_revision` before any network call (exit 1).
+- [X] T061 [US2] [U142] Integrator: test first in `F/tests/test_mcp.py`, then `F/harness/mcp.py`: a 2xx reply that is not JSON gives `ToolOutcome(ok=False, error=…)` instead of raising, so a failed capture stops naming `wipe` and a failed search is an error case.
+- [X] T058 [US2] Outer loop closed: in `F`, `python3 -m pytest -q tests/test_acceptance.py` and the same with `RUN_TODO=1` report identical counts with 0 skipped, and A4–A16 are `DONE` in `tdd/test-list.md`. Story 2 is not complete before this.
 
 **Checkpoint**: Story 2 is done against fakes. The live adapter check (T037) is the first contact with a real backend.
 

@@ -294,7 +294,7 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U135 | Every module under `harness/` and `live_run.py` imports only standard-library modules or the folder's own modules | INV-2 | example | PENDING | |
+| U135 | Every module under `harness/` and `live_run.py` imports only standard-library modules or the folder's own modules | INV-2 | example | DONE | `tests/test_stdlib_only.py::test_U135_harness_imports_only_the_standard_library_and_its_own_modules` |
 
 ### Integrator: consumer robustness found at stream C's merge (T059)
 
@@ -310,9 +310,10 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U140 | `--env-file PATH` supplies the credentials on every subcommand, with the environment still winning | FR-012, contracts/cli.md "Credentials" | example | PENDING | |
-| U141 | `run` with an invalid `--backend-revision` exits 1 naming the flag, before any network call | FR-010, R11, contracts/cli.md "run" | example | PENDING | |
-| U142 | An MCP 2xx reply whose body is not JSON (nor SSE JSON) gives `ToolOutcome(ok=False)` with an error, never an exception | FR-006, FR-024 | example | PENDING | |
+| U140 | `--env-file PATH` supplies the credentials on every subcommand (the environment winning is U63) | FR-012, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U140_env_file_supplies_the_credentials_on_every_subcommand` |
+| U141 | `run` with an invalid `--backend-revision` exits 1 naming the flag, before any network call | FR-010, R11, contracts/cli.md "run" | example | DONE | `tests/test_cli.py::test_U141_an_invalid_backend_revision_exits_1_before_any_network_call` |
+| U142 | An MCP 2xx reply whose body is not JSON (nor SSE JSON) gives `ToolOutcome(ok=False)` with an error, never an exception | FR-006, FR-024 | example | DONE | `tests/test_mcp.py::test_U142_a_2xx_reply_that_is_not_json_is_a_failed_call_not_an_exception` |
+| U145 | A refused env file (group or other access) exits 1 with one stderr line naming its mode, before any network call | FR-012, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U145_a_refused_env_file_exits_1_with_one_line_naming_its_mode` |
 
 ## Invariants and edge cases still to place
 
