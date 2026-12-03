@@ -39,7 +39,7 @@ Test files: `tests/test_frozen_import.py`, `tests/test_offline_scorer.py`.
 | -- | -------- | ------ | ---- | ----- | ---- |
 | A1 | With no arguments, `python3 -B score.py` from the folder prints JSON equal (parsed) to `sample-report.json`, and exits 0 | US1.1, SC-001 | characterization | PENDING | |
 | A2 | `python3 -m pytest -q test_score.py` from the folder root collects Danny's 12 unittest tests unchanged and reports `12 passed` | US1.2, SC-001, FR-020 | characterization | PENDING | |
-| A3 | Every imported file (`LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` pinned to the ZIP's `README.md`) has the SHA-256 it had in the ZIP | US1.3, FR-001, FR-002, FR-019 | example | PENDING | |
+| A3 | Every imported file (`LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` pinned to the ZIP's `README.md`) has the SHA-256 it had in the ZIP | US1.3, FR-001, FR-002, FR-019 | example | DONE | `tests/test_frozen_import.py::test_A3_imported_files_keep_their_zip_sha256` |
 
 ### User Story 2 (written as todos by T009, flipped by T031)
 
@@ -94,8 +94,8 @@ Test file: `tests/test_results.py`. These assert what ships in the recipe. The l
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U1 | `verify_mapping.py` equals, byte for byte, the fenced `python` block after "Save the following as `verify_mapping.py`" in `BENCHMARK.md`, plus one trailing newline | FR-022 | example | PENDING | |
-| U2 | `verify_mapping.py` has its pinned SHA-256 | FR-002, FR-022 | example | PENDING | |
+| U1 | `verify_mapping.py` equals, byte for byte, the fenced `python` block after "Save the following as `verify_mapping.py`" in `BENCHMARK.md`, plus one trailing newline | FR-022 | example | DONE | `tests/test_frozen_import.py::test_U1_verify_mapping_is_the_benchmark_code_block_verbatim` |
+| U2 | `verify_mapping.py` has its pinned SHA-256 | FR-002, FR-022 | example | DONE | `tests/test_frozen_import.py::test_U2_verify_mapping_keeps_its_pinned_sha256` |
 
 U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 

@@ -100,21 +100,21 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 **Purpose**: a current branch, the frozen import in the order FR-001, FR-019 and FR-022 fix, and the test list.
 
-- [ ] T001 In `W`, confirm the branch is still right:
+- [X] T001 In `W`, confirm the branch is still right:
   1. `git -C W fetch upstream`, then compare `upstream/main` with `238df6ce`.
   2. `git -C W status --short` is empty and `git -C W log --oneline -1` is `238df6ce`.
   3. If upstream moved, check that `W/server/index.ts` (VP-001–VP-003), `W/recipes/_template/` and `W/.github/metadata.schema.json` are unchanged, and that no `recipes/retrieval-benchmark/` or other retrieval benchmark has appeared (spec Clarifications, overlap). If anything changed, stop and re-plan. If only unrelated files moved, **ask the owner** before recutting the still-empty branch.
-- [ ] T002 In `S`, confirm `specs/015-retrieval-benchmark/tdd/test-list.md` and the baseline `tdd/cycle-log.md` exist (written by the `after_tasks` hook). Create `specs/015-retrieval-benchmark/tdd/cycle-log.d/.gitkeep`, then commit in `S` (`[fork] Spec 015: test list`).
-- [ ] T003 Import commit (FR-001, research R1):
+- [X] T002 In `S`, confirm `specs/015-retrieval-benchmark/tdd/test-list.md` and the baseline `tdd/cycle-log.md` exist (written by the `after_tasks` hook). Create `specs/015-retrieval-benchmark/tdd/cycle-log.d/.gitkeep`, then commit in `S` (`[fork] Spec 015: test list`).
+- [X] T003 Import commit (FR-001, research R1):
   1. `shasum -a 256 Z` equals `ee89358d…094054`. Stop if it does not.
   2. Unpack `Z` into a new empty scratch directory. List its 9 files and check that none is a symlink and that no path leaves the directory.
   3. Copy the 9 files into `F` with the same relative paths and nothing else. Check with `cmp` per file, then `git -C W add recipes/retrieval-benchmark`.
   4. Commit in `W` with the message `[recipes] Import Danny Mitchell's retrieval benchmark v1 (unchanged)`, a body that states the ZIP URL and its SHA-256 and links #529, and the trailer `Co-authored-by: Danny Mitchell <170748958+dannymitchelldev@users.noreply.github.com>` (VP-005) before the session trailers.
   5. From `F`: `python3 -I -B -m unittest discover -s . -t .` reports 12 tests OK, and `python3 -B score.py` parses equal to `sample-report.json` (quickstart V1).
-- [ ] T004 [A3] [U1] Frozen-import test, red first (FR-002, research R8). Write `F/tests/test_frozen_import.py` and `F/conftest.py` (the conftest puts `F` on `sys.path`). The test pins the SHA-256 of `LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` (pinned to the imported `README.md`'s hash). It also checks that `verify_mapping.py` equals, byte for byte, the fenced `python` block that follows "Save the following as `verify_mapping.py`" in `BENCHMARK.md`, plus one trailing newline.
+- [X] T004 [A3] [U1] Frozen-import test, red first (FR-002, research R8). Write `F/tests/test_frozen_import.py` and `F/conftest.py` (the conftest puts `F` on `sys.path`). The test pins the SHA-256 of `LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` (pinned to the imported `README.md`'s hash). It also checks that `verify_mapping.py` equals, byte for byte, the fenced `python` block that follows "Save the following as `verify_mapping.py`" in `BENCHMARK.md`, plus one trailing newline.
   - Run the test and record the red: `BENCHMARK.md` and `verify_mapping.py` are missing. **Do not commit it yet.**
-- [ ] T005 Rename commit (FR-019): `git -C W mv recipes/retrieval-benchmark/README.md recipes/retrieval-benchmark/BENCHMARK.md`, nothing else staged. Commit `[recipes] Rename the benchmark README to BENCHMARK.md`, with Danny's `Co-authored-by` trailer. `git -C W show --stat -M HEAD` shows a 100% rename.
-- [ ] T006 [A3] [U1] [U2] Extract commit (FR-022): write `F/verify_mapping.py` from the block T004's test reads, extracted by a short script (never retyped), and stage only that file. Commit `[recipes] Extract verify_mapping.py from BENCHMARK.md (verbatim)`, with Danny's trailer. Then T004's test is green. Pin `verify_mapping.py`'s SHA-256 in the test as well, and commit `tests/test_frozen_import.py` and `conftest.py` (`[recipes] Pin the frozen import`). Record the cycle with the T004 red. Quickstart V3 and V4 now pass.
+- [X] T005 Rename commit (FR-019): `git -C W mv recipes/retrieval-benchmark/README.md recipes/retrieval-benchmark/BENCHMARK.md`, nothing else staged. Commit `[recipes] Rename the benchmark README to BENCHMARK.md`, with Danny's `Co-authored-by` trailer. `git -C W show --stat -M HEAD` shows a 100% rename.
+- [X] T006 [A3] [U1] [U2] Extract commit (FR-022): write `F/verify_mapping.py` from the block T004's test reads, extracted by a short script (never retyped), and stage only that file. Commit `[recipes] Extract verify_mapping.py from BENCHMARK.md (verbatim)`, with Danny's trailer. Then T004's test is green. Pin `verify_mapping.py`'s SHA-256 in the test as well, and commit `tests/test_frozen_import.py` and `conftest.py` (`[recipes] Pin the frozen import`). Record the cycle with the T004 red. Quickstart V3 and V4 now pass.
 
 ---
 
