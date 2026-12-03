@@ -183,17 +183,17 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream O: operations (`rb-ops`, wave 1)
 
-- [ ] T018 [P] [US2] [U61] [U62] [U63] [U64] [U65] [U66] [U67] [U68] Tests first in `F/tests/test_settings.py`, then `F/harness/settings.py` (contracts/cli.md "Credentials", FR-012):
+- [X] T018 [P] [US2] [U61] [U62] [U63] [U64] [U65] [U66] [U67] [U68] Tests first in `F/tests/test_settings.py`, then `F/harness/settings.py` (contracts/cli.md "Credentials", FR-012):
   - `load_credentials` reads the five variables from `environ`, and from `--env-file` (`KEY=value` lines; blanks and `#` comments ignored; the environment wins)
   - an env file whose mode grants any group or other bit is refused, and the message names the mode, never a value
   - `validate_revision` accepts exactly 40 lowercase hex characters
-- [ ] T019 [P] [US2] [U69] [U70] [U71] [U72] Tests first in `F/tests/test_ops.py`, then `cleanup` in `F/harness/ops.py` (FR-013, contracts/cli.md "cleanup"): it reads `verified-map.json`, deletes exactly its 19 `backend_id`s in one filtered call, then confirms a count of 0. A count above 0 afterwards fails and names `wipe`. A run directory with no map fails before any request.
-- [ ] T020 [P] [US2] [U73] [U74] [U75] [U76] [U77] Tests first in `F/tests/test_ops.py`, then `wipe` (FR-023, contracts/cli.md "wipe"):
+- [X] T019 [P] [US2] [U69] [U70] [U71] [U72] Tests first in `F/tests/test_ops.py`, then `cleanup` in `F/harness/ops.py` (FR-013, contracts/cli.md "cleanup"): it reads `verified-map.json`, deletes exactly its 19 `backend_id`s in one filtered call, then confirms a count of 0. A count above 0 afterwards fails and names `wipe`. A run directory with no map fails before any request.
+- [X] T020 [P] [US2] [U73] [U74] [U75] [U76] [U77] Tests first in `F/tests/test_ops.py`, then `wipe` (FR-023, contracts/cli.md "wipe"):
   - it shows the identifier and count; a count of 0 returns without reading input
   - an input other than the exact identifier (with a trailing newline stripped and nothing else) deletes nothing and fails
   - the exact identifier sends `delete_all()`, then confirms 0
   - spec US2 scenario 9: 5 rows, a wrong identifier, then the right one
-- [ ] T021 [P] [US2] [U78] [U79] [U80] [U81] [U82] [U83] [U84] [U85] Tests first in `F/tests/test_ops.py`, then `scan` (research R9, SC-005): it reports each file under the run directory that contains any credential value that is set (including a `key=` value inside `mcp_url`) or a generic key shape (`sb_secret_`, `sk-or-`, a JWT triple). It lists file paths only, never the matched text. A clean directory returns `[]`.
+- [X] T021 [P] [US2] [U78] [U79] [U80] [U81] [U82] [U83] [U84] [U85] Tests first in `F/tests/test_ops.py`, then `scan` (research R9, SC-005): it reports each file under the run directory that contains any credential value that is set (including a `key=` value inside `mcp_url`) or a generic key shape (`sb_secret_`, `sk-or-`, a JWT triple). It lists file paths only, never the matched text. A clean directory returns `[]`.
 
 ### Stream D: docs (`rb-docs`, wave 1)
 

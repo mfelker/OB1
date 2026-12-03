@@ -191,36 +191,36 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U61 | `load_credentials` reads the five variables from the environment | FR-012, FR-021 | example | PENDING | |
-| U62 | An env file's `KEY=value` lines are read, with blank lines and `#` comments ignored | FR-012 | example | PENDING | |
-| U63 | A variable set in the environment wins over the env file | FR-012 | example | PENDING | |
-| U64 | An env file with mode 600 is accepted | FR-012 | example | PENDING | |
-| U65 | An env file with mode 640 or 604 is refused, with a message naming the mode and no value | FR-012 | example | PENDING | |
-| U66 | `validate_revision` accepts 40 lowercase hex characters | FR-010 | example | PENDING | |
-| U67 | `validate_revision` rejects 39 and 41 characters | FR-010 | example | PENDING | |
-| U68 | `validate_revision` rejects uppercase hex | FR-010 | example | PENDING | |
+| U61 | `load_credentials` reads the five variables from the environment | FR-012, FR-021 | example | DONE | `tests/test_settings.py::test_U61_reads_five_variables_from_environment` |
+| U62 | An env file's `KEY=value` lines are read, with blank lines and `#` comments ignored | FR-012 | example | DONE | `tests/test_settings.py::test_U62_env_file_lines_read_ignoring_blanks_and_comments` |
+| U63 | A variable set in the environment wins over the env file | FR-012 | example | DONE | `tests/test_settings.py::test_U63_environment_wins_over_env_file` |
+| U64 | An env file with mode 600 is accepted | FR-012 | example | DONE | `tests/test_settings.py::test_U64_env_file_with_mode_600_is_accepted` |
+| U65 | An env file with mode 640 or 604 is refused, with a message naming the mode and no value | FR-012 | example | DONE | `tests/test_settings.py::test_U65_env_file_with_group_or_other_bits_is_refused` |
+| U66 | `validate_revision` accepts 40 lowercase hex characters | FR-010 | example | DONE | `tests/test_settings.py::test_U66_revision_of_40_lowercase_hex_is_accepted` |
+| U67 | `validate_revision` rejects 39 and 41 characters | FR-010 | example | DONE | `tests/test_settings.py::test_U67_revision_of_39_or_41_characters_is_rejected` |
+| U68 | `validate_revision` rejects uppercase hex | FR-010 | example | DONE | `tests/test_settings.py::test_U68_revision_with_uppercase_hex_is_rejected` |
 
 #### `harness/ops.py` (T019–T021, `tests/test_ops.py`)
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U69 | `cleanup` sends one filtered `DELETE` naming exactly the map's 19 backend IDs | FR-013, INV-1 | example | PENDING | |
-| U70 | `cleanup` succeeds when the count afterwards is 0 | FR-013 | example | PENDING | |
-| U71 | `cleanup` fails when the count afterwards is above 0, and the message names `wipe` | FR-013, FR-024 | example | PENDING | |
-| U72 | `cleanup` on a run directory with no `verified-map.json` fails before any request | FR-013 | example | PENDING | |
-| U73 | `wipe` shows the target identifier and the current count before asking | FR-023 | example | PENDING | |
-| U74 | `wipe` on a count of 0 returns success without reading input | FR-023 | example | PENDING | |
-| U75 | `wipe` given a different identifier deletes nothing and fails | FR-023, US2.9 | example | PENDING | |
-| U76 | `wipe` given the identifier with a leading space deletes nothing and fails (only a trailing newline is stripped) | FR-023 | example | PENDING | |
-| U77 | `wipe` given the exact identifier sends `delete_all()`, then confirms a count of 0 | FR-023, US2.9 | example | PENDING | |
-| U78 | `scan` reports a file containing the MCP access key value | SC-005, FR-012, R9 | example | PENDING | |
-| U79 | `scan` reports a file containing the service-role key value | SC-005, FR-012, R9 | example | PENDING | |
-| U80 | `scan` reports a file containing the OpenRouter key value | SC-005, FR-012, R9 | example | PENDING | |
-| U81 | `scan` reports a file containing a `key=` value taken from the MCP URL | SC-005, R9 | example | PENDING | |
-| U82 | `scan` reports files containing the generic shapes `sb_secret_`, `sk-or-` and a JWT triple | SC-005, R9 | example | PENDING | |
-| U83 | `scan` output lists file paths only, never the matched text | FR-012, R9 | example | PENDING | |
-| U84 | `scan` on a clean directory returns no hit | SC-005 | example | PENDING | |
-| U85 | An unset credential is not searched for (an empty value never matches every file) | SC-005, R9 | example | PENDING | |
+| U69 | `cleanup` sends one filtered `DELETE` naming exactly the map's 19 backend IDs | FR-013, INV-1 | example | DONE | `tests/test_ops.py::test_U69_cleanup_deletes_exactly_the_maps_backend_ids_in_one_call` |
+| U70 | `cleanup` succeeds when the count afterwards is 0 | FR-013 | example | DONE | `tests/test_ops.py::test_U70_cleanup_succeeds_when_count_afterwards_is_zero` |
+| U71 | `cleanup` fails when the count afterwards is above 0, and the message names `wipe` | FR-013, FR-024 | example | DONE | `tests/test_ops.py::test_U71_cleanup_fails_naming_wipe_when_count_afterwards_is_above_zero` |
+| U72 | `cleanup` on a run directory with no `verified-map.json` fails before any request | FR-013 | example | DONE | `tests/test_ops.py::test_U72_cleanup_without_a_map_fails_before_any_request` |
+| U73 | `wipe` shows the target identifier and the current count before asking | FR-023 | example | DONE | `tests/test_ops.py::test_U73_wipe_shows_identifier_and_count_before_asking` |
+| U74 | `wipe` on a count of 0 returns success without reading input | FR-023 | example | DONE | `tests/test_ops.py::test_U74_wipe_on_count_zero_returns_without_reading_input` |
+| U75 | `wipe` given a different identifier deletes nothing and fails | FR-023, US2.9 | example | DONE | `tests/test_ops.py::test_U75_wipe_with_a_different_identifier_deletes_nothing_and_fails` |
+| U76 | `wipe` given the identifier with a leading space deletes nothing and fails (only a trailing newline is stripped) | FR-023 | example | DONE | `tests/test_ops.py::test_U76_wipe_with_a_leading_space_deletes_nothing_and_fails` |
+| U77 | `wipe` given the exact identifier sends `delete_all()`, then confirms a count of 0 | FR-023, US2.9 | example | DONE | `tests/test_ops.py::test_U77_wipe_with_the_exact_identifier_deletes_all_then_confirms_zero` |
+| U78 | `scan` reports a file containing the MCP access key value | SC-005, FR-012, R9 | example | DONE | `tests/test_ops.py::test_U78_scan_reports_a_file_containing_the_mcp_key` |
+| U79 | `scan` reports a file containing the service-role key value | SC-005, FR-012, R9 | example | DONE | `tests/test_ops.py::test_U79_scan_reports_a_file_containing_the_service_role_key` |
+| U80 | `scan` reports a file containing the OpenRouter key value | SC-005, FR-012, R9 | example | DONE | `tests/test_ops.py::test_U80_scan_reports_a_file_containing_the_openrouter_key` |
+| U81 | `scan` reports a file containing a `key=` value taken from the MCP URL | SC-005, R9 | example | DONE | `tests/test_ops.py::test_U81_scan_reports_a_file_containing_the_key_value_from_the_mcp_url` |
+| U82 | `scan` reports files containing the generic shapes `sb_secret_`, `sk-or-` and a JWT triple | SC-005, R9 | example | DONE | `tests/test_ops.py::test_U82_scan_reports_files_containing_generic_key_shapes` |
+| U83 | `scan` output lists file paths only, never the matched text | FR-012, R9 | example | DONE | `tests/test_ops.py::test_U83_scan_output_lists_paths_only_never_the_matched_text` |
+| U84 | `scan` on a clean directory returns no hit | SC-005 | example | DONE | `tests/test_ops.py::test_U84_scan_on_a_clean_directory_returns_no_hit` |
+| U85 | An unset credential is not searched for (an empty value never matches every file) | SC-005, R9 | example | DONE | `tests/test_ops.py::test_U85_unset_credentials_are_not_searched_for` |
 
 ### Stream P: pipeline and CLI (wave 2, `rb-pipeline`)
 
