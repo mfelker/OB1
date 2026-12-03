@@ -159,14 +159,14 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream C: clients (`rb-clients`, wave 1)
 
-- [ ] T014 [P] [US2] [U16] [U17] [U18] [U19] [U20] Tests first in `F/tests/test_http.py`, then `urllib_transport` in `F/harness/http.py`: it returns `Response` for every HTTP status (a 4xx or 5xx is a response, not an exception), lower-cases header names, applies the timeout, and turns a network failure or timeout into `TransportError` whose message carries no header value. Use a local `http.server` on `127.0.0.1` with port 0, the only socket any test opens.
-- [ ] T015 [P] [US2] [U21] [U22] [U23] [U24] [U25] [U26] [U27] [U28] [U29] [U30] [U31] Tests first in `F/tests/test_mcp.py`, then `McpClient` in `F/harness/mcp.py` (contracts/external-calls.md "MCP", research R3):
+- [X] T014 [P] [US2] [U16] [U17] [U18] [U19] [U20] Tests first in `F/tests/test_http.py`, then `urllib_transport` in `F/harness/http.py`: it returns `Response` for every HTTP status (a 4xx or 5xx is a response, not an exception), lower-cases header names, applies the timeout, and turns a network failure or timeout into `TransportError` whose message carries no header value. Use a local `http.server` on `127.0.0.1` with port 0, the only socket any test opens.
+- [X] T015 [P] [US2] [U21] [U22] [U23] [U24] [U25] [U26] [U27] [U28] [U29] [U30] [U31] Tests first in `F/tests/test_mcp.py`, then `McpClient` in `F/harness/mcp.py` (contracts/external-calls.md "MCP", research R3):
   - the request shape: one JSON-RPC 2.0 POST with the `accept` header for both JSON and SSE, and `x-brain-key`
   - `list_tools()` returns tool names; an unauthorized `-32001` error raises `Stop` with `rows_loaded=False`
   - `call_tool("search", {"query": q})` sends only `query`
   - the reply is read from plain JSON and from SSE `data:` lines
   - `ToolOutcome` mapping: a JSON-RPC error, an HTTP failure, a `TransportError` and `isError: true` are each `ok=False` with the raw text or error kept; a text that parses to `{"results": []}` is `ok=True`
-- [ ] T016 [P] [US2] [U32] [U33] [U34] [U35] [U36] [U37] [U38] [U39] [U40] [U41] [U42] [U43] [U44] [U45] Tests first in `F/tests/test_rest.py`, then `RestClient` in `F/harness/rest.py` (contracts/external-calls.md "Supabase REST", research R4):
+- [X] T016 [P] [US2] [U32] [U33] [U34] [U35] [U36] [U37] [U38] [U39] [U40] [U41] [U42] [U43] [U44] [U45] Tests first in `F/tests/test_rest.py`, then `RestClient` in `F/harness/rest.py` (contracts/external-calls.md "Supabase REST", research R4):
   - `identifier()` is the project ref for a `*.supabase.co` host, and `host:port` otherwise
   - `apikey` is always sent; `authorization: Bearer` only for a JWT-form key
   - `count()` reads `content-range` `*/N` from a `HEAD ?select=id` with `prefer: count=exact`
@@ -174,7 +174,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   - `embedding_dimensions()` counts the vector's elements from `GET ?select=embedding&limit=1`, accepting both a JSON array and pgvector's text form `"[0.1,…]"`
   - `delete_ids(ids)` sends `DELETE ?id=in.(…)` with exactly those IDs and refuses an empty list; `delete_all()` sends `DELETE ?id=not.is.null`
   - no request ever goes to `/rest/v1/thoughts` with `DELETE` and no filter (a test walks every recorded request); a non-2xx answer raises `Stop` with the status and no body field beyond `message`
-- [ ] T017 [P] [US2] [U46] [U47] [U48] [U49] [U50] [U51] [U52] [U53] [U54] [U55] [U56] [U57] [U58] [U59] [U60] Tests first in `F/tests/test_consumer.py`, then `Consumer` in `F/harness/consumer.py` (contracts/external-calls.md "OpenRouter", research R5, FR-008, FR-025):
+- [X] T017 [P] [US2] [U46] [U47] [U48] [U49] [U50] [U51] [U52] [U53] [U54] [U55] [U56] [U57] [U58] [U59] [U60] Tests first in `F/tests/test_consumer.py`, then `Consumer` in `F/harness/consumer.py` (contracts/external-calls.md "OpenRouter", research R5, FR-008, FR-025):
   - `PROMPT_TEXT` equals the prompt block in `F/BENCHMARK.md`, which the test reads from the file
   - `check_key()` sends `GET /api/v1/key`; any status other than 200 raises `Stop` with `rows_loaded=False` (research R11)
   - `decide()` sends one chat completion with the system prompt, a user message that is `json.dumps({"question", "evidence"}, ensure_ascii=False)`, the requested model and the settings merged in
@@ -202,7 +202,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream P: pipeline and CLI (`rb-pipeline`, wave 2, after C and O merge)
 
-- [ ] T024 [US2] [U86] [U87] [U88] [U89] [U90] [U91] [U92] Tests first in `F/tests/test_pipeline.py`, then `run` in `F/harness/pipeline.py`, preflight and run directory (research R11, FR-011, FR-004; data-model.md Run directory `run.json`):
+- [ ] T024 [US2] [U86] [U87] [U88] [U89] [U90] [U91] [U92] [U137] Tests first in `F/tests/test_pipeline.py`, then `run` in `F/harness/pipeline.py`, preflight and run directory (research R11, FR-011, FR-004; data-model.md Run directory `run.json`):
   - the run directory must not exist; it is created and `run.json` is written before any network call
   - the preflight order is `tools/list`, then the OpenRouter key check, then the count. Each failure stops with no `capture_thought` call sent, and `run.json` ends `status: stopped` with the reason
   - a count above 0 stops before writing (spec US2 scenario 2)
@@ -212,7 +212,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   - the export is written as UTF-8 JSON, unchanged
   - `verify_mapping.py` runs as a child process with the harness's interpreter, `-I -B`
   - a non-zero exit stops, and the harness never writes `verified-map.json` itself (a test asserts that the map file's bytes are what the child wrote)
-- [ ] T026 [US2] [U100] [U101] [U102] [U103] [U104] [U105] [U106] Tests first in `F/tests/test_pipeline.py`, then search and capture (FR-006, FR-007; data-model.md Raw capture):
+- [ ] T026 [US2] [U100] [U101] [U102] [U103] [U104] [U105] [U106] [U136] Tests first in `F/tests/test_pipeline.py`, then search and capture (FR-006, FR-007; data-model.md Raw capture):
   - 10 `search` calls in `questions.json` order, `query` only
   - a failed case is `error`, with the raw error kept and no consumer call
   - `{"results": []}` is `ok` with an empty list
@@ -230,7 +230,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   - `score.py --observations` run as a child process into `report.json`; a scorer rejection stops
   - `run.json` is rewritten once with `complete` and the embedding dimensions
   - `provenance.md` is written
-- [ ] T029 [US2] [U124] [U125] Tests first in `F/tests/test_pipeline.py`: no stop ever sends a REST `DELETE` (FR-024). Parametrize over every stop condition after loading, and assert that the message names `wipe` and says the rows remain (spec US2 scenario 10).
+- [ ] T029 [US2] [U124] [U125] [U138] Tests first in `F/tests/test_pipeline.py`: no stop ever sends a REST `DELETE` (FR-024). Parametrize over every stop condition after loading, and assert that the message names `wipe` and says the rows remain (spec US2 scenario 10).
 - [ ] T030 [US2] [U126] [U127] [U128] [U129] [U130] [U131] [U132] [U133] [U134] Tests first in `F/tests/test_cli.py`, then `F/live_run.py` (contracts/cli.md): `main(argv, deps=None)` dispatches `run`, `cleanup`, `wipe` and `scan`; flags, `--consumer-settings` default `{"max_tokens": 32}`, and `--timeout` default 60. Exit codes are 0, 1 (stop, one line on stderr) and 2 (usage). No credential value appears in stdout or stderr for any path (the test captures both). Runs as `python3 -B live_run.py` from `F`.
 - [ ] T031 [US2] [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Flip every `[A#]` todo in `F/tests/test_acceptance.py` (remove the skip) in the commit that makes it pass, recording each green in P's cycle log. The end-to-end test runs the real `score.py` and `verify_mapping.py` on the fake brain's output and asserts `provenance.kind == "observed_rankings"`.
 
@@ -247,6 +247,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 - [ ] T034 [US2] [U135] Red first: `F/tests/test_stdlib_only.py` (INV-2) fails against a deliberately added third-party import in a scratch copy. Then refactor with the suite green in `W`. `grep -rn NotImplementedError F/harness` is empty, `RUN_TODO=1` runs no skipped test, and the suite passes on the 3.10 floor: `uv run --python 3.10 --with pytest python -m pytest -q` from `F`, or a 3.10 container if `uv` is missing.
 - [ ] T035 [US2] Offline end-to-end by hand: from a scratch copy of `F`, drive `live_run.main` against the fakes once (a short script outside `F`), then run `scan` on the run directory. The scan is clean, and `python3 -B score.py --observations <run>/observations.json` from the copy equals `report.json`.
 
+- [ ] T059 [US2] [U139] Integrator, after stream C merges (gap found at the merge): test first in `F/tests/test_consumer.py`, then `F/harness/consumer.py`: a 200 chat reply that is not JSON or lacks `choices[0].message.content` gives `label=None` and an `error_message`, without raising (FR-008, FR-025). Stream P can then treat every `decide()` return as a recorded reply.
 - [ ] T058 [US2] Outer loop closed: in `F`, `python3 -m pytest -q tests/test_acceptance.py` and the same with `RUN_TODO=1` report identical counts with 0 skipped, and A4–A16 are `DONE` in `tdd/test-list.md`. Story 2 is not complete before this.
 
 **Checkpoint**: Story 2 is done against fakes. The live adapter check (T037) is the first contact with a real backend.

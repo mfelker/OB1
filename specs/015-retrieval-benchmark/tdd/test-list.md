@@ -124,66 +124,66 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U16 | A 4xx or 5xx answer comes back as a `Response` with its status, not an exception | FR-006, R3 | example | PENDING | |
-| U17 | Response header names come back lower-cased | FR-021, R4 | example | PENDING | |
-| U18 | A refused connection raises `TransportError` | FR-006, OS-002 | example | PENDING | |
-| U19 | A server slower than the timeout raises `TransportError` | FR-006, edge case "A transport failure, a timeout" | example | PENDING | |
-| U20 | A `TransportError` message contains no request header value | FR-012 | example | PENDING | |
+| U16 | A 4xx or 5xx answer comes back as a `Response` with its status, not an exception | FR-006, R3 | example | DONE | `tests/test_http.py::test_U16_http_error_status_is_a_response` |
+| U17 | Response header names come back lower-cased | FR-021, R4 | example | DONE | `tests/test_http.py::test_U17_http_header_names_come_back_lower_cased` |
+| U18 | A refused connection raises `TransportError` | FR-006, OS-002 | example | DONE | `tests/test_http.py::test_U18_http_refused_connection_raises_transport_error` |
+| U19 | A server slower than the timeout raises `TransportError` | FR-006, edge case "A transport failure, a timeout" | example | DONE | `tests/test_http.py::test_U19_http_server_slower_than_timeout_raises_transport_error` |
+| U20 | A `TransportError` message contains no request header value | FR-012 | example | DONE | `tests/test_http.py::test_U20_transport_error_message_holds_no_header_value` |
 
 #### `harness/mcp.py` (T015, `tests/test_mcp.py`)
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U21 | Each call is one JSON-RPC 2.0 POST carrying `x-brain-key` and `accept: application/json, text/event-stream` | FR-006, R3 | example | PENDING | |
-| U22 | `list_tools()` returns the tool names from a plain JSON reply | R11, FR-004 | example | PENDING | |
-| U23 | A reply sent as SSE `data:` lines is read the same as plain JSON | FR-006, R3 | example | PENDING | |
-| U24 | An unauthorized `-32001` error from `tools/list` stops with `rows_loaded` false | R3, R11 | example | PENDING | |
-| U25 | `call_tool("search", …)` sends `arguments` with only `query`, holding the question text unchanged | FR-006, US2.1 | example | PENDING | |
-| U26 | A JSON-RPC `error` reply gives `ok` false with the error kept | FR-006 | example | PENDING | |
-| U27 | A tool result with `isError: true` gives `ok` false, `is_error` true and the text kept | FR-006, VP-001 | example | PENDING | |
-| U28 | A non-2xx HTTP answer gives `ok` false with the status in the error | FR-006 | example | PENDING | |
-| U29 | A `TransportError` gives `ok` false with its message | FR-006 | example | PENDING | |
-| U30 | A text that parses to `{"results": []}` gives `ok` true | FR-006, VP-001, edge case "A successful search with no matches" | example | PENDING | |
-| U31 | A failed call is sent exactly once (no retry) | OS-002 | example | PENDING | |
+| U21 | Each call is one JSON-RPC 2.0 POST carrying `x-brain-key` and `accept: application/json, text/event-stream` | FR-006, R3 | example | DONE | `tests/test_mcp.py::test_U21_each_call_is_one_json_rpc_post_with_key_and_accept` |
+| U22 | `list_tools()` returns the tool names from a plain JSON reply | R11, FR-004 | example | DONE | `tests/test_mcp.py::test_U22_list_tools_returns_names_from_plain_json_reply` |
+| U23 | A reply sent as SSE `data:` lines is read the same as plain JSON | FR-006, R3 | example | DONE | `tests/test_mcp.py::test_U23_sse_data_lines_are_read_like_plain_json` |
+| U24 | An unauthorized `-32001` error from `tools/list` stops with `rows_loaded` false | R3, R11 | example | DONE | `tests/test_mcp.py::test_U24_unauthorized_tools_list_stops_with_rows_not_loaded` |
+| U25 | `call_tool("search", …)` sends `arguments` with only `query`, holding the question text unchanged | FR-006, US2.1 | example | DONE | `tests/test_mcp.py::test_U25_search_sends_only_query_holding_the_question_unchanged` |
+| U26 | A JSON-RPC `error` reply gives `ok` false with the error kept | FR-006 | example | DONE | `tests/test_mcp.py::test_U26_json_rpc_error_reply_gives_ok_false_with_error_kept` |
+| U27 | A tool result with `isError: true` gives `ok` false, `is_error` true and the text kept | FR-006, VP-001 | example | DONE | `tests/test_mcp.py::test_U27_is_error_result_gives_ok_false_with_text_kept` |
+| U28 | A non-2xx HTTP answer gives `ok` false with the status in the error | FR-006 | example | DONE | `tests/test_mcp.py::test_U28_non_2xx_http_answer_gives_ok_false_with_status_in_error` |
+| U29 | A `TransportError` gives `ok` false with its message | FR-006 | example | DONE | `tests/test_mcp.py::test_U29_transport_error_gives_ok_false_with_its_message` |
+| U30 | A text that parses to `{"results": []}` gives `ok` true | FR-006, VP-001, edge case "A successful search with no matches" | example | DONE | `tests/test_mcp.py::test_U30_text_parsing_to_empty_results_gives_ok_true` |
+| U31 | A failed call is sent exactly once (no retry) | OS-002 | example | DONE | `tests/test_mcp.py::test_U31_failed_call_is_sent_exactly_once` |
 
 #### `harness/rest.py` (T016, `tests/test_rest.py`)
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U32 | `identifier()` is the project ref for a `<ref>.supabase.co` URL | FR-023 | example | PENDING | |
-| U33 | `identifier()` is `host:port` for any other URL | FR-023 | example | PENDING | |
-| U34 | A JWT-form key is sent as both `apikey` and `authorization: Bearer` | FR-021, R4 | example | PENDING | |
-| U35 | A non-JWT key (`sb_secret_…`) is sent only as `apikey` | FR-021, R4 | example | PENDING | |
-| U36 | `count()` sends `HEAD ?select=id` with `prefer: count=exact` and reads 5 from `content-range: */5` | FR-004, FR-021 | example | PENDING | |
-| U37 | `count()` reads 0 from `content-range: */0` | FR-004 | example | PENDING | |
-| U38 | `export()` sends `GET ?select=id,content` and returns the array unchanged | FR-005, R2 | example | PENDING | |
-| U39 | `embedding_dimensions()` counts the elements of a JSON-array embedding | FR-016, R6 | example | PENDING | |
-| U40 | `embedding_dimensions()` counts the elements of a pgvector text embedding (`"[0.1,0.2,…]"`) | FR-016, R6 | example | PENDING | |
-| U41 | `delete_ids(ids)` sends `DELETE ?id=in.(…)` naming exactly those IDs | FR-013 | example | PENDING | |
-| U42 | `delete_ids([])` raises without sending any request | FR-013, INV-1 | example | PENDING | |
-| U43 | `delete_all()` sends `DELETE ?id=not.is.null` | FR-023, INV-1 | example | PENDING | |
-| U44 | A non-2xx answer stops with the status and at most the body's `message`, no other body field | FR-021, FR-012 | example | PENDING | |
-| U45 | Across every `RestClient` method, no recorded `DELETE` lacks a filter | INV-1 | example | PENDING | |
+| U32 | `identifier()` is the project ref for a `<ref>.supabase.co` URL | FR-023 | example | DONE | `tests/test_rest.py::test_U32_identifier_is_the_project_ref_for_a_supabase_co_url` |
+| U33 | `identifier()` is `host:port` for any other URL | FR-023 | example | DONE | `tests/test_rest.py::test_U33_identifier_is_host_and_port_for_any_other_url` |
+| U34 | A JWT-form key is sent as both `apikey` and `authorization: Bearer` | FR-021, R4 | example | DONE | `tests/test_rest.py::test_U34_jwt_key_is_sent_as_apikey_and_bearer` |
+| U35 | A non-JWT key (`sb_secret_…`) is sent only as `apikey` | FR-021, R4 | example | DONE | `tests/test_rest.py::test_U35_non_jwt_key_is_sent_only_as_apikey` |
+| U36 | `count()` sends `HEAD ?select=id` with `prefer: count=exact` and reads 5 from `content-range: */5` | FR-004, FR-021 | example | DONE | `tests/test_rest.py::test_U36_count_reads_total_from_content_range_after_head_with_prefer` |
+| U37 | `count()` reads 0 from `content-range: */0` | FR-004 | example | DONE | `tests/test_rest.py::test_U37_count_reads_zero_from_content_range` |
+| U38 | `export()` sends `GET ?select=id,content` and returns the array unchanged | FR-005, R2 | example | DONE | `tests/test_rest.py::test_U38_export_sends_select_id_content_and_returns_the_array_unchanged` |
+| U39 | `embedding_dimensions()` counts the elements of a JSON-array embedding | FR-016, R6 | example | DONE | `tests/test_rest.py::test_U39_embedding_dimensions_counts_a_json_array_embedding` |
+| U40 | `embedding_dimensions()` counts the elements of a pgvector text embedding (`"[0.1,0.2,…]"`) | FR-016, R6 | example | DONE | `tests/test_rest.py::test_U40_embedding_dimensions_counts_a_pgvector_text_embedding` |
+| U41 | `delete_ids(ids)` sends `DELETE ?id=in.(…)` naming exactly those IDs | FR-013 | example | DONE | `tests/test_rest.py::test_U41_delete_ids_sends_an_in_filter_naming_exactly_those_ids` |
+| U42 | `delete_ids([])` raises without sending any request | FR-013, INV-1 | example | DONE | `tests/test_rest.py::test_U42_delete_ids_with_no_ids_raises_without_sending_a_request` |
+| U43 | `delete_all()` sends `DELETE ?id=not.is.null` | FR-023, INV-1 | example | DONE | `tests/test_rest.py::test_U43_delete_all_sends_the_not_null_id_filter` |
+| U44 | A non-2xx answer stops with the status and at most the body's `message`, no other body field | FR-021, FR-012 | example | DONE | `tests/test_rest.py::test_U44_non_2xx_answer_stops_with_status_and_only_the_message` |
+| U45 | Across every `RestClient` method, no recorded `DELETE` lacks a filter | INV-1 | example | DONE | `tests/test_rest.py::test_U45_no_recorded_delete_lacks_a_filter_across_every_method` |
 
 #### `harness/consumer.py` (T017, `tests/test_consumer.py`)
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U46 | `PROMPT_TEXT` equals the `ob1-consumer-v1` block in `BENCHMARK.md`, and `PROMPT_VERSION` is `ob1-consumer-v1` | FR-008 | example | PENDING | |
-| U47 | `check_key()` sends `GET /api/v1/key` with the bearer key, and passes on 200 | R11 | example | PENDING | |
-| U48 | `check_key()` on 401 stops with `rows_loaded` false | R11 | example | PENDING | |
-| U49 | `decide()` sends the requested model, the system prompt, and a user message equal to `json.dumps({"question", "evidence"}, ensure_ascii=False)` | FR-008, FR-014, R5 | example | PENDING | |
-| U50 | The consumer settings are merged into the request body | FR-014, R5 | example | PENDING | |
-| U51 | An empty evidence list is sent as `"evidence": []` | US2.4, FR-008 | example | PENDING | |
-| U52 | Content exactly `supported` gives label `supported` | FR-008 | example | PENDING | |
-| U53 | Content exactly `insufficient_evidence` gives label `insufficient_evidence` | FR-008 | example | PENDING | |
-| U54 | Content `" supported"` (leading space) gives no label and keeps the reply | FR-008, R5 | example | PENDING | |
-| U55 | Content `Supported` gives no label and keeps the reply | FR-008, edge case "a label in a different case" | example | PENDING | |
-| U56 | Content `supported.` gives no label and keeps the reply | FR-008, edge case "adds words around the label" | example | PENDING | |
-| U57 | A success records exactly the reply text, served `model`, `provider` and `usage` | FR-025, FR-014 | example | PENDING | |
-| U58 | An error body records only `error.message` | FR-025 | example | PENDING | |
-| U59 | A body carrying `id`, `user_id` and nested `error.metadata` yields a `ConsumerReply` equal to one built from the allowed fields alone | FR-025 | example | PENDING | |
-| U60 | A `TransportError` records its message as `error_message`, with no label | FR-025 | example | PENDING | |
+| U46 | `PROMPT_TEXT` equals the `ob1-consumer-v1` block in `BENCHMARK.md`, and `PROMPT_VERSION` is `ob1-consumer-v1` | FR-008 | example | DONE | `tests/test_consumer.py::test_U46_prompt_text_equals_the_benchmark_md_block_and_version_is_v1` |
+| U47 | `check_key()` sends `GET /api/v1/key` with the bearer key, and passes on 200 | R11 | example | DONE | `tests/test_consumer.py::test_U47_check_key_sends_get_key_with_bearer_and_passes_on_200` |
+| U48 | `check_key()` on 401 stops with `rows_loaded` false | R11 | example | DONE | `tests/test_consumer.py::test_U48_check_key_on_401_stops_with_rows_not_loaded` |
+| U49 | `decide()` sends the requested model, the system prompt, and a user message equal to `json.dumps({"question", "evidence"}, ensure_ascii=False)` | FR-008, FR-014, R5 | example | DONE | `tests/test_consumer.py::test_U49_decide_sends_model_system_prompt_and_json_user_message` |
+| U50 | The consumer settings are merged into the request body | FR-014, R5 | example | DONE | `tests/test_consumer.py::test_U50_consumer_settings_are_merged_into_the_request_body` |
+| U51 | An empty evidence list is sent as `"evidence": []` | US2.4, FR-008 | example | DONE | `tests/test_consumer.py::test_U51_empty_evidence_is_sent_as_an_empty_list` |
+| U52 | Content exactly `supported` gives label `supported` | FR-008 | example | DONE | `tests/test_consumer.py::test_U52_content_exactly_supported_gives_label_supported` |
+| U53 | Content exactly `insufficient_evidence` gives label `insufficient_evidence` | FR-008 | example | DONE | `tests/test_consumer.py::test_U53_content_exactly_insufficient_evidence_gives_that_label` |
+| U54 | Content `" supported"` (leading space) gives no label and keeps the reply | FR-008, R5 | example | DONE | `tests/test_consumer.py::test_U54_leading_space_content_gives_no_label_and_keeps_the_reply` |
+| U55 | Content `Supported` gives no label and keeps the reply | FR-008, edge case "a label in a different case" | example | DONE | `tests/test_consumer.py::test_U55_capitalised_content_gives_no_label_and_keeps_the_reply` |
+| U56 | Content `supported.` gives no label and keeps the reply | FR-008, edge case "adds words around the label" | example | DONE | `tests/test_consumer.py::test_U56_trailing_period_content_gives_no_label_and_keeps_the_reply` |
+| U57 | A success records exactly the reply text, served `model`, `provider` and `usage` | FR-025, FR-014 | example | DONE | `tests/test_consumer.py::test_U57_success_records_exactly_reply_text_model_provider_and_usage` |
+| U58 | An error body records only `error.message` | FR-025 | example | DONE | `tests/test_consumer.py::test_U58_error_body_records_only_the_error_message` |
+| U59 | A body carrying `id`, `user_id` and nested `error.metadata` yields a `ConsumerReply` equal to one built from the allowed fields alone | FR-025 | example | DONE | `tests/test_consumer.py::test_U59_extra_body_fields_leave_the_reply_equal_to_the_allowed_fields_alone` |
+| U60 | A `TransportError` records its message as `error_message`, with no label | FR-025 | example | DONE | `tests/test_consumer.py::test_U60_transport_error_records_its_message_with_no_label` |
 
 ### Stream O: operations (wave 1, `rb-ops`)
 
@@ -268,6 +268,9 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | U123 | `provenance.md` names the backend, revision, embedding model and dimensions, consumer served model, both digests and the headline metrics | FR-017 | example | PENDING | |
 | U124 | No stop after loading sends a REST `DELETE` (every stop condition) | FR-024 | example | PENDING | |
 | U125 | Every stop after loading says the rows remain and names `wipe` | FR-024 | example | PENDING | |
+| U136 | A `search` reply that is a successful tool result but whose text does not parse to an object with a `results` list is recorded as an `error` case, with the raw text kept | FR-006, contracts/external-calls.md "MCP" | example | PENDING | |
+| U137 | A `TransportError` or non-2xx answer from any preflight call (`tools/list`, the OpenRouter key check, the REST count) stops with exit 1 and no `capture_thought` sent, never an uncaught exception | R11, FR-004 | example | PENDING | |
+| U138 | A REST or transport failure after loading (export or embedding read) stops, says the rows remain and names `wipe` | FR-024, FR-005 | example | PENDING | |
 
 #### `live_run.py` (T030, `tests/test_cli.py`)
 
@@ -290,6 +293,14 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
 | U135 | Every module under `harness/` and `live_run.py` imports only standard-library modules or the folder's own modules | INV-2 | example | PENDING | |
+
+### Integrator: consumer robustness found at stream C's merge (T059)
+
+`tests/test_consumer.py`
+
+| id | behavior | traces | kind | state | test |
+| -- | -------- | ------ | ---- | ----- | ---- |
+| U139 | A 200 chat reply whose body is not JSON, or lacks `choices[0].message.content`, gives no label and an `error_message`, without raising | FR-008, FR-025 | example | PENDING | |
 
 ## Invariants and edge cases still to place
 
