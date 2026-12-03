@@ -111,10 +111,10 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   3. Copy the 9 files into `F` with the same relative paths and nothing else. Check with `cmp` per file, then `git -C W add recipes/retrieval-benchmark`.
   4. Commit in `W` with the message `[recipes] Import Danny Mitchell's retrieval benchmark v1 (unchanged)`, a body that states the ZIP URL and its SHA-256 and links #529, and the trailer `Co-authored-by: Danny Mitchell <170748958+dannymitchelldev@users.noreply.github.com>` (VP-005) before the session trailers.
   5. From `F`: `python3 -I -B -m unittest discover -s . -t .` reports 12 tests OK, and `python3 -B score.py` parses equal to `sample-report.json` (quickstart V1).
-- [ ] T004 Frozen-import test, red first (FR-002, research R8). Write `F/tests/test_frozen_import.py` and `F/conftest.py` (the conftest puts `F` on `sys.path`). The test pins the SHA-256 of `LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` (pinned to the imported `README.md`'s hash). It also checks that `verify_mapping.py` equals, byte for byte, the fenced `python` block that follows "Save the following as `verify_mapping.py`" in `BENCHMARK.md`, plus one trailing newline.
+- [ ] T004 [A3] [U1] Frozen-import test, red first (FR-002, research R8). Write `F/tests/test_frozen_import.py` and `F/conftest.py` (the conftest puts `F` on `sys.path`). The test pins the SHA-256 of `LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` (pinned to the imported `README.md`'s hash). It also checks that `verify_mapping.py` equals, byte for byte, the fenced `python` block that follows "Save the following as `verify_mapping.py`" in `BENCHMARK.md`, plus one trailing newline.
   - Run the test and record the red: `BENCHMARK.md` and `verify_mapping.py` are missing. **Do not commit it yet.**
 - [ ] T005 Rename commit (FR-019): `git -C W mv recipes/retrieval-benchmark/README.md recipes/retrieval-benchmark/BENCHMARK.md`, nothing else staged. Commit `[recipes] Rename the benchmark README to BENCHMARK.md`, with Danny's `Co-authored-by` trailer. `git -C W show --stat -M HEAD` shows a 100% rename.
-- [ ] T006 Extract commit (FR-022): write `F/verify_mapping.py` from the block T004's test reads, extracted by a short script (never retyped), and stage only that file. Commit `[recipes] Extract verify_mapping.py from BENCHMARK.md (verbatim)`, with Danny's trailer. Then T004's test is green. Pin `verify_mapping.py`'s SHA-256 in the test as well, and commit `tests/test_frozen_import.py` and `conftest.py` (`[recipes] Pin the frozen import`). Record the cycle with the T004 red. Quickstart V3 and V4 now pass.
+- [ ] T006 [A3] [U1] [U2] Extract commit (FR-022): write `F/verify_mapping.py` from the block T004's test reads, extracted by a short script (never retyped), and stage only that file. Commit `[recipes] Extract verify_mapping.py from BENCHMARK.md (verbatim)`, with Danny's trailer. Then T004's test is green. Pin `verify_mapping.py`'s SHA-256 in the test as well, and commit `tests/test_frozen_import.py` and `conftest.py` (`[recipes] Pin the frozen import`). Record the cycle with the T004 red. Quickstart V3 and V4 now pass.
 
 ---
 
@@ -124,7 +124,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 - [ ] T007 Write the seams in `F/harness/__init__.py`, `F/harness/types.py` and the throwing stubs in `F/harness/{http,mcp,rest,consumer,settings,ops,pipeline}.py`, exactly as listed under **Seams**. `python3 -m compileall -q F/harness` passes, and so does `python3 -m pytest -q` from `F` (Danny's 12 plus T006's test). Commit `[recipes] Harness seams`.
 - [ ] T008 Write `F/tests/helpers/{__init__,env,fake_transport,fake_brain,fake_openrouter,paths}.py` per **Seams**. Prove the fakes with one throwaway check that runs `verify_mapping.py` (as a child process, R2) on a `fake_brain` export of the 19 corpus texts and gets `Verified 19/19 backend IDs.`. Keep that check as `tests/test_helpers_selfcheck.py` only if it is fast and offline. Commit.
-- [ ] T009 Outer loop first: write `F/tests/test_acceptance.py` with one test per Story 2 acceptance scenario (spec US2 scenarios 1–10) plus the SC-004 single-command path. Each test drives `live_run.main(argv, deps)` against `fake_brain` and `fake_openrouter`, and is marked `@pytest.mark.skipif(not os.environ.get("RUN_TODO"), reason="todo")`. Run `RUN_TODO=1 python3 -m pytest -q tests/test_acceptance.py` and record each `[A#]` red (`NotImplementedError` from a stub counts only if it is the stub the scenario needs). Commit with them skipped. The suite stays green.
+- [ ] T009 [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Outer loop first: write `F/tests/test_acceptance.py` with one test per Story 2 acceptance scenario (spec US2 scenarios 1–10) plus the SC-004 single-command path. Each test drives `live_run.main(argv, deps)` against `fake_brain` and `fake_openrouter`, and is marked `@pytest.mark.skipif(not os.environ.get("RUN_TODO"), reason="todo")`. Run `RUN_TODO=1 python3 -m pytest -q tests/test_acceptance.py` and record each `[A#]` red (`NotImplementedError` from a stub counts only if it is the stub the scenario needs). Commit with them skipped. The suite stays green.
 - [ ] T010 Fork-ci proof: from `W`'s root, `node S/.fork/ci/bin/run-folder.mjs --path recipes/retrieval-benchmark --mode strict --origin fork --out "$TMPDIR/rb-r.json"`. The python runtime is detected and passes with the skipped todos. If the runner cannot reach `S/.fork`, use `/Users/mfelker/Projects/ob1/.fork/ci/bin/run-folder.mjs`.
 - [ ] T011 Owner questions, **asked one at a time** (say how many remain). Record each answer in `S/specs/015-retrieval-benchmark/spec.md` Clarifications and the contract it affects, then commit in `S`. Questions 1–2 must be answered before T012, and 3–6 before T036:
   1. Streams or one sequential loop? Recommend three streams (C, O, D in wave 1; P in wave 2), as planned here.
@@ -144,8 +144,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 **Independent Test**: quickstart V1–V4: the scorer's default report equals `sample-report.json`, his 12 tests pass under pytest, and the frozen-import test fails on a one-byte change.
 
-- [ ] T012 [US1] BASELINE rows (integrator, in `W`): for each of the 12 `BASELINE` rows in `tdd/test-list.md`, make a scratch **copy** of `F` outside `W`, apply one surgical mutant to the copy's `score.py`, and run that one test there (`python3 -m pytest -q -k <test name> test_score.py`). Record the mutant, the grep that confirms it applied, and the failing line in `tdd/cycle-log.md`, then mark the row `DONE`. `F/score.py` is never touched.
-- [ ] T013 [US1] Quickstart V1–V4 recorded in `tdd/cycle-log.md` under "US1 acceptance". `git -C W diff 238df6ce -- recipes/retrieval-benchmark/score.py` is empty.
+- [ ] T012 [US1] [U4] [U5] [U6] [U7] [U8] [U9] [U10] [U11] [U12] [U13] [U14] [U15] BASELINE rows (integrator, in `W`): for each of the 12 `BASELINE` rows in `tdd/test-list.md`, make a scratch **copy** of `F` outside `W`, apply one surgical mutant to the copy's `score.py`, and run that one test there (`python3 -m pytest -q -k <test name> test_score.py`). Record the mutant, the grep that confirms it applied, and the failing line in `tdd/cycle-log.md`, then mark the row `DONE`. `F/score.py` is never touched.
+- [ ] T013 [US1] [A1] [A2] Tests in `F/tests/test_offline_scorer.py` characterizing the frozen scorer through its entry points: `python3 -B score.py` with no arguments equals `sample-report.json` (parsed), and `python3 -m pytest -q test_score.py` reports `12 passed`, each run as a child process. They are green against untouched code, so each is set to `BASELINE` only with a recorded killed mutant of a copy of `score.py`, as in T012. Then record quickstart V1–V4 in `tdd/cycle-log.md` under "US1 acceptance". `git -C W diff 238df6ce -- recipes/retrieval-benchmark/score.py` is empty.
 
 **Checkpoint**: Story 1 is done and is the MVP: the import alone is a reviewable upstream PR.
 
@@ -159,14 +159,14 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream C: clients (`rb-clients`, wave 1)
 
-- [ ] T014 [P] [US2] Tests first in `F/tests/test_http.py`, then `urllib_transport` in `F/harness/http.py`: it returns `Response` for every HTTP status (a 4xx or 5xx is a response, not an exception), lower-cases header names, applies the timeout, and turns a network failure or timeout into `TransportError` whose message carries no header value. Use a local `http.server` on `127.0.0.1` with port 0, the only socket any test opens.
-- [ ] T015 [P] [US2] Tests first in `F/tests/test_mcp.py`, then `McpClient` in `F/harness/mcp.py` (contracts/external-calls.md "MCP", research R3):
+- [ ] T014 [P] [US2] [U16] [U17] [U18] [U19] [U20] Tests first in `F/tests/test_http.py`, then `urllib_transport` in `F/harness/http.py`: it returns `Response` for every HTTP status (a 4xx or 5xx is a response, not an exception), lower-cases header names, applies the timeout, and turns a network failure or timeout into `TransportError` whose message carries no header value. Use a local `http.server` on `127.0.0.1` with port 0, the only socket any test opens.
+- [ ] T015 [P] [US2] [U21] [U22] [U23] [U24] [U25] [U26] [U27] [U28] [U29] [U30] [U31] Tests first in `F/tests/test_mcp.py`, then `McpClient` in `F/harness/mcp.py` (contracts/external-calls.md "MCP", research R3):
   - the request shape: one JSON-RPC 2.0 POST with the `accept` header for both JSON and SSE, and `x-brain-key`
   - `list_tools()` returns tool names; an unauthorized `-32001` error raises `Stop` with `rows_loaded=False`
   - `call_tool("search", {"query": q})` sends only `query`
   - the reply is read from plain JSON and from SSE `data:` lines
   - `ToolOutcome` mapping: a JSON-RPC error, an HTTP failure, a `TransportError` and `isError: true` are each `ok=False` with the raw text or error kept; a text that parses to `{"results": []}` is `ok=True`
-- [ ] T016 [P] [US2] Tests first in `F/tests/test_rest.py`, then `RestClient` in `F/harness/rest.py` (contracts/external-calls.md "Supabase REST", research R4):
+- [ ] T016 [P] [US2] [U32] [U33] [U34] [U35] [U36] [U37] [U38] [U39] [U40] [U41] [U42] [U43] [U44] [U45] Tests first in `F/tests/test_rest.py`, then `RestClient` in `F/harness/rest.py` (contracts/external-calls.md "Supabase REST", research R4):
   - `identifier()` is the project ref for a `*.supabase.co` host, and `host:port` otherwise
   - `apikey` is always sent; `authorization: Bearer` only for a JWT-form key
   - `count()` reads `content-range` `*/N` from a `HEAD ?select=id` with `prefer: count=exact`
@@ -174,7 +174,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   - `embedding_dimensions()` counts the vector's elements from `GET ?select=embedding&limit=1`, accepting both a JSON array and pgvector's text form `"[0.1,…]"`
   - `delete_ids(ids)` sends `DELETE ?id=in.(…)` with exactly those IDs and refuses an empty list; `delete_all()` sends `DELETE ?id=not.is.null`
   - no request ever goes to `/rest/v1/thoughts` with `DELETE` and no filter (a test walks every recorded request); a non-2xx answer raises `Stop` with the status and no body field beyond `message`
-- [ ] T017 [P] [US2] Tests first in `F/tests/test_consumer.py`, then `Consumer` in `F/harness/consumer.py` (contracts/external-calls.md "OpenRouter", research R5, FR-008, FR-025):
+- [ ] T017 [P] [US2] [U46] [U47] [U48] [U49] [U50] [U51] [U52] [U53] [U54] [U55] [U56] [U57] [U58] [U59] [U60] Tests first in `F/tests/test_consumer.py`, then `Consumer` in `F/harness/consumer.py` (contracts/external-calls.md "OpenRouter", research R5, FR-008, FR-025):
   - `PROMPT_TEXT` equals the prompt block in `F/BENCHMARK.md`, which the test reads from the file
   - `check_key()` sends `GET /api/v1/key`; any status other than 200 raises `Stop` with `rows_loaded=False` (research R11)
   - `decide()` sends one chat completion with the system prompt, a user message that is `json.dumps({"question", "evidence"}, ensure_ascii=False)`, the requested model and the settings merged in
@@ -183,17 +183,17 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream O: operations (`rb-ops`, wave 1)
 
-- [ ] T018 [P] [US2] Tests first in `F/tests/test_settings.py`, then `F/harness/settings.py` (contracts/cli.md "Credentials", FR-012):
+- [ ] T018 [P] [US2] [U61] [U62] [U63] [U64] [U65] [U66] [U67] [U68] Tests first in `F/tests/test_settings.py`, then `F/harness/settings.py` (contracts/cli.md "Credentials", FR-012):
   - `load_credentials` reads the five variables from `environ`, and from `--env-file` (`KEY=value` lines; blanks and `#` comments ignored; the environment wins)
   - an env file whose mode grants any group or other bit is refused, and the message names the mode, never a value
   - `validate_revision` accepts exactly 40 lowercase hex characters
-- [ ] T019 [P] [US2] Tests first in `F/tests/test_ops.py`, then `cleanup` in `F/harness/ops.py` (FR-013, contracts/cli.md "cleanup"): it reads `verified-map.json`, deletes exactly its 19 `backend_id`s in one filtered call, then confirms a count of 0. A count above 0 afterwards fails and names `wipe`. A run directory with no map fails before any request.
-- [ ] T020 [P] [US2] Tests first in `F/tests/test_ops.py`, then `wipe` (FR-023, contracts/cli.md "wipe"):
+- [ ] T019 [P] [US2] [U69] [U70] [U71] [U72] Tests first in `F/tests/test_ops.py`, then `cleanup` in `F/harness/ops.py` (FR-013, contracts/cli.md "cleanup"): it reads `verified-map.json`, deletes exactly its 19 `backend_id`s in one filtered call, then confirms a count of 0. A count above 0 afterwards fails and names `wipe`. A run directory with no map fails before any request.
+- [ ] T020 [P] [US2] [U73] [U74] [U75] [U76] [U77] Tests first in `F/tests/test_ops.py`, then `wipe` (FR-023, contracts/cli.md "wipe"):
   - it shows the identifier and count; a count of 0 returns without reading input
   - an input other than the exact identifier (with a trailing newline stripped and nothing else) deletes nothing and fails
   - the exact identifier sends `delete_all()`, then confirms 0
   - spec US2 scenario 9: 5 rows, a wrong identifier, then the right one
-- [ ] T021 [P] [US2] Tests first in `F/tests/test_ops.py`, then `scan` (research R9, SC-005): it reports each file under the run directory that contains any credential value that is set (including a `key=` value inside `mcp_url`) or a generic key shape (`sb_secret_`, `sk-or-`, a JWT triple). It lists file paths only, never the matched text. A clean directory returns `[]`.
+- [ ] T021 [P] [US2] [U78] [U79] [U80] [U81] [U82] [U83] [U84] [U85] Tests first in `F/tests/test_ops.py`, then `scan` (research R9, SC-005): it reports each file under the run directory that contains any credential value that is set (including a `key=` value inside `mcp_url`) or a generic key shape (`sb_secret_`, `sk-or-`, a JWT triple). It lists file paths only, never the matched text. A clean directory returns `[]`.
 
 ### Stream D: docs (`rb-docs`, wave 1)
 
@@ -202,37 +202,37 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream P: pipeline and CLI (`rb-pipeline`, wave 2, after C and O merge)
 
-- [ ] T024 [US2] Tests first in `F/tests/test_pipeline.py`, then `run` in `F/harness/pipeline.py`, preflight and run directory (research R11, FR-011, FR-004; data-model.md Run directory `run.json`):
+- [ ] T024 [US2] [U86] [U87] [U88] [U89] [U90] [U91] [U92] Tests first in `F/tests/test_pipeline.py`, then `run` in `F/harness/pipeline.py`, preflight and run directory (research R11, FR-011, FR-004; data-model.md Run directory `run.json`):
   - the run directory must not exist; it is created and `run.json` is written before any network call
   - the preflight order is `tools/list`, then the OpenRouter key check, then the count. Each failure stops with no `capture_thought` call sent, and `run.json` ends `status: stopped` with the reason
   - a count above 0 stops before writing (spec US2 scenario 2)
-- [ ] T025 [US2] Tests first in `F/tests/test_pipeline.py`, then load and map (FR-004, FR-005; data-model.md Run directory `load.json`, `stored-rows.json`, `verified-map.json`):
+- [ ] T025 [US2] [U93] [U94] [U95] [U96] [U97] [U98] [U99] Tests first in `F/tests/test_pipeline.py`, then load and map (FR-004, FR-005; data-model.md Run directory `load.json`, `stored-rows.json`, `verified-map.json`):
   - 19 `capture_thought` calls in corpus order with the texts verbatim
   - any failed capture stops (rows loaded)
   - the export is written as UTF-8 JSON, unchanged
   - `verify_mapping.py` runs as a child process with the harness's interpreter, `-I -B`
   - a non-zero exit stops, and the harness never writes `verified-map.json` itself (a test asserts that the map file's bytes are what the child wrote)
-- [ ] T026 [US2] Tests first in `F/tests/test_pipeline.py`, then search and capture (FR-006, FR-007; data-model.md Raw capture):
+- [ ] T026 [US2] [U100] [U101] [U102] [U103] [U104] [U105] [U106] Tests first in `F/tests/test_pipeline.py`, then search and capture (FR-006, FR-007; data-model.md Raw capture):
   - 10 `search` calls in `questions.json` order, `query` only
   - a failed case is `error`, with the raw error kept and no consumer call
   - `{"results": []}` is `ok` with an empty list
   - `capture.json` has the fields data-model.md lists
   - the harness never opens `fixtures/judgments.json`: a test makes it unreadable in a copy of `F` and the run still completes
-- [ ] T027 [US2] Tests first in `F/tests/test_pipeline.py`, then translation and consumer (FR-008, FR-009, FR-025; data-model.md Consumer record):
+- [ ] T027 [US2] [U107] [U108] [U109] [U110] [U111] [U112] [U113] [U114] [U115] [U116] Tests first in `F/tests/test_pipeline.py`, then translation and consumer (FR-008, FR-009, FR-025; data-model.md Consumer record):
   - the evidence is the exported texts of the returned IDs, in returned order (both rows of the `r-delivery-a`/`r-delivery-b` pair stay in their slots)
   - an unknown ID, a repeated ID, more than 10 rows, or a missing case stops before `observations.json`
   - a non-exact label stops, with the reply kept in `consumer.json`
   - `consumer.json` is written before `observations.json`
-- [ ] T028 [US2] Tests first in `F/tests/test_pipeline.py`, then observations, scoring and the end of the run (FR-010; data-model.md Observations, Run directory `report.json`, `provenance.md`):
+- [ ] T028 [US2] [U117] [U118] [U119] [U120] [U121] [U122] [U123] Tests first in `F/tests/test_pipeline.py`, then observations, scoring and the end of the run (FR-010; data-model.md Observations, Run directory `report.json`, `provenance.md`):
   - `suite_fingerprints` copied from `fixtures/contract-observations.json`
   - settings `{"limit": 10, "threshold": 0.5, "filter": {}}`
   - provenance `observed_rankings` with the revision and the SHA-256 of the exact bytes of `capture.json` and `verified-map.json`
   - `score.py --observations` run as a child process into `report.json`; a scorer rejection stops
   - `run.json` is rewritten once with `complete` and the embedding dimensions
   - `provenance.md` is written
-- [ ] T029 [US2] Tests first in `F/tests/test_pipeline.py`: no stop ever sends a REST `DELETE` (FR-024). Parametrize over every stop condition after loading, and assert that the message names `wipe` and says the rows remain (spec US2 scenario 10).
-- [ ] T030 [US2] Tests first in `F/tests/test_cli.py`, then `F/live_run.py` (contracts/cli.md): `main(argv, deps=None)` dispatches `run`, `cleanup`, `wipe` and `scan`; flags, `--consumer-settings` default `{"max_tokens": 32}`, and `--timeout` default 60. Exit codes are 0, 1 (stop, one line on stderr) and 2 (usage). No credential value appears in stdout or stderr for any path (the test captures both). Runs as `python3 -B live_run.py` from `F`.
-- [ ] T031 [US2] Flip every `[A#]` todo in `F/tests/test_acceptance.py` (remove the skip) in the commit that makes it pass, recording each green in P's cycle log. The end-to-end test runs the real `score.py` and `verify_mapping.py` on the fake brain's output and asserts `provenance.kind == "observed_rankings"`.
+- [ ] T029 [US2] [U124] [U125] Tests first in `F/tests/test_pipeline.py`: no stop ever sends a REST `DELETE` (FR-024). Parametrize over every stop condition after loading, and assert that the message names `wipe` and says the rows remain (spec US2 scenario 10).
+- [ ] T030 [US2] [U126] [U127] [U128] [U129] [U130] [U131] [U132] [U133] [U134] Tests first in `F/tests/test_cli.py`, then `F/live_run.py` (contracts/cli.md): `main(argv, deps=None)` dispatches `run`, `cleanup`, `wipe` and `scan`; flags, `--consumer-settings` default `{"max_tokens": 32}`, and `--timeout` default 60. Exit codes are 0, 1 (stop, one line on stderr) and 2 (usage). No credential value appears in stdout or stderr for any path (the test captures both). Runs as `python3 -B live_run.py` from `F`.
+- [ ] T031 [US2] [A4] [A5] [A6] [A7] [A8] [A9] [A10] [A11] [A12] [A13] [A14] [A15] [A16] Flip every `[A#]` todo in `F/tests/test_acceptance.py` (remove the skip) in the commit that makes it pass, recording each green in P's cycle log. The end-to-end test runs the real `score.py` and `verify_mapping.py` on the fake brain's output and asserts `provenance.kind == "observed_rankings"`.
 
 ### Integration (integrator)
 
@@ -244,8 +244,10 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
   Merge with `git -C W merge --no-ff contrib/mfelker/retrieval-benchmark-<s>`. C, O and D merge before P's worktree is cut.
 - [ ] T033 [US2] After each merge, fold `S/specs/015-retrieval-benchmark/tdd/cycle-log.d/<s>.md` into `tdd/cycle-log.md` in behavior order. Set the test-list rows to `DONE` with `file::test name`, tick the tasks whose behaviors are all `DONE`, normalize for markdownlint, and commit in `S`.
-- [ ] T034 [US2] Refactor with the suite green in `W`. `grep -rn NotImplementedError F/harness` is empty, `RUN_TODO=1` runs no skipped test, and the suite passes on the 3.10 floor: `uv run --python 3.10 --with pytest python -m pytest -q` from `F`, or a 3.10 container if `uv` is missing.
+- [ ] T034 [US2] [U135] Red first: `F/tests/test_stdlib_only.py` (INV-2) fails against a deliberately added third-party import in a scratch copy. Then refactor with the suite green in `W`. `grep -rn NotImplementedError F/harness` is empty, `RUN_TODO=1` runs no skipped test, and the suite passes on the 3.10 floor: `uv run --python 3.10 --with pytest python -m pytest -q` from `F`, or a 3.10 container if `uv` is missing.
 - [ ] T035 [US2] Offline end-to-end by hand: from a scratch copy of `F`, drive `live_run.main` against the fakes once (a short script outside `F`), then run `scan` on the run directory. The scan is clean, and `python3 -B score.py --observations <run>/observations.json` from the copy equals `report.json`.
+
+- [ ] T058 [US2] Outer loop closed: in `F`, `python3 -m pytest -q tests/test_acceptance.py` and the same with `RUN_TODO=1` report identical counts with 0 skipped, and A4–A16 are `DONE` in `tdd/test-list.md`. Story 2 is not complete before this.
 
 **Checkpoint**: Story 2 is done against fakes. The live adapter check (T037) is the first contact with a real backend.
 
@@ -276,9 +278,9 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 - [ ] T039 [US3] SC-002 check on the Cloud `report.json`: recall@5 7/7, recall@10 7/7, abstentions 3/3. **A recall or abstention miss blocks landing**: investigate (the stored texts, the map, the raw `search` responses, Danny's run on `89bfd05`) and write the explanation in `S/specs/015-retrieval-benchmark/evidence/cloud/README.md` before any later task. A decisions-only miss names the differing case and the consumer's label, and does not block (spec US3 scenario 4).
 - [ ] T040 [US3] **Self-hosted v1 run**, quickstart V9: the same commands with `--target selfhosted`, the self-hosted revision, the Qwen3 model name and **the same consumer model and settings** as T038 (FR-014). Then `scan`, `cleanup`, and `docker compose -p <scratch name> down -v`.
 - [ ] T041 [US3] Evidence (FR-017, quickstart V10): copy each run directory, after `scan` is clean, to `S/specs/015-retrieval-benchmark/evidence/{cloud,selfhosted}/`. Re-hash `capture.json` and `verified-map.json` against each `observations.json`, re-run `scan` on the copies, and commit in `S` (`[fork] Spec 015: v1 evidence`).
-- [ ] T042 [US3] `F/results/v1-cloud/` and `F/results/v1-selfhosted/` as byte copies of the evidence directories (FR-026). `diff -r` against each evidence copy is empty. Commit in `W` (`[recipes] v1 results: Cloud and self-hosted`).
+- [ ] T042 [US3] [A17] Red first: `F/tests/test_results.py` checks each `results/v1-*/observations.json` digest against its sibling files, and fails while `results/` is missing. Then `F/results/v1-cloud/` and `F/results/v1-selfhosted/` as byte copies of the evidence directories (FR-026). `diff -r` against each evidence copy is empty. Commit in `W` (`[recipes] v1 results: Cloud and self-hosted`).
 - [ ] T043 [US3] Comparison in `S/specs/015-retrieval-benchmark/evidence/comparison.md`: Danny's run, Cloud and self-hosted side by side (recall@5, recall@10, abstentions, decisions, embedding model and dimensions, consumer served model, backend revisions), with every difference named.
-- [ ] T044 [US3] Fill the README results table in `F/README.md` from the two `report.json` files and set `F/metadata.json` `estimated_time` from the runs. The figures match the reports exactly (spec US3 scenario 5). Commit in `W`.
+- [ ] T044 [US3] [A18] Red first: add A18 to `F/tests/test_results.py` (the README table's figures equal `results/v1-*/report.json`), failing on the `pending live run` cells. Then fill the README results table in `F/README.md` from the two `report.json` files and set `F/metadata.json` `estimated_time` from the runs. The figures match the reports exactly (spec US3 scenario 5). Commit in `W`.
 - [ ] T045 [US3] Draft reply for #529 in `S/specs/015-retrieval-benchmark/evidence/issue-529-draft.md` (FR-018, quickstart V11), based on T043. **Nothing is posted.** Show it to the owner for approval of the wording.
 
 **Checkpoint**: all three stories are done; the gates follow.
@@ -356,7 +358,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 - **US1** (T012–T013) depends only on Phase 1, and can run while wave 1 runs.
 - **Wave 1** (C: T014–T017, O: T018–T021, D: T022–T023) starts after T010, all three in parallel.
 - **Wave 2** (P: T024–T031) starts after C and O merge (T032), because the pipeline tests use the real clients over the fake transport.
-- **US3** (T036–T045) starts after T035. T037 precedes every live run, T039 gates everything after it, and T040 uses T038's consumer settings.
+- **US3** (T036–T045) starts after T035 and T058. T037 precedes every live run, T039 gates everything after it, and T040 uses T038's consumer settings.
 - **Gates** (T046–T052) follow US3; T051's remediation precedes T053.
 - **Post-merge** (T054–T057) follows T053.
 
