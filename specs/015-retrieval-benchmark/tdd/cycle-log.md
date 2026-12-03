@@ -679,3 +679,12 @@ Gaps C reported (not on the list when it ran), now added as their own behaviors:
 - green: harness/consumer.py:decide catches TransportError into ConsumerReply(error_message=str(err)). Suite -> 60 passed, 13 skipped
 - refactor: none
 - commit: `3233c283`
+
+## Cycle: U139 an unreadable chat body gives no label and an error message (T059, integrator)
+
+- test: `tests/test_consumer.py::test_U139_unreadable_chat_body_gives_no_label_and_an_error_message` (new; two bodies: a 200 HTML page and a 200 JSON with empty `choices`)
+- red: `node .fork/ci/bin/tdd.mjs single tests/test_consumer.py "test_U139_"`
+  -> `E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` (tests=1 pass=0 fail=1)
+- green: `harness/consumer.py` `decide()` returns `ConsumerReply(…, "unreadable consumer reply (HTTP 200)")` when the body is not JSON or lacks `choices[0].message.content`. Suite `node .fork/ci/bin/tdd.mjs suite` -> tests=88 pass=88 fail=0
+- refactor: none
+- commit: `f10aff5d`

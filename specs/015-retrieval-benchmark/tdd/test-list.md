@@ -300,7 +300,7 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U139 | A 200 chat reply whose body is not JSON, or lacks `choices[0].message.content`, gives no label and an `error_message`, without raising | FR-008, FR-025 | example | PENDING | |
+| U139 | A 200 chat reply whose body is not JSON, or lacks `choices[0].message.content`, gives no label and an `error_message`, without raising | FR-008, FR-025 | example | DONE | `tests/test_consumer.py::test_U139_unreadable_chat_body_gives_no_label_and_an_error_message` |
 
 ## Invariants and edge cases still to place
 
