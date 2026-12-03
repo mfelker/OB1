@@ -14,6 +14,7 @@ The canonical vocabulary for the owner's Open Brain fork (`mfelker/OB1`), mainta
 - **Spec number reservation**: A commit on fork `main` containing only a new feature's placeholder spec folder. It claims that spec number for the feature for good, and numbers are never reused. _Avoid_: number lock, number claim.
 - **Active feature**: The one spec-kit feature a checkout is working on, recorded in that checkout's own `.specify/feature.json`. While set, it holds the checkout against starting another feature, until it is explicitly released or landed. _Avoid_: current spec, pinned feature.
 - **Feature status**: The value on a spec's `**Status**` line: `Draft`, `Spec landed — awaiting fork PR`, `Landed <date> via <merge or fork PR>` or `Abandoned <date>`. Only the fork's feature tools write it. It records history and never decides whether a checkout is held. _Avoid_: Implemented, Complete.
+- **Frozen import**: Third-party files brought into a feature byte-for-byte and kept identical to the imported bytes for the feature's life, enforced by a byte check rather than by test-list rows. Distinct from `BASELINE`, the TDD test-list state for a characterization test that is green against untouched code. _Avoid_: BASELINE (for files), vendored copy.
 
 ## Domain boundaries
 
@@ -24,3 +25,4 @@ The canonical vocabulary for the owner's Open Brain fork (`mfelker/OB1`), mainta
 
 - [Spec 007: thought attachments](../../specs/007-thought-attachments/spec.md): the feature that introduces these terms.
 - [Spec 010: safe parallel sessions](../../specs/010-parallel-sessions/spec.md): the feature that introduces spec number reservation, active-feature holds and feature status.
+- [Spec 015: retrieval benchmark](../../specs/015-retrieval-benchmark/spec.md): the feature that introduces the frozen import.
