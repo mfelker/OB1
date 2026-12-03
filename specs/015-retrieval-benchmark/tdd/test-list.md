@@ -37,8 +37,8 @@ Test files: `tests/test_frozen_import.py`, `tests/test_offline_scorer.py`.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| A1 | With no arguments, `python3 -B score.py` from the folder prints JSON equal (parsed) to `sample-report.json`, and exits 0 | US1.1, SC-001 | characterization | PENDING | |
-| A2 | `python3 -m pytest -q test_score.py` from the folder root collects Danny's 12 unittest tests unchanged and reports `12 passed` | US1.2, SC-001, FR-020 | characterization | PENDING | |
+| A1 | With no arguments, `python3 -B score.py` from the folder prints JSON equal (parsed) to `sample-report.json`, and exits 0 | US1.1, SC-001 | characterization | BASELINE | `tests/test_offline_scorer.py::test_A1_default_score_run_prints_the_sample_report` |
+| A2 | `python3 -m pytest -q test_score.py` from the folder root collects Danny's 12 unittest tests unchanged and reports `12 passed` | US1.2, SC-001, FR-020 | characterization | BASELINE | `tests/test_offline_scorer.py::test_A2_pytest_collects_and_passes_dannys_twelve_tests_unchanged` |
 | A3 | Every imported file (`LICENSE`, `score.py`, `test_score.py`, `sample-report.json`, the four `fixtures/*.json`, and `BENCHMARK.md` pinned to the ZIP's `README.md`) has the SHA-256 it had in the ZIP | US1.3, FR-001, FR-002, FR-019 | example | DONE | `tests/test_frozen_import.py::test_A3_imported_files_keep_their_zip_sha256` |
 
 ### User Story 2 (written as todos by T009, flipped by T031)
@@ -105,18 +105,18 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| U4 | The frozen fixtures load as 19 corpus records, 10 questions and 10 judgments, and the contract observations score to the reference metrics and to `sample-report.json` | US1.1, US1.2, SC-001 | characterization | PENDING | `test_score.py::ScoringTests::test_frozen_reference_and_sample_report` |
-| U5 | Returned order, not supplied scores, sets ranks, and the 5 and 10 cutoffs follow the order | US1.2, FR-010 | characterization | PENDING | `test_score.py::ScoringTests::test_returned_order_overrides_scores_and_keeps_cutoff` |
-| U6 | Equivalent copies each take a slot but earn one support unit, and count as duplicate exposure | US1.2, edge case "A duplicate pair" | characterization | PENDING | `test_score.py::ScoringTests::test_equivalent_copies_take_slots_and_earn_one_support_unit` |
-| U7 | A repeated exact result ID within a case is rejected | US1.2, FR-009 | characterization | PENDING | `test_score.py::ScoringTests::test_repeated_exact_result_id_is_rejected` |
-| U8 | Partial support earns recall credit but no decision credit | US1.2 | characterization | PENDING | `test_score.py::ScoringTests::test_partial_support_has_recall_credit_but_no_decision_credit` |
-| U9 | Abstention credit needs an explicit `insufficient_evidence` on a successful case; an error case loses it but keeps coverage | US1.2, FR-006 | characterization | PENDING | `test_score.py::ScoringTests::test_abstention_needs_explicit_outcome_and_success` |
-| U10 | An answerable error case keeps its place in the macro recall denominator | US1.2, FR-006 | characterization | PENDING | `test_score.py::ScoringTests::test_answerable_error_keeps_macro_denominator` |
-| U11 | An unknown result record ID is rejected | US1.2, FR-009 | characterization | PENDING | `test_score.py::ScoringTests::test_unknown_result_id_is_rejected` |
-| U12 | A score that is not a finite number (huge int, infinity, boolean) is rejected | US1.2 | characterization | PENDING | `test_score.py::ScoringTests::test_score_must_fit_a_finite_number` |
-| U13 | A case with eleven rows is rejected | US1.2, FR-009 | characterization | PENDING | `test_score.py::ScoringTests::test_eleven_rows_are_rejected` |
-| U14 | Observations missing a case are rejected | US1.2, FR-009, INV-3 | characterization | PENDING | `test_score.py::ScoringTests::test_missing_case_is_rejected` |
-| U15 | `observed_rankings` provenance and settings are reported back, labelled unverified | US1.2, FR-010 | characterization | PENDING | `test_score.py::ScoringTests::test_observed_rankings_keep_reported_settings_and_unverified_label` |
+| U4 | The frozen fixtures load as 19 corpus records, 10 questions and 10 judgments, and the contract observations score to the reference metrics and to `sample-report.json` | US1.1, US1.2, SC-001 | characterization | BASELINE | `test_score.py::ScoringTests::test_frozen_reference_and_sample_report` |
+| U5 | Returned order, not supplied scores, sets ranks, and the 5 and 10 cutoffs follow the order | US1.2, FR-010 | characterization | BASELINE | `test_score.py::ScoringTests::test_returned_order_overrides_scores_and_keeps_cutoff` |
+| U6 | Equivalent copies each take a slot but earn one support unit, and count as duplicate exposure | US1.2, edge case "A duplicate pair" | characterization | BASELINE | `test_score.py::ScoringTests::test_equivalent_copies_take_slots_and_earn_one_support_unit` |
+| U7 | A repeated exact result ID within a case is rejected | US1.2, FR-009 | characterization | BASELINE | `test_score.py::ScoringTests::test_repeated_exact_result_id_is_rejected` |
+| U8 | Partial support earns recall credit but no decision credit | US1.2 | characterization | BASELINE | `test_score.py::ScoringTests::test_partial_support_has_recall_credit_but_no_decision_credit` |
+| U9 | Abstention credit needs an explicit `insufficient_evidence` on a successful case; an error case loses it but keeps coverage | US1.2, FR-006 | characterization | BASELINE | `test_score.py::ScoringTests::test_abstention_needs_explicit_outcome_and_success` |
+| U10 | An answerable error case keeps its place in the macro recall denominator | US1.2, FR-006 | characterization | BASELINE | `test_score.py::ScoringTests::test_answerable_error_keeps_macro_denominator` |
+| U11 | An unknown result record ID is rejected | US1.2, FR-009 | characterization | BASELINE | `test_score.py::ScoringTests::test_unknown_result_id_is_rejected` |
+| U12 | A score that is not a finite number (huge int, infinity, boolean) is rejected | US1.2 | characterization | BASELINE | `test_score.py::ScoringTests::test_score_must_fit_a_finite_number` |
+| U13 | A case with eleven rows is rejected | US1.2, FR-009 | characterization | BASELINE | `test_score.py::ScoringTests::test_eleven_rows_are_rejected` |
+| U14 | Observations missing a case are rejected | US1.2, FR-009, INV-3 | characterization | BASELINE | `test_score.py::ScoringTests::test_missing_case_is_rejected` |
+| U15 | `observed_rankings` provenance and settings are reported back, labelled unverified | US1.2, FR-010 | characterization | BASELINE | `test_score.py::ScoringTests::test_observed_rankings_keep_reported_settings_and_unverified_label` |
 
 ### Stream C: clients (wave 1, `rb-clients`)
 

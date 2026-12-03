@@ -59,3 +59,26 @@ The code lives on `contrib/mfelker/retrieval-benchmark` (worktree `.worktrees/co
   -> `13 E       NotImplementedError: live_run.main` (tests=13 pass=0 fail=13); every failure is the stub the scenario drives
 - suite with the todos skipped: `node .fork/ci/bin/tdd.mjs suite` -> tests=15 pass=15 fail=0
 - note: A15's row said "trailing whitespace trimmed", but no corpus text has leading or trailing whitespace (checked: 0 of 19), so the fake stores one text with its last character dropped. The row wording is corrected to match; the rule (an exact-text join failure) is unchanged.
+
+## US1: Danny's scorer characterized (T012, T013, integrator)
+
+Each row's test passes on untouched code (characterization). Each was verified on a fresh `shutil.copytree` of `F` in the scratchpad: one `score.py` line replaced (the old text asserted to occur exactly once, the replacement confirmed by `diff`), then `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider -k <test name> <file>` run in the copy, then the copy deleted. `F/score.py` was never touched (`git status --short score.py` empty after all runs). Each row is set to `BASELINE`.
+- A1 and A2 tests: new file `tests/test_offline_scorer.py`, commit `230bc531`; both green on first run (characterization).
+- suite after: `node .fork/ci/bin/tdd.mjs suite` -> tests=17 pass=17 fail=0 (13 acceptance todos skipped)
+
+- U4 `test_frozen_reference_and_sample_report`: mutant `"recall_at_5": rate(sum(rank <= 5 for` → `rank <= 6` -> `AssertionError: {'numerator': 7.0, 'denominator': 7, 'value': 1.0} != {'numerator': 5.5, 'denominator': 7, 'value': 0.7857142857142857}` (killed); restore: copy deleted
+- U5 `test_returned_order_overrides_scores_and_keeps_cutoff`: mutant `enumerate(ranked_ids, start=1)` → `start=0` -> `AssertionError: 5 != 6` (killed); restore: copy deleted
+- U6 `test_equivalent_copies_take_slots_and_earn_one_support_unit`: mutant `distinct_groups = len({groups[record_id] for record_id in ranked_ids})` → `len(set(ranked_ids))` -> `AssertionError: {'numerator': 0, 'denominator': 2, 'value': 0.0} != {'numerator': 1, 'denominator': 2, 'value': 0.5}` (killed); restore: copy deleted
+- U7 `test_repeated_exact_result_id_is_rejected`: mutant drop `or record_id in seen` from the result-ID check -> `AssertionError: InvalidInput not raised` (killed); restore: copy deleted
+- U8 `test_partial_support_has_recall_credit_but_no_decision_credit`: mutant `len(found) == required_count` → `len(found) > 0` -> `AssertionError: True is not false` (killed); restore: copy deleted
+- U9 `test_abstention_needs_explicit_outcome_and_success`: mutant `(insufficient and outcome == "insufficient_evidence")` → `(insufficient)` -> `AssertionError: True is not false` (killed); restore: copy deleted
+- U10 `test_answerable_error_keeps_macro_denominator`: mutant `answerable = [… if not case["insufficient_evidence"]]` → `… and case["status"] == "ok"]` -> `AssertionError: {'numerator': 6.0, 'denominator': 6, 'value': 1.0} != {'numerator': 6, 'denominator': 7, 'value': 0.8571428571428571}` (killed); restore: copy deleted
+- U11 `test_unknown_result_id_is_rejected`: mutant drop `or record_id not in record_ids` from the result-ID check -> `KeyError: 'unmapped-id' (the test fails: no InvalidInput)` (killed); restore: copy deleted
+- U12 `test_score_must_fit_a_finite_number`: mutant `if "score" in result and not is_number(…)` → `if False and …` -> `AssertionError: InvalidInput not raised (3 subtests failed)` (killed); restore: copy deleted
+- U13 `test_eleven_rows_are_rejected`: mutant `len(results) > RANK_LIMIT` → `> RANK_LIMIT + 1` -> `AssertionError: InvalidInput not raised` (killed); restore: copy deleted
+- U14 `test_missing_case_is_rejected`: mutant drop `or len(entries) != len(case_ids)` -> `KeyError: 'c-multifact' (the test fails: no InvalidInput)` (killed); restore: copy deleted
+- U15 `test_observed_rankings_keep_reported_settings_and_unverified_label`: mutant `"evidence_class": "synthetic_contract" if synthetic else "supplied_observations_unverified"` → `"synthetic_contract"` -> `AssertionError: 'synthetic_contract' != 'supplied_observations_unverified'` (killed); restore: copy deleted
+- A1 `test_A1_default_score_run_prints_the_sample_report`: mutant `"recall_cutoffs": [5, 10]` → `[5]` -> `AssertionError: assert {'schema_vers...ontract', ...} == {'schema_vers...ontract', ...}` (killed); restore: copy deleted
+- A2 `test_A2_pytest_collects_and_passes_dannys_twelve_tests_unchanged`: mutant `rate`: `… if denominator else None` → `else 0` -> `AssertionError: ....F....... (11 passed, 1 failed: test_frozen_reference_and_sample_report)` (killed); restore: copy deleted
+
+Finding (not fixable here, frozen): the first U4 mutant, `rank <= 5` → `rank < 5`, **survived** Danny's whole `test_frozen_reference_and_sample_report` (1 passed). No supporting record in the contract observations sits at exactly rank 5, so the inclusive edge of the @5 cutoff is unpinned by the frozen suite. The other side (`<= 6`) is pinned (c-exact's support is at rank 6). Reported for the owner and for #529; the harness never computes recall itself, so it carries no own test for this.
