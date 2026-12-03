@@ -659,7 +659,7 @@ Gaps C reported (not on the list when it ran), now added as their own behaviors:
 
 - test: `tests/test_consumer.py::test_U58_...` (new)
 - red: `cd F && uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider -k "test_U58_" tests/` -> `KeyError: 'choices'` (1 failed)
-- green: harness/consumer.py:decide returns ConsumerReply(error_message=answer['error']['message']) for an error body. Suite -> 58 passed, 13 skipped
+- green: `harness/consumer.py:decide` returns `ConsumerReply(error_message=answer['error']['message'])` for an error body. Suite -> 58 passed, 13 skipped
 - refactor: none
 - commit: `9e0a9a26`
 
