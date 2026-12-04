@@ -1219,3 +1219,23 @@ Each flip: the `@todo` decorator removed in its own commit, `-k "test_A<n>_"` ->
 - green: `live_run.py` passes `wipe` a writer that writes then flushes. Suite -> 159 passed (Python 3.15.2 and 3.10.22)
 - refactor: none
 - commit: `f14cbd67`
+
+## Cycle: A17 the shipped results match their own digests (T042)
+
+- test: `tests/test_results.py::test_A17_each_shipped_run_matches_the_digests_in_its_observations` (new, parametrized over `v1-cloud` and `v1-selfhosted`)
+- red: `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider tests/test_results.py -k "test_A17_"`
+  -> `E       FileNotFoundError: [Errno 2] No such file or directory: '…/results/v1-cloud/observations.json'` (fail=2). This is the red the task specifies: it fails while `results/` is missing.
+- green: `results/v1-cloud/` and `results/v1-selfhosted/` copied from `evidence/{cloud,selfhosted}/run-v1/`. `diff -r` against each is empty; `scan` is clean on both. Suite -> 161 passed
+- refactor: none
+- commit: `57ce9ad7`
+- note: the Cloud project ref appears in `run.json`, `provenance.md` and `capture.json` (the recorded MCP and REST URLs, by design). It is not a credential. Whether to publish it upstream is an owner decision before T054.
+
+## Cycle: A18 the README results table equals the shipped reports (T044)
+
+- test: `tests/test_results.py::test_A18_the_readme_results_table_equals_each_shipped_report` (new, parametrized)
+- red: `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider tests/test_results.py -k "test_A18_"`
+  -> `E         {'Recall@5': 'pending live run'} != {'Recall@5': '7/7'}` (fail=2)
+- green: README results rows filled from the two `report.json` files: 7/7, 7/7, 3/3 and 9/10 each. A `Backend` column was added and the separator row normalised; this also cleared 12 MD060 lint errors that were already there. On the first try the row names gained backend detail and A18 failed with `KeyError: 'v1 Cloud'`. The names were restored instead of loosening the test. Suite -> 163 passed
+- refactor: none
+- commit: `d1aa57fb`
+- note: `metadata.json` `estimated_time` stays "30 minutes": each run took under a minute (48 s Cloud, 24 s self-hosted), and the rest is the operator's setup.

@@ -67,8 +67,8 @@ Test file: `tests/test_results.py`. These assert what ships in the recipe. The l
 
 | id | behavior | traces | kind | state | test |
 | -- | -------- | ------ | ---- | ----- | ---- |
-| A17 | For each of `results/v1-cloud/` and `results/v1-selfhosted/`, the `capture_sha256` and `mapping_sha256` in its `observations.json` equal the SHA-256 of its own `capture.json` and `verified-map.json` | US3.2, FR-017, FR-026 | example | PENDING | |
-| A18 | The README results table's recall@5, recall@10, abstention and decision figures for Cloud and self-hosted equal the metrics in `results/v1-*/report.json` | US3.5, FR-026 | example | PENDING | |
+| A17 | For each of `results/v1-cloud/` and `results/v1-selfhosted/`, the `capture_sha256` and `mapping_sha256` in its `observations.json` equal the SHA-256 of its own `capture.json` and `verified-map.json` | US3.2, FR-017, FR-026 | example | DONE | `tests/test_results.py::test_A17_each_shipped_run_matches_the_digests_in_its_observations` |
+| A18 | The README results table's recall@5, recall@10, abstention and decision figures for Cloud and self-hosted equal the metrics in `results/v1-*/report.json` | US3.5, FR-026 | example | DONE | `tests/test_results.py::test_A18_the_readme_results_table_equals_each_shipped_report` |
 
 ## Live acceptance (owner-gated, not on the loop)
 
