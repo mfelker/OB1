@@ -30,4 +30,4 @@ The run used the Cloud attempt 2 settings, `{"max_tokens": 32, "reasoning": {"en
 | duplicate / stale / misleading exposure@10 (slots) | 3/56, 3/56, 7/56 |
 
 The comparison with Cloud and with Danny's run is T043 (`../comparison.md`).
-- Teardown: `docker compose -p ob1-bench015 down -v`; no containers remain. The bind-mounted database folder stays in the scratch export, which is outside every repo.
+- Teardown: `docker compose -p ob1-bench015 down -v`; no `ob1-bench015` container remains (the older, stopped `ob1-006-pgtest` is unrelated and untouched). The bind-mounted database folder stays in the scratch export, which is outside every repo.
