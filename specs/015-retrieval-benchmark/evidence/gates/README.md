@@ -13,6 +13,6 @@ Code branch `contrib/mfelker/retrieval-benchmark` at `d1aa57fb`, cut from `upstr
 | T049 OB1 gate, run locally | the "Run review checks" step of `ob1-gate-v2.yml`, with the base schema from `238df6ce`, `CHANGED_FILES=$(git diff --name-only upstream/main...HEAD)` and the upstream title `[recipes] Retrieval benchmark: Danny Mitchell's synthetic suite plus a live-run harness` | `failed=false`, 15 of 15 checks pass, including "No credentials", "Scope check" and "Internal links" |
 | T050 fork CI preview | `node .fork/ci/bin/run-folder.mjs --path recipes/retrieval-benchmark --mode strict --origin fork` | pass: python runtime, 163 passed |
 | T052 scope | `git diff --stat upstream/main...HEAD` | 60 files, all under `recipes/retrieval-benchmark/`; no `specs/`, `.specify/` or `.fork/` |
+| Re-run after remediation (`05251041`) | fork CI preview and scope | pass, 168 tests; still only `recipes/retrieval-benchmark/` |
 
 Open for the owner before the upstream PR: the Cloud project ref appears in `results/v1-cloud/` (the recorded MCP and REST URLs; `capture.json` is digest-pinned).
-| Re-run after remediation (`05251041`) | fork CI preview and scope | pass, 168 tests; still only `recipes/retrieval-benchmark/` |
