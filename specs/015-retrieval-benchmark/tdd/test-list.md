@@ -320,7 +320,7 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | U149 | `scan` reports a credential in a nested file (recursion; T051 Finding 2) | FR-012, SC-005, contracts/cli.md "scan" | example | DONE | `tests/test_ops.py::test_U149_scan_reports_a_credential_in_a_nested_file` |
 | U150 | `cleanup` and `wipe` exit 1 naming a missing `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY`, before any request (T051 Finding 6) | FR-012, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U150_cleanup_and_wipe_exit_1_naming_a_missing_supabase_variable_before_any_network_call` |
 | U151 | `scan` prints exactly one `credential found in: <path>` line per hit and nothing of the matched text (T051 Finding 8) | FR-012, SC-005 | example | DONE | `tests/test_cli.py::test_U151_scan_prints_one_line_per_hit_naming_only_the_path` |
-| U152 | A service key with exactly one dot (two parts) is sent as `apikey` only, with no `Authorization` header (the JWT test needs exactly three parts; T051 Finding 16) | research R4 | example | DONE | `tests/test_rest.py::test_U152_…` (one-dot key) |
+| U152 | A service key with exactly one dot (two parts) is sent as `apikey` only, with no `Authorization` header (the JWT test needs exactly three parts; T051 Finding 16) | research R4 | example | DONE | `tests/test_rest.py::test_U152_two_part_key_with_one_dot_is_sent_only_as_apikey` |
 
 ## Invariants and edge cases still to place
 
