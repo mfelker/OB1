@@ -1,0 +1,17 @@
+{
+  "harness_version": "1",
+  "started_at": "2026-12-04T17:14:34Z",
+  "target": "cloud",
+  "identifier": "jwejhhssrpukkhcdmwhw",
+  "mcp_host": "jwejhhssrpukkhcdmwhw.supabase.co",
+  "backend_revision": "238df6cefd307745d1fe49d10b96797903bf25ac",
+  "embedding_model": "openai/text-embedding-3-small",
+  "consumer_model": "anthropic/claude-sonnet-5.5",
+  "consumer_settings": {
+    "max_tokens": 32
+  },
+  "prompt_version": "ob1-consumer-v1",
+  "finished_at": "2026-12-04T17:15:21Z",
+  "status": "stopped",
+  "stop_reason": "case c-paraphrase: the consumer reply was not an exact label"
+}

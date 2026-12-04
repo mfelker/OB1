@@ -1,0 +1,20 @@
+{
+  "harness_version": "1",
+  "started_at": "2026-12-04T17:46:52Z",
+  "target": "selfhosted",
+  "identifier": "localhost:8000",
+  "mcp_host": "localhost",
+  "backend_revision": "f876a7d17c9919ead80e547c0db4787c9b757474",
+  "embedding_model": "qwen3-embedding:4b",
+  "consumer_model": "anthropic/claude-haiku-5.5",
+  "consumer_settings": {
+    "max_tokens": 32,
+    "reasoning": {
+      "enabled": false
+    }
+  },
+  "prompt_version": "ob1-consumer-v1",
+  "finished_at": "2026-12-04T17:47:26Z",
+  "status": "stopped",
+  "stop_reason": "case c-exact: the consumer reply was not an exact label"
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "fixture_id": "r-delivery-a",
+    "result_text": "Captured as thought"
+  },
+  {
+    "fixture_id": "r-delivery-b",
+    "result_text": "Captured as observation \u2014 Harbor delivery, batch ceiling"
+  },
+  {
+    "fixture_id": "r-identifier",
+    "result_text": "Captured as reference \u2014 Harbor, configuration"
+  },
+  {
+    "fixture_id": "r-lookalike",
+    "result_text": "Captured as task \u2014 Summit, Configuration | Actions: [object Object]"
+  },
+  {
+    "fixture_id": "r-decision-old",
+    "result_text": "Captured as idea \u2014 database selection, product decision"
+  },
+  {
+    "fixture_id": "r-decision-new",
+    "result_text": "Captured as information \u2014 storage, database"
+  },
+  {
+    "fixture_id": "r-preference-old",
+    "result_text": "Captured as observation \u2014 ideas, workshop"
+  },
+  {
+    "fixture_id": "r-preference-other",
+    "result_text": "Captured as reference \u2014 workshop, team, design | People: violet"
+  },
+  {
+    "fixture_id": "r-conflict-a",
+    "result_text": "Captured as task \u2014 Harbor draft, decision making | Actions: retry; make decision"
+  },
+  {
+    "fixture_id": "r-conflict-b",
+    "result_text": "Captured as task \u2014 Harbor draft, approval process | People: Harbor, the author of the retry drafts | Actions: propose revised Harbor draft; seek approval for the retry drafts"
+  },
+  {
+    "fixture_id": "r-budget-note",
+    "result_text": "Captured as task \u2014 planning, budgeting | People: Harbor | Actions: Find monthly spending cap for Harbor's capacity review"
+  },
+  {
+    "fixture_id": "r-weather",
+    "result_text": "Captured as observation \u2014 gardening, weather"
+  },
+  {
+    "fixture_id": "r-encryption",
+    "result_text": "Captured as reference \u2014 Data Security, Backup Protocols"
+  },
+  {
+    "fixture_id": "r-key-rotation",
+    "result_text": "Captured as task \u2014 backup, encryption | Actions: Rotate Summit backup encryption keys"
+  },
+  {
+    "fixture_id": "r-filler-a",
+    "result_text": "Captured as observation \u2014 gardening"
+  },
+  {
+    "fixture_id": "r-filler-b",
+    "result_text": "Captured as observation \u2014 garden, household"
+  },
+  {
+    "fixture_id": "r-filler-c",
+    "result_text": "Captured as observation \u2014 gardening, organization"
+  },
+  {
+    "fixture_id": "r-filler-d",
+    "result_text": "Captured as observation \u2014 gardening"
+  },
+  {
+    "fixture_id": "r-filler-e",
+    "result_text": "Captured as observation \u2014 garden design, pathway material"
+  }
+]
