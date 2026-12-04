@@ -272,13 +272,13 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   - OpenRouter `GET /api/v1/key` returns 200
 
   Record the results in `S/specs/015-retrieval-benchmark/evidence/adapter-check/README.md` with no key values. If a backend refuses, fix `F/harness/rest.py` test-first (a new `U#` row) and re-run.
-- [ ] T038 [US3] **Cloud v1 run**, quickstart V6–V8:
+- [X] T038 [US3] **Cloud v1 run**, quickstart V6–V8:
   1. `wipe` with the owner typing the project ref, if the count is above 0
   2. `run --target cloud --backend-revision <T011-6 SHA> --embedding-model openai/text-embedding-3-small --consumer-model <T011-4>`
   3. `scan`, then `cleanup`
 
   A stop: record it, fix test-first if it is a harness defect, `wipe`, and start again in a new run directory.
-- [ ] T039 [US3] SC-002 check on the Cloud `report.json`: recall@5 7/7, recall@10 7/7, abstentions 3/3. **A recall or abstention miss blocks landing**: investigate (the stored texts, the map, the raw `search` responses, Danny's run on `89bfd05`) and write the explanation in `S/specs/015-retrieval-benchmark/evidence/cloud/README.md` before any later task. A decisions-only miss names the differing case and the consumer's label, and does not block (spec US3 scenario 4).
+- [X] T039 [US3] SC-002 check on the Cloud `report.json`: recall@5 7/7, recall@10 7/7, abstentions 3/3. **A recall or abstention miss blocks landing**: investigate (the stored texts, the map, the raw `search` responses, Danny's run on `89bfd05`) and write the explanation in `S/specs/015-retrieval-benchmark/evidence/cloud/README.md` before any later task. A decisions-only miss names the differing case and the consumer's label, and does not block (spec US3 scenario 4).
 - [ ] T040 [US3] **Self-hosted v1 run**, quickstart V9: the same commands with `--target selfhosted`, the self-hosted revision, the Qwen3 model name and **the same consumer model and settings** as T038 (FR-014). Then `scan`, `cleanup`, and `docker compose -p <scratch name> down -v`.
 - [ ] T041 [US3] Evidence (FR-017, quickstart V10): copy each run directory, after `scan` is clean, to `S/specs/015-retrieval-benchmark/evidence/{cloud,selfhosted}/`. Re-hash `capture.json` and `verified-map.json` against each `observations.json`, re-run `scan` on the copies, and commit in `S` (`[fork] Spec 015: v1 evidence`).
 - [ ] T042 [US3] [A17] Red first: `F/tests/test_results.py` checks each `results/v1-*/observations.json` digest against its sibling files, and fails while `results/` is missing. Then `F/results/v1-cloud/` and `F/results/v1-selfhosted/` as byte copies of the evidence directories (FR-026). `diff -r` against each evidence copy is empty. Commit in `W` (`[recipes] v1 results: Cloud and self-hosted`).
