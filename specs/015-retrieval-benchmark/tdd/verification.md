@@ -226,3 +226,9 @@ Proposed for `tasks.md` as **Phase 8: TDD remediation**. They are not appended t
   - Add a two-part-key case for `rest.py:21`.
 
   Prove: `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider` stays green, with the same or a higher count.
+
+## Owner rulings (2026-12-04, after remediation)
+
+- **Audit closure:** the owner closes the T051 audit without a second round (cap-audit-rounds rule). Findings 1–8 were fixed in T062–T069 (code `05251041`), each proven by a mutant on a scratch copy (`tdd/cycle-log.md`, "Remediation cycles"). This closure also accepts the `LIKELY` reading of A3 and U1 (Finding 15) and the live-only criteria on their evidence files.
+- **T070:** to be done now, not deferred.
+- **Cloud project ref in `results/v1-cloud/`:** publish as recorded.
