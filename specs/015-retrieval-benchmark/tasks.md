@@ -319,7 +319,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 - [X] T067 [Finding 6, MED] Extend U131 (`F/tests/test_cli.py:123-133`) to `cleanup` and `wipe` with `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` unset: exit 1, one stderr line naming the variable, no request. Prove: on a scratch copy, emptying the `cleanup` row at `live_run.py:84` fails `-k "test_U131_"`.
 - [X] T068 [Finding 7, MED] Make U123's dimensions check exact (`F/tests/test_pipeline.py:687,692-693`). Assert the line `- embedding model: <model> (384 dimensions)`, and optionally use counter-based IDs in `F/tests/helpers/fake_brain.py:75`. Prove: on a scratch copy, removing the dimensions from `_provenance_md` fails `-k "test_U123_"` on every run (run it 20 times).
 - [X] T069 [Finding 8, MED] Remove U83's dead `capsys` assertion (`F/tests/test_ops.py:186-194`), or move the check to `live_run.main(["scan", …])` with exact stdout. Prove: `-k "test_U83_"` passes, and a scratch mutant printing matched text in `live_run.py:95-96` fails the CLI-level check.
-- [ ] T070 [Findings 9–14, 16–18, MED/LOW, owner may defer] Optional test hygiene, no behavior change:
+- [X] T070 [Findings 9–14, 16–18, MED/LOW, owner may defer] Optional test hygiene, no behavior change:
   - test_http.py: release the slow handler with a `threading.Event`, and set `poll_interval`.
   - Replace `FakeRest` with the `fake_brain` helper.
   - Guard the U129 loops with a length assertion.

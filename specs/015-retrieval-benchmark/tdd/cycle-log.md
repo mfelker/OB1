@@ -1263,3 +1263,13 @@ The code was already correct, so each new or tightened test passed on its first 
 - Suite -> 168 passed on Python 3.15.2 and 3.10.22.
 - commit: `05251041`
 - T064's draft rewrite needs the owner's re-approval. T070 (MED/LOW hygiene) is left for the owner to defer or schedule.
+
+## Stream H: T070 test hygiene (merged `496e8a1f`)
+
+A Sonnet stream in `.worktrees/rb-hygiene` on `rb/test-hygiene`, cut from `05251041`. It changed test files only (`recipes/retrieval-benchmark/tests/**`, plus the new helpers `tests/helpers/live_world.py` and `tests/helpers/stores.py`). Seven commits, each with both trailers:
+`fe6edddd` (http: the slow handler is released by an Event, poll 0.01, U20 parametrized; the file went from about 3 s to 0.45 s), `21c27821` (ops: FakeRest replaced by a real `RestClient` over `FakeTransport` and `FakeBrain`; exact "holds 5 thought(s)"), `2808a762` (cli: shared `LiveWorld`, parametrized, U129 asserts 10 calls), `491aa19c` (acceptance: `LiveWorld`, exact A5 phrase), `e8d44554` (pipeline: parametrized, one `rejecting_scorer`, exact U91 phrase, deliberate `write_text` coupling commented in U115 and U122), `fbe4fd91` (remaining loops parametrized, unused imports, docstrings), `23a75eae` (U152).
+
+- U152 red (the stream's, on a scratch copy): `harness/rest.py:21` `== 3` -> `>= 2`, then `pytest -q tests/test_rest.py -k "U152 or U34 or U35"` -> `1 failed, 2 passed`, failing at `assert request.header("authorization") is None` with `'Bearer sb_secret.test0001' is None`.
+- Integrator verification: the full suite at every commit (169, 171, 186, 186, 212, 218, 219 passed); no file outside `tests/`. Eleven mutants re-applied to the final tree, each against the full suite, all killed: cleanup and wipe one-row (U147, U148), scan recursion (U149), U119 error-case drop, the U123 dimensions line, the U123/U133 headline rounding, U150, U151, U152, the wipe count phrase, and the U146 prompt flush. Python 3.10: 219 passed.
+- Left as is, by the stream with reasons: a small closed-port race in `closed_port_url()` (holding a non-listening socket made macOS hang the connect for the full timeout rather than refuse it); the `write_text` hooks in U115 and U122 (write order isn't visible in the files); a few loops over shared sequential state (U134, U140, U106, U107, U82).
+- Suite -> 219 passed. Fork CI preview pass; OB1 gate 15 of 15.
