@@ -48,6 +48,10 @@
 
 - Q: Streams or one sequential loop for the build? → A: Sonnet subagent streams (owner: "via sonnet subagents"), as tasks.md plans: C, O and D in wave 1, P in wave 2, with the main session as integrator.
 - Q: Does `run` keep an explicit `--target cloud|selfhosted`, or derive it from `SUPABASE_URL`? → A: Keep it explicit. A host rule would misclassify custom domains; the target is recorded in `run.json` as given.
+- Q: Which spare Cloud project does the v1 Cloud run use? → A: `ob1-selfhosted-llm-test` (kept after spec 007). The owner confirms its 007 test thoughts are disposable; the typed-confirm `wipe` removes them (007's attachment tables and bucket stay).
+- Q: Which pinned consumer model is `ob1-consumer-v1` for both v1 runs? → A: `anthropic/claude-sonnet-5.5` through OpenRouter, settings `{"max_tokens": 32}` (no sampling knobs; these models don't accept `temperature`).
+- Q: Where does the scratch spec 006 stack run? → A: On this Mac (Docker plus the local Ollama), with its own Compose project name, removed with `down -v` after the run. Embeddings: `qwen3-embedding:4b` at `dimensions: 1536`.
+- Q: Which commit is the Cloud backend under test? → A: `upstream/main` `238df6cefd307745d1fe49d10b96797903bf25ac` (`238df6ce`), upstream's `server/` deployed to the spare project.
 
 ## User Scenarios & Testing *(mandatory)*
 
