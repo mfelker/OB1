@@ -1,6 +1,6 @@
 # Draft reply for #529 (T045): NOT POSTED
 
-Status: wording approved by the owner (2026-12-04). Not posted: it goes up with the upstream PR (T055).
+Status: wording approved by the owner (2026-12-04); re-approved after T064 removed the false scorer-test claim (item 2 dropped, owner decision). Not posted: it goes up with the upstream PR (T055).
 
 ---
 
@@ -22,9 +22,8 @@ Both decision misses are `c-exact`. `r-identifier` was ranked first, and the con
 
 The largest difference is volume. At the same 0.50 threshold, the Qwen3 brain returned 56 rows across the 10 questions against Cloud's 22. That includes 10 for `c-conflicted` and 7 for the unanswerable `c-missing`. The top of each list is nearly the same, so recall doesn't move, but the consumer has more noise to read. The exposure metrics capture it nicely.
 
-**Two things I learned that might be useful for the README:**
+**One thing I learned that might be useful for the README:**
 
-1. **The consumer prompt and exact labels.** The prompt lays out the labels as `supported — <description>`, and several Claude models copy that shape. Sonnet 5.5 answered `supported — The first evidence item…` on every case, and its reasoning can't be turned off on OpenRouter. Opus wrapped the label in `**…**`. What worked was Haiku 5.5 with reasoning off, `max_tokens` 32 and a newline stop sequence. It might be worth saying in the README that a bare-label consumer setup is needed, or naming the one you used.
-2. **A gap in `test_score.py`.** While characterizing the scorer before building on it, I applied small mutations to a copy of `score.py`. Changing `rank <= 5` to `rank < 5` in the recall@5 count still passes all 12 tests, because no fixture puts a supporting record at exactly rank 5. A test with support at rank 5 (and one at rank 6) would pin the boundary. I left your files byte-identical, so this is just a suggestion.
+**The consumer prompt and exact labels.** The prompt lays out the labels as `supported — <description>`, and several Claude models copy that shape. Sonnet 5.5 answered `supported — The first evidence item…` on every case, and its reasoning can't be turned off on OpenRouter. Opus wrapped the label in `**…**`. What worked was Haiku 5.5 with reasoning off, `max_tokens` 32 and a newline stop sequence. It might be worth saying in the README that a bare-label consumer setup is needed, or naming the one you used.
 
 The import, the harness, both run directories and the tests (163, stdlib only, Python 3.10+) are in my fork as a recipe, `recipes/retrieval-benchmark/`. If it looks right to you, I'd like to open it here as a recipe PR, with you credited as co-author of the benchmark, and I'd welcome your review. Happy to change anything in how it's packaged.
