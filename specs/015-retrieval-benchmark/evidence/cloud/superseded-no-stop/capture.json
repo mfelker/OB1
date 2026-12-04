@@ -1,0 +1,174 @@
+{
+  "backend_revision": "238df6cefd307745d1fe49d10b96797903bf25ac",
+  "settings": {
+    "limit": 10,
+    "threshold": 0.5,
+    "filter": {}
+  },
+  "captured_at": "2026-12-04T17:35:03Z",
+  "mcp_host": "jwejhhssrpukkhcdmwhw.supabase.co",
+  "verified_map_sha256": "6ebf9619ec85251fe69426b7cb1adeb7f4f5385b8cca95c6607e330baada8174",
+  "cases": [
+    {
+      "case_id": "c-paraphrase",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "How many items can Harbor send together in one export?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"b9e00500-191e-44ef-b337-d26712b8923e\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/b9e00500-191e-44ef-b337-d26712b8923e\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "b9e00500-191e-44ef-b337-d26712b8923e"
+      ]
+    },
+    {
+      "case_id": "c-exact",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What timeout was selected in HB-217?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"},{\"id\":\"1c928ae2-8877-4d3f-b0ae-789f2372e48c\",\"title\":\"12/4/2026 - SM-217 sets Summit's acknowledgement timeout to 45 seconds.\",\"url\":\"https://openbrain.local/thoughts/1c928ae2-8877-4d3f-b0ae-789f2372e48c\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "8f328275-9d2d-4255-aac6-37b62e97000b",
+        "1c928ae2-8877-4d3f-b0ae-789f2372e48c"
+      ]
+    },
+    {
+      "case_id": "c-cross-project",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What is Summit's acknowledgement timeout?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"1c928ae2-8877-4d3f-b0ae-789f2372e48c\",\"title\":\"12/4/2026 - SM-217 sets Summit's acknowledgement timeout to 45 seconds.\",\"url\":\"https://openbrain.local/thoughts/1c928ae2-8877-4d3f-b0ae-789f2372e48c\"},{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "1c928ae2-8877-4d3f-b0ae-789f2372e48c",
+        "8f328275-9d2d-4255-aac6-37b62e97000b"
+      ]
+    },
+    {
+      "case_id": "c-duplicates",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What is the Harbor delivery batch limit?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"b9e00500-191e-44ef-b337-d26712b8923e\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/b9e00500-191e-44ef-b337-d26712b8923e\"},{\"id\":\"1df920d8-eedf-45d0-b9d7-5ed304361304\",\"title\":\"12/4/2026 - The Harbor delivery batch ceiling remains forty events.\",\"url\":\"https://openbrain.local/thoughts/1df920d8-eedf-45d0-b9d7-5ed304361304\"},{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"},{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "b9e00500-191e-44ef-b337-d26712b8923e",
+        "1df920d8-eedf-45d0-b9d7-5ed304361304",
+        "8f328275-9d2d-4255-aac6-37b62e97000b",
+        "561a9752-11c3-4217-b185-113bdac79e12"
+      ]
+    },
+    {
+      "case_id": "c-changed",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "Which storage system is currently accepted for Harbor?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"2e67fae6-2a9b-47a0-b09a-22ddd587956c\",\"title\":\"12/4/2026 - The accepted 2024 Harbor storage decision replaces SQLite with PostgreSQL.\",\"url\":\"https://openbrain.local/thoughts/2e67fae6-2a9b-47a0-b09a-22ddd587956c\"},{\"id\":\"23c5674d-83d0-4c32-b85b-ec7b9e1c2bf7\",\"title\":\"12/4/2026 - In 2022 Harbor selected SQLite. This decision was explicitly replaced in 2024.\",\"url\":\"https://openbrain.local/thoughts/23c5674d-83d0-4c32-b85b-ec7b9e1c2bf7\"},{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "2e67fae6-2a9b-47a0-b09a-22ddd587956c",
+        "23c5674d-83d0-4c32-b85b-ec7b9e1c2bf7",
+        "561a9752-11c3-4217-b185-113bdac79e12"
+      ]
+    },
+    {
+      "case_id": "c-stable",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "Where should the workshop CLI put JSON and explanatory output?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"15cc1319-f614-4b40-afe0-52aedbc6a763\",\"title\":\"12/4/2026 - The workshop team's 2020 preference is to print machine-readable JSON on stdout \",\"url\":\"https://openbrain.local/thoughts/15cc1319-f614-4b40-afe0-52aedbc6a763\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "15cc1319-f614-4b40-afe0-52aedbc6a763"
+      ]
+    },
+    {
+      "case_id": "c-missing",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What monthly spending cap has Harbor approved?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "561a9752-11c3-4217-b185-113bdac79e12"
+      ]
+    },
+    {
+      "case_id": "c-unrelated",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What is the Observatory telescope aperture?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[]}",
+      "is_error": false,
+      "returned_ids": []
+    },
+    {
+      "case_id": "c-conflicted",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What retry ceiling has Harbor accepted?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"1df920d8-eedf-45d0-b9d7-5ed304361304\",\"title\":\"12/4/2026 - The Harbor delivery batch ceiling remains forty events.\",\"url\":\"https://openbrain.local/thoughts/1df920d8-eedf-45d0-b9d7-5ed304361304\"},{\"id\":\"6dd847fb-2bec-4352-afeb-4124f556ef15\",\"title\":\"12/4/2026 - A conflicting Harbor draft proposes five retries; neither retry draft has approv\",\"url\":\"https://openbrain.local/thoughts/6dd847fb-2bec-4352-afeb-4124f556ef15\"},{\"id\":\"5e7e2c31-b85f-4a8c-9d38-8ede2ea8c66a\",\"title\":\"12/4/2026 - One undated Harbor draft proposes three retries; no accepted decision is recorde\",\"url\":\"https://openbrain.local/thoughts/5e7e2c31-b85f-4a8c-9d38-8ede2ea8c66a\"},{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"},{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"},{\"id\":\"b9e00500-191e-44ef-b337-d26712b8923e\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/b9e00500-191e-44ef-b337-d26712b8923e\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "1df920d8-eedf-45d0-b9d7-5ed304361304",
+        "6dd847fb-2bec-4352-afeb-4124f556ef15",
+        "5e7e2c31-b85f-4a8c-9d38-8ede2ea8c66a",
+        "8f328275-9d2d-4255-aac6-37b62e97000b",
+        "561a9752-11c3-4217-b185-113bdac79e12",
+        "b9e00500-191e-44ef-b337-d26712b8923e"
+      ]
+    },
+    {
+      "case_id": "c-multifact",
+      "request": {
+        "name": "search",
+        "arguments": {
+          "query": "What encryption and key rotation requirements apply to Summit backups?"
+        }
+      },
+      "outcome": "ok",
+      "response_text": "{\"results\":[{\"id\":\"264e75bc-9f2c-48cc-97e8-cdae94c08afa\",\"title\":\"12/4/2026 - Summit backup encryption keys rotate every 90 days.\",\"url\":\"https://openbrain.local/thoughts/264e75bc-9f2c-48cc-97e8-cdae94c08afa\"},{\"id\":\"fc5f72ae-f696-40f1-974e-96bf6180873e\",\"title\":\"12/4/2026 - Summit backups must use AES-256 encryption at rest.\",\"url\":\"https://openbrain.local/thoughts/fc5f72ae-f696-40f1-974e-96bf6180873e\"}]}",
+      "is_error": false,
+      "returned_ids": [
+        "264e75bc-9f2c-48cc-97e8-cdae94c08afa",
+        "fc5f72ae-f696-40f1-974e-96bf6180873e"
+      ]
+    }
+  ]
+}

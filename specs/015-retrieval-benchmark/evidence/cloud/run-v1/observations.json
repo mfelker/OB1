@@ -13,8 +13,8 @@
   "provenance": {
     "kind": "observed_rankings",
     "backend_revision": "238df6cefd307745d1fe49d10b96797903bf25ac",
-    "capture_sha256": "04eb0acb0512fe222231961240777ce4cc3eaaa2d3e5d4daadfa237e12213b88",
-    "mapping_sha256": "6ebf9619ec85251fe69426b7cb1adeb7f4f5385b8cca95c6607e330baada8174"
+    "capture_sha256": "e02e9ec8a21e08e383d960a3e03b432c29ce72ef11f6496a18fbfc4aae4eaebd",
+    "mapping_sha256": "8eb411ba520408b6d50f53e79d460b7dc5cbfac39255d986f252915dc9e1e4c5"
   },
   "cases": [
     {

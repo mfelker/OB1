@@ -1,6 +1,6 @@
 {
   "harness_version": "1",
-  "started_at": "2026-12-04T17:34:22Z",
+  "started_at": "2026-12-04T17:52:11Z",
   "target": "cloud",
   "identifier": "jwejhhssrpukkhcdmwhw",
   "mcp_host": "jwejhhssrpukkhcdmwhw.supabase.co",
@@ -11,10 +11,13 @@
     "max_tokens": 32,
     "reasoning": {
       "enabled": false
-    }
+    },
+    "stop": [
+      "\n"
+    ]
   },
   "prompt_version": "ob1-consumer-v1",
-  "finished_at": "2026-12-04T17:35:10Z",
+  "finished_at": "2026-12-04T17:52:59Z",
   "status": "complete",
   "stop_reason": null,
   "embedding_dimensions": 1536

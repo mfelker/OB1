@@ -26,6 +26,20 @@ Setup (T036), owner present:
 
 No adapter change was needed.
 
-## Self-hosted
+## Self-hosted: scratch 006 stack `ob1-bench015` (2026-12-04)
 
-Pending (scratch spec 006 stack on this Mac).
+Setup is in `../selfhosted/README.md`. The env file was built from the stack's generated `.env` without printing it.
+
+| Check | Result |
+|-------|--------|
+| Env file fields | all five present |
+| Service key style | JWT: sent as `apikey` and `Authorization: Bearer` (R4) |
+| MCP `tools/list` | `capture_thought`, `fetch`, `list_thoughts`, `search`, `search_thoughts`, `thought_stats` |
+| REST identifier | `localhost:8000` |
+| REST count | 0 (a fresh database) |
+| REST embedding dimensions | not measurable on an empty brain (`IndexError`, no row). The run measures it after loading, and `run.json` records 1536 |
+| REST `DELETE ?id=in.(00000000-0000-0000-0000-000000000000)` | 2xx |
+| REST count after | 0 |
+| OpenRouter `GET /api/v1/key` | 200 |
+
+No adapter change was needed.

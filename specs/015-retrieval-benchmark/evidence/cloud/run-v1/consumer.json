@@ -6,7 +6,10 @@
       "max_tokens": 32,
       "reasoning": {
         "enabled": false
-      }
+      },
+      "stop": [
+        "\n"
+      ]
     }
   },
   "prompt_version": "ob1-consumer-v1",

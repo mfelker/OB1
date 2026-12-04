@@ -262,10 +262,10 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 **Independent Test**: quickstart V5–V11; `evidence/cloud/` and `evidence/selfhosted/` each hold a scanned run directory whose re-hashed `capture.json` and `verified-map.json` match its `observations.json`.
 
-- [ ] T036 [US3] **Owner-run setup**, owner present (T011 answers 3–6 first). Nothing runs from inside `F`: use a scratch checkout of `W` for the harness, and keys go in mode-600 env files outside every repo, never printed.
+- [X] T036 [US3] **Owner-run setup**, owner present (T011 answers 3–6 first). Nothing runs from inside `F`: use a scratch checkout of `W` for the harness, and keys go in mode-600 env files outside every repo, never printed.
   - **Cloud**: the owner confirms that the spare project holds nothing needed. The upstream `server/` at the T011-6 revision is deployed as its core MCP function (the Supabase CLI gets `--yes` only with the owner's consent), with OpenRouter embeddings (`text-embedding-3-small`, VP-004).
   - **Self-hosted**: a scratch spec 006 stack with its own Compose project name and Qwen3 through Ollama, plus `integrations/self-hosted-llm-mcp/` from fork `main` at a recorded commit (FR-016).
-- [ ] T037 [US3] Live adapter check, quickstart V5 (research R4, R11; owner decision 2026-12-03). On both backends:
+- [X] T037 [US3] Live adapter check, quickstart V5 (research R4, R11; owner decision 2026-12-03). On both backends:
   - `count()`
   - `delete_ids(["00000000-0000-0000-0000-000000000000"])`, which answers 2xx and removes nothing
   - the key style used
@@ -279,8 +279,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
   A stop: record it, fix test-first if it is a harness defect, `wipe`, and start again in a new run directory.
 - [X] T039 [US3] SC-002 check on the Cloud `report.json`: recall@5 7/7, recall@10 7/7, abstentions 3/3. **A recall or abstention miss blocks landing**: investigate (the stored texts, the map, the raw `search` responses, Danny's run on `89bfd05`) and write the explanation in `S/specs/015-retrieval-benchmark/evidence/cloud/README.md` before any later task. A decisions-only miss names the differing case and the consumer's label, and does not block (spec US3 scenario 4).
-- [ ] T040 [US3] **Self-hosted v1 run**, quickstart V9: the same commands with `--target selfhosted`, the self-hosted revision, the Qwen3 model name and **the same consumer model and settings** as T038 (FR-014). Then `scan`, `cleanup`, and `docker compose -p <scratch name> down -v`.
-- [ ] T041 [US3] Evidence (FR-017, quickstart V10): copy each run directory, after `scan` is clean, to `S/specs/015-retrieval-benchmark/evidence/{cloud,selfhosted}/`. Re-hash `capture.json` and `verified-map.json` against each `observations.json`, re-run `scan` on the copies, and commit in `S` (`[fork] Spec 015: v1 evidence`).
+- [X] T040 [US3] **Self-hosted v1 run**, quickstart V9: the same commands with `--target selfhosted`, the self-hosted revision, the Qwen3 model name and **the same consumer model and settings** as T038 (FR-014). Then `scan`, `cleanup`, and `docker compose -p <scratch name> down -v`.
+- [X] T041 [US3] Evidence (FR-017, quickstart V10): copy each run directory, after `scan` is clean, to `S/specs/015-retrieval-benchmark/evidence/{cloud,selfhosted}/`. Re-hash `capture.json` and `verified-map.json` against each `observations.json`, re-run `scan` on the copies, and commit in `S` (`[fork] Spec 015: v1 evidence`).
 - [ ] T042 [US3] [A17] Red first: `F/tests/test_results.py` checks each `results/v1-*/observations.json` digest against its sibling files, and fails while `results/` is missing. Then `F/results/v1-cloud/` and `F/results/v1-selfhosted/` as byte copies of the evidence directories (FR-026). `diff -r` against each evidence copy is empty. Commit in `W` (`[recipes] v1 results: Cloud and self-hosted`).
 - [ ] T043 [US3] Comparison in `S/specs/015-retrieval-benchmark/evidence/comparison.md`: Danny's run, Cloud and self-hosted side by side (recall@5, recall@10, abstentions, decisions, embedding model and dimensions, consumer served model, backend revisions), with every difference named.
 - [ ] T044 [US3] [A18] Red first: add A18 to `F/tests/test_results.py` (the README table's figures equal `results/v1-*/report.json`), failing on the `pending live run` cells. Then fill the README results table in `F/README.md` from the two `report.json` files and set `F/metadata.json` `estimated_time` from the runs. The figures match the reports exactly (spec US3 scenario 5). Commit in `W`.

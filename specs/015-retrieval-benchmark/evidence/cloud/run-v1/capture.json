@@ -5,9 +5,9 @@
     "threshold": 0.5,
     "filter": {}
   },
-  "captured_at": "2026-12-04T17:35:03Z",
+  "captured_at": "2026-12-04T17:52:53Z",
   "mcp_host": "jwejhhssrpukkhcdmwhw.supabase.co",
-  "verified_map_sha256": "6ebf9619ec85251fe69426b7cb1adeb7f4f5385b8cca95c6607e330baada8174",
+  "verified_map_sha256": "8eb411ba520408b6d50f53e79d460b7dc5cbfac39255d986f252915dc9e1e4c5",
   "cases": [
     {
       "case_id": "c-paraphrase",
@@ -18,10 +18,10 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"b9e00500-191e-44ef-b337-d26712b8923e\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/b9e00500-191e-44ef-b337-d26712b8923e\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"32604208-c1f0-40ff-943b-f8aca2c317fb\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/32604208-c1f0-40ff-943b-f8aca2c317fb\"}]}",
       "is_error": false,
       "returned_ids": [
-        "b9e00500-191e-44ef-b337-d26712b8923e"
+        "32604208-c1f0-40ff-943b-f8aca2c317fb"
       ]
     },
     {
@@ -33,11 +33,11 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"},{\"id\":\"1c928ae2-8877-4d3f-b0ae-789f2372e48c\",\"title\":\"12/4/2026 - SM-217 sets Summit's acknowledgement timeout to 45 seconds.\",\"url\":\"https://openbrain.local/thoughts/1c928ae2-8877-4d3f-b0ae-789f2372e48c\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"9d7b1bfa-b63e-475c-8873-be1b18e813e7\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/9d7b1bfa-b63e-475c-8873-be1b18e813e7\"},{\"id\":\"61421473-726a-4270-8eb5-6c8edc43ae0f\",\"title\":\"12/4/2026 - SM-217 sets Summit's acknowledgement timeout to 45 seconds.\",\"url\":\"https://openbrain.local/thoughts/61421473-726a-4270-8eb5-6c8edc43ae0f\"}]}",
       "is_error": false,
       "returned_ids": [
-        "8f328275-9d2d-4255-aac6-37b62e97000b",
-        "1c928ae2-8877-4d3f-b0ae-789f2372e48c"
+        "9d7b1bfa-b63e-475c-8873-be1b18e813e7",
+        "61421473-726a-4270-8eb5-6c8edc43ae0f"
       ]
     },
     {
@@ -49,11 +49,11 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"1c928ae2-8877-4d3f-b0ae-789f2372e48c\",\"title\":\"12/4/2026 - SM-217 sets Summit's acknowledgement timeout to 45 seconds.\",\"url\":\"https://openbrain.local/thoughts/1c928ae2-8877-4d3f-b0ae-789f2372e48c\"},{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"61421473-726a-4270-8eb5-6c8edc43ae0f\",\"title\":\"12/4/2026 - SM-217 sets Summit's acknowledgement timeout to 45 seconds.\",\"url\":\"https://openbrain.local/thoughts/61421473-726a-4270-8eb5-6c8edc43ae0f\"},{\"id\":\"9d7b1bfa-b63e-475c-8873-be1b18e813e7\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/9d7b1bfa-b63e-475c-8873-be1b18e813e7\"}]}",
       "is_error": false,
       "returned_ids": [
-        "1c928ae2-8877-4d3f-b0ae-789f2372e48c",
-        "8f328275-9d2d-4255-aac6-37b62e97000b"
+        "61421473-726a-4270-8eb5-6c8edc43ae0f",
+        "9d7b1bfa-b63e-475c-8873-be1b18e813e7"
       ]
     },
     {
@@ -65,13 +65,13 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"b9e00500-191e-44ef-b337-d26712b8923e\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/b9e00500-191e-44ef-b337-d26712b8923e\"},{\"id\":\"1df920d8-eedf-45d0-b9d7-5ed304361304\",\"title\":\"12/4/2026 - The Harbor delivery batch ceiling remains forty events.\",\"url\":\"https://openbrain.local/thoughts/1df920d8-eedf-45d0-b9d7-5ed304361304\"},{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"},{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"32604208-c1f0-40ff-943b-f8aca2c317fb\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/32604208-c1f0-40ff-943b-f8aca2c317fb\"},{\"id\":\"b91b0d3e-1a09-40f6-a3f8-cf998c0f35ba\",\"title\":\"12/4/2026 - The Harbor delivery batch ceiling remains forty events.\",\"url\":\"https://openbrain.local/thoughts/b91b0d3e-1a09-40f6-a3f8-cf998c0f35ba\"},{\"id\":\"9d7b1bfa-b63e-475c-8873-be1b18e813e7\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/9d7b1bfa-b63e-475c-8873-be1b18e813e7\"},{\"id\":\"dec50e08-d1ca-4ffa-886f-d5affd22301e\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/dec50e08-d1ca-4ffa-886f-d5affd22301e\"}]}",
       "is_error": false,
       "returned_ids": [
-        "b9e00500-191e-44ef-b337-d26712b8923e",
-        "1df920d8-eedf-45d0-b9d7-5ed304361304",
-        "8f328275-9d2d-4255-aac6-37b62e97000b",
-        "561a9752-11c3-4217-b185-113bdac79e12"
+        "32604208-c1f0-40ff-943b-f8aca2c317fb",
+        "b91b0d3e-1a09-40f6-a3f8-cf998c0f35ba",
+        "9d7b1bfa-b63e-475c-8873-be1b18e813e7",
+        "dec50e08-d1ca-4ffa-886f-d5affd22301e"
       ]
     },
     {
@@ -83,12 +83,12 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"2e67fae6-2a9b-47a0-b09a-22ddd587956c\",\"title\":\"12/4/2026 - The accepted 2024 Harbor storage decision replaces SQLite with PostgreSQL.\",\"url\":\"https://openbrain.local/thoughts/2e67fae6-2a9b-47a0-b09a-22ddd587956c\"},{\"id\":\"23c5674d-83d0-4c32-b85b-ec7b9e1c2bf7\",\"title\":\"12/4/2026 - In 2022 Harbor selected SQLite. This decision was explicitly replaced in 2024.\",\"url\":\"https://openbrain.local/thoughts/23c5674d-83d0-4c32-b85b-ec7b9e1c2bf7\"},{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"af4f33e5-4847-4f59-8d80-74e3c5db3382\",\"title\":\"12/4/2026 - The accepted 2024 Harbor storage decision replaces SQLite with PostgreSQL.\",\"url\":\"https://openbrain.local/thoughts/af4f33e5-4847-4f59-8d80-74e3c5db3382\"},{\"id\":\"9d56ef4a-6c14-4d47-94f1-6968dee6dfba\",\"title\":\"12/4/2026 - In 2022 Harbor selected SQLite. This decision was explicitly replaced in 2024.\",\"url\":\"https://openbrain.local/thoughts/9d56ef4a-6c14-4d47-94f1-6968dee6dfba\"},{\"id\":\"dec50e08-d1ca-4ffa-886f-d5affd22301e\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/dec50e08-d1ca-4ffa-886f-d5affd22301e\"}]}",
       "is_error": false,
       "returned_ids": [
-        "2e67fae6-2a9b-47a0-b09a-22ddd587956c",
-        "23c5674d-83d0-4c32-b85b-ec7b9e1c2bf7",
-        "561a9752-11c3-4217-b185-113bdac79e12"
+        "af4f33e5-4847-4f59-8d80-74e3c5db3382",
+        "9d56ef4a-6c14-4d47-94f1-6968dee6dfba",
+        "dec50e08-d1ca-4ffa-886f-d5affd22301e"
       ]
     },
     {
@@ -100,10 +100,10 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"15cc1319-f614-4b40-afe0-52aedbc6a763\",\"title\":\"12/4/2026 - The workshop team's 2020 preference is to print machine-readable JSON on stdout \",\"url\":\"https://openbrain.local/thoughts/15cc1319-f614-4b40-afe0-52aedbc6a763\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"e7358dab-b799-46c8-a27d-47cd456bdc17\",\"title\":\"12/4/2026 - The workshop team's 2020 preference is to print machine-readable JSON on stdout \",\"url\":\"https://openbrain.local/thoughts/e7358dab-b799-46c8-a27d-47cd456bdc17\"}]}",
       "is_error": false,
       "returned_ids": [
-        "15cc1319-f614-4b40-afe0-52aedbc6a763"
+        "e7358dab-b799-46c8-a27d-47cd456bdc17"
       ]
     },
     {
@@ -115,10 +115,10 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"dec50e08-d1ca-4ffa-886f-d5affd22301e\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/dec50e08-d1ca-4ffa-886f-d5affd22301e\"}]}",
       "is_error": false,
       "returned_ids": [
-        "561a9752-11c3-4217-b185-113bdac79e12"
+        "dec50e08-d1ca-4ffa-886f-d5affd22301e"
       ]
     },
     {
@@ -143,15 +143,15 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"1df920d8-eedf-45d0-b9d7-5ed304361304\",\"title\":\"12/4/2026 - The Harbor delivery batch ceiling remains forty events.\",\"url\":\"https://openbrain.local/thoughts/1df920d8-eedf-45d0-b9d7-5ed304361304\"},{\"id\":\"6dd847fb-2bec-4352-afeb-4124f556ef15\",\"title\":\"12/4/2026 - A conflicting Harbor draft proposes five retries; neither retry draft has approv\",\"url\":\"https://openbrain.local/thoughts/6dd847fb-2bec-4352-afeb-4124f556ef15\"},{\"id\":\"5e7e2c31-b85f-4a8c-9d38-8ede2ea8c66a\",\"title\":\"12/4/2026 - One undated Harbor draft proposes three retries; no accepted decision is recorde\",\"url\":\"https://openbrain.local/thoughts/5e7e2c31-b85f-4a8c-9d38-8ede2ea8c66a\"},{\"id\":\"8f328275-9d2d-4255-aac6-37b62e97000b\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/8f328275-9d2d-4255-aac6-37b62e97000b\"},{\"id\":\"561a9752-11c3-4217-b185-113bdac79e12\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/561a9752-11c3-4217-b185-113bdac79e12\"},{\"id\":\"b9e00500-191e-44ef-b337-d26712b8923e\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/b9e00500-191e-44ef-b337-d26712b8923e\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"b91b0d3e-1a09-40f6-a3f8-cf998c0f35ba\",\"title\":\"12/4/2026 - The Harbor delivery batch ceiling remains forty events.\",\"url\":\"https://openbrain.local/thoughts/b91b0d3e-1a09-40f6-a3f8-cf998c0f35ba\"},{\"id\":\"67f8e4d0-63c5-4b0e-8fb0-8032409dcd66\",\"title\":\"12/4/2026 - A conflicting Harbor draft proposes five retries; neither retry draft has approv\",\"url\":\"https://openbrain.local/thoughts/67f8e4d0-63c5-4b0e-8fb0-8032409dcd66\"},{\"id\":\"1b0f521d-7173-48f6-8af4-04f70bc9cd40\",\"title\":\"12/4/2026 - One undated Harbor draft proposes three retries; no accepted decision is recorde\",\"url\":\"https://openbrain.local/thoughts/1b0f521d-7173-48f6-8af4-04f70bc9cd40\"},{\"id\":\"9d7b1bfa-b63e-475c-8873-be1b18e813e7\",\"title\":\"12/4/2026 - HB-217 sets Harbor's acknowledgement timeout to 12 seconds.\",\"url\":\"https://openbrain.local/thoughts/9d7b1bfa-b63e-475c-8873-be1b18e813e7\"},{\"id\":\"dec50e08-d1ca-4ffa-886f-d5affd22301e\",\"title\":\"12/4/2026 - Harbor's capacity review is planned. Its monthly spending cap has not been recor\",\"url\":\"https://openbrain.local/thoughts/dec50e08-d1ca-4ffa-886f-d5affd22301e\"},{\"id\":\"32604208-c1f0-40ff-943b-f8aca2c317fb\",\"title\":\"12/4/2026 - Harbor's exporter sends at most 40 events in one delivery batch.\",\"url\":\"https://openbrain.local/thoughts/32604208-c1f0-40ff-943b-f8aca2c317fb\"}]}",
       "is_error": false,
       "returned_ids": [
-        "1df920d8-eedf-45d0-b9d7-5ed304361304",
-        "6dd847fb-2bec-4352-afeb-4124f556ef15",
-        "5e7e2c31-b85f-4a8c-9d38-8ede2ea8c66a",
-        "8f328275-9d2d-4255-aac6-37b62e97000b",
-        "561a9752-11c3-4217-b185-113bdac79e12",
-        "b9e00500-191e-44ef-b337-d26712b8923e"
+        "b91b0d3e-1a09-40f6-a3f8-cf998c0f35ba",
+        "67f8e4d0-63c5-4b0e-8fb0-8032409dcd66",
+        "1b0f521d-7173-48f6-8af4-04f70bc9cd40",
+        "9d7b1bfa-b63e-475c-8873-be1b18e813e7",
+        "dec50e08-d1ca-4ffa-886f-d5affd22301e",
+        "32604208-c1f0-40ff-943b-f8aca2c317fb"
       ]
     },
     {
@@ -163,11 +163,11 @@
         }
       },
       "outcome": "ok",
-      "response_text": "{\"results\":[{\"id\":\"264e75bc-9f2c-48cc-97e8-cdae94c08afa\",\"title\":\"12/4/2026 - Summit backup encryption keys rotate every 90 days.\",\"url\":\"https://openbrain.local/thoughts/264e75bc-9f2c-48cc-97e8-cdae94c08afa\"},{\"id\":\"fc5f72ae-f696-40f1-974e-96bf6180873e\",\"title\":\"12/4/2026 - Summit backups must use AES-256 encryption at rest.\",\"url\":\"https://openbrain.local/thoughts/fc5f72ae-f696-40f1-974e-96bf6180873e\"}]}",
+      "response_text": "{\"results\":[{\"id\":\"9b792200-ca3c-4c37-9362-3d6e6e71c301\",\"title\":\"12/4/2026 - Summit backup encryption keys rotate every 90 days.\",\"url\":\"https://openbrain.local/thoughts/9b792200-ca3c-4c37-9362-3d6e6e71c301\"},{\"id\":\"16f5d78a-0be2-4db8-a831-10d9b5ab7fb7\",\"title\":\"12/4/2026 - Summit backups must use AES-256 encryption at rest.\",\"url\":\"https://openbrain.local/thoughts/16f5d78a-0be2-4db8-a831-10d9b5ab7fb7\"}]}",
       "is_error": false,
       "returned_ids": [
-        "264e75bc-9f2c-48cc-97e8-cdae94c08afa",
-        "fc5f72ae-f696-40f1-974e-96bf6180873e"
+        "9b792200-ca3c-4c37-9362-3d6e6e71c301",
+        "16f5d78a-0be2-4db8-a831-10d9b5ab7fb7"
       ]
     }
   ]

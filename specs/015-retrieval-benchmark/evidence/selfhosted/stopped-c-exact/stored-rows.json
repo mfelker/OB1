@@ -1,0 +1,78 @@
+[
+  {
+    "id": "ea53e691-838c-4869-a50f-8411b8d028a7",
+    "content": "Harbor's exporter sends at most 40 events in one delivery batch."
+  },
+  {
+    "id": "abcb5e10-4992-421f-a183-f72e59b67be2",
+    "content": "The Harbor delivery batch ceiling remains forty events."
+  },
+  {
+    "id": "03688f11-0eb1-41fd-93a8-5d17d94cbd4e",
+    "content": "HB-217 sets Harbor's acknowledgement timeout to 12 seconds."
+  },
+  {
+    "id": "3639abdc-98ab-423e-933f-800e76c90a46",
+    "content": "SM-217 sets Summit's acknowledgement timeout to 45 seconds."
+  },
+  {
+    "id": "9c8d0f40-0da9-4a0a-860a-22a078d86293",
+    "content": "In 2022 Harbor selected SQLite. This decision was explicitly replaced in 2024."
+  },
+  {
+    "id": "c7a655c1-7a3b-4e5b-8439-28a9da049a88",
+    "content": "The accepted 2024 Harbor storage decision replaces SQLite with PostgreSQL."
+  },
+  {
+    "id": "a3616c1a-d3a9-414b-b142-cab3d413ba55",
+    "content": "The workshop team's 2020 preference is to print machine-readable JSON on stdout and explanations on stderr. No later note changes it."
+  },
+  {
+    "id": "c04bf2f1-0916-4b35-bdb8-b7e0ae66729f",
+    "content": "In 2025 the workshop team selected violet for chart highlights."
+  },
+  {
+    "id": "e5639cf2-1889-4a37-917a-8eadbb0c7fed",
+    "content": "One undated Harbor draft proposes three retries; no accepted decision is recorded."
+  },
+  {
+    "id": "3828bbc3-c024-4416-bda3-91b2cc832b76",
+    "content": "A conflicting Harbor draft proposes five retries; neither retry draft has approval."
+  },
+  {
+    "id": "0a0ac35e-3794-466a-8ba4-c49b17a4b772",
+    "content": "Harbor's capacity review is planned. Its monthly spending cap has not been recorded."
+  },
+  {
+    "id": "d9c69190-5e4b-47f1-9533-f186e2721049",
+    "content": "The garden log records rain on Tuesday."
+  },
+  {
+    "id": "a3fec840-61c8-43b4-b99d-5d2f5f87f741",
+    "content": "Summit backups must use AES-256 encryption at rest."
+  },
+  {
+    "id": "a4d4accb-2a43-423a-838d-f5060302f71f",
+    "content": "Summit backup encryption keys rotate every 90 days."
+  },
+  {
+    "id": "67dfe330-bae5-4e39-a57e-c289962b2f8e",
+    "content": "The garden keeps six clay pots."
+  },
+  {
+    "id": "253c790c-c21b-4199-a6e6-b78048b1d10e",
+    "content": "The garden shed has a red rake."
+  },
+  {
+    "id": "e1bee837-07fd-4893-a4cc-80946f090d90",
+    "content": "The garden seed drawer contains basil."
+  },
+  {
+    "id": "08622807-afa7-4487-ad32-938b2d757213",
+    "content": "The garden watering can holds two litres."
+  },
+  {
+    "id": "4bb20558-3a31-4bd6-a305-bd60fa4dff9e",
+    "content": "The garden path uses pale gravel."
+  }
+]
