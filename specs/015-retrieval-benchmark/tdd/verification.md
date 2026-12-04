@@ -1,6 +1,7 @@
 ---
 feature: 015-retrieval-benchmark
-verdict: FAIL
+verdict: PASS_WITH_GAPS # owner closure 2026-12-04 after remediation T062–T070 (code 496e8a1f, 219 tests, every finding's mutant killed), NOT an independent re-audit; the T051 audit below read FAIL at d1aa57fb
+closed_by: owner # cap-audit-rounds: one round, findings fixed and proven, no second audit (see "Owner rulings" at the end)
 standard: .specify/templates/overrides/tdd-test-quality-rubric.md # fork override of spec-kit-tdd 2.0.1 rubric
 verified_at: d1aa57fb # code branch contrib/mfelker/retrieval-benchmark (spec branch at ae214188)
 behaviors: 161 # automated rows: A1–A18, U1–U2, U4–U146 less U3 (unused), U99 and U113 (dropped); plus 9 live rows L1–L9
