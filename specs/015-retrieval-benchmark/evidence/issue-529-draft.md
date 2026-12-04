@@ -1,6 +1,6 @@
 # Draft reply for #529 (T045): NOT POSTED
 
-Status: awaiting the owner's approval of the wording. Nothing has been posted upstream.
+Status: wording approved by the owner (2026-12-04). Not posted: it goes up with the upstream PR (T055).
 
 ---
 

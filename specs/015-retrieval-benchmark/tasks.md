@@ -292,13 +292,13 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ## Phase 6: Gates and landing (integrator)
 
-- [ ] T046 [P] `F/metadata.json` validates against `W/.github/metadata.schema.json`.
-- [ ] T047 [P] `npx markdownlint-cli2 --config .github/.markdownlint.jsonc "recipes/retrieval-benchmark/**/*.md"` in `W`. If Danny's `BENCHMARK.md` fails a rule, **do not edit it** (FR-002): add a markdownlint ignore for that one file only if the gate allows one, otherwise record the finding for the owner.
-- [ ] T048 [P] README check of `F/README.md`: Prerequisites, numbered steps, Expected Outcome, results table, credit and #529 link; every relative link resolves in `W`.
-- [ ] T049 [P] Scan `F` for secrets (`live_run.py scan --run-dir` on each `results/` directory plus a repo-wide grep for key shapes), binaries over 1 MB, profanity and fork-only files. Then run the OB1 gate's review checks locally with the upstream title, per the [fork-feature-pipeline] recipe (`CHANGED_FILES=$(git diff --name-only upstream/main...HEAD)`).
-- [ ] T050 [P] Fork-ci preview from `W`'s root: `node /Users/mfelker/Projects/ob1/.fork/ci/bin/run-folder.mjs --path recipes/retrieval-benchmark --mode strict --origin fork --out "$TMPDIR/rb-r.json"`. The python runtime passes, with no network.
+- [X] T046 [P] `F/metadata.json` validates against `W/.github/metadata.schema.json`.
+- [X] T047 [P] `npx markdownlint-cli2 --config .github/.markdownlint.jsonc "recipes/retrieval-benchmark/**/*.md"` in `W`. If Danny's `BENCHMARK.md` fails a rule, **do not edit it** (FR-002): add a markdownlint ignore for that one file only if the gate allows one, otherwise record the finding for the owner.
+- [X] T048 [P] README check of `F/README.md`: Prerequisites, numbered steps, Expected Outcome, results table, credit and #529 link; every relative link resolves in `W`.
+- [X] T049 [P] Scan `F` for secrets (`live_run.py scan --run-dir` on each `results/` directory plus a repo-wide grep for key shapes), binaries over 1 MB, profanity and fork-only files. Then run the OB1 gate's review checks locally with the upstream title, per the [fork-feature-pipeline] recipe (`CHANGED_FILES=$(git diff --name-only upstream/main...HEAD)`).
+- [X] T050 [P] Fork-ci preview from `W`'s root: `node /Users/mfelker/Projects/ob1/.fork/ci/bin/run-folder.mjs --path recipes/retrieval-benchmark --mode strict --origin fork --out "$TMPDIR/rb-r.json"`. The python runtime passes, with no network.
 - [ ] T051 **Cold-context TDD audit**: launch a fresh Opus agent with no conversation context to run `/speckit-tdd-verify` in `S`. It writes `S/specs/015-retrieval-benchmark/tdd/verification.md` with PASS or PASS_WITH_GAPS (Quality Gate 1). The live-only criteria (SC-002, SC-003, the live half of SC-004 and SC-005) are named for an owner ruling. Remediation tasks are appended as a new phase and done before T053. The stop rule follows [cap-tdd-audit-rounds]: after about two rounds of test gaps only, propose owner closure.
-- [ ] T052 Scope check: `git -C W diff --stat upstream/main...HEAD` lists only `recipes/retrieval-benchmark/`, with no `specs/`, `.specify/` or `.fork/` (Principle V, quickstart V12).
+- [X] T052 Scope check: `git -C W diff --stat upstream/main...HEAD` lists only `recipes/retrieval-benchmark/`, with no `specs/`, `.specify/` or `.fork/` (Principle V, quickstart V12).
 - [ ] T053 **Fork landing, asking the owner before each push or PR**:
   1. Check `git log origin/main..main` in the main checkout first, so that fork `main` doesn't diverge ([fork-main-divergence-before-pr-merge]).
   2. `git -C W push -u origin contrib/mfelker/retrieval-benchmark`.
