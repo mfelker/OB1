@@ -314,6 +314,7 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | U141 | `run` with an invalid `--backend-revision` exits 1 naming the flag, before any network call | FR-010, R11, contracts/cli.md "run" | example | DONE | `tests/test_cli.py::test_U141_an_invalid_backend_revision_exits_1_before_any_network_call` |
 | U142 | An MCP 2xx reply whose body is not JSON (nor SSE JSON) gives `ToolOutcome(ok=False)` with an error, never an exception | FR-006, FR-024 | example | DONE | `tests/test_mcp.py::test_U142_a_2xx_reply_that_is_not_json_is_a_failed_call_not_an_exception` |
 | U145 | A refused env file (group or other access) exits 1 with one stderr line naming its mode, before any network call | FR-012, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U145_a_refused_env_file_exits_1_with_one_line_naming_its_mode` |
+| U146 | `wipe` flushes its prompt before it waits for the typed identifier, so the prompt is visible on a terminal (found in the live Cloud wipe, T038) | FR-023, contracts/cli.md "wipe" | example | DONE | `tests/test_cli.py::test_U146_the_wipe_prompt_is_flushed_before_waiting_for_input` |
 
 ## Invariants and edge cases still to place
 

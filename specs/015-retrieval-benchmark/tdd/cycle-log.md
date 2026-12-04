@@ -1209,3 +1209,13 @@ Each flip: the `@todo` decorator removed in its own commit, `-k "test_A<n>_"` ->
 - T034: `grep -rn NotImplementedError harness live_run.py` is empty; no skip marks remain; `RUN_TODO=1` and plain suites both give tests=158 pass=158. Python floor: `uv run -q --no-project --python 3.10 --with pytest python -B -m pytest -q -p no:cacheprovider` from `F` → `158 passed, 3 subtests passed` on Python 3.10.22.
 - T035: from a scratch copy of `F`, a driver outside it ran `live_run.main` against the fakes: `run` exit 0 (report recall@5 5.5/7, recall@10 7/7, abstentions 2/3, decisions 9/10, the same as Danny's contract reference, since the fake brain answers with his contract rankings); `scan` exit 0 with no hits; re-scoring `observations.json` with the copy's `score.py` equals `report.json` (`True`); `cleanup` exit 0, brain at 0 rows. `run.json` holds `status: complete` and `embedding_dimensions: 1536`, with no credential.
 - T058: the outer loop is closed: A4–A16 are `DONE`, and plain and `RUN_TODO=1` runs give identical counts with 0 skipped.
+
+## Cycle: U146 the wipe prompt is flushed before reading input (found live, T038)
+
+- found: the owner's live Cloud `wipe` looked hung. `ops.wipe` writes its prompt with no trailing newline through `out.write`, and a terminal's line-buffered stdout held it while `sys.stdin.readline` waited.
+- test: `tests/test_cli.py::test_U146_the_wipe_prompt_is_flushed_before_waiting_for_input` (new; a `HeldOutput` stdout shows text only on `flush()`, and `read_line` records what was shown)
+- red: `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider tests/test_cli.py -k "test_U146_"`
+  -> `E       AssertionError: assert 'Type the target identifier' in ''` (fail=1)
+- green: `live_run.py` passes `wipe` a writer that writes then flushes. Suite -> 159 passed (Python 3.15.2 and 3.10.22)
+- refactor: none
+- commit: `f14cbd67`
