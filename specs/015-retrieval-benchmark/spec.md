@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Spec landed — awaiting fork PR
+**Status**: Landed 2026-12-04 via fork PR #41
 
 **Input**: User description: "Spec 015 retrieval-benchmark (lane: upstream, like spec 007). Source: upstream issue NateBJones-Projects/OB1#529, Danny Mitchell's open-brain-retrieval-v1.zip (MIT). Owner decisions: (1) ahead of fork issues #39/#40; (2) import the ZIP unchanged as the first commit in the code worktree (recipes/retrieval-benchmark/), keep his LICENSE/copyright, Co-authored-by credit, mark his scorer + tests BASELINE; (3) v1 live run covers BOTH Supabase Cloud (text-embedding-3-small, reproduce his 7/7, 10/10) and self-hosted spec 006 (Qwen3 via Ollama). New work to TDD: a live-run harness automating the README's manual steps (load corpus, MCP search, verify ID map, fixed-prompt consumer ob1-consumer-v1, write --observations JSON). CI runs only the scorer and its tests. Not overlapping upstream #298. Follow the fork feature pipeline; ask open questions one at a time. Do not post on #529 without approval."
 
