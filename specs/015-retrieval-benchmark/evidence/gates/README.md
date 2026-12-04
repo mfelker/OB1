@@ -15,3 +15,4 @@ Code branch `contrib/mfelker/retrieval-benchmark` at `d1aa57fb`, cut from `upstr
 | T052 scope | `git diff --stat upstream/main...HEAD` | 60 files, all under `recipes/retrieval-benchmark/`; no `specs/`, `.specify/` or `.fork/` |
 
 Open for the owner before the upstream PR: the Cloud project ref appears in `results/v1-cloud/` (the recorded MCP and REST URLs; `capture.json` is digest-pinned).
+| Re-run after remediation (`05251041`) | fork CI preview and scope | pass, 168 tests; still only `recipes/retrieval-benchmark/` |
