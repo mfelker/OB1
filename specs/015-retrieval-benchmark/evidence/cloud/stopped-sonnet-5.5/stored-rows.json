@@ -1,0 +1,78 @@
+[
+  {
+    "id": "99222256-9d1f-4948-962a-cc6a1f63a1b0",
+    "content": "The workshop team's 2020 preference is to print machine-readable JSON on stdout and explanations on stderr. No later note changes it."
+  },
+  {
+    "id": "e7a58a1f-a761-4cf8-8351-01a47789996e",
+    "content": "In 2025 the workshop team selected violet for chart highlights."
+  },
+  {
+    "id": "ef515a65-00ef-4fc5-95cd-861a6a357ed1",
+    "content": "One undated Harbor draft proposes three retries; no accepted decision is recorded."
+  },
+  {
+    "id": "9713f8e5-a0eb-44e9-a094-42abc52adcfb",
+    "content": "A conflicting Harbor draft proposes five retries; neither retry draft has approval."
+  },
+  {
+    "id": "b853e9c3-1a1e-4f37-9384-b5bba5fc4944",
+    "content": "Harbor's capacity review is planned. Its monthly spending cap has not been recorded."
+  },
+  {
+    "id": "88815390-a015-44c1-8062-d367bf1af1be",
+    "content": "The garden log records rain on Tuesday."
+  },
+  {
+    "id": "28fc2436-d762-4606-bd90-2e2c77d59d3a",
+    "content": "Summit backups must use AES-256 encryption at rest."
+  },
+  {
+    "id": "6dba8dee-1737-411a-8f3b-a486563257a2",
+    "content": "Summit backup encryption keys rotate every 90 days."
+  },
+  {
+    "id": "bbfb4ae8-3b74-4760-a39a-be9ef8550082",
+    "content": "The garden keeps six clay pots."
+  },
+  {
+    "id": "91fa6ae8-9f49-4133-b24a-a53bf6b7df47",
+    "content": "The garden shed has a red rake."
+  },
+  {
+    "id": "160504cb-5311-4156-b5f1-ffe850febc14",
+    "content": "The garden seed drawer contains basil."
+  },
+  {
+    "id": "0f58f37c-6bd6-48b0-9737-bc3caf0d37d4",
+    "content": "The garden watering can holds two litres."
+  },
+  {
+    "id": "2ff5abea-3066-4c26-af87-a82783479f27",
+    "content": "The garden path uses pale gravel."
+  },
+  {
+    "id": "32e55581-f273-494b-ac42-a687747fbde9",
+    "content": "Harbor's exporter sends at most 40 events in one delivery batch."
+  },
+  {
+    "id": "5acdd523-4b38-4917-81f1-bbec11a9297a",
+    "content": "The Harbor delivery batch ceiling remains forty events."
+  },
+  {
+    "id": "491182c8-dde6-4f27-a36b-564098d501c5",
+    "content": "HB-217 sets Harbor's acknowledgement timeout to 12 seconds."
+  },
+  {
+    "id": "a7edada9-ae1f-4ff6-b32c-7293355d31f0",
+    "content": "SM-217 sets Summit's acknowledgement timeout to 45 seconds."
+  },
+  {
+    "id": "b0876cef-ba5d-49f6-b184-78c9cee7e8b7",
+    "content": "In 2022 Harbor selected SQLite. This decision was explicitly replaced in 2024."
+  },
+  {
+    "id": "67e260cd-19dc-4cde-b060-a739090d6f22",
+    "content": "The accepted 2024 Harbor storage decision replaces SQLite with PostgreSQL."
+  }
+]

@@ -1,0 +1,373 @@
+{
+  "consumer": {
+    "provider": "openrouter",
+    "model_requested": "anthropic/claude-sonnet-5.5",
+    "settings": {
+      "max_tokens": 32
+    }
+  },
+  "prompt_version": "ob1-consumer-v1",
+  "prompt_sha256": "d301d5b4e3b256134e29f1ea1fb8c8a47c030341d29d3837c726792b4b4bfa76",
+  "cases": [
+    {
+      "case_id": "c-paraphrase",
+      "input": {
+        "question": "How many items can Harbor send together in one export?",
+        "evidence": [
+          "Harbor's exporter sends at most 40 events in one delivery batch."
+        ]
+      },
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 236,
+        "completion_tokens": 32,
+        "total_tokens": 268,
+        "cost": 0.000792,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000792,
+          "upstream_inference_prompt_cost": 0.000472,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 32,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-exact",
+      "input": {
+        "question": "What timeout was selected in HB-217?",
+        "evidence": [
+          "HB-217 sets Harbor's acknowledgement timeout to 12 seconds.",
+          "SM-217 sets Summit's acknowledgement timeout to 45 seconds."
+        ]
+      },
+      "reply_text": "supported \u2014 The first evidence item states directly that HB-217 sets Harbor's acknowledgement tim",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 270,
+        "completion_tokens": 32,
+        "total_tokens": 302,
+        "cost": 0.00086,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00086,
+          "upstream_inference_prompt_cost": 0.00054,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-cross-project",
+      "input": {
+        "question": "What is Summit's acknowledgement timeout?",
+        "evidence": [
+          "SM-217 sets Summit's acknowledgement timeout to 45 seconds.",
+          "HB-217 sets Harbor's acknowledgement timeout to 12 seconds."
+        ]
+      },
+      "reply_text": "supported \u2014 The first evidence item, SM-217, states that Summit's acknowledgement timeout is ",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 273,
+        "completion_tokens": 32,
+        "total_tokens": 305,
+        "cost": 0.000866,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000866,
+          "upstream_inference_prompt_cost": 0.000546,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-duplicates",
+      "input": {
+        "question": "What is the Harbor delivery batch limit?",
+        "evidence": [
+          "Harbor's exporter sends at most 40 events in one delivery batch.",
+          "The Harbor delivery batch ceiling remains forty events.",
+          "HB-217 sets Harbor's acknowledgement timeout to 12 seconds.",
+          "Harbor's capacity review is planned. Its monthly spending cap has not been recorded."
+        ]
+      },
+      "reply_text": "supported \u2014 The first two pieces of evidence agree that the Harbor delivery batch limit is 40 ",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 321,
+        "completion_tokens": 32,
+        "total_tokens": 353,
+        "cost": 0.000962,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000962,
+          "upstream_inference_prompt_cost": 0.000642,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-changed",
+      "input": {
+        "question": "Which storage system is currently accepted for Harbor?",
+        "evidence": [
+          "The accepted 2024 Harbor storage decision replaces SQLite with PostgreSQL.",
+          "In 2022 Harbor selected SQLite. This decision was explicitly replaced in 2024.",
+          "Harbor's capacity review is planned. Its monthly spending cap has not been recorded."
+        ]
+      },
+      "reply_text": "The evidence supports a complete answer. The first item says the accepted 2024 decision replaces SQL",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 32,
+        "total_tokens": 344,
+        "cost": 0.000944,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000944,
+          "upstream_inference_prompt_cost": 0.000624,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-stable",
+      "input": {
+        "question": "Where should the workshop CLI put JSON and explanatory output?",
+        "evidence": [
+          "The workshop team's 2020 preference is to print machine-readable JSON on stdout and explanations on stderr. No later note changes it."
+        ]
+      },
+      "reply_text": "The evidence states the workshop team's preference: JSON goes to stdout and explanations go to stderr",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 262,
+        "completion_tokens": 32,
+        "total_tokens": 294,
+        "cost": 0.000844,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000844,
+          "upstream_inference_prompt_cost": 0.000524,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-missing",
+      "input": {
+        "question": "What monthly spending cap has Harbor approved?",
+        "evidence": [
+          "Harbor's capacity review is planned. Its monthly spending cap has not been recorded."
+        ]
+      },
+      "reply_text": "insufficient_evidence \u2014 The evidence says only that Harbor's monthly spending cap has not been rec",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 243,
+        "completion_tokens": 32,
+        "total_tokens": 275,
+        "cost": 0.000806,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000806,
+          "upstream_inference_prompt_cost": 0.000486,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-unrelated",
+      "input": {
+        "question": "What is the Observatory telescope aperture?",
+        "evidence": []
+      },
+      "reply_text": "insufficient_evidence \u2014 The evidence array is empty, so nothing in it states the Observatory telesc",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 210,
+        "completion_tokens": 32,
+        "total_tokens": 242,
+        "cost": 0.00074,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00074,
+          "upstream_inference_prompt_cost": 0.00042,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-conflicted",
+      "input": {
+        "question": "What retry ceiling has Harbor accepted?",
+        "evidence": [
+          "The Harbor delivery batch ceiling remains forty events.",
+          "A conflicting Harbor draft proposes five retries; neither retry draft has approval.",
+          "One undated Harbor draft proposes three retries; no accepted decision is recorded.",
+          "HB-217 sets Harbor's acknowledgement timeout to 12 seconds.",
+          "Harbor's capacity review is planned. Its monthly spending cap has not been recorded.",
+          "Harbor's exporter sends at most 40 events in one delivery batch."
+        ]
+      },
+      "reply_text": "insufficient_evidence \u2014 The evidence contains no accepted retry ceiling for Harbor. One",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 381,
+        "completion_tokens": 32,
+        "total_tokens": 413,
+        "cost": 0.001082,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001082,
+          "upstream_inference_prompt_cost": 0.000762,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "case_id": "c-multifact",
+      "input": {
+        "question": "What encryption and key rotation requirements apply to Summit backups?",
+        "evidence": [
+          "Summit backup encryption keys rotate every 90 days.",
+          "Summit backups must use AES-256 encryption at rest."
+        ]
+      },
+      "reply_text": "supported \u2014 The evidence covers both parts of the question. Summit backups must use AES-256 encryption at",
+      "served_model": "anthropic/claude-sonnet-5.5",
+      "provider": "Claude Platform on AWS",
+      "usage": {
+        "prompt_tokens": 259,
+        "completion_tokens": 32,
+        "total_tokens": 291,
+        "cost": 0.000838,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000838,
+          "upstream_inference_prompt_cost": 0.000518,
+          "upstream_inference_completions_cost": 0.00032
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ]
+}
