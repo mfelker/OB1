@@ -1239,3 +1239,27 @@ Each flip: the `@todo` decorator removed in its own commit, `-k "test_A<n>_"` ->
 - refactor: none
 - commit: `d1aa57fb`
 - note: `metadata.json` `estimated_time` stays "30 minutes": each run took under a minute (48 s Cloud, 24 s self-hosted), and the rest is the operator's setup.
+
+## Correction to the U4 entry (T064, from T051 Finding 3)
+
+The U4 entry says the `rank < 5` mutant "survived Danny's frozen tests". That is wrong, and so is the #529 draft built on it ("still passes all 12 tests"). Replayed on a scratch copy: `sed 's/rank <= 5 for rank/rank < 5 for rank/' score.py`, then `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider test_score.py` -> `FAILED test_score.py::ScoringTests::test_returned_order_overrides_scores_and_keeps_cutoff`, `1 failed, 11 passed`. The mutant survives only U4's own test, `test_frozen_reference_and_sample_report`. The suite as a whole kills it, through the rank-5/6 swap at `test_score.py:52-53`. U4's BASELINE status is unaffected: its recorded killing mutant (`<= 6`) still stands.
+
+## Remediation cycles (T051 audit, Phase 8: T062, T063, T065–T069)
+
+The code was already correct, so each new or tightened test passed on its first run. Under the fork rule, each red is a deliberate mutant on a scratch copy (`/private/tmp/claude-501/s/060150647706/scratchpad/remediation/<name>/`). `W` was never mutated. Runner: `uv run -q --no-project --with pytest python -B -m pytest -q -p no:cacheprovider -k "<filter>"`.
+
+| Behavior / task | Mutant (scratch copy) | Filter | Failure under the mutant |
+|---|---|---|---|
+| U147 (T062) | `harness/ops.py:23` `remaining != 0` -> `remaining > 1` | `test_U147_` | `E       Failed: DID NOT RAISE Stop` |
+| U148 (T062, found while proving U147) | `harness/ops.py:42` `remaining != 0` -> `remaining > 1` | `test_U148_` | `E       Failed: DID NOT RAISE Stop` |
+| U149 (T063) | `harness/ops.py:57` `rglob("*")` -> `glob("*")` | `test_U149_` | `E       AssertionError: assert [] == ['/private/va...ir/leak.json']` |
+| U119 rewrite (T065) | `harness/pipeline.py:162` keeps only `case["outcome"] == "ok"` | `test_U119_` | `At index 1 diff: {'case_id': 'c-cross-project', …} != {'case_id': 'c-exact', 'status': 'error', …}`; the old U119 passed under the same mutant (`1 passed`) |
+| U123 dimensions (T068) | `harness/pipeline.py:222` drops `(%s dimensions)` | `test_U123_` | `E           AssertionError: - embedding model: openai/text-embedding-3-small (384 dimensions)` |
+| U123 and U133 literal lines (T066) | `harness/pipeline.py:211` `int(metric["numerator"])` (5.5 -> 5) | `test_U123_ or test_U133_` | `2 failed`: `assert ['Run complet...curacy: 9/10'] == [...]` |
+| U150 (T067) | `live_run.py:85` `"cleanup": ()` | `test_U150_` | `E               AssertionError: ('cleanup', 'SUPABASE_URL')` |
+| U151 (T069) | `live_run.py:96` also prints the file's text | `test_U151_` | `assert 'credential f...WNlaG9sZGVy\n' == 'credential f...-1/leak.txt\n'` |
+
+- Also changed, with no behavior change: U71 drops the unread second count (`counts=(25, 6)` -> `(25,)`); U83 drops a `capsys` check that could never fail, because `ops.scan` prints nothing (U151 covers the printed line at the CLI). `grep -rn '%g/%d' tests/` is empty.
+- Suite -> 168 passed on Python 3.15.2 and 3.10.22.
+- commit: `05251041`
+- T064's draft rewrite needs the owner's re-approval. T070 (MED/LOW hygiene) is left for the owner to defer or schedule.

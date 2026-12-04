@@ -315,6 +315,11 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | U142 | An MCP 2xx reply whose body is not JSON (nor SSE JSON) gives `ToolOutcome(ok=False)` with an error, never an exception | FR-006, FR-024 | example | DONE | `tests/test_mcp.py::test_U142_a_2xx_reply_that_is_not_json_is_a_failed_call_not_an_exception` |
 | U145 | A refused env file (group or other access) exits 1 with one stderr line naming its mode, before any network call | FR-012, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U145_a_refused_env_file_exits_1_with_one_line_naming_its_mode` |
 | U146 | `wipe` flushes its prompt before it waits for the typed identifier, so the prompt is visible on a terminal (found in the live Cloud wipe, T038) | FR-023, contracts/cli.md "wipe" | example | DONE | `tests/test_cli.py::test_U146_the_wipe_prompt_is_flushed_before_waiting_for_input` |
+| U147 | `cleanup` stops when exactly one row is left after the delete (the `!= 0` boundary; T051 Finding 1) | FR-013 | example | DONE | `tests/test_ops.py::test_U147_cleanup_fails_when_exactly_one_row_is_left` |
+| U148 | `wipe` stops when exactly one row is left after the delete (same boundary, found while proving U147) | FR-023 | example | DONE | `tests/test_ops.py::test_U148_wipe_fails_when_exactly_one_row_is_left_after_the_delete` |
+| U149 | `scan` reports a credential in a nested file (recursion; T051 Finding 2) | FR-012, SC-005, contracts/cli.md "scan" | example | DONE | `tests/test_ops.py::test_U149_scan_reports_a_credential_in_a_nested_file` |
+| U150 | `cleanup` and `wipe` exit 1 naming a missing `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY`, before any request (T051 Finding 6) | FR-012, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U150_cleanup_and_wipe_exit_1_naming_a_missing_supabase_variable_before_any_network_call` |
+| U151 | `scan` prints exactly one `credential found in: <path>` line per hit and nothing of the matched text (T051 Finding 8) | FR-012, SC-005 | example | DONE | `tests/test_cli.py::test_U151_scan_prints_one_line_per_hit_naming_only_the_path` |
 
 ## Invariants and edge cases still to place
 
