@@ -322,6 +322,20 @@ U3 is unused: the T008 fake self-check is test infrastructure, not a behavior.
 | U151 | `scan` prints exactly one `credential found in: <path>` line per hit and nothing of the matched text (T051 Finding 8) | FR-012, SC-005 | example | DONE | `tests/test_cli.py::test_U151_scan_prints_one_line_per_hit_naming_only_the_path` |
 | U152 | A service key with exactly one dot (two parts) is sent as `apikey` only, with no `Authorization` header (the JWT test needs exactly three parts; T051 Finding 16) | research R4 | example | DONE | `tests/test_rest.py::test_U152_two_part_key_with_one_dot_is_sent_only_as_apikey` |
 
+### After landing: review follow-ups from upstream PR #541 (code `0917f9b9`, fork PR #42)
+
+`tests/test_settings.py`, `tests/test_cli.py`
+
+The reviewer's optional point 4: a `SUPABASE_URL` without a hostname ended in a traceback, and the service-role key could go out over plain `http://`. The same review's README change (`d37ac5c8`, "Running the tests") is docs-only and has no row.
+
+| id | behavior | traces | kind | state | test |
+| -- | -------- | ------ | ---- | ----- | ---- |
+| U153 | `validate_supabase_url` returns an `https://` Cloud URL, an `http://` LAN URL and `http://localhost:8000` unchanged (plain http stays allowed off Cloud: self-hosted stacks often have no TLS) | R11, contracts/cli.md "Credentials" | example | DONE | `tests/test_settings.py::test_U153_a_supabase_url_with_an_http_scheme_and_a_hostname_is_accepted_unchanged` |
+| U154 | A `SUPABASE_URL` with no scheme, no hostname, a scheme other than http(s), a broken IPv6 host or a non-numeric port is a `Stop` with a one-line reason that does not repeat the value | R11, contracts/cli.md "Credentials" | example | DONE | `tests/test_settings.py::test_U154_a_supabase_url_without_an_http_scheme_or_a_hostname_is_rejected_in_one_line` |
+| U155 | Plain `http://` to a `*.supabase.co` host is a `Stop` naming `https://`, in either letter case (the other side of U153's boundary) | R11, contracts/cli.md "Credentials" | example | DONE | `tests/test_settings.py::test_U155_plain_http_to_a_supabase_cloud_host_is_rejected_naming_https` |
+| U156 | `run`, `cleanup` and `wipe` with a bad `SUPABASE_URL` (no scheme, or http to Cloud) exit 1 with one stderr line starting `SUPABASE_URL:`, before any request and before the run directory exists | R11, contracts/cli.md "Credentials" | example | DONE | `tests/test_cli.py::test_U156_a_bad_supabase_url_exits_1_with_one_line_naming_it_before_any_network_call` |
+| U157 | `scan` needs no credentials, so a bad `SUPABASE_URL` does not stop it: exit 0 and nothing on stderr | contracts/cli.md "scan" | characterization | BASELINE | `tests/test_cli.py::test_U157_scan_is_not_stopped_by_a_bad_supabase_url` |
+
 ## Invariants and edge cases still to place
 
 None. Every spec edge case is on a row above:

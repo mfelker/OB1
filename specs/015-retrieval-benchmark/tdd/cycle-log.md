@@ -1273,3 +1273,16 @@ A Sonnet stream in `.worktrees/rb-hygiene` on `rb/test-hygiene`, cut from `05251
 - Integrator verification: the full suite at every commit (169, 171, 186, 186, 212, 218, 219 passed); no file outside `tests/`. Eleven mutants re-applied to the final tree, each against the full suite, all killed: cleanup and wipe one-row (U147, U148), scan recursion (U149), U119 error-case drop, the U123 dimensions line, the U123/U133 headline rounding, U150, U151, U152, the wipe count phrase, and the U146 prompt flush. Python 3.10: 219 passed.
 - Left as is, by the stream with reasons: a small closed-port race in `closed_port_url()` (holding a non-listening socket made macOS hang the connect for the full timeout rather than refuse it); the `write_text` hooks in U115 and U122 (write order isn't visible in the files); a few loops over shared sequential state (U134, U140, U106, U107, U82).
 - Suite -> 219 passed. Fork CI preview pass; OB1 gate 15 of 15.
+
+## After landing: review follow-ups from upstream PR #541 (code `0917f9b9`, fork PR #42 merged `9fecdede`)
+
+Done on 2026-12-15 in `.worktrees/contrib-retrieval-benchmark` on `contrib/mfelker/retrieval-benchmark`, from `496e8a1f`, by one session (no streams). Two commits:
+`d37ac5c8` (README "Running the tests", the reviewer's suggestion as written, docs-only) and `0917f9b9` (`validate_supabase_url` in `harness/settings.py`, called in `live_run.py` after the `scan` dispatch; U153–U157).
+
+- Not one test at a time: the five tests were written together and went red in one run, before any code. The reds below are that one run, not five separate ones.
+- U153–U156 red: `pytest -q tests/test_settings.py tests/test_cli.py` -> `17 failed, 41 passed`. The 11 cases of U153–U155 failed because `validate_supabase_url` did not exist. The 6 cases of U156 failed at `lines[0].startswith("SUPABASE_URL: ")`; for `run` with no scheme the stderr line was `Supabase count failed: no fake route for HEAD abcdefghijklmnopqrst.supabase.co/rest/v1/thoughts`, so the harness had gone on to a request.
+- Green, first try: `1 failed, 236 passed`. The failure was the test's own: U154's `no-hostname` case was `https://`, which the reason text contains, so `assert bad not in message` could not hold. The case became `https://:8000`; the code did not change. Then `237 passed, 3 subtests passed` on Python 3.15 and on 3.10.
+- U157 (BASELINE) passed before the code, as a guard on where the check is called. Mutant on a scratch copy: the `validate_supabase_url` block moved ahead of `if args.command == "scan":`, then `pytest -q tests/test_cli.py` -> `1 failed, 36 passed`, the failure being U157.
+- Also checked: `python3 -B score.py` equals `sample-report.json`; the real CLI (`wipe`) with `myproject.supabase.co` and with `http://myproject.supabase.co` printed one `SUPABASE_URL:` line and exited 1; markdownlint with the upstream config reported 0 issues on the README.
+- Not done: no live run was repeated, because the check stops before any request. No cold audit of these five rows.
+- Fork PR #42: gate, Fork CI and `test (recipes/retrieval-benchmark)` passed; Markdown lint failed on the 23 known findings in `specs/010`–`014`, none in this change. Fork CI passed on `9fecdede`.
