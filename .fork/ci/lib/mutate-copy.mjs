@@ -48,6 +48,13 @@ export function makeRun(tree) {
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   return run;
 }
+/** How often `find` occurs in `text`, overlapping matches included. */
+function countIn(text, find) {
+  let count = 0;
+  for (let at = text.indexOf(find); at >= 0; at = text.indexOf(find, at + 1)) count++;
+  return count;
+}
+
 /**
  * Apply one mutant's edits to the copy. Returns { files } or, when an edit can't be applied, { refused: reason }.
  */
@@ -56,6 +63,8 @@ export function applyMutant(run, edits) {
     const path = join(run.copy, file);
     const text = readFileSync(path, 'utf8');
     const at = text.indexOf(find);
+    const count = countIn(text, find);
+    if (count !== 1) return { refused: `text found ${count} times in ${file}` };
     writeFileSync(path, text.slice(0, at) + replace + text.slice(at + find.length));
   }
   return { files: edits.map(e => e.file) };

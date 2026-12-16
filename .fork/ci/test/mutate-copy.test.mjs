@@ -79,3 +79,11 @@ test('S017-U13 an edit whose text occurs exactly once is applied, taking the rep
   assert.deepEqual(applyMutant(run, [edit('a = 1', "a = '$&$1'")]), { files: ['src/m.mjs'] });
   assert.equal(read(run, 'src/m.mjs'), "const a = '$&$1';\nconst b = 2;\n");
 });
+
+test('S017-U14 text that occurs zero times or twice is refused with the count', () => {
+  const run = codeRun({ 'src/aaa.txt': 'aaa' });
+  assert.deepEqual(applyMutant(run, [edit('c = 3', 'x')]), { refused: 'text found 0 times in src/m.mjs' });
+  assert.deepEqual(applyMutant(run, [edit('const', 'let')]), { refused: 'text found 2 times in src/m.mjs' });
+  assert.deepEqual(applyMutant(run, [edit('aa', 'b', 'src/aaa.txt')]), { refused: 'text found 2 times in src/aaa.txt' }, 'overlapping matches count');
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+});
