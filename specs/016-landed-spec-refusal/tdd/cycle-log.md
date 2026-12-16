@@ -72,3 +72,18 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
   - U9, the lookup's `catch` rethrows: killed at `no spec.md on main`, actual `undefined` (a `feature-guard failed:`
     refusal has no line for the path)
 - note: one lookup turned all four green together. Each had its own red on the untouched guard first.
+
+## Cycle 4: A5 no --no-verify line when every refused path is landed, with baselines A3, A4, U11
+
+- test: `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A5 …`
+- red: recorded in "Opening"; rerun just before this change, still
+  `AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /--no-verify/`
+- green: `stagedCheck()` prints the closing line only when some refused path is not marked landed; a path outside a commit
+  grant never is. Flipped from `todo`. Suite -> tests=542 pass=542 fail=0 todo=0
+- refactor: next commit
+- baselines (mutants restored from the saved bytes, same checksums):
+  - U11, the grant branch no longer counts as not landed: killed, `The input did not match the regular expression
+    /^Bypass deliberately with git commit --no-verify\.$/m`
+  - A3, `set` in `bin/feature.mjs` skips `setActive`: killed, `ENOENT … .specify/feature.json` when the test reads which
+    feature holds the checkout at the end
+  - A4, `stagedCheck()` takes the holder from the main checkout: killed, the worktree's commit is refused

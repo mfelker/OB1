@@ -58,19 +58,19 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 - [X] T008 [US1] [U8] [U9] Acceptance test *(passes today)*: for each of `Draft`, `Spec landed — awaiting fork PR`, `Abandoned <date>`, an unrecognized Status, no Status line, and no `spec.md` on `main`, the commit is refused with exactly today's message and the `--no-verify` line, in `<ACC>`
 - [X] T009 [US1] [U6] Acceptance test: Y is landed on `main` while the held checkout, a worktree on an older branch, still has Y as `Draft`. The refusal is the landed reason, in `<ACC>`
 - [X] T010 [US1] [U7] Acceptance test *(passes today)*: the held checkout's copy of Y says `Landed …` but `main` says `Draft`. The refusal is today's message, in `<ACC>`
-- [ ] T011 [US1] [A5] Acceptance test: when every refused path belongs to a landed spec, including paths in two different landed specs, the output does not contain `--no-verify`, in `<ACC>`
+- [X] T011 [US1] [A5] Acceptance test: when every refused path belongs to a landed spec, including paths in two different landed specs, the output does not contain `--no-verify`, in `<ACC>`
 - [X] T012 [US1] [U10] Acceptance test: a commit that touches one landed and one not-landed spec gives each path its own message and keeps the `--no-verify` line, in `<ACC>`
-- [ ] T013 [US1] [U11] Acceptance test *(passes today)*: a path outside a commit grant keeps the `--no-verify` line even when it belongs to a landed spec, in `<ACC>`
-- [ ] T017 [US1] [A3] Acceptance test *(passes today)*: route 1. After a refused commit, in an owner environment: release X, set Y, commit, release Y, set X, all through `bin/feature.mjs`. The commit succeeds with the pre-commit hook active, and the checkout is held by X again, in `<ACC>`
-- [ ] T018 [US1] [A4] Acceptance test *(passes today)*: route 2. With the main checkout held by X, commit a change to landed spec Y in a new worktree on a `fork/` branch that holds no feature. The commit succeeds with the pre-commit hook active, in `<ACC>`
+- [X] T013 [US1] [U11] Acceptance test *(passes today)*: a path outside a commit grant keeps the `--no-verify` line even when it belongs to a landed spec, in `<ACC>`
+- [X] T017 [US1] [A3] Acceptance test *(passes today)*: route 1. After a refused commit, in an owner environment: release X, set Y, commit, release Y, set X, all through `bin/feature.mjs`. The commit succeeds with the pre-commit hook active, and the checkout is held by X again, in `<ACC>`
+- [X] T018 [US1] [A4] Acceptance test *(passes today)*: route 2. With the main checkout held by X, commit a change to landed spec Y in a new worktree on a `fork/` branch that holds no feature. The commit succeeds with the pre-commit hook active, in `<ACC>`
 
 ### Implementation for User Story 1
 
 - [X] T014 [US1] [U1] [U2] [U3] [U4] In `decide()`, accept the optional set of landed spec names and, in the branch that refuses another feature's existing folder, return the landed reason and mark for a spec in the set (contract "File mode", research R1, R3), in `<DECIDE>`
 - [X] T015 [US1] [A1] [A2] [U6] [U7] [U8] [U9] Add the landed lookup: for the spec folders a write touches, read `spec.md` from local `main` and keep those whose Status parses as landed. Any failure means not landed (contract "When a spec counts as landed", research R2), in `<GUARD>`
-- [ ] T016 [US1] [A1] [A2] [A5] [U10] [U11] In `stagedCheck()`, pass the landed set to `decide()`, and leave out the closing `--no-verify` line only when every refused path is marked landed (contract "Commit mode", research R3), in `<GUARD>`
+- [X] T016 [US1] [A1] [A2] [A5] [U10] [U11] In `stagedCheck()`, pass the landed set to `decide()`, and leave out the closing `--no-verify` line only when every refused path is marked landed (contract "Commit mode", research R3), in `<GUARD>`
 
-- [ ] T037 [US1] [A1] [A2] [A3] [A4] [A5] Outer loop green for US1: these pass as plain tests, with no `todo` left, in `<ACC>`
+- [X] T037 [US1] [A1] [A2] [A3] [A4] [A5] Outer loop green for US1: these pass as plain tests, with no `todo` left, in `<ACC>`
 
 **Checkpoint**: T003 to T018 green; U74, U80, U105 to U111 unchanged and green. This is a usable MVP: the case in fork issue #39 is fixed.
 

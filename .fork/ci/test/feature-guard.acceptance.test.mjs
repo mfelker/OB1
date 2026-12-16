@@ -754,7 +754,7 @@ test('S016-A4 route 2: a worktree that holds no feature, on a fork/ branch, comm
   assert.equal(committedPaths(wt), 'specs/012-bar/tasks.md');
 });
 
-test('S016-A5 a commit whose refused paths are all in landed specs does not suggest --no-verify', { todo: true }, () => {
+test('S016-A5 a commit whose refused paths are all in landed specs does not suggest --no-verify', () => {
   const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED, '012-bar': LANDED_BY_PR }), '009-f9', '012-bar');
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^feature-guard: commit refused/);

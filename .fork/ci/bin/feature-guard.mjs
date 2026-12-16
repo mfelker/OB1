@@ -132,8 +132,12 @@ async function stagedCheck() {
   const nonce = process.env.FORK_FEATURE_GRANT;
   const grant = nonce ? validGrant(await stateDir(root), nonce, { checkout: root }) : null;
   const lines = [];
+  let allLanded = true; // every refused path is in a landed spec: its routes need no bypass (spec 016, FR-011)
   if (grant) {
-    for (const relPath of paths.filter(p => !grant.paths.includes(p))) lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
+    for (const relPath of paths.filter(p => !grant.paths.includes(p))) {
+      lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
+      allLanded = false;
+    }
   }
   const held = holder(root);
   const folders = await existingFolders(root);
@@ -141,10 +145,13 @@ async function stagedCheck() {
   for (const relPath of grant ? [] : paths) {
     if (relPath === '.specify/feature.json') continue;
     const d = decide({ relPath, holder: held, folders, landed });
-    if (!d.allowed) lines.push(`  ${relPath}: ${d.reason}`);
+    if (d.allowed) continue;
+    lines.push(`  ${relPath}: ${d.reason}`);
+    if (!d.landed) allLanded = false;
   }
   if (lines.length === 0) return;
-  console.error(['feature-guard: commit refused (spec 010, parallel sessions)', ...lines, 'Bypass deliberately with git commit --no-verify.'].join('\n'));
+  if (!allLanded) lines.push('Bypass deliberately with git commit --no-verify.');
+  console.error(['feature-guard: commit refused (spec 010, parallel sessions)', ...lines].join('\n'));
   process.exitCode = 1;
 }
 
