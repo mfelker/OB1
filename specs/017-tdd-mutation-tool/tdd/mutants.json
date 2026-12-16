@@ -1747,6 +1747,24 @@
           "name": "S017-U40 without the adapter's result file the failure is the adapter's own output"
         }
       ]
+    },
+    {
+      "id": "M98",
+      "behavior": "U101",
+      "note": "every passing baseline counts as failing, so nothing is judged",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (base.code !== 0) return",
+          "replace": "if (base.code === 0) return"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file"
+        }
+      ]
     }
   ]
 }

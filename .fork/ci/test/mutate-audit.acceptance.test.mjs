@@ -4,8 +4,8 @@ import './helpers/temp-root.mjs'; // first: every temp folder of this process go
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, readdirSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import {
   CAUGHT, FILES, gitShim, interrupted, LIST, MISSED, mutate, mutateRepo, NO_TEXT, REPORT, repoState,
@@ -238,6 +238,7 @@ test('S017-U101 a TypeScript type error in a suite run could not run, as it does
   });
   const r = mutate(repo);
   assert.deepEqual(r.verdicts, { FILE: COULD_NOT, SUITE: COULD_NOT }, r.all);
+  for (const id of ['FILE', 'SUITE']) assert.equal(r.records[id].reason, 'the test counts could not be read');
 });
 
 test('S017-U102 --report through a link to a missing file, or to a folder, is refused before the run', () => {
@@ -247,6 +248,10 @@ test('S017-U102 --report through a link to a missing file, or to a folder, is re
   symlinkSync(join(repo.dir, 'recipes/x/new.mjs'), link);
   const through = mutate(repo, ['--report', link]);
   assert.match(through.stderr, /^mutate: --report must be /);
+  const nested = join(outside, 'sub/nested.json'); // its target is relative to its own folder, not to the current one
+  mkdirSync(dirname(nested));
+  symlinkSync(relative(dirname(nested), join(repo.dir, 'recipes/x/new.mjs')), nested);
+  assert.match(mutate(repo, ['--report', nested]).stderr, /^mutate: --report must be /);
   assert.equal(existsSync(join(repo.dir, 'recipes/x/new.mjs')), false);
   const folder = mutate(repo, ['--report', outside]);
   assert.equal(folder.stderr, `mutate: the report path is a folder: ${outside}\n`);
