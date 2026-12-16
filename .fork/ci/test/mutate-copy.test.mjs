@@ -239,3 +239,18 @@ test('S017-U25 removal deletes the run folder, and gives its path when it cannot
     chmodSync(parent, 0o700);
   }
 });
+
+test('S017-U26 the syntax check fails broken .mjs, .py, .sh and .json files and passes valid ones', () => {
+  const cases = {
+    'a.mjs': ['export const a = 1;', 'export const a = ;'],
+    'a.py': ['def f(a):\n    return a', 'def f(:'],
+    'a.sh': ['if true; then echo; fi', 'if then'],
+    'a.json': ['{"a":1}', '{"a":}'],
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'syntax-'));
+  for (const [file, texts] of Object.entries(cases)) {
+    const path = join(dir, file);
+    assert.deepEqual(texts.map(text => { writeFileSync(path, text); return checkSyntax(path); }), ['passed', 'failed'], file);
+  }
+  assert.deepEqual(readdirSync(dir).sort(), Object.keys(cases).sort(), 'the check leaves nothing behind');
+});

@@ -1,10 +1,10 @@
 // The throwaway copy a mutation run works on: make, change, reset, remove
 // (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, normalize, sep } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, normalize, sep } from 'node:path';
 import { SQL_VERIFY, TEST_PATTERNS } from './runtimes.mjs';
 
 /** The copy can't be made, reset or removed: the run stops. */
@@ -156,6 +156,18 @@ export function removeRun(run) {
     throw new CopyError(`could not remove ${run.dir}; it is safe to delete`);
   }
 }
-export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };
+const CHECKS = {
+  js: path => [process.execPath, '--check', path],
+  py: path => ['python3', '-I', '-c', 'import ast, sys; ast.parse(open(sys.argv[1], "rb").read())', path],
+  sh: path => ['bash', '-n', path],
+  json: path => [process.execPath, '-e', 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))', path],
+};
+const CHECK_FOR = { '.js': 'js', '.mjs': 'js', '.cjs': 'js', '.py': 'py', '.sh': 'sh', '.json': 'json' };
+
+/** Parse one file with its own language's parser: `passed` or `failed`. */
+export function checkSyntax(path) {
+  const [cmd, ...args] = CHECKS[CHECK_FOR[extname(path)]](path);
+  return spawnSync(cmd, args, { stdio: 'ignore' }).status === 0 ? 'passed' : 'failed';
+}
 export const snapshot = () => { throw new Error('not implemented: snapshot'); };
 export const changesSince = () => { throw new Error('not implemented: changesSince'); };
