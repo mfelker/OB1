@@ -136,10 +136,17 @@ function removeTree(path) {
 
 /** Put the copy back to the unmodified code and confirm it. Throws CopyError when that fails. */
 export function resetCopy(run) {
-  rmSync(join(run.copy, '.git', 'index.lock'), { force: true }); // left by a git command the time limit killed
-  git(run.copy, ['reset', '-q', '--hard', run.base]);
-  git(run.copy, ['clean', '-ffdxq']);
-  for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));
+  try {
+    rmSync(join(run.copy, '.git', 'index'), { force: true }); // rebuilt below, without any flags or lock a test left
+    rmSync(join(run.copy, '.git', 'index.lock'), { force: true }); // left by a git command the time limit killed
+    git(run.copy, ['reset', '-q', '--hard', run.base]);
+    git(run.copy, ['clean', '-ffdxq']);
+    for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));
+  } catch (err) {
+    throw new CopyError(`could not reset the copy: ${err.message.trim().split('\n').at(-1)}`);
+  }
+  const left = git(run.copy, ['status', '--porcelain', '--ignored', '--untracked-files=all']).trim();
+  if (left) throw new CopyError(`could not reset the copy: still changed: ${left.split('\n')[0]}`);
 }
 export const removeRun = () => { throw new Error('not implemented: removeRun'); };
 export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };

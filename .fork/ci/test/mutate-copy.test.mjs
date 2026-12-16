@@ -204,3 +204,20 @@ test('S017-U84 a reset works although a stopped test left the git lock file behi
   resetCopy(run);
   assert.equal(read(run, 'src/m.mjs'), CODE);
 });
+
+test('S017-U24 a reset that cannot be confirmed is an error', () => {
+  const failed = err => err instanceof CopyError && err.message.startsWith('could not reset the copy: ');
+  const noGit = codeRun();
+  rmSync(join(noGit.copy, '.git'), { recursive: true });
+  assert.throws(() => resetCopy(noGit), failed);
+  const hidden = codeRun(); // a setting that makes reset and clean leave a file alone
+  git({ dir: hidden.copy }, ['update-index', '--skip-worktree', 'src/m.mjs']);
+  writeFileSync(join(hidden.copy, 'src/m.mjs'), 'changed');
+  try {
+    resetCopy(hidden);
+  } catch (err) {
+    assert.ok(failed(err), err.message);
+    return;
+  }
+  assert.equal(read(hidden, 'src/m.mjs'), CODE, 'no error, so the file must be back');
+});
