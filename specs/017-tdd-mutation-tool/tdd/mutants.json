@@ -595,6 +595,514 @@
           "file": ".fork/ci/test/tdd-target.test.mjs"
         }
       ]
+    },
+    {
+      "id": "M34",
+      "behavior": "U58",
+      "note": "an interrupt leaves the run folder behind",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    if (live.run) removeRun(live.run);\n",
+          "replace": "    // not removed\n"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up"
+        }
+      ]
+    },
+    {
+      "id": "M35",
+      "behavior": "U59",
+      "note": "a termination request is not handled",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "process.on('SIGTERM', () => interrupt(143));\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U59 a termination request exits 143, stops the tests, keeps the earlier report and cleans up"
+        }
+      ]
+    },
+    {
+      "id": "M36",
+      "behavior": "U58",
+      "note": "a signal that arrived during a synchronous step is not handled first",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    await new Promise(setImmediate); // a signal that arrived during a synchronous step is handled first\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U59 a termination request exits 143, stops the tests, keeps the earlier report and cleans up"
+        }
+      ]
+    },
+    {
+      "id": "M37",
+      "behavior": "U11",
+      "note": "the copy is made and reset with the GIT_* variables of a hook, which point at the real repository",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "cwd, encoding: 'utf8', env: gitFreeEnv(), maxBuffer",
+          "replace": "cwd, encoding: 'utf8', env: process.env, maxBuffer"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U11 the copy is its own repository: one commit, no remote, nothing uncommitted"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-A5 a run leaves the real worktree and its repository as they were, apart from the report"
+        }
+      ]
+    },
+    {
+      "id": "M38",
+      "behavior": "U34",
+      "note": "tests get the GIT_* variables that point at the real repository",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "...env } = gitFreeEnv();",
+          "replace": "...env } = process.env;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder"
+        }
+      ]
+    },
+    {
+      "id": "M39",
+      "behavior": "A5",
+      "note": "the user's own git hooks run in the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'core.hooksPath=/dev/null', ",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U11 the copy is its own repository: one commit, no remote, nothing uncommitted"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-A5 a run leaves the real worktree and its repository as they were, apart from the report"
+        }
+      ]
+    },
+    {
+      "id": "M40",
+      "behavior": "U33",
+      "note": "tests run on the active feature instead of the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "    SPECIFY_FEATURE_DIRECTORY: run.target,\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U32 the run stops when the adapter would not test the copy"
+        }
+      ]
+    },
+    {
+      "id": "M41",
+      "behavior": "U10",
+      "note": "a link's own folder is ignored when deciding whether it leads outside",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "!join(dirname(file), target)",
+          "replace": "!join(target)"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed"
+        }
+      ]
+    },
+    {
+      "id": "M42",
+      "behavior": "U30",
+      "note": "a changed file mode in the real worktree goes unnoticed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "`${st.mode} ${createHash",
+          "replace": "`${createHash"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U30 the real-worktree check names changed, added and deleted files, sorted"
+        }
+      ]
+    },
+    {
+      "id": "M43",
+      "behavior": "U68",
+      "note": "a separate code worktree is not protected from --report",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "[REPO_ROOT, tree].find(",
+          "replace": "[REPO_ROOT].find("
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder"
+        }
+      ]
+    },
+    {
+      "id": "M44",
+      "behavior": "U25",
+      "note": "a run folder that could not be removed is not reported by the command",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "      failures.push(err.message);\n    }\n    live.run = null;",
+          "replace": "    }\n    live.run = null;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder"
+        },
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U25 removal deletes the run folder, and gives its path when it cannot"
+        }
+      ]
+    },
+    {
+      "id": "M45",
+      "behavior": "A13",
+      "note": "restored is claimed without a reset",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "        resetCopy(session.run);\n        result.restored = true;",
+          "replace": "        result.restored = true;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-A15 --only with a new uncommitted test gives the record a first-run pass needs"
+        }
+      ]
+    },
+    {
+      "id": "M46",
+      "behavior": "U46",
+      "note": "the unmodified run has no time limit",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "{ timeoutSec: BASELINE_LIMIT_SEC }",
+          "replace": "{}"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U46 a test that fails or matches nothing on the unmodified copy is a baseline problem, each with its own reason"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged"
+        }
+      ]
+    },
+    {
+      "id": "M47",
+      "behavior": "U37",
+      "note": "the command ignores the calculated time limit",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "timeLimit(base.durationMs, this.timeoutSec)",
+          "replace": "(this.timeoutSec ?? 600)"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U37 the time limit is four times the unmodified run, never below 20 s"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged"
+        }
+      ]
+    },
+    {
+      "id": "M48",
+      "behavior": "U29",
+      "note": "the command does not pass the original file's syntax result",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": ", { original: this.originals.get(file) }",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U29 when the original file fails the same check, the check is skipped"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged"
+        }
+      ]
+    },
+    {
+      "id": "M49",
+      "behavior": "U52",
+      "note": "the suite is rerun although it was the relevant test",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "tests.some(t => t.suite) ? 'the full suite was already the relevant test' : ",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U52 a survivor stays survived, saying whether the full suite passed or why it was no help"
+        },
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U63 when the suite fails on the unmodified copy a survivor is not rechecked, and the report says so"
+        }
+      ]
+    },
+    {
+      "id": "M50",
+      "behavior": "U62",
+      "note": "a suite that needs a database is used to recheck survivors",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "databaseReason(SUITE, this);",
+          "replace": "null;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged"
+        }
+      ]
+    },
+    {
+      "id": "M51",
+      "behavior": "U67",
+      "note": "links left out of the copy are not reported",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "skippedLinks: run.skippedLinks",
+          "replace": "skippedLinks: []"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U67 the report has every field of the data model and hides the run folder"
+        },
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed"
+        }
+      ]
+    },
+    {
+      "id": "M52",
+      "behavior": "U69",
+      "note": "a crash is not marked as a non-assertion kill",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "nonAssertion: nonAssertion(output) }",
+          "replace": "nonAssertion: false }"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U69 the output has one line per mutant and the summary"
+        }
+      ]
+    },
+    {
+      "id": "M53",
+      "behavior": "U41",
+      "note": "one failed test is not enough for a kill",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (counts.failed > 0) return",
+          "replace": "if (counts.failed > 1) return"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U41 at least one reported failure is killed"
+        }
+      ]
+    },
+    {
+      "id": "M54",
+      "behavior": "U46",
+      "note": "a test with no passing test on the unmodified copy can judge",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (!(countsOf(base.output)?.passed > 0)) return `${label} has no passing test on the unmodified copy`;",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U46 a test that fails or matches nothing on the unmodified copy is a baseline problem, each with its own reason"
+        }
+      ]
+    },
+    {
+      "id": "M55",
+      "behavior": "U44",
+      "note": "an earlier summary line decides instead of the last",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": ".findLast(l => l.startsWith('[tdd] '))",
+          "replace": ".find(l => l.startsWith('[tdd] '))"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U44 counts the adapter could not read could not run"
+        }
+      ]
+    },
+    {
+      "id": "M56",
+      "behavior": "U52",
+      "note": "a suite run that failed without readable counts counts as a pass",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "suiteCheck: reason ? `unclear: ${reason}` : 'passed'",
+          "replace": "suiteCheck: 'passed'"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U52 a survivor stays survived, saying whether the full suite passed or why it was no help"
+        }
+      ]
+    },
+    {
+      "id": "M57",
+      "behavior": "U23",
+      "note": "a folder that a test left read-only stops the run",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    execFileSync('chmod', ['-R', 'u+rwX', path], { stdio: 'ignore' });\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U23 a reset empties the temporary folder, read-only folders included"
+        }
+      ]
+    },
+    {
+      "id": "M58",
+      "behavior": "U22",
+      "note": "git's file flags hide a change from the reset",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    rmSync(join(run.copy, '.git', 'index'), { force: true }); // rebuilt below, without any flags or lock a test left\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U22 a reset brings back a file that a test told git to ignore changes in"
+        }
+      ]
+    },
+    {
+      "id": "M59",
+      "behavior": "U60",
+      "note": "the report names the commit of the spec checkout, not of the code worktree",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "const state = worktreeState(tree,",
+          "replace": "const state = worktreeState(REPO_ROOT,"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree"
+        }
+      ]
     }
   ]
 }
