@@ -95,7 +95,7 @@ test('S017-U98 each test in the report gives its time limit, and --timeout-sec a
   assert.deepEqual(mutate(repo).records.CAUGHT.tests.map(t => t.limitSec), [20], 'the calculated limit');
   assert.deepEqual(mutate(repo, ['--timeout-sec', '30']).records.CAUGHT.tests.map(t => t.limitSec), [30]);
   writeFiles(repo, { 'recipes/x/hang.test.mjs': hang, [LIST]: JSON.stringify({ mutants: [{ ...CAUGHT, tests: [{ file: 'recipes/x/hang.test.mjs' }] }] }) });
-  const r = mutate(repo, ['--timeout-sec', '3']);
+  const r = mutate(repo, ['--timeout-sec', '3'], {}, { maxMs: 10_000 }); // bounded here too, or a missing limit would hang this test
   assert.equal(r.records.CAUGHT.reason, 'hang.test.mjs timed out after 3 s on the unmodified copy', r.all);
 });
 

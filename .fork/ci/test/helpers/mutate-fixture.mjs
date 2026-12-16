@@ -64,9 +64,9 @@ const invocation = (repo, args, env) => [
 const readReport = repo => (existsSync(join(repo.dir, REPORT)) ? JSON.parse(readFileSync(join(repo.dir, REPORT), 'utf8')) : null);
 
 /** Run the repository's own mutate.mjs; `verdicts` maps each id in the report to its verdict. */
-export function mutate(repo, args = [], env = {}) {
+export function mutate(repo, args = [], env = {}, { maxMs = 120_000 } = {}) {
   const [cmd, argv, opts] = invocation(repo, args, env);
-  const r = spawnSync(cmd, argv, { ...opts, encoding: 'utf8', timeout: 120_000 });
+  const r = spawnSync(cmd, argv, { ...opts, encoding: 'utf8', timeout: maxMs });
   const report = readReport(repo);
   const records = Object.fromEntries((report?.mutants ?? []).map(m => [m.id, m]));
   const verdicts = Object.fromEntries((report?.mutants ?? []).map(m => [m.id, m.verdict]));
