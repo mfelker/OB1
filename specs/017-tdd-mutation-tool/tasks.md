@@ -68,16 +68,16 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Throwaway copy
 
-- [ ] T014 [P] [US1] [U8] [U9] [U10] [U11] [U12] Unit tests for making the copy: it has tracked, modified and new files; it lacks ignored files such as `.env` and `node_modules`, and files deleted in the real worktree; links inside the tree are kept and links that lead outside are left out and listed; the new repository has no remote; it refuses a temporary folder inside the real worktree, in `<TEST>/mutate-copy.test.mjs`
-- [ ] T015 [US1] [U8] [U9] [U10] [U11] [U12] Make the run folder and the copy as research R1 describes, in `<LIB>/mutate-copy.mjs`
-- [ ] T016 [US1] [U13] [U14] [U15] [U16] [U17] [U18] [U19] [U20] [U21] Unit tests for applying a mutant: exactly one match per edit, two edits in one file, two files, overlapping edits, identical text, and no match; a file that is outside the tree, ignored, missing, a link out or a test file (rules 1, 2 and 5). A refused mutant leaves the copy unchanged, in `<TEST>/mutate-copy.test.mjs`
-- [ ] T017 [US1] [U13] [U14] [U15] [U16] [U17] [U18] [U19] [U20] [U21] Apply a mutant's edits and confirm that the copy differs by exactly those edits (research R3), in `<LIB>/mutate-copy.mjs`
-- [ ] T018 [US1] [U22] [U23] [U24] [U25] Unit tests for resetting and removing: edits, new files, ignored files and a commit made by a test are all gone after a reset; the temporary folder is emptied; a reset that can't be confirmed is an error; removal reports the path when it fails, in `<TEST>/mutate-copy.test.mjs`
-- [ ] T019 [US1] [U22] [U23] [U24] [U25] Reset the copy between mutants and confirm it is clean; remove the run folder at the end (research R3), in `<LIB>/mutate-copy.mjs`
-- [ ] T020 [US1] [U26] [U27] [U28] [U29] Unit tests for the syntax check: broken and valid `.mjs`, `.py`, `.sh` and `.json`; broken and valid `.ts` when Deno is installed, and "not available" when it isn't; a file whose original already fails is skipped, in `<TEST>/mutate-copy.test.mjs`
-- [ ] T021 [US1] [U26] [U27] [U28] [U29] Check the syntax of each edited file (research R4, rule 6), in `<LIB>/mutate-copy.mjs`
-- [ ] T022 [US1] [U30] [U31] Unit tests for the real-worktree check: it finds a changed, added and deleted file and ignores the report, in `<TEST>/mutate-copy.test.mjs`
-- [ ] T023 [US1] [U30] [U31] Record the real worktree's files before the run and compare them afterwards (FR-003), in `<LIB>/mutate-copy.mjs`
+- [X] T014 [P] [US1] [U8] [U9] [U10] [U11] [U12] Unit tests for making the copy: it has tracked, modified and new files; it lacks ignored files such as `.env` and `node_modules`, and files deleted in the real worktree; links inside the tree are kept and links that lead outside are left out and listed; the new repository has no remote; it refuses a temporary folder inside the real worktree, in `<TEST>/mutate-copy.test.mjs`
+- [X] T015 [US1] [U8] [U9] [U10] [U11] [U12] Make the run folder and the copy as research R1 describes, in `<LIB>/mutate-copy.mjs`
+- [X] T016 [US1] [U13] [U14] [U15] [U16] [U17] [U18] [U19] [U20] [U21] [U83] Unit tests for applying a mutant: exactly one match per edit, two edits in one file, two files, overlapping edits, identical text, and no match; a file that is outside the tree, ignored, missing, a link out or a test file (rules 1, 2 and 5). A refused mutant leaves the copy unchanged, in `<TEST>/mutate-copy.test.mjs`
+- [X] T017 [US1] [U13] [U14] [U15] [U16] [U17] [U18] [U19] [U20] [U21] [U83] Apply a mutant's edits and confirm that the copy differs by exactly those edits (research R3), in `<LIB>/mutate-copy.mjs`
+- [X] T018 [US1] [U22] [U23] [U24] [U25] [U84] Unit tests for resetting and removing: edits, new files, ignored files and a commit made by a test are all gone after a reset; the temporary folder is emptied; a reset that can't be confirmed is an error; removal reports the path when it fails, in `<TEST>/mutate-copy.test.mjs`
+- [X] T019 [US1] [U22] [U23] [U24] [U25] [U84] Reset the copy between mutants and confirm it is clean; remove the run folder at the end (research R3), in `<LIB>/mutate-copy.mjs`
+- [X] T020 [US1] [U26] [U27] [U28] [U29] Unit tests for the syntax check: broken and valid `.mjs`, `.py`, `.sh` and `.json`; broken and valid `.ts` when Deno is installed, and "not available" when it isn't; a file whose original already fails is skipped, in `<TEST>/mutate-copy.test.mjs`
+- [X] T021 [US1] [U26] [U27] [U28] [U29] Check the syntax of each edited file (research R4, rule 6), in `<LIB>/mutate-copy.mjs`
+- [X] T022 [US1] [U30] [U31] Unit tests for the real-worktree check: it finds a changed, added and deleted file and ignores the report, in `<TEST>/mutate-copy.test.mjs`
+- [X] T023 [US1] [U30] [U31] Record the real worktree's files before the run and compare them afterwards (FR-003), in `<LIB>/mutate-copy.mjs`
 
 ### Running tests
 

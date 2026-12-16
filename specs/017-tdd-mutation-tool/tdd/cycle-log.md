@@ -268,3 +268,245 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the list and verdict modules (cycles 1 to 23)
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=601 pass=573 fail=0 todo=28, exit 0
+
+## Cycle 24: U8 the copy has tracked, modified and new files as they are now, without deleted ones
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U8 the copy has tracked, modified and new files as they are now, without deleted ones` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U8 the copy has tracked, modified and new files as they are now, without deleted ones"`
+  -> `Error: not implemented: makeRun`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 24 passed, 0 failed
+- refactor: none needed
+- commit: `72397538`
+
+## Cycle 25: U9 the copy has no ignored files: no .env, no node_modules
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U9 the copy has no ignored files: no .env, no node_modules` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U9 the copy has no ignored files: no .env, no node_modules"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / [ / 'a', / +   'SECRET=1', / +   'x'`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 25 passed, 0 failed
+- refactor: none needed
+- commit: `00640aea`
+
+## Cycle 26: U10 a link inside the tree stays a link; one that leads outside is left out and listed
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed"`
+  -> `Error: ENOENT: no such file or directory, copyfile '/private/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-TY9RPo/fork-ci-TilrAt/docs/outside' -> '/private/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-TY9RPo/fork-mutate-luAd6Q/copy/docs/outside'`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 26 passed, 0 failed
+- refactor: none needed
+- commit: `c98abe4b`
+
+## Cycle 27: U11 the copy is its own repository: one commit, no remote, nothing uncommitted
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U11 the copy is its own repository: one commit, no remote, nothing uncommitted` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U11 the copy is its own repository: one commit, no remote, nothing uncommitted"`
+  -> `Error: Command failed: git rev-parse --show-toplevel`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 27 passed, 0 failed
+- refactor: none needed
+- commit: `874c63ff`
+
+## Cycle 28: U12 a temporary folder inside the real worktree is refused, and nothing is left in it
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U12 a temporary folder inside the real worktree is refused, and nothing is left in it` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U12 a temporary folder inside the real worktree is refused, and nothing is left in it"`
+  -> `AssertionError [ERR_ASSERTION]: Missing expected exception.`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 28 passed, 0 failed
+- refactor: none needed
+- commit: `c6193bd0`
+
+## Cycle 29: U13 an edit whose text occurs exactly once is applied, taking the replacement literally
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U13 an edit whose text occurs exactly once is applied, taking the replacement literally` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U13 an edit whose text occurs exactly once is applied, taking the replacement literally"`
+  -> `Error: not implemented: applyMutant`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 29 passed, 0 failed
+- refactor: none needed
+- commit: `2a47ee5d`
+
+## Cycle 30: U14 text that occurs zero times or twice is refused with the count
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U14 text that occurs zero times or twice is refused with the count` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U14 text that occurs zero times or twice is refused with the count"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   files: [ / +     'src/m.mjs' / +   ]`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 30 passed, 0 failed
+- refactor: none needed
+- commit: `69f92f78`
+
+## Cycle 31: U15 an edit whose replacement is the same as its text is refused
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U15 an edit whose replacement is the same as its text is refused` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U15 an edit whose replacement is the same as its text is refused"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   files: [ / +     'src/m.mjs' / +   ]`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 31 passed, 0 failed
+- refactor: none needed
+- commit: `a2cb8423`
+
+## Cycle 32: U16 several edits, in one file and in two, are all matched against the original text
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U16 several edits, in one file and in two, are all matched against the original text` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U16 several edits, in one file and in two, are all matched against the original text"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   refused: 'text found 2 times in src/m.mjs' / -   files: [ / -     'src/m.mjs',`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 32 passed, 0 failed
+- refactor: none needed
+- commit: `1fce77d0`
+
+## Cycle 33: U17 edits that overlap are refused; edits that only touch are applied
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U17 edits that overlap are refused; edits that only touch are applied` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U17 edits that overlap are refused; edits that only touch are applied"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   files: [ / +     'src/m.mjs' / +   ]`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 33 passed, 0 failed
+- refactor: none needed
+- commit: `8c3f150b`
+
+## Cycle 34: U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason"`
+  -> `Error: ENOENT: no such file or directory, open '/private/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-cwUMQI/fork-mutate-4z5OMZ/m.mjs'`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 34 passed, 0 failed
+- refactor: none needed
+- commit: `f67f0616`
+
+## Cycle 35: U19 a test file is refused; a similar name that is not a test is accepted
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U19 a test file is refused; a similar name that is not a test is accepted` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U19 a test file is refused; a similar name that is not a test is accepted"`
+  -> `AssertionError [ERR_ASSERTION]: a.test.mjs`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 35 passed, 0 failed
+- refactor: none needed
+- commit: `557324f1`
+
+## Cycle 36: U20 when one edit is refused, the valid ones are not left in the copy
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U20 when one edit is refused, the valid ones are not left in the copy` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U20 when one edit is refused, the valid ones are not left in the copy"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / + actual - expected / + 'const a = 2;\nconst b = 2;\n' / - 'const a = 1;\nconst b = 2;\n' / ^ / generatedMessage: true,`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 36 passed, 0 failed
+- refactor: none needed
+- commit: `635328f2`
+
+## Cycle 37: U83 a file that is not UTF-8 text is refused
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U83 a file that is not UTF-8 text is refused` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U83 a file that is not UTF-8 text is refused"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   files: [ / +     'latin1.txt' / +   ]`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 37 passed, 0 failed
+- refactor: none needed
+- commit: `486786fc`
+
+## Note before cycle 38: S017-U19's setup
+
+- The first run of U21's change turned S017-U19 red: that test applied five mutants to one copy without a reset, which the new confirmation rightly refuses (`latest.mjs changed too`). The test now makes a fresh copy for each accepted file. Its assertions are unchanged. Commit `5bf4c3c6`, made while green and before U21's code.
+
+## Cycle 38: U21 the confirmation fails when a file is not as expected or another file changed too
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U21 the confirmation fails when a file is not as expected or another file changed too` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U21 the confirmation fails when a file is not as expected or another file changed too"`
+  -> `Error: not implemented: confirmEdits`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 38 passed, 0 failed
+- refactor: none needed
+- commit: `efec982f`
+
+## Cycle 39: U22 a reset undoes edits, new files, ignored files and a commit a test made
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U22 a reset undoes edits, new files, ignored files and a commit a test made` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U22 a reset undoes edits, new files, ignored files and a commit a test made"`
+  -> `Error: not implemented: resetCopy`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 39 passed, 0 failed
+- refactor: none needed
+- commit: `2404ce47`
+
+## Cycle 40: U23 a reset empties the temporary folder, read-only folders included
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U23 a reset empties the temporary folder, read-only folders included` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U23 a reset empties the temporary folder, read-only folders included"`
+  -> `TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 40 passed, 0 failed
+- refactor: none needed
+- commit: `f8ea3ecd`
+
+## Cycle 41: U84 a reset works although a stopped test left the git lock file behind
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U84 a reset works although a stopped test left the git lock file behind` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U84 a reset works although a stopped test left the git lock file behind"`
+  -> `Error: Command failed: git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c core.autocrlf=false -c user.name=mutate -c user.email=mutate@example.test reset -q --hard 54c43c4e41121807bc3a80e648db4a1c365261e0`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 41 passed, 0 failed
+- refactor: none needed
+- commit: `6f2f06a7`
+
+## Cycle 42: U24 a reset that cannot be confirmed is an error
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U24 a reset that cannot be confirmed is an error` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U24 a reset that cannot be confirmed is an error"`
+  -> `AssertionError [ERR_ASSERTION]: The "failed" validation function is expected to return "true". Received false`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 42 passed, 0 failed
+- refactor: none needed
+- commit: `c2018660`
+
+## Cycle 43: U25 removal deletes the run folder, and gives its path when it cannot
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U25 removal deletes the run folder, and gives its path when it cannot` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U25 removal deletes the run folder, and gives its path when it cannot"`
+  -> `Error: not implemented: removeRun`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 43 passed, 0 failed
+- refactor: none needed
+- commit: `38fd8453`
+
+## Cycle 44: U26 the syntax check fails broken .mjs, .py, .sh and .json files and passes valid ones
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U26 the syntax check fails broken .mjs, .py, .sh and .json files and passes valid ones` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U26 the syntax check fails broken .mjs, .py, .sh and .json files and passes valid ones"`
+  -> `Error: not implemented: checkSyntax`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 44 passed, 0 failed
+- refactor: none needed
+- commit: `a15b6271`
+
+## Cycle 45: U27 for TypeScript only a SyntaxError from Deno fails the check
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U27 for TypeScript only a SyntaxError from Deno fails the check` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U27 for TypeScript only a SyntaxError from Deno fails the check"`
+  -> `TypeError: CHECKS[CHECK_FOR[extname]] is not a function or its return value is not iterable`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 45 passed, 0 failed
+- refactor: none needed
+- commit: `1693f9c5`
+
+## Cycle 46: U28 with an unknown file type or no checking program the check is not available
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U28 with an unknown file type or no checking program the check is not available` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U28 with an unknown file type or no checking program the check is not available"`
+  -> `TypeError: CHECKS[CHECK_FOR[ext]] is not a function or its return value is not iterable`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 46 passed, 0 failed
+- refactor: none needed
+- commit: `5815187b`
+
+## Cycle 47: U29 when the original file fails the same check, the check is skipped
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U29 when the original file fails the same check, the check is skipped` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U29 when the original file fails the same check, the check is skipped"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / + actual - expected / + 'failed' / - 'skipped' / generatedMessage: true, / actual: 'failed',`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 47 passed, 0 failed
+- refactor: none needed
+- commit: `065f6a46`
+
+## Cycle 48: U30 the real-worktree check names changed, added and deleted files, sorted
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U30 the real-worktree check names changed, added and deleted files, sorted` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U30 the real-worktree check names changed, added and deleted files, sorted"`
+  -> `Error: not implemented: snapshot`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 48 passed, 0 failed
+- refactor: none needed
+- commit: `bd784a70`
+
+## Cycle 49: U31 the real-worktree check ignores the run report
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U31 the real-worktree check ignores the run report` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U31 the real-worktree check ignores the run report"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / [ / 'changed a.txt', / +   'changed specs/1/tdd/mutation-report.json' / ]`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 49 passed, 0 failed
+- refactor: none needed
+- commit: `7af31328`
+
+## Suite after the copy module
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=627 pass=599 fail=0 todo=28, exit 0

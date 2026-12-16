@@ -53,30 +53,32 @@ The profile has no separate acceptance runner; these are ordinary `node:test` te
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U8 | The copy has tracked, modified and new files as they are now, and lacks files deleted in the real worktree | FR-004 | example | PENDING | |
-| U9 | The copy lacks ignored files: `.env` and `node_modules` | FR-005 | example | PENDING | |
-| U10 | A link inside the tree is kept as a link; one that leads outside is left out and listed | FR-001, FR-002 | example | PENDING | |
-| U11 | The copy is its own repository with one commit and no remote | FR-001, FR-002 | example | PENDING | |
-| U12 | A temporary folder inside the real worktree is refused | FR-001 | example | PENDING | |
-| U13 | An edit whose text occurs exactly once is applied | FR-009 | example | PENDING | |
-| U14 | Text that occurs zero times, or twice, is refused with the count | FR-009 | example | PENDING | |
-| U15 | An edit whose replacement is the same as its text is refused | EC-6 | example | PENDING | |
-| U16 | Two edits in one file, and edits in two files, are applied together | FR-007, FR-009 | example | PENDING | |
-| U17 | Two edits that overlap are refused; two that only touch are applied | FR-009 | example | PENDING | |
-| U18 | A file that is outside the tree, ignored, missing, not a regular file or reached through a link that leads outside is refused, each with its own reason | FR-010, EC-7 | example | PENDING | |
-| U19 | A test file is refused; a file with a similar name that isn't a test is accepted | FR-010, EC-7 | example | PENDING | |
-| U20 | When one edit of a mutant is refused, its valid edits aren't left in the copy | FR-009 | example | PENDING | |
-| U21 | The confirmation fails when a file differs from what was expected, or when another file changed too | FR-009 | example | PENDING | |
-| U22 | A reset undoes edits, new files, ignored files and a commit that a test made | FR-008 | example | PENDING | |
-| U23 | A reset empties the temporary folder | FR-006, FR-008 | example | PENDING | |
-| U24 | A reset that can't be confirmed is an error | FR-008 | example | PENDING | |
-| U25 | Removal deletes the whole run folder; if it can't, the error gives the path | FR-006 | example | PENDING | |
-| U26 | The syntax check fails broken `.mjs`, `.py`, `.sh` and `.json` files and passes valid ones | FR-015, EC-2 | example | PENDING | |
-| U27 | For TypeScript, only a `SyntaxError` from Deno fails the check; a formatting complaint passes it | FR-015, EC-2 | example | PENDING | |
-| U28 | With an unknown file type, or the checking program missing, the check is "not available" | FR-015 | example | PENDING | |
-| U29 | When the original file fails the same check, the check is skipped | FR-015 | example | PENDING | |
-| U30 | The real-worktree check names a changed, an added and a deleted file | FR-003 | example | PENDING | |
-| U31 | The real-worktree check ignores the run report | FR-003, FR-024 | example | PENDING | |
+| U8 | The copy has tracked, modified and new files as they are now, and lacks files deleted in the real worktree | FR-004 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U8 the copy has tracked, modified and new files as they are now, without deleted ones` |
+| U9 | The copy lacks ignored files: `.env` and `node_modules` | FR-005 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U9 the copy has no ignored files: no .env, no node_modules` |
+| U10 | A link inside the tree is kept as a link; one that leads outside is left out and listed | FR-001, FR-002 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed` |
+| U11 | The copy is its own repository with one commit and no remote | FR-001, FR-002 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U11 the copy is its own repository: one commit, no remote, nothing uncommitted` |
+| U12 | A temporary folder inside the real worktree is refused | FR-001 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U12 a temporary folder inside the real worktree is refused, and nothing is left in it` |
+| U13 | An edit whose text occurs exactly once is applied | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U13 an edit whose text occurs exactly once is applied, taking the replacement literally` |
+| U14 | Text that occurs zero times, or twice, is refused with the count | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U14 text that occurs zero times or twice is refused with the count` |
+| U15 | An edit whose replacement is the same as its text is refused | EC-6 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U15 an edit whose replacement is the same as its text is refused` |
+| U16 | Two edits in one file, and edits in two files, are applied together | FR-007, FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U16 several edits, in one file and in two, are all matched against the original text` |
+| U17 | Two edits that overlap are refused; two that only touch are applied | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U17 edits that overlap are refused; edits that only touch are applied` |
+| U18 | A file that is outside the tree, ignored, missing, not a regular file or reached through a link that leads outside is refused, each with its own reason | FR-010, EC-7 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason` |
+| U19 | A test file is refused; a file with a similar name that isn't a test is accepted | FR-010, EC-7 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U19 a test file is refused; a similar name that is not a test is accepted` |
+| U20 | When one edit of a mutant is refused, its valid edits aren't left in the copy | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U20 when one edit is refused, the valid ones are not left in the copy` |
+| U21 | The confirmation fails when a file differs from what was expected, or when another file changed too | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U21 the confirmation fails when a file is not as expected or another file changed too` |
+| U22 | A reset undoes edits, new files, ignored files and a commit that a test made | FR-008 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U22 a reset undoes edits, new files, ignored files and a commit a test made` |
+| U23 | A reset empties the temporary folder | FR-006, FR-008 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U23 a reset empties the temporary folder, read-only folders included` |
+| U24 | A reset that can't be confirmed is an error | FR-008 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U24 a reset that cannot be confirmed is an error` |
+| U25 | Removal deletes the whole run folder; if it can't, the error gives the path | FR-006 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U25 removal deletes the run folder, and gives its path when it cannot` |
+| U26 | The syntax check fails broken `.mjs`, `.py`, `.sh` and `.json` files and passes valid ones | FR-015, EC-2 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U26 the syntax check fails broken .mjs, .py, .sh and .json files and passes valid ones` |
+| U27 | For TypeScript, only a `SyntaxError` from Deno fails the check; a formatting complaint passes it | FR-015, EC-2 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U27 for TypeScript only a SyntaxError from Deno fails the check` |
+| U28 | With an unknown file type, or the checking program missing, the check is "not available" | FR-015 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U28 with an unknown file type or no checking program the check is not available` |
+| U29 | When the original file fails the same check, the check is skipped | FR-015 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U29 when the original file fails the same check, the check is skipped` |
+| U30 | The real-worktree check names a changed, an added and a deleted file | FR-003 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U30 the real-worktree check names changed, added and deleted files, sorted` |
+| U31 | The real-worktree check ignores the run report | FR-003, FR-024 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U31 the real-worktree check ignores the run report` |
+| U83 | A file that isn't UTF-8 text is refused, because rewriting it would change more than the edit (found while designing the copy) | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U83 a file that is not UTF-8 text is refused` |
+| U84 | A reset works although a stopped test left git's `index.lock` behind (found while designing the copy) | FR-008, FR-014 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U84 a reset works although a stopped test left the git lock file behind` |
 
 ### `.fork/ci/lib/mutate-run.mjs`
 
