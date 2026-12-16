@@ -20,11 +20,11 @@ A1 to A7 run the real guard, `node .fork/ci/bin/feature-guard.mjs --staged|--hoo
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| A1  | With Y `Landed <date> via <sha>` on `main`, committing a change under `specs/Y/` in a checkout held by X exits 1 with the landed reason, and nothing in the output says "from its own worktree" (issue #39 replay; first red) | US1-AS1, FR-001, FR-002, FR-003, FR-004, FR-007, SC-001 | example | PENDING | |
-| A2  | The same commit with Y `Landed <date> via fork PR #<N>` gets the landed reason | US1-AS2, FR-007 | example | PENDING | |
-| A3  | Route 1: after a refused commit, release X, set Y, commit, release Y, set X. The commit succeeds with the pre-commit hook active, and the checkout is held by X again | US1-AS3, SC-002 | characterization | PENDING | |
-| A4  | Route 2: while the main checkout is held by X, a commit under `specs/Y/` succeeds with the pre-commit hook active in a new worktree on a `fork/` branch that holds no feature | US1-AS4, SC-002 | characterization | PENDING | |
-| A5  | A commit whose refused paths are all in landed specs (two different ones) is refused without `--no-verify` in the output | US1-AS5, FR-011 | example | PENDING | |
+| A1  | With Y `Landed <date> via <sha>` on `main`, committing a change under `specs/Y/` in a checkout held by X exits 1 with the landed reason, and nothing in the output says "from its own worktree" (issue #39 replay; first red) | US1-AS1, FR-001, FR-002, FR-003, FR-004, FR-007, SC-001 | example | RED | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A1 a commit to a spec landed via a sha is refused with the two routes, not its own worktree` |
+| A2  | The same commit with Y `Landed <date> via fork PR #<N>` gets the landed reason | US1-AS2, FR-007 | example | RED | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A2 a commit to a spec landed via a fork PR is refused with the two routes` |
+| A3  | Route 1: after a refused commit, release X, set Y, commit, release Y, set X. The commit succeeds with the pre-commit hook active, and the checkout is held by X again | US1-AS3, SC-002 | characterization | PENDING | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A3 route 1: release, set the landed spec, commit, switch back commits without a bypass` |
+| A4  | Route 2: while the main checkout is held by X, a commit under `specs/Y/` succeeds with the pre-commit hook active in a new worktree on a `fork/` branch that holds no feature | US1-AS4, SC-002 | characterization | PENDING | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A4 route 2: a worktree that holds no feature, on a fork/ branch, commits without a bypass` |
+| A5  | A commit whose refused paths are all in landed specs (two different ones) is refused without `--no-verify` in the output | US1-AS5, FR-011 | example | RED | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A5 a commit whose refused paths are all in landed specs does not suggest --no-verify` |
 | A6  | An agent Write under landed Y's folder in a checkout held by X is denied with the landed reason, identical to the text `--staged` prints for that path | US2-AS1, FR-006, SC-001 | example | PENDING | |
 | A7  | That denial gives route 1 to "the owner, in their own terminal", and never names the release subcommand as a command to run | US2-AS2, FR-005 | example | PENDING | |
 | A8  | `.fork/README.md`, inside "Parallel sessions", has a section "Change a landed spec's folder" that gives both routes with who may run each, the steps in order, and when each fits | US3-AS1, FR-010 | example | PENDING | |
@@ -52,12 +52,12 @@ Observed through the CLI: the lookup and its wiring have no unit seam (spec 013,
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| U6  | Y is landed on `main` while the held worktree, on an older branch, still says `Draft`: the landed reason | EC-2, FR-007 | example | PENDING | |
-| U7  | The held checkout's copy of Y says `Landed …` while `main` says `Draft`: today's message | EC-3, FR-007 | characterization | PENDING | |
-| U8  | Y is `Draft`, `Spec landed — awaiting fork PR` or `Abandoned <date>` on `main`: `--staged` gives exactly today's message and the `--no-verify` line | EC-1, FR-008, FR-011, SC-004 | characterization | PENDING | |
-| U9  | Y's Status on `main` is unrecognized or missing, or `main` has no `specs/Y/spec.md`: still refused, with today's message, not `feature-guard failed:` | EC-1, EC-4, FR-009 | characterization | PENDING | |
-| U10 | A commit touching one landed and one not-landed spec gives each path its own message and keeps the `--no-verify` line | EC-5, FR-002, FR-008, FR-011 | example | PENDING | |
-| U11 | A path outside a commit grant keeps the `--no-verify` line even when it is in a landed spec | FR-011 | characterization | PENDING | |
+| U6  | Y is landed on `main` while the held worktree, on an older branch, still says `Draft`: the landed reason | EC-2, FR-007 | example | RED | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U6 a spec landed on main counts as landed though the held worktree still has it as Draft` |
+| U7  | The held checkout's copy of Y says `Landed …` while `main` says `Draft`: today's message | EC-3, FR-007 | characterization | PENDING | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U7 a spec that only the held checkout calls landed keeps the message for a spec that has not landed` |
+| U8  | Y is `Draft`, `Spec landed — awaiting fork PR` or `Abandoned <date>` on `main`: `--staged` gives exactly today's message and the `--no-verify` line | EC-1, FR-008, FR-011, SC-004 | characterization | PENDING | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U8 a commit to a Draft, spec-landed or Abandoned spec keeps its message and the --no-verify line` |
+| U9  | Y's Status on `main` is unrecognized or missing, or `main` has no `specs/Y/spec.md`: still refused, with today's message, not `feature-guard failed:` | EC-1, EC-4, FR-009 | characterization | PENDING | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U9 a commit to a spec whose Status cannot be read from main is still refused, with the message for a spec that has not landed` |
+| U10 | A commit touching one landed and one not-landed spec gives each path its own message and keeps the `--no-verify` line | EC-5, FR-002, FR-008, FR-011 | example | RED | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U10 a commit to a landed and a not-landed spec gives each its own message and keeps the --no-verify line` |
+| U11 | A path outside a commit grant keeps the `--no-verify` line even when it is in a landed spec | FR-011 | characterization | PENDING | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U11 a path outside a commit grant keeps the --no-verify line even in a landed spec` |
 | U12 | `--hook` on a spec that is `Spec landed — awaiting fork PR` on `main` denies with exactly today's message | EC-1, FR-006, FR-008 | characterization | PENDING | |
 
 ### `.fork/README.md`

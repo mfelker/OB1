@@ -8,3 +8,25 @@ existed and failed before the implementation.
 - suite: `node .fork/ci/bin/tdd.mjs suite` -> tests=526 pass=526 fail=0 (sql-unverified, advisory)
 - commit: `96e49ec8`
 - recorded: cycle 0, before any change
+
+## Opening: reds A1, A2, A5, U6, U10 and baseline runs A3, A4, U7, U8, U9, U11
+
+Every test here was written and run before any change to the guard. The reds are `{ todo: true }` so the suite
+stays green (spec 010 precedent); each is flipped to a plain test in the cycle that makes it pass.
+
+- tests: `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-…` (new); expected texts in the new helper
+  `.fork/ci/test/helpers/guard-text.mjs`, written out from the contract
+- red: `node --test --test-name-pattern="^S016-<id> " .fork/ci/test/feature-guard.acceptance.test.mjs`
+  - A1, A2, U6, U10 -> `AssertionError [ERR_ASSERTION]`, actual
+    `specs/009-f9 belongs to feature 009-f9; this session is held by 011-foo; work on 009-f9 from its own worktree`,
+    expected `specs/009-f9 belongs to feature 009-f9, which has landed; …`
+  - A5 -> `AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /--no-verify/`
+- baseline: A3, A4, U7, U8, U9, U11 pass on the untouched guard. They stay PENDING until a killed mutant is recorded.
+- suite: `node --test .fork/ci/test/*.test.mjs` -> tests=537 pass=532 fail=0 todo=5. (The adapter's `suite` prints
+  `tests=?` while `todo` tests fail, because their diagnostics follow the summary; spec 010 log.)
+- notes: two test-code faults were fixed before these results counted.
+  - The first run of A1, A2, U6 and U10 failed with `TypeError [ERR_INVALID_ARG_TYPE]: The "message" argument must be
+    one of type string or function`: the helper passed an undefined label. That is not a valid red; the label now
+    defaults to the spec id, and the reds above are from the rerun.
+  - A3 and A4 first failed in setup: `hookedRepo` puts `specs/009-f9` in `upstream/main`, so the Principle V guard
+    refused the setup commit. They use a fork-only spec, `012-bar`, as real specs are.

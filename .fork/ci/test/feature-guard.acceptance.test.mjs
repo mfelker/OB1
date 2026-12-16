@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addRemoteRef, commit, git, hookSafeEnv, identityEnv, makeRepo, worktreeAdd, writeFiles } from './helpers/git-fixture.mjs';
+import { landedReason, todaysMessage } from './helpers/guard-text.mjs';
 import { createGrant, writeSnapshot } from '../lib/feature-state.mjs';
 
 /** A path as one POSIX shell word: single-quoted, with embedded quotes escaped. */
@@ -657,4 +658,163 @@ test('S013-A9 --bash-post still blocks with feature-guard failed when cwd is abs
     assert.equal(out.decision, 'block', `FR-005: ${label} is not a removed cwd`);
     assert.match(out.reason, /^feature-guard failed: .*could not check whether the command changed the active feature/s, `FR-005: ${label}`);
   }
+});
+
+// ---- Spec 016: refusals for a landed spec (contracts/guard-landed.md) ----
+
+const LANDED = 'Landed 2026-11-24 via abc1234';
+const LANDED_BY_PR = 'Landed 2026-11-24 via fork PR #9';
+const CLOSING_LINE = /^Bypass deliberately with git commit --no-verify\.$/m;
+
+/** Commit specs/<id>/spec.md with this Status line (null: a spec without one) in the checkout. */
+function commitStatus(repo, id, status) {
+  writeFiles(repo, { [`specs/${id}/spec.md`]: status === null ? `# ${id}\n` : `# ${id}\n\n**Status**: ${status}\n` });
+  commit(repo, `${id}: ${status}`);
+}
+
+/** A checkout on main held by 011-foo, with these Statuses ({ id: status }) committed. */
+function repoWithStatuses(statuses) {
+  const repo = heldRepo('specs/011-foo');
+  for (const [id, status] of Object.entries(statuses)) commitStatus(repo, id, status);
+  return repo;
+}
+
+/** Stage a tasks.md change in each spec folder and run the commit guard. */
+function stageBookkeeping(repo, ...ids) {
+  for (const id of ids) {
+    writeFiles(repo, { [`specs/${id}/tasks.md`]: '- [X] T001\n' });
+    git(repo, ['add', `specs/${id}/tasks.md`]);
+  }
+  return staged(repo);
+}
+
+/** The commit was refused, and the line for specs/<id>/tasks.md gives exactly `reason`. */
+function assertRefusedWith(r, id, reason, label = id) {
+  assert.equal(r.status, 1, label);
+  const prefix = `  specs/${id}/tasks.md: `;
+  assert.equal(r.stderr.split('\n').find(l => l.startsWith(prefix)), prefix + reason, label);
+}
+
+/** A linked worktree on `branch` cut from main now, held by `held` (a specs/ dir) or by nothing. */
+function linkedWorktree(repo, branchName, held = null) {
+  const wt = worktreeAdd(repo, join(realpathSync(mkdtempSync(join(tmpdir(), 's016-wt-'))), 'wt'), branchName, 'main');
+  if (held) writeFiles(wt, { '.specify/feature.json': JSON.stringify({ feature_directory: held }) });
+  return wt;
+}
+
+test('S016-A1 a commit to a spec landed via a sha is refused with the two routes, not its own worktree', { todo: true }, () => {
+  const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED }), '009-f9');
+  assertRefusedWith(r, '009-f9', landedReason('009-f9', '011-foo'));
+  assert.doesNotMatch(r.stderr, /from its own worktree/);
+});
+
+test('S016-A2 a commit to a spec landed via a fork PR is refused with the two routes', { todo: true }, () => {
+  const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED_BY_PR }), '009-f9');
+  assertRefusedWith(r, '009-f9', landedReason('009-f9', '011-foo'));
+});
+
+/**
+ * hookedRepo with 012-bar landed on main, then held by 011-foo, and a refused bookkeeping commit to 012-bar staged.
+ * 012-bar, not 009-f9: hookedRepo's upstream/main has 009-f9, and real specs exist only on the fork.
+ */
+function refusedBookkeeping() {
+  const repo = hookedRepo(null);
+  commitStatus(repo, '012-bar', LANDED);
+  writeFiles(repo, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-foo' }), 'specs/012-bar/tasks.md': '- [X] T001\n' });
+  git(repo, ['add', 'specs/012-bar/tasks.md']);
+  assert.equal(tryCommit(repo).status, 1, 'precondition: the held checkout refuses the commit');
+  return repo;
+}
+
+const committedPaths = repo => git(repo, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD']);
+
+test('S016-A3 route 1: release, set the landed spec, commit, switch back commits without a bypass', () => {
+  const repo = refusedBookkeeping();
+  const owner = (...args) => {
+    const r = spawnSync('node', ['.fork/ci/bin/feature.mjs', ...args], { cwd: repo.dir, encoding: 'utf8', env: hookSafeEnv() });
+    assert.equal(r.status, 0, `${args.join(' ')}: ${r.stderr}`);
+  };
+  owner('release');
+  owner('set', '012-bar');
+  const c = tryCommit(repo);
+  assert.equal(c.status, 0, c.stderr);
+  owner('release');
+  owner('set', '011-foo');
+  assert.equal(committedPaths(repo), 'specs/012-bar/tasks.md');
+  assert.equal(JSON.parse(readFileSync(join(repo.dir, '.specify/feature.json'), 'utf8')).feature_directory, 'specs/011-foo');
+});
+
+test('S016-A4 route 2: a worktree that holds no feature, on a fork/ branch, commits without a bypass', () => {
+  const repo = refusedBookkeeping();
+  const wt = linkedWorktree(repo, 'fork/bar-bookkeeping');
+  writeFiles(wt, { 'specs/012-bar/tasks.md': '- [X] T001\n' });
+  git(wt, ['add', 'specs/012-bar/tasks.md']);
+  const c = tryCommit(wt);
+  assert.equal(c.status, 0, c.stderr);
+  assert.equal(committedPaths(wt), 'specs/012-bar/tasks.md');
+});
+
+test('S016-A5 a commit whose refused paths are all in landed specs does not suggest --no-verify', { todo: true }, () => {
+  const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED, '012-bar': LANDED_BY_PR }), '009-f9', '012-bar');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^feature-guard: commit refused/);
+  assert.doesNotMatch(r.stderr, /--no-verify/);
+});
+
+test('S016-U6 a spec landed on main counts as landed though the held worktree still has it as Draft', { todo: true }, () => {
+  const repo = heldRepo(null);
+  commitStatus(repo, '009-f9', 'Draft');
+  const wt = linkedWorktree(repo, 'fork/spec-011-foo', 'specs/011-foo');
+  commitStatus(repo, '009-f9', LANDED);
+  assertRefusedWith(stageBookkeeping(wt, '009-f9'), '009-f9', landedReason('009-f9', '011-foo'));
+});
+
+test('S016-U7 a spec that only the held checkout calls landed keeps the message for a spec that has not landed', () => {
+  const repo = heldRepo(null);
+  commitStatus(repo, '009-f9', 'Draft');
+  const wt = linkedWorktree(repo, 'fork/spec-011-foo');
+  commitStatus(wt, '009-f9', LANDED);
+  writeFiles(wt, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-foo' }) });
+  assertRefusedWith(stageBookkeeping(wt, '009-f9'), '009-f9', todaysMessage('009-f9', '011-foo'));
+});
+
+test('S016-U8 a commit to a Draft, spec-landed or Abandoned spec keeps its message and the --no-verify line', () => {
+  for (const status of ['Draft', 'Spec landed — awaiting fork PR', 'Abandoned 2026-12-01']) {
+    const r = stageBookkeeping(repoWithStatuses({ '009-f9': status }), '009-f9');
+    assertRefusedWith(r, '009-f9', todaysMessage('009-f9', '011-foo'), status);
+    assert.match(r.stderr, CLOSING_LINE, status);
+  }
+});
+
+test('S016-U9 a commit to a spec whose Status cannot be read from main is still refused, with the message for a spec that has not landed', () => {
+  const reservedOnly = heldRepo('specs/011-foo');
+  writeFiles(reservedOnly, { 'specs/009-f9/spec.md': null, 'specs/009-f9/reservation.json': '{}\n' });
+  commit(reservedOnly, 'reserved, no spec.md');
+  const cases = {
+    'unrecognized Status': repoWithStatuses({ '009-f9': 'Landed, see the PR' }),
+    'no Status line': repoWithStatuses({ '009-f9': null }),
+    'no spec.md on main': reservedOnly,
+  };
+  for (const [label, repo] of Object.entries(cases)) {
+    const r = stageBookkeeping(repo, '009-f9');
+    assertRefusedWith(r, '009-f9', todaysMessage('009-f9', '011-foo'), label);
+    assert.match(r.stderr, CLOSING_LINE, label);
+  }
+});
+
+test('S016-U10 a commit to a landed and a not-landed spec gives each its own message and keeps the --no-verify line', { todo: true }, () => {
+  const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED, '012-bar': 'Draft' }), '009-f9', '012-bar');
+  assertRefusedWith(r, '009-f9', landedReason('009-f9', '011-foo'));
+  assertRefusedWith(r, '012-bar', todaysMessage('012-bar', '011-foo'));
+  assert.match(r.stderr, CLOSING_LINE);
+});
+
+test('S016-U11 a path outside a commit grant keeps the --no-verify line even in a landed spec', () => {
+  const repo = repoWithStatuses({ '009-f9': LANDED });
+  writeFiles(repo, { 'specs/009-f9/tasks.md': '- [X] T001\n' });
+  git(repo, ['add', 'specs/009-f9/tasks.md']);
+  const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new' });
+  const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
+  assertRefusedWith(r, '009-f9', 'not in the grant for this tool commit (new)');
+  assert.match(r.stderr, CLOSING_LINE);
 });
