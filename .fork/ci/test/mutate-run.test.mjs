@@ -26,13 +26,15 @@ test('hangs', async () => {
   writeFileSync(tmpdir() + '/pid', String(process.pid));
   await new Promise(() => setInterval(() => {}, 1000));
 });`;
-/** Run the hanging test with a 3 s limit; whether it was stopped and its process is gone. */
+/** Run the hanging test with a 3 s limit; whether it was stopped, and its process is gone. Never waits longer than 10 s itself. */
 async function stopped(target) {
   const run = await testRun(HANGS);
-  const r = await runTests(run, target, { timeoutSec: 3 });
+  const ended = runTests(run, target, { timeoutSec: 3 });
+  const r = await Promise.race([ended, new Promise(done => { setTimeout(done, 10_000, { timedOut: 'never' }).unref(); })]);
   const pid = Number(readFileSync(join(run.tmp, 'pid'), 'utf8'));
   const gone = await until(() => !alive(pid), 'the test process to end', 2000).catch(() => false);
   if (!gone) process.kill(pid, 'SIGKILL');
+  await ended;
   return { timedOut: r.timedOut, timeoutSec: r.timeoutSec, gone };
 }
 
