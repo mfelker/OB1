@@ -16,3 +16,10 @@ test('S017-U1 a valid list keeps every edit and reads each form of tests', () =>
   const two = { id: 'M2', behavior: 'U7', note: 'both sides', edits: [EDIT, { ...EDIT, file: 'b.mjs' }], tests: [{ file: 'b.test.mjs', name: 'b works' }] };
   assert.deepEqual(parseList(list(VALID, two, { ...VALID, id: 'M3', tests: 'suite' })), [VALID, two, { ...VALID, id: 'M3', tests: [{ suite: true }] }]);
 });
+
+test('S017-U2 a missing or repeated id is refused, naming the mutant and the field', () => {
+  const { id: _id, ...noId } = VALID;
+  refused(list(VALID, noId), 'mutant 2: id is missing');
+  refused(list({ ...VALID, id: '' }), 'mutant 1: id is missing');
+  refused(list(VALID, VALID), 'mutant M1: id is used twice');
+});
