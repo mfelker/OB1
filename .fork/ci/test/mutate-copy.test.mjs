@@ -281,3 +281,15 @@ test('S017-U29 when the original file fails the same check, the check is skipped
   assert.equal(checkSyntax(path, { original: 'failed' }), 'skipped');
   assert.equal(checkSyntax(path, { original: 'passed' }), 'failed');
 });
+
+test('S017-U30 the real-worktree check names changed, added and deleted files, sorted', () => {
+  const repo = tree({ '.gitignore': 'out/\n', 'a.txt': 'a', 'b.txt': 'b', 'c.txt': 'c' });
+  symlinkSync('a.txt', join(repo.dir, 'link'));
+  const before = snapshot(repo.dir);
+  assert.deepEqual(changesSince(before, repo.dir), []);
+  writeFiles(repo, { 'a.txt': 'A', 'b.txt': null, 'new.txt': 'n', 'out/ignored.txt': 'x' });
+  rmSync(join(repo.dir, 'link'));
+  symlinkSync('c.txt', join(repo.dir, 'link'));
+  chmodSync(join(repo.dir, 'c.txt'), 0o755);
+  assert.deepEqual(changesSince(before, repo.dir), ['added new.txt', 'changed a.txt', 'changed c.txt', 'changed link', 'deleted b.txt']);
+});

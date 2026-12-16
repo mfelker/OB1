@@ -2,6 +2,7 @@
 // (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
 
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, isAbsolute, join, normalize, sep } from 'node:path';
@@ -184,5 +185,19 @@ export function checkSyntax(path, { env = process.env, original } = {}) {
   if (r.error) return 'not available';
   return r.status === 0 ? 'passed' : 'failed';
 }
-export const snapshot = () => { throw new Error('not implemented: snapshot'); };
-export const changesSince = () => { throw new Error('not implemented: changesSince'); };
+/** What each file of the worktree is now: mode and content hash, or a link's target. */
+export function snapshot(tree) {
+  return new Map(filesOf(tree).map(f => {
+    const path = join(tree, f);
+    const st = lstatSync(path);
+    return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${createHash('sha256').update(readFileSync(path)).digest('hex')}`];
+  }));
+}
+/** The worktree's differences from an earlier snapshot, as `added|changed|deleted <file>`. */
+export function changesSince(before, tree) {
+  const now = snapshot(tree);
+  const out = [];
+  for (const [f, v] of now) if (before.get(f) !== v) out.push(`${before.has(f) ? 'changed' : 'added'} ${f}`);
+  for (const f of before.keys()) if (!now.has(f)) out.push(`deleted ${f}`);
+  return out.sort();
+}
