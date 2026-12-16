@@ -94,3 +94,13 @@ test('S017-U50 the first relevant test that fails or is unclear decides, and lat
 test('S017-U51 a survivor the full suite fails on is killed, marked suiteOnly', () => {
   assert.deepEqual(judgeSurvivor({ base: PASS_2, result: FAIL_1 }), { verdict: 'killed', suiteOnly: true });
 });
+
+test('S017-U52 a survivor stays survived, saying whether the full suite passed or why it was no help', () => {
+  const check = input => { const r = judgeSurvivor(input); assert.equal(r.verdict, 'survived'); return r.suiteCheck; };
+  assert.equal(check({ base: PASS_2, result: PASS_2 }), 'passed');
+  assert.equal(check({ skip: 'the full suite was already the relevant test' }), 'not rechecked: the full suite was already the relevant test');
+  assert.equal(check({ skip: 'the full suite needs a database' }), 'not rechecked: the full suite needs a database');
+  assert.equal(check({ base: FAIL_1 }), 'not rechecked: the full suite fails on the unmodified copy');
+  assert.equal(check({ base: PASS_2, result: TIMED_OUT }), 'unclear: timed out after 20 s');
+  assert.equal(check({ base: PASS_2, result: NO_COUNTS }), 'unclear: the test counts could not be read');
+});

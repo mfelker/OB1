@@ -51,9 +51,13 @@ export async function judgeTests(tests, run) {
   }
   return { verdict: 'survived', ran };
 }
-/** What the full suite makes of a survivor. */
-export function judgeSurvivor({ base, result }) {
-  return judge(base, result).verdict === 'killed' ? { verdict: 'killed', suiteOnly: true } : { verdict: 'survived' };
+/** What the full suite makes of a survivor. `skip` says why it isn't used; a suite that is red unmodified isn't either. */
+export function judgeSurvivor({ skip, base, result }) {
+  const why = skip ?? baselineProblem('the full suite', base);
+  if (why) return { verdict: 'survived', suiteCheck: `not rechecked: ${why}` };
+  const { verdict, reason } = judge(base, result);
+  if (verdict === 'killed') return { verdict, suiteOnly: true };
+  return { verdict: 'survived', suiteCheck: reason ? `unclear: ${reason}` : 'passed' };
 }
 export const score = () => { throw new Error('not implemented: score'); };
 export const overall = () => { throw new Error('not implemented: overall'); };
