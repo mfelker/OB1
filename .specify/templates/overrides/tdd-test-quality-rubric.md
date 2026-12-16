@@ -202,6 +202,10 @@ the auditor writes; it never invents them. Write them in
 `FEATURE_DIR/tdd/mutation-report.json`. Never edit the code by hand for this. The
 format is in `.fork/ci/README.md`.
 
+- **Score.** Copy `sampled K/N` from the report, with the killed, survived and
+  could-not-run counts, the files, the tool's version, and the fact that the auditor
+  chose the mutants.
+
 <!-- /fork -->
 
 **Without a mutation tool**, use deliberate mutants on a sample. For each of the

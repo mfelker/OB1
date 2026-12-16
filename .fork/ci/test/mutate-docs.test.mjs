@@ -21,3 +21,7 @@ const VERIFY = [`${TDD}/commands/speckit.tdd.verify.md`, `${TDD}/.specify-dev/ag
 const forkBlocks = (rel, name) => read(rel).split(`<!-- fork: ${name} -->`).slice(1).map(t => flat(t.split('<!-- /fork -->')[0]));
 const rubric = () => forkBlocks(`${OVERRIDES}/tdd-test-quality-rubric.md`, 'mutation tool (spec 017)')[0] ?? '';
 const says = (text, ...sentences) => { for (const s of sentences) assert.ok(text.includes(s), `missing: ${s}`); };
+
+test('S017-A9 the rubric has the auditor copy the score as a sample, with its counts, files, version and who chose the mutants', () => {
+  says(rubric(), "**Score.** Copy `sampled K/N` from the report, with the killed, survived and could-not-run counts, the files, the tool's version, and the fact that the auditor chose the mutants.");
+});
