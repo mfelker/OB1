@@ -48,3 +48,15 @@ test('S017-U10 a link inside the tree stays a link; one that leads outside is le
   assert.deepEqual(run.skippedLinks, ['absolute', 'docs/outside'], 'an absolute link would lead back to the real worktree');
   for (const f of run.skippedLinks) assert.equal(lstatSync(join(run.copy, f), { throwIfNoEntry: false }), undefined, f);
 });
+
+test('S017-U11 the copy is its own repository: one commit, no remote, nothing uncommitted', () => {
+  const repo = tree({ '.gitignore': 'out/\n', 'a.txt': 'a' });
+  git(repo, ['remote', 'add', 'origin', repo.dir]);
+  writeFiles(repo, { 'out/kept.txt': 'tracked although ignored', 'new.txt': 'new' });
+  git(repo, ['add', '-f', 'out/kept.txt']);
+  const copy = { dir: makeRun(repo.dir).copy };
+  assert.equal(git(copy, ['rev-parse', '--show-toplevel']), copy.dir);
+  assert.equal(git(copy, ['rev-list', '--count', '--all']), '1');
+  assert.equal(git(copy, ['remote']), '');
+  assert.equal(git(copy, ['status', '--porcelain', '--ignored']), '');
+});

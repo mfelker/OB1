@@ -12,7 +12,10 @@ export class CopyError extends Error {}
 /** The environment without the GIT_* variables that would point git at another repository. */
 const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 
-const git = (cwd, args) => execFileSync('git', args, {
+/** No hooks, signing or line-ending changes, and a fixed identity, whatever the user's own git settings say. */
+const FLAGS = ['core.hooksPath=/dev/null', 'commit.gpgsign=false', 'core.autocrlf=false', 'user.name=mutate', 'user.email=mutate@example.test'];
+
+const git = (cwd, args) => execFileSync('git', [...FLAGS.flatMap(f => ['-c', f]), ...args], {
   cwd, encoding: 'utf8', env: gitEnv(), maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'],
 });
 
@@ -37,6 +40,9 @@ export function makeRun(tree) {
     else if (staysInside(file, readlinkSync(from))) symlinkSync(readlinkSync(from), join(run.copy, file));
     else run.skippedLinks.push(file);
   }
+  git(run.copy, ['init', '-q', '-b', 'main']);
+  git(run.copy, ['add', '--all', '--force']);
+  git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   return run;
 }
 export const applyMutant = () => { throw new Error('not implemented: applyMutant'); };
