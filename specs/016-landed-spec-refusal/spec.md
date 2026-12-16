@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Landed 2026-12-15 via 0b6e6e5f
 
 **Input**: User description: "Fork issue #39. When a checkout held by one feature edits or commits into the folder of a spec that has already landed, the feature guard refuses and says "work on <id> from its own worktree", but landing removed that worktree. Keep the refusal. For a spec whose Status is Landed, the message must instead name the two routes that work: (1) the owner, in their own terminal, releases the checkout, sets the landed spec, commits, then switches back; (2) a worktree that holds no feature, on a fork/ branch, landed by a fork PR. Apply it to both the agent edit guard and the commit guard, and document both routes in .fork/README.md. Specs that have not landed, including "Spec landed — awaiting fork PR", keep today's message. Out of scope: allowing the write, a new subcommand, and fork issue #40."
 
