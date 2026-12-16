@@ -37,3 +37,10 @@ test('S017-U3 missing or empty edits, files and find texts are refused, naming t
 test('S017-U4 an empty replace is accepted: it deletes the text', () => {
   assert.equal(parseList(list({ ...VALID, edits: [{ ...EDIT, replace: '' }] }))[0].edits[0].replace, '');
 });
+
+test('S017-U5 missing or empty tests, and any other form, are refused', () => {
+  const message = 'mutant M1: tests must be "suite" or a list of { file } or { file, name }';
+  for (const tests of [undefined, [], 'all', ['suite'], [{ name: 'x' }], [{ file: '' }], [{ file: 'a.test.mjs', name: '' }]]) {
+    refused(list({ ...VALID, tests }), message);
+  }
+});

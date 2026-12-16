@@ -13,6 +13,12 @@ function checkEdits({ id, edits }) {
   }
 }
 
+function checkTests({ id, tests }) {
+  const named = t => filled(t?.file) && (t.name === undefined || filled(t.name));
+  if (tests === 'suite' || (Array.isArray(tests) && tests.length > 0 && tests.every(named))) return;
+  throw new ListError(`mutant ${id}: tests must be "suite" or a list of { file } or { file, name }`);
+}
+
 /** The list's mutants, checked; `tests: "suite"` becomes `[{ suite: true }]`. Throws ListError. */
 export function parseList(text) {
   const { mutants } = JSON.parse(text);
@@ -22,6 +28,7 @@ export function parseList(text) {
     if (seen.has(m.id)) throw new ListError(`mutant ${m.id}: id is used twice`);
     seen.add(m.id);
     checkEdits(m);
+    checkTests(m);
   }
   return mutants.map(m => ({ ...m, tests: m.tests === 'suite' ? [{ suite: true }] : m.tests }));
 }
