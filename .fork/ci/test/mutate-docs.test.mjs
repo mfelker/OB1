@@ -49,3 +49,13 @@ test('S017-U73 the rubric covers choosing mutants, suite-only and crash kills, c
 test('S017-A16 the rubric has a re-audit run the saved list first and add mutants only for code changed since the last audit', () => {
   says(rubric(), "**Re-audit.** Run the saved list first. Add mutants only for code that changed since the `verified_at` commit of the last `verification.md`; if nothing changed, add none. When a saved mutant's text is gone, rewrite it for the new code or remove it, and say which in the report.");
 });
+
+test('S017-A8 the audit can find the tool in the profile and Phase 4 sends the auditor to it instead of hand edits', () => {
+  const command = /^ {4}mutation: (.*)$/m.exec(read(PROFILE))?.[1];
+  assert.equal(command, 'node .fork/ci/bin/mutate.mjs');
+  assert.ok(existsSync(join(ROOT, command.split(' ')[1])), 'the command exists');
+  for (const rel of VERIFY) {
+    const phase4 = flat(read(rel).split('### Phase 4: Test strength')[1].split('### Phase 5')[0]);
+    says(phase4, "When the profile's mutation command is `node .fork/ci/bin/mutate.mjs`, use it for every mutant and never edit the code by hand: follow the rubric's fork section on the mutation tool.");
+  }
+});

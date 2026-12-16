@@ -11,7 +11,7 @@ stacks:
     suite: node .fork/ci/bin/tdd.mjs suite
     watch: null
     coverage: null
-    mutation: null
+    mutation: node .fork/ci/bin/mutate.mjs
     acceptance: null
     property: null
     approval: null

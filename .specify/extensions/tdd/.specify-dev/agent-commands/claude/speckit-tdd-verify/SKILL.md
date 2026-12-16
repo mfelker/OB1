@@ -210,6 +210,12 @@ should have caught it. A survivor inside a behavior marked `DONE` is a `HIGH`
 finding: that test does not test what it claims. Judge equivalent mutants (log
 messages, redundant initialization) rather than reporting the raw list.
 
+<!-- fork: mutation tool (spec 017) -->
+When the profile's mutation command is `node .fork/ci/bin/mutate.mjs`, use it for
+every mutant and never edit the code by hand: follow the rubric's fork section on the
+mutation tool.
+<!-- /fork -->
+
 **Without a mutation tool**, use deliberate mutants on the highest-risk behaviors:
 the ones an acceptance criterion depends on, and anything touching money, auth,
 persistence, or data loss. One small change each (invert a comparison, return a
