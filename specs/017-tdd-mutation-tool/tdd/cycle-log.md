@@ -1059,3 +1059,15 @@ No production change. Each stronger test passed on its first run, so each is pro
 
 - M30, M54, M61, M63, M75, M82, M83, M86 and M87 make the same fault in the changed code. M99 to M103 are new, one or two
   for each of U104 to U107. Run together with M64: `sampled 15/15`.
+
+## Correction: the reds of cycles 94 and 96, word for word
+
+- Cycle 94, first lines of the difference: `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:`
+  `+ '{\n' + '  "tool": {\n' + '    "name": "mutate.mjs",\n'`
+- Cycle 96: `+ 'mutate: internal error: RangeError: Maximum call stack size exceeded`
+  `- 'mutate: cannot follow the path <folder>/loop.json: its links form a loop\n'`
+
+## Suite and mutants after the third remediation
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=683 pass=683 fail=0 todo=0, exit 0
+- `node .fork/ci/bin/mutate.mjs` at `6a06b1a5` -> `sampled 103/103`, 0 survived, 0 could not run, exit 0

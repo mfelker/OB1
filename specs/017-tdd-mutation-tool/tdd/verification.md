@@ -1,6 +1,8 @@
 ---
 feature: 017-tdd-mutation-tool
-verdict: FAIL
+verdict: PASS_WITH_GAPS # owner closure 2026-12-16 at 6a06b1a5, NOT an independent audit; the third audit below read FAIL at 89a26ea1
+closed_by: owner # ended the audit loop after three rounds (T063, T086, T093); no fourth audit
+closed_at: 6a06b1a5
 standard: .specify/templates/overrides/tdd-test-quality-rubric.md # rubric graded against
 verified_at: 89a26ea1 # short SHA audited
 behaviors: 119
@@ -15,6 +17,29 @@ mutation_score: sampled 96/97 # 96 killed, 1 survived, 0 could not run; 6 files;
 mutants_survived: 1 # not equivalent
 suite: 679 passed, 0 failed, 48s
 ---
+
+## Owner closure (2026-12-16, at `6a06b1a5`)
+
+**This is the owner's decision, not an independent audit.** The last independent audit read FAIL at `89a26ea1` because of
+one test gap (finding 1, M83). The owner chose to have findings 1 to 5 fixed and then close, instead of a fourth audit.
+
+What stands behind it, all run by the implementer:
+
+- Findings 1 and 2: the tests of U102 and U101 are stronger. M83 is now killed, and so is the new M98.
+- Findings 3, 4 and 5: fixed test-first as U104 to U107, cycles 94 to 97 of `cycle-log.md`. `npm test` folders still can't
+  judge a mutant; the message now says why, and the README lists it as a limit.
+- Suite: 683 of 683 at `6a06b1a5`.
+- Mutation run on the whole list at `6a06b1a5`: `sampled 103/103`, 0 survived, 0 could not run.
+
+The gaps accepted with this closure:
+
+- Nobody independent has read the work after `89a26ea1`. Earlier rounds of fixes did bring in new defects.
+- Closing the terminal stops the tool, under `nohup` too.
+- In a suite run, a mutant that makes a test file call `process.exit(0)` can look like a pass.
+- The mutation score is a sample of chosen mutants.
+- Findings 6 and 8 stay as noted: U100's test can't fail on Linux, and cycle 90's red came from a stub.
+
+The counts in the front matter and the report below are the third audit's, unchanged.
 
 # TDD Verification: a mutation tool for the TDD audit
 
