@@ -35,7 +35,7 @@ A1 to A7 run the real guard, `node .fork/ci/bin/feature-guard.mjs --staged|--hoo
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| U5  | `statusOf` reads the Status line's value from a spec text, undefined when the text has none | FR-007, FR-009 | example | PENDING | |
+| U5  | `statusOf` reads the Status line's value from a spec text, undefined when the text has none | FR-007, FR-009 | example | DONE | `.fork/ci/test/feature-model.test.mjs::S016-U5 statusOf reads the Status line of a spec text, undefined when it has none` |
 
 ### `.fork/ci/lib/feature-guard.mjs`
 

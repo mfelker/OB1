@@ -30,3 +30,14 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
     defaults to the spec id, and the reds above are from the rerun.
   - A3 and A4 first failed in setup: `hookedRepo` puts `specs/009-f9` in `upstream/main`, so the Principle V guard
     refused the setup commit. They use a fork-only spec, `012-bar`, as real specs are.
+
+## Cycle 1: U5 statusOf reads a spec's Status line
+
+- test: `.fork/ci/test/feature-model.test.mjs::S016-U5 …` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-model.test.mjs "S016-U5 …"` with the stub
+  `export const statusOf = () => undefined` (without it the import fails: `does not provide an export named 'statusOf'`)
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + undefined - 'Landed 2026-11-24 via abc1234'`
+  (tests=1 pass=0 fail=1)
+- green: moved `statusOf` unchanged from `bin/feature.mjs` to an export of `lib/feature-model.mjs`; the CLI imports it.
+  Suite -> tests=538 pass=533 fail=0 todo=5
+- refactor: none; the move left one copy

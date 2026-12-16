@@ -37,8 +37,8 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 **Purpose**: one shared Status reader, so the guard and the CLI agree on what a spec's Status is (plan Complexity Tracking).
 
-- [ ] T001 [U5] Unit test: `statusOf` returns the Status line's value from a spec text, and undefined when there is no Status line, in `<ROOT>/.fork/ci/test/feature-model.test.mjs`
-- [ ] T002 [U5] Move `statusOf` from `<ROOT>/.fork/ci/bin/feature.mjs` to an export of `<ROOT>/.fork/ci/lib/feature-model.mjs`, and import it in `bin/feature.mjs`. No behavior change: `feature-cli.acceptance.test.mjs` stays green
+- [X] T001 [U5] Unit test: `statusOf` returns the Status line's value from a spec text, and undefined when there is no Status line, in `<ROOT>/.fork/ci/test/feature-model.test.mjs`
+- [X] T002 [U5] Move `statusOf` from `<ROOT>/.fork/ci/bin/feature.mjs` to an export of `<ROOT>/.fork/ci/lib/feature-model.mjs`, and import it in `bin/feature.mjs`. No behavior change: `feature-cli.acceptance.test.mjs` stays green
 
 **Checkpoint**: T001 green, existing feature CLI tests green.
 
