@@ -89,7 +89,7 @@ existed and failed before the implementation.
 - mutant M10: append "A `BASELINE` task may also be ticked without a mutant." after "only when all of them qualify." in
   both copies -> A1 single `AssertionError [ERR_ASSERTION]: the Phase 6 block ticks exactly as contracts/tick-rule.md
   says, nothing flipped or added` (tests=1 pass=0 fail=1)
-- mutant M8: `- Mark `[X]` every open task whose text` -> `- Leave open every task whose text` in both copies -> same
+- mutant M8: ``- Mark `[X]` every open task whose text`` -> `- Leave open every task whose text` in both copies -> same
   A1 failure (1 failed)
 - mutants M9 (drop Phase 6's "(the characterization entry … exact restore)"), M11 (drop ", and never renumber or reword
   a task") -> same A1 failure; M12 (`expected to pass immediately` -> `expected to fail first`) -> A2 single

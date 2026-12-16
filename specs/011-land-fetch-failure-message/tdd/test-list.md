@@ -28,7 +28,7 @@ Traces: `AS1`–`AS3` are User Story 1's acceptance scenarios in `spec.md`; `FR-
 | id   | behavior | traces | kind | state | test |
 | ---- | -------- | ------ | ---- | ----- | ---- |
 | U262 | Spec merged with `fetchError: 'fatal: x'` → `stop` with `cannot fetch origin: fatal: x; fix access to origin, then run land again`, no "merge the fork PR" or "push main" | FR-001, FR-002, FR-003 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U262` |
-| U263 | Spec merged with `fetchError: ''` → `stop` with `cannot fetch origin; fix access to origin, then run land again` (no empty `: ` part) | FR-002, EC-3 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U263` |
+| U263 | Spec merged with `fetchError: ''` → `stop` with `cannot fetch origin; fix access to origin, then run land again` (no empty `:` part) | FR-002, EC-3 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U263` |
 | U264 | Spec not merged with `fetchError` set → still `phase1` (phase 1 needs no origin) | EC-1, FR-005 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U264` |
 | U265 | Spec merged with a multi-line `fetchError` → the stop is one line carrying the first non-empty line (added mid-loop: A45 showed git prints five lines) | FR-002, EC-3 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U265` |
 | U266 | Spec merged, `fetchError` with blank, padded and CRLF lines → the stop carries the first line, trimmed (T010, audit Finding 1) | FR-002, EC-3 | example | DONE | `.fork/ci/test/feature-land.test.mjs::U266` |

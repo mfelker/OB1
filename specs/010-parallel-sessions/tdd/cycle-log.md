@@ -2660,7 +2660,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 ## Remediation T108: U170 has a bystander checkout (re-audit T107 Finding 1)
 
 - change: `.fork/ci/test/feature-cli.acceptance.test.mjs` U170 adds a worktree `.worktrees/bystander` whose `.specify/feature.json` holds `specs/009-f9`. After `land`, it asserts that file still exists (`a checkout holding another feature keeps its feature.json`) and is byte-identical (`… is left alone`). The existence check comes first so a failure is an assertion, not an `ENOENT` from `readFileSync`.
-- red (against a mutant): F7, `bin/feature.mjs` `releaseEverywhere()` `if (held === `specs/${id}`) clearActive(path);` -> `if (held) clearActive(path);` -> new U170 `AssertionError [ERR_ASSERTION]: a checkout holding another feature keeps its feature.json`. The old U170 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Restored.
+- red (against a mutant): F7, `bin/feature.mjs` `releaseEverywhere()` ``if (held === `specs/${id}`) clearActive(path);`` -> `if (held) clearActive(path);` -> new U170 `AssertionError [ERR_ASSERTION]: a checkout holding another feature keeps its feature.json`. The old U170 (from `HEAD`) passes it (`tests=1 pass=1 fail=0`). Restored.
 - green: suite tests=468 pass=468.
 - commit: (this commit)
 
@@ -2683,7 +2683,7 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 
 - change: `.fork/ci/test/feature-git.test.mjs` adds `exitedPid()` (spawns a node process, returns its pid after asserting `process.kill(pid, 0)` throws `ESRCH`) and two tests:
   - U225: `lockIsStale()` with the default `isAlive` on a 60-minute-old lock: owned by `process.pid` -> `false`; owned by `exitedPid()` -> `true`;
-  - U226: `acquireLock(dir, { timeoutMs: 300 })` on a 60-minute-old lock owned by `process.pid` throws `^lock is held by pid <pid> since `, does not match `/stale/`, and leaves the lock in place.
+  - U226: `acquireLock(dir, { timeoutMs: 300 })` on a 60-minute-old lock owned by `process.pid` throws `^lock is held by pid <pid> since `, does not match `/stale/`, and leaves the lock in place. <!-- markdownlint-disable-line MD038 -->
   U44, U45 and U220 stub `isAlive`, so before this nothing ran `pidAlive`'s live branch.
 - red (against mutants):
   - S3, `lib/feature-git.mjs` `acquireLock()` `if (lockIsStale(dir)) {` -> `if (lockIsStale(dir, { isAlive: () => false })) {` -> U226 `AssertionError [ERR_ASSERTION]: a live session's lock is never called stale` (U225 passes: it calls `lockIsStale` directly);
@@ -3010,7 +3010,7 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 
 ## Remediation T155 (part): the ledger Title is the fork PR title (research R15, owner's call)
 
-- Owner decision (2026-11-29): the code follows R15. The Title cell is the fork PR title, which GitHub writes as the first line of the merge commit's body; failing that, the spec's `# ` heading without the template's `Feature Specification: `; failing that, the id. R15 now says so, and that the merge SHA is the PR's own merge commit.
+- Owner decision (2026-11-29): the code follows R15. The Title cell is the fork PR title, which GitHub writes as the first line of the merge commit's body; failing that, the spec's `#` heading without the template's `Feature Specification:`; failing that, the id. R15 now says so, and that the merge SHA is the PR's own merge commit.
 - `.fork/ci/test/helpers/git-fixture.mjs`: `mergeRemotePr` takes an optional `title`, written as the merge message body.
 - red (U172, PR title `[recipes] Foo bar (staged #600)`): `actual` Title cell `foo-bar`, the spec heading.
 - red (U250, new, `feature-land.test.mjs`): `does not provide an export named 'ledgerTitle'`. Its prefix case was then shown live: with the regex `/^# (.*)$/m` (no prefix strip) it fails with `actual: 'Feature Specification: Foo bar (one feature per worktree)'`. Restored.
@@ -3059,7 +3059,7 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 
 ## Remediation T145 U253: phase 2 refuses for a staged file in the fork-main checkout (re-audit T139 Finding 6)
 
-- `.fork/ci/test/feature-cli.acceptance.test.mjs` new U253: `finishedStaged`, phase 1, push, `mergeRemotePr` #41, then `notes.md` staged in the fork-main checkout. `land` exits 1 with `feature: refused: the fork-main checkout has work in the way; nothing was changed:` and `  staged in the fork-main checkout: notes.md`; `main`, the Status (`Spec landed — awaiting fork PR`), the ledger, `git status --short` (`A  notes.md`) and both worktrees are unchanged.
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` new U253: `finishedStaged`, phase 1, push, `mergeRemotePr` #41, then `notes.md` staged in the fork-main checkout. `land` exits 1 with `feature: refused: the fork-main checkout has work in the way; nothing was changed:` and `  staged in the fork-main checkout: notes.md`; `main`, the Status (`Spec landed — awaiting fork PR`), the ledger, `git status --short` (`A  notes.md`) and both worktrees are unchanged. <!-- markdownlint-disable-line MD038 -->
 - first run: pass against the existing code (fork first-run rule).
 - mutant (`bin/feature.mjs` phase 2: `refuseBusyMain(main, 'origin/main');` removed): U253 fails, `actual: 0, expected: 1` (stdout `main is 2 commits ahead of origin/main`: phase 2 ran). Restored.
 - HEAD's `feature-cli.acceptance.test.mjs` under that mutant: 76 of 76 pass (the gap was real).
@@ -3068,7 +3068,7 @@ Every test-list row whose text says *every*, *only*, *release(s)*, *remove(s)* o
 
 ## Remediation T146 U245: a failed fetch stops phase 2 even when the PR merge is already fetched (re-audit T139 Finding 7)
 
-- `.fork/ci/test/feature-cli.acceptance.test.mjs` U245: after phase 1 and the push, `mergeRemotePr` #41 and `git fetch origin` run before `origin`'s URL is broken, so the local `origin/main` already holds the merge. New asserts: exit 0, `^merge the fork PR, then run land again$`, and no `^\s+at ` line in stdout or stderr. The unchanged-state asserts stay.
+- `.fork/ci/test/feature-cli.acceptance.test.mjs` U245: after phase 1 and the push, `mergeRemotePr` #41 and `git fetch origin` run before `origin`'s URL is broken, so the local `origin/main` already holds the merge. New asserts: exit 0, `^merge the fork PR, then run land again$`, and no `^\s+at ` line in stdout or stderr. The unchanged-state asserts stay. <!-- markdownlint-disable-line MD038 -->
 - first run: pass against the existing code (fork first-run rule).
 - mutant (`remoteState`'s `try`/`catch` around `fetch` removed): U245 fails, `actual: 1, expected: 0`, `Error: Command failed: git -C … fetch -q origin`. Restored.
 - mutant RS11 (the catch returns `prMerged: true`): U245 fails, `the stop line`, `actual: 'main is 2 commits ahead of origin/main; nothing was pushed'` (phase 2 ran from the stale `origin/main`). Restored.
