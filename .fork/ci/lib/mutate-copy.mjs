@@ -236,11 +236,15 @@ function hashOf(path, file) {
 
 /** What each file of the worktree is now: mode and content hash, or a link's target. */
 export function snapshot(tree) {
-  return new Map([...filesOf(tree), ...ignoredFiles(tree)].map(f => {
+  const describe = (f, contentOf) => {
     const path = join(tree, f);
     const st = lstatSync(path);
-    return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${hashOf(path, f)}`];
-  }));
+    return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${contentOf(path, st)}`];
+  };
+  return new Map([
+    ...filesOf(tree).map(f => describe(f, path => hashOf(path, f))),
+    ...ignoredFiles(tree).map(f => describe(f, (_, st) => `${st.size} ${st.mtimeMs}`)), // they may be unreadable or huge
+  ]);
 }
 
 /** The worktree's differences from an earlier snapshot, as `added|changed|deleted <file>`; `except` is the run report. */

@@ -392,3 +392,12 @@ test('S017-U100 the copy can be made and reset for a user with core.fsmonitor tu
     assert.equal(existsSync(join(run.copy, '.git/fsmonitor--daemon.ipc')), false, 'no monitor was started on the copy');
   });
 });
+
+test('S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named', () => {
+  const repo = tree({ '.gitignore': '.env\nsecret\n', 'a.txt': 'a' });
+  writeFiles(repo, { '.env': 'A=1', secret: 'x' });
+  for (const f of ['.env', 'secret']) chmodSync(join(repo.dir, f), 0o200); // write only
+  const before = snapshot(repo.dir);
+  writeFileSync(join(repo.dir, '.env'), 'A=1&B=2');
+  assert.deepEqual(changesSince(before, repo.dir), ['changed .env']);
+});
