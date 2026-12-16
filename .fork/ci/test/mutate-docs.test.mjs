@@ -29,3 +29,7 @@ test('S017-A9 the rubric has the auditor copy the score as a sample, with its co
 test('S017-A11 the rubric keeps an equivalent survivor listed and counted, with the judgment beside it', () => {
   says(rubric(), '**Survivors.** Judge each one. An equivalent mutant stays listed and counted, with the judgment beside it. One inside a `DONE` behavior is still a `HIGH` finding.');
 });
+
+test('S017-A12 the rubric makes a sampled score a gap, so the verdict is at best PASS_WITH_GAPS', () => {
+  says(rubric(), '**Verdict.** A sampled score is always a gap: the verdict is at best `PASS_WITH_GAPS`, even when every mutant was killed.');
+});
