@@ -129,6 +129,12 @@ way that should violate the behavior (invert a condition, return a constant, dro
 a call), confirm the test now fails, then restore the code exactly. If the test
 still passes with the mutant in place, the test is worthless. Rewrite it.
 
+<!-- fork: recorded mutant with the tool (spec 017) -->
+**Fork procedure: the recorded mutant.** `node .fork/ci/bin/mutate.mjs` can do the
+check above without touching the working tree.
+
+<!-- /fork -->
+
 <!-- fork: staged-pr evidence -->
 **Fork procedure: base-red for a staged upstream PR.** This section applies only
 when the feature's `plan.md` `**Lane**` line says `staged upstream PR`. For any
