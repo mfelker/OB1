@@ -132,4 +132,4 @@ aren't edited.
 | Item | Why accepted | Simpler alternative rejected because |
 |------|--------------|--------------------------------------|
 | Fork blocks inside the vendored `speckit.tdd.verify` command | The audit's own rules forbid writing the list and report, and commands can't be overridden the way templates can. Spec 014 set the precedent: marked blocks, pinned by a test | A rubric section alone would contradict the command's hard rules (R8) |
-| The tool reads `result.json` from the adapter's temporary folder | It holds the only copy of a failing suite test's output, and the adapter may not change (FR-011). It is used as evidence only; the verdict never depends on it | Doing without it would leave a suite-only kill with no visible failure (FR-019) |
+| The tool reads `result.json` from the adapter's temporary folder | It holds the only copy of a failing suite test's output, and the adapter may not change (FR-011). It decides a verdict in one case only: a failed suite whose counts were cut off (U87, U101) | Doing without it would leave a suite-only kill with no visible failure (FR-019) |

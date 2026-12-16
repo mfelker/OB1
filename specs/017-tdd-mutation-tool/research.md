@@ -80,8 +80,8 @@ The check first runs on the original file. If that fails too, the check isn't re
   the same number of passing tests as on the unmodified copy.
 - **Rationale**: a mutant that makes tests disappear or be skipped has not been survived, and a non-zero exit with no
   reported failure is unclear. One exception: the adapter keeps only the last 60 lines of a suite's output, so a suite
-  with many failures has no readable counts. Its summary still says `fail: tests failed`, and that is a kill (audit
-  finding 1).
+  with many failures has no readable counts. That is a kill only when the suite's result file shows failed tests, or shows that Node's output was
+  cut short. Deno and pytest print their counts last, so without them no test ran (findings 1 and 2 of the two audits).
 - **Failures that aren't assertions**: the tool looks for an assertion failure in the output. If there is none, the kill
   is flagged. It isn't rejected, because a crash is often the honest result of a fault.
 

@@ -248,16 +248,23 @@ From the audit at `bd29fcb9` (`tdd/verification.md`, verdict FAIL). **The featur
   - Done 2026-12-16: U92 to U96, cycles 81 to 85: all five fixed.
 - [X] T085 Findings 20 and 21: raise U62's 3 s limit and remove the unused import, in `<ACC>`. `node .fork/ci/bin/tdd.mjs suite` passes
   - Done 2026-12-16: 8 s, and the import is gone.
-- [ ] T086 Re-audit with `/speckit-tdd-verify`: run the saved list first, then add mutants only for code changed since `bd29fcb9`. All 11 survivors are killed
+- [X] T086 Re-audit with `/speckit-tdd-verify`: run the saved list first, then add mutants only for code changed since `bd29fcb9`. All 11 survivors are killed
+  - Result 2026-12-16: FAIL at `fe9816dc`; see Phase 9.
 
 ## Phase 9: TDD remediation, second audit
 
 From the re-audit at `fe9816dc` (`tdd/verification.md`, verdict FAIL; finding numbers are that report's). **The feature is not done until T087 to T089, the blocking findings, are cleared.** Work through this phase before Phase 7.
 
-- [ ] T087 Finding 8: extend U95's test to a git filter from the user's settings and to `working-tree-encoding`, in `<TEST>/mutate-copy.test.mjs` (line 344). `node .fork/ci/bin/mutate.mjs --only M73,M74` reports both killed
-- [ ] T088 Finding 9: test that a closed standard error doesn't stop a run with `--only`, in `<TEST>/mutate-audit.acceptance.test.mjs` (line 47). `node .fork/ci/bin/mutate.mjs --only M68` reports it killed
-- [ ] T089 Finding 10: record a killed mutant for each of U99's two tests in `tdd/mutants.json` and the cycle log, with its failure and `restored: true`
-- [ ] T090 Finding 1: the tool runs for a user with `core.fsmonitor = true`, test first in `<TEST>/mutate-copy.test.mjs`, then in `<LIB>/mutate-copy.mjs` (lines 18 and 67)
-- [ ] T091 Finding 2: a suite run without counts kills only when its output shows that tests ran and failed; a TypeScript type error with `"tests": "suite"` is *could not run*, test first in `<TEST>/mutate-audit.acceptance.test.mjs`, then in `<LIB>/mutate-verdict.mjs` (line 12). U87 still passes
-- [ ] T092 Findings 3 to 7: fix each, test first, or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`: a report through a link to a missing file, a report path that is a folder, an ignored file that can't be read, `nohup`, and `process.exit(0)` in a suite run
+- [X] T087 Finding 8: extend U95's test to a git filter from the user's settings and to `working-tree-encoding`, in `<TEST>/mutate-copy.test.mjs` (line 344). `node .fork/ci/bin/mutate.mjs --only M73,M74` reports both killed
+  - Done 2026-12-16: M73 and M74 killed.
+- [X] T088 Finding 9: test that a closed standard error doesn't stop a run with `--only`, in `<TEST>/mutate-audit.acceptance.test.mjs` (line 47). `node .fork/ci/bin/mutate.mjs --only M68` reports it killed
+  - Done 2026-12-16: M68 killed.
+- [X] T089 Finding 10: record a killed mutant for each of U99's two tests in `tdd/mutants.json` and the cycle log, with its failure and `restored: true`
+  - Done 2026-12-16: M80 and M81 killed; failures in the cycle log.
+- [X] T090 Finding 1: the tool runs for a user with `core.fsmonitor = true`, test first in `<TEST>/mutate-copy.test.mjs`, then in `<LIB>/mutate-copy.mjs` (lines 18 and 67)
+  - Done 2026-12-16: U100, cycle 89.
+- [X] T091 Finding 2: a suite run without counts kills only when its output shows that tests ran and failed; a TypeScript type error with `"tests": "suite"` is *could not run*, test first in `<TEST>/mutate-audit.acceptance.test.mjs`, then in `<LIB>/mutate-verdict.mjs` (line 12). U87 still passes
+  - Done 2026-12-16: U101, cycles 90 and 91. U87 still passes.
+- [X] T092 Findings 3 to 7: fix each, test first, or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`: a report through a link to a missing file, a report path that is a folder, an ignored file that can't be read, `nohup`, and `process.exit(0)` in a suite run
+  - Done 2026-12-16: U102 and U103 (cycles 92 and 93) fix the report link, the report folder and the ignored file. `nohup` and `process.exit(0)` in a suite run are documented limits in `.fork/ci/README.md`; the owner has yet to accept them.
 - [ ] T093 Re-audit with `/speckit-tdd-verify`: the saved list first, then mutants only for code changed since `fe9816dc`

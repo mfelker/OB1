@@ -183,6 +183,10 @@ From the audit at `bd29fcb9`.
 | U97 | The copy's git commands ignore the caller's `GIT_*` variables and the user's own hooks (finding 11) | FR-001, FR-002 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks` |
 | U98 | Each test in the report gives the time limit it ran under, and `--timeout-sec` also limits the unmodified run (finding 14) | FR-014, FR-019 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run` |
 | U99 | Python and Deno mutants get correct verdicts through the command (finding 19) | FR-011, FR-017 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U99 Python mutants get correct verdicts through the command`, `S017-U99 Deno mutants get correct verdicts through the command` |
+| U100 | The tool runs for a user whose git settings turn on `core.fsmonitor` (re-audit finding 1) | FR-001 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on` |
+| U101 | A failed suite without readable counts kills only when its output was cut short or shows failed tests; when no test ran it is unclear (re-audit finding 2) | FR-016, FR-018 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file` |
+| U102 | `--report` through a link to a missing file, and a report path that is a folder, are refused (re-audit findings 3 and 4) | FR-002, FR-021 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U102 --report through a link to a missing file, or to a folder, is refused before the run` |
+| U103 | An ignored file that can't be read doesn't stop the run (re-audit finding 5) | FR-003 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named` |
 
 ## How to see each red
 

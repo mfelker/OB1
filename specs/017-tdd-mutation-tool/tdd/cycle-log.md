@@ -934,3 +934,67 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the audit remediation
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=672 pass=672 fail=0 todo=0, exit 0
+
+## Cycle 89: U100 the copy can be made and reset for a user with core.fsmonitor turned on
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on"`
+  -> `CopyError: could not make the copy: Please open an issue with this stack trace at https://github.com/nodejs/node/issues`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 78 passed, 0 failed
+- refactor: none needed
+- commit: `2aeee86e`
+- note: seen on macOS, where git runs a monitor with a socket in `.git`; on Linux this test passes either way
+
+## Cycle 90: U101 a failed suite shows failed tests only when its output was cut short or names them
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U101 a failed suite shows failed tests only when its output was cut short or names them` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"`
+  -> `Error: not implemented: showsFailedTests`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 79 passed, 0 failed
+- refactor: none needed
+- commit: `9e9e07bf`
+
+## Cycle 91: U101 a TypeScript type error in a suite run could not run, as it does with the test file
+
+- test: `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-audit.acceptance.test.mjs "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file"`
+  -> `AssertionError [ERR_ASSERTION]: [mutate] FILE could not run: the test counts could not be read`
+- green: `.fork/ci/lib/mutate-run.mjs`, `.fork/ci/lib/mutate-verdict.mjs`; unit files 79 passed, 0 failed
+- refactor: none needed
+- commit: `d74190f6`
+
+## Cycle 92: U102 --report through a link to a missing file, or to a folder, is refused before the run
+
+- test: `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U102 --report through a link to a missing file, or to a folder, is refused before the run` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-audit.acceptance.test.mjs "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run"`
+  -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^mutate: --report must be /. Input: / '' / generatedMessage: true, / actual: '', / expected: /^mutate: --report must be /, / operator: 'match',`
+- green: `.fork/ci/bin/mutate.mjs`; unit files 79 passed, 0 failed
+- refactor: none needed
+- commit: `eaa603c6`
+
+## Cycle 93: U103 an ignored file that cannot be read does not stop the run, and its change is still named
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named"`
+  -> `CopyError: could not read .env in the worktree (EACCES)`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 80 passed, 0 failed
+- refactor: none needed
+- commit: `62b3c4cf`
+
+## Test gaps from the re-audit: U90, U95 and U99
+
+No production change. Each test passed on its first run, so each is proven by a mutant, run with
+`mutate.mjs --only` while the tests were uncommitted; every record says `restored: true`.
+
+- U95, new test for git filters and `working-tree-encoding`:
+  - M73 (`-filter` removed) -> `CopyError: could not reset the copy: still changed: M a.f`
+  - M74 (`-working-tree-encoding` removed) -> `CopyError: could not make the copy: fatal: BOM is required in 'a.u' if encoded as UTF-16`
+- U90, new test that closes standard error: M68 -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / 1 !== 4 / generatedMessage: true, / actual: 1, / expected: 4, / operator: 'strictEqual',`
+- U99 had no red or mutant on record. Its tests now also check that broken code is refused by the syntax check:
+  - Python, M80 (`E  assert` no longer read as an assertion) -> `AssertionError [ERR_ASSERTION]: pytest, bare assert`
+  - Deno, M81 (broken TypeScript passes the check) -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /fails its syntax check$/. Input: / 'the test counts could not be read' / generatedMessage:`
+- commit: `072aeb00`
+
+## Suite after the second remediation
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=679 pass=679 fail=0 todo=0, exit 0

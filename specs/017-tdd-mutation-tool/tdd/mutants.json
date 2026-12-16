@@ -747,8 +747,8 @@
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-copy.mjs",
-          "find": "`${st.mode} ${hashOf(path, f)}`",
-          "replace": "`${hashOf(path, f)}`"
+          "find": "`${st.mode} ${contentOf(path, st)}`",
+          "replace": "`${contentOf(path, st)}`"
         }
       ],
       "tests": [
@@ -1071,7 +1071,7 @@
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-verdict.mjs",
-          "find": "  if (!counts && SUITE_FAILED.test(result.output)) return { verdict: 'killed' };\n",
+          "find": "  if (!counts && result.showsFailedTests) return { verdict: 'killed' };\n",
           "replace": ""
         }
       ],
@@ -1222,7 +1222,7 @@
       "tests": [
         {
           "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
-          "name": "S017-U90 a closed output pipe does not stop the run: the report is written and the run folder removed"
+          "name": "S017-U90 a closed standard error does not stop a run with --only"
         }
       ]
     },
@@ -1312,7 +1312,7 @@
       "tests": [
         {
           "file": ".fork/ci/test/mutate-copy.test.mjs",
-          "name": "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says"
+          "name": "S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy"
         }
       ]
     },
@@ -1330,7 +1330,7 @@
       "tests": [
         {
           "file": ".fork/ci/test/mutate-copy.test.mjs",
-          "name": "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says"
+          "name": "S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy"
         }
       ]
     },
@@ -1341,8 +1341,8 @@
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-copy.mjs",
-          "find": "[...filesOf(tree), ...ignoredFiles(tree)]",
-          "replace": "[...filesOf(tree)]"
+          "find": "    ...ignoredFiles(tree).map(f => describe(f, (_, st) => `${st.size} ${st.mtimeMs}`)), // they may be unreadable or huge\n",
+          "replace": ""
         }
       ],
       "tests": [
@@ -1421,6 +1421,42 @@
         {
           "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
           "name": "S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run"
+        }
+      ]
+    },
+    {
+      "id": "M80",
+      "behavior": "U99",
+      "note": "a failed bare assert in pytest is taken for a crash",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "|^E\\s+(assert\\b|Failed: DID NOT RAISE)/m",
+          "replace": "/m"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U99 Python mutants get correct verdicts through the command"
+        }
+      ]
+    },
+    {
+      "id": "M81",
+      "behavior": "U99",
+      "note": "broken TypeScript passes the syntax check",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "return r.stderr.includes('SyntaxError') ? 'failed' : 'passed';",
+          "replace": "return 'passed';"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U99 Deno mutants get correct verdicts through the command"
         }
       ]
     }
