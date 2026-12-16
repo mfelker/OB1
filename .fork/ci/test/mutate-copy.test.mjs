@@ -34,3 +34,17 @@ test('S017-U9 the copy has no ignored files: no .env, no node_modules', () => {
   const run = makeRun(repo.dir);
   assert.deepEqual(['a.txt', '.env', 'node_modules/p/index.js'].map(f => read(run, f)), ['a', null, null]);
 });
+
+test('S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed', () => {
+  const repo = tree({ 'docs/real.txt': 'real' });
+  const link = (target, at) => symlinkSync(target, join(repo.dir, at));
+  link('docs/real.txt', 'inside');
+  link('../docs/real.txt', 'docs/inside-up');
+  link('../../elsewhere', 'docs/outside');
+  link(join(repo.dir, 'docs/real.txt'), 'absolute');
+  const run = makeRun(repo.dir);
+  assert.equal(readlinkSync(join(run.copy, 'inside')), 'docs/real.txt');
+  assert.equal(read(run, 'docs/inside-up'), 'real');
+  assert.deepEqual(run.skippedLinks, ['absolute', 'docs/outside'], 'an absolute link would lead back to the real worktree');
+  for (const f of run.skippedLinks) assert.equal(lstatSync(join(run.copy, f), { throwIfNoEntry: false }), undefined, f);
+});

@@ -2,9 +2,9 @@
 // (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
 
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 
 /** The copy can't be made, reset or removed: the run stops. */
 export class CopyError extends Error {}
@@ -19,17 +19,23 @@ const git = (cwd, args) => execFileSync('git', args, {
 /** The files of the feature's tree that exist now, relative to it. */
 function filesOf(tree) {
   const listed = git(tree, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0');
-  return [...new Set(listed)].filter(f => f !== '' && lstatSync(join(tree, f), { throwIfNoEntry: false })?.isDirectory() === false);
+  return [...new Set(listed)].sort().filter(f => f !== '' && lstatSync(join(tree, f), { throwIfNoEntry: false })?.isDirectory() === false);
 }
+
+/** True for a relative link at `file` whose target is inside the tree. An absolute one would lead back to the real worktree. */
+const staysInside = (file, target) => !isAbsolute(target) && !join(dirname(file), target).startsWith('..');
 
 /** Make the run folder with a copy of the worktree `tree`. */
 export function makeRun(tree) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'fork-mutate-')));
-  const run = { dir, tree: realpathSync(tree), copy: join(dir, 'copy') };
+  const run = { dir, tree: realpathSync(tree), copy: join(dir, 'copy'), skippedLinks: [] };
   mkdirSync(run.copy);
   for (const file of filesOf(run.tree)) {
     mkdirSync(dirname(join(run.copy, file)), { recursive: true });
-    copyFileSync(join(run.tree, file), join(run.copy, file), constants.COPYFILE_FICLONE);
+    const from = join(run.tree, file);
+    if (!lstatSync(from).isSymbolicLink()) copyFileSync(from, join(run.copy, file), constants.COPYFILE_FICLONE);
+    else if (staysInside(file, readlinkSync(from))) symlinkSync(readlinkSync(from), join(run.copy, file));
+    else run.skippedLinks.push(file);
   }
   return run;
 }
