@@ -33,3 +33,7 @@ test('S017-U3 missing or empty edits, files and find texts are refused, naming t
   refused(withEdits([{ ...EDIT, find: '' }]), 'mutant M1: edits[0].find is missing');
   refused(withEdits([{ ...EDIT, replace: undefined }]), 'mutant M1: edits[0].replace is missing');
 });
+
+test('S017-U4 an empty replace is accepted: it deletes the text', () => {
+  assert.equal(parseList(list({ ...VALID, edits: [{ ...EDIT, replace: '' }] }))[0].edits[0].replace, '');
+});
