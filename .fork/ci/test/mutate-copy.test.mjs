@@ -71,13 +71,15 @@ test('S017-U12 a temporary folder inside the real worktree is refused, and nothi
   const repo = tree({ 'tmp/keep.txt': 'x' });
   const inside = join(realpathSync(repo.dir), 'tmp');
   const { TMPDIR } = process.env;
-  process.env.TMPDIR = inside;
   try {
-    assert.throws(() => makeRun(repo.dir), err => err instanceof CopyError && err.message === `the temporary folder is inside the worktree: ${inside}`);
+    for (const temp of [inside, realpathSync(repo.dir)]) {
+      process.env.TMPDIR = temp;
+      assert.throws(() => makeRun(repo.dir), err => err instanceof CopyError && err.message === `the temporary folder is inside the worktree: ${temp}`);
+    }
   } finally {
     process.env.TMPDIR = TMPDIR;
   }
-  assert.deepEqual(readdirSync(inside), ['keep.txt']);
+  assert.deepEqual([readdirSync(inside), readdirSync(repo.dir).sort()], [['keep.txt'], ['.git', 'tmp']]);
 });
 
 test('S017-U13 an edit whose text occurs exactly once is applied, taking the replacement literally', () => {
@@ -174,6 +176,12 @@ test('S017-U21 the confirmation fails when a file is not as expected or another 
   assert.equal(confirmEdits(run, expected), 'the edit could not be confirmed: src/m.mjs is not as expected');
   writeFileSync(join(run.copy, 'src/m.mjs'), CODE);
   assert.equal(confirmEdits(run, new Map([['src/m.mjs', CODE]])), 'the edit could not be confirmed: git sees no change in src/m.mjs');
+});
+
+test('S017-U21 applying a mutant to a copy that is not clean is refused by the confirmation', () => {
+  const run = codeRun();
+  writeFileSync(join(run.copy, 'extra.txt'), 'x');
+  assert.deepEqual(applyMutant(run, [edit('a = 1', 'a = 2')]), { refused: 'the edit could not be confirmed: extra.txt changed too' });
 });
 
 test('S017-U22 a reset undoes edits, new files, ignored files and a commit a test made', () => {
