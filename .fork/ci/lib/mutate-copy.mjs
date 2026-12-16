@@ -136,6 +136,7 @@ function removeTree(path) {
 
 /** Put the copy back to the unmodified code and confirm it. Throws CopyError when that fails. */
 export function resetCopy(run) {
+  rmSync(join(run.copy, '.git', 'index.lock'), { force: true }); // left by a git command the time limit killed
   git(run.copy, ['reset', '-q', '--hard', run.base]);
   git(run.copy, ['clean', '-ffdxq']);
   for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));

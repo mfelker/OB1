@@ -196,3 +196,11 @@ test('S017-U23 a reset empties the temporary folder, read-only folders included'
   resetCopy(run);
   assert.deepEqual(readdirSync(run.tmp), []);
 });
+
+test('S017-U84 a reset works although a stopped test left the git lock file behind', () => {
+  const run = codeRun();
+  writeFileSync(join(run.copy, 'src/m.mjs'), 'changed');
+  writeFileSync(join(run.copy, '.git/index.lock'), '');
+  resetCopy(run);
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+});
