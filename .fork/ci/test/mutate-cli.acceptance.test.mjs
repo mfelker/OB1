@@ -384,3 +384,14 @@ test('S017-U80 --only with an unknown id exits 2 and names it', () => {
   assert.equal(r.stderr, 'mutate: --only: no mutant NOPE in specs/001-a/tdd/mutants.json\n');
   assert.equal(r.status, 2);
 });
+
+test('S017-U87 a suite with more failing output than the adapter keeps still kills the mutant', () => {
+  const many = ['a', 'b', 'c', 'd'].map(x => `test('${x}', () => assert.equal(m.label('${x}'), 'item ${x}'));`).join('\n');
+  const long = "test('long', () => assert.deepEqual(Array.from({ length: 200 }, (_, i) => m.label(i)), Array.from({ length: 200 }, (_, i) => 'item ' + i)));";
+  for (const body of [many, long]) {
+    const repo = mutateRepo({ files: { 'recipes/x/other.test.mjs': testFile(body) }, mutants: [SUITE_ONLY, { ...SUITE_ONLY, id: 'DIRECT', tests: 'suite' }] });
+    const r = mutate(repo);
+    assert.deepEqual(r.verdicts, { SUITE: 'killed', DIRECT: 'killed' }, r.all);
+    assert.equal(r.records.SUITE.suiteOnly, true);
+  }
+});
