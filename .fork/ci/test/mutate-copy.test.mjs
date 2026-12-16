@@ -141,3 +141,9 @@ test('S017-U19 a test file is refused; a similar name that is not a test is acce
     assert.deepEqual(applyMutant(run, [edit('old', 'new', file)]), { files: [file] }, file);
   }
 });
+
+test('S017-U20 when one edit is refused, the valid ones are not left in the copy', () => {
+  const run = codeRun({ 'src/n.mjs': 'n' });
+  assert.deepEqual(applyMutant(run, [edit('a = 1', 'a = 2'), edit('missing', 'x', 'src/n.mjs')]), { refused: 'text found 0 times in src/n.mjs' });
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+});

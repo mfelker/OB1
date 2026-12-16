@@ -85,11 +85,11 @@ function countIn(text, find) {
  */
 export function applyMutant(run, edits) {
   const files = [...new Set(edits.map(e => e.file))];
+  const edited = new Map(); // written only once every edit is known to be good
   for (const file of files) {
     const refused = fileProblem(run, file);
     if (refused) return { refused };
-    const path = join(run.copy, file);
-    let text = readFileSync(path, 'utf8');
+    let text = readFileSync(join(run.copy, file), 'utf8');
     const spans = [];
     for (const { find, replace } of edits.filter(e => e.file === file)) {
       if (find === replace) return { refused: `the edit changes nothing in ${file}` };
@@ -101,8 +101,9 @@ export function applyMutant(run, edits) {
     spans.sort((a, b) => a.start - b.start);
     if (spans.some((s, i) => i > 0 && s.start < spans[i - 1].end)) return { refused: `two edits overlap in ${file}` };
     for (const { start, end, replace } of spans.reverse()) text = text.slice(0, start) + replace + text.slice(end);
-    writeFileSync(path, text);
+    edited.set(file, text);
   }
+  for (const [file, text] of edited) writeFileSync(join(run.copy, file), text);
   return { files };
 }
 export const confirmEdits = () => { throw new Error('not implemented: confirmEdits'); };
