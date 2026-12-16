@@ -50,3 +50,10 @@ test('S017-U6 an unknown field is refused where it stands', () => {
   refused(list({ ...VALID, edits: [{ ...EDIT, line: 3 }] }), 'mutant M1: edits[0]: unknown field line');
   refused(list({ ...VALID, tests: [{ file: 'a.test.mjs', title: 'x' }] }), 'mutant M1: tests[0]: unknown field title');
 });
+
+test('S017-U7 text that is not JSON, a missing mutants field and an empty list are refused', () => {
+  assert.throws(() => parseList('{'), err => err instanceof ListError && /^not valid JSON: /.test(err.message));
+  for (const text of ['{}', '[]', 'null', '{"mutants":{}}']) refused(text, 'no mutants field with a list of mutants');
+  refused(list(), 'the list is empty');
+  refused(list(null), 'mutant 1: id is missing');
+});

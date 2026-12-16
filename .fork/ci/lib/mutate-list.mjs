@@ -28,10 +28,17 @@ function checkTests({ id, tests }) {
 
 /** The list's mutants, checked; `tests: "suite"` becomes `[{ suite: true }]`. Throws ListError. */
 export function parseList(text) {
-  const { mutants } = JSON.parse(text);
+  let mutants;
+  try {
+    mutants = JSON.parse(text)?.mutants;
+  } catch (err) {
+    throw new ListError(`not valid JSON: ${err.message}`);
+  }
+  if (!Array.isArray(mutants)) throw new ListError('no mutants field with a list of mutants');
+  if (mutants.length === 0) throw new ListError('the list is empty');
   const seen = new Set();
   for (const [i, m] of mutants.entries()) {
-    if (!filled(m.id)) throw new ListError(`mutant ${i + 1}: id is missing`);
+    if (!filled(m?.id)) throw new ListError(`mutant ${i + 1}: id is missing`);
     if (seen.has(m.id)) throw new ListError(`mutant ${m.id}: id is used twice`);
     seen.add(m.id);
     noUnknown(m, ['id', 'behavior', 'note', 'edits', 'tests'], `mutant ${m.id}`);
