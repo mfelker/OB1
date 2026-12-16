@@ -437,3 +437,11 @@ test('S017-U92 a report folder that does not exist is refused before the run', (
   assert.equal(r.stderr, `mutate: no folder for the report: ${join(path, '..')}\n`);
   assert.deepEqual([r.status, r.stdout], [2, '']);
 });
+
+test('S017-U93 a --timeout-sec above one day is refused, and one day is accepted', () => {
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  const over = mutate(repo, ['--timeout-sec', '86401']);
+  assert.equal(over.stderr, 'mutate: --timeout-sec must be a whole number of seconds, from 1 to 86400: 86401\n');
+  assert.equal(over.status, 2);
+  assert.equal(mutate(repo, ['--timeout-sec', '86400']).verdicts.CAUGHT, 'killed');
+});

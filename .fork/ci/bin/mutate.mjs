@@ -21,6 +21,7 @@ const REPO_ROOT = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), 
 const COULD_NOT_RUN = 'could not run';
 const SUITE = { suite: true };
 const BASELINE_LIMIT_SEC = 600;
+const MAX_LIMIT_SEC = 86_400; // a timer of more than 24.8 days would fire at once
 const FAILURE_LINES = 40;
 
 /** A wrong option or path. */
@@ -38,7 +39,9 @@ function readOptions(argv) {
     throw new UsageError(err.message);
   }
   const seconds = values['timeout-sec'];
-  if (seconds !== undefined && !/^[1-9][0-9]*$/.test(seconds)) throw new UsageError(`--timeout-sec must be a whole number of seconds: ${seconds}`);
+  if (seconds !== undefined && !(/^[1-9][0-9]*$/.test(seconds) && Number(seconds) <= MAX_LIMIT_SEC)) {
+    throw new UsageError(`--timeout-sec must be a whole number of seconds, from 1 to ${MAX_LIMIT_SEC}: ${seconds}`);
+  }
   return { ...values, only: values.only?.split(','), timeoutSec: seconds && Number(seconds) };
 }
 
