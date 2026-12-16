@@ -293,7 +293,7 @@ test('S017-U67 the report has every field of the data model and hides the run fo
 
 test("S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder", () => {
   const repo = mutateRepo({ mutants: [CAUGHT] });
-  for (const path of ['recipes/x/report.json', `${FEATURE}/report.json`, `${FEATURE}/tdd/cycle-log.md`, LIST]) { // LIST also as --report
+  for (const path of ['recipes/x/report.json', `${FEATURE}/report.json`, `${FEATURE}/tdd/cycle-log.md`, LIST]) {
     const r = mutate(repo, ['--report', path]);
     assert.match(r.stderr, /^mutate: --report [^\n]*\n$/, path);
     assert.equal(r.status, 2, path);
@@ -410,4 +410,14 @@ test('S017-U88 --report cannot reach a worktree file through a link or other let
   refused(['--list', REPORT], /^mutate: the list and the report are the same file: /);
   assert.deepEqual(repoState(repo, { except: [REPORT] }), before);
   assert.equal(readFileSync(join(repo.dir, REPORT), 'utf8'), readFileSync(join(repo.dir, LIST), 'utf8'));
+});
+
+test('S017-U90 a closed output pipe does not stop the run: the report is written and the run folder removed', async () => {
+  const repo = mutateRepo({ mutants: [CAUGHT, MISSED, NO_TEXT] });
+  const { child, done } = startMutate(repo);
+  child.stdout.once('data', () => child.stdout.destroy());
+  const { code, all } = await done;
+  assert.equal(code, 4, all);
+  assert.equal(JSON.parse(readFileSync(join(repo.dir, REPORT), 'utf8')).score, 'sampled 1/2');
+  assertNoLeftovers(repo);
 });

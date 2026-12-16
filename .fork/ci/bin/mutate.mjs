@@ -277,6 +277,7 @@ async function main(argv) {
   return exit;
 }
 
+for (const stream of [process.stdout, process.stderr]) stream.on('error', () => {}); // a closed pipe: the report still counts
 process.on('SIGINT', () => interrupt(130));
 process.on('SIGTERM', () => interrupt(143));
 try {
