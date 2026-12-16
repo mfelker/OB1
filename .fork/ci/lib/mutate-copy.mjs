@@ -2,9 +2,9 @@
 // (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
 
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, sep } from 'node:path';
+import { dirname, isAbsolute, join, normalize, sep } from 'node:path';
 
 /** The copy can't be made, reset or removed: the run stops. */
 export class CopyError extends Error {}
@@ -48,6 +48,26 @@ export function makeRun(tree) {
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   return run;
 }
+const ignoredByGit = (tree, file) => {
+  try {
+    git(tree, ['check-ignore', '-q', '--', file]);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Why `file` can't be mutated, or null. */
+function fileProblem(run, file) {
+  const inside = normalize(file);
+  if (isAbsolute(file) || inside === '..' || inside.startsWith(`..${sep}`) || inside.split(sep)[0] === '.git') return `${file} is outside the feature's tree`;
+  if (run.skippedLinks.includes(inside)) return `${file} is a link that leads outside the tree`;
+  const path = join(run.copy, inside);
+  if (!existsSync(path)) return ignoredByGit(run.tree, inside) ? `${file} is ignored by git` : `${file} does not exist`;
+  if (realpathSync(path) !== path) return `${file} is reached through a link; edit the file it points to`;
+  return lstatSync(path).isFile() ? null : `${file} is not a regular file`;
+}
+
 /** How often `find` occurs in `text`, overlapping matches included. */
 function countIn(text, find) {
   let count = 0;
@@ -61,6 +81,8 @@ function countIn(text, find) {
 export function applyMutant(run, edits) {
   const files = [...new Set(edits.map(e => e.file))];
   for (const file of files) {
+    const refused = fileProblem(run, file);
+    if (refused) return { refused };
     const path = join(run.copy, file);
     let text = readFileSync(path, 'utf8');
     const spans = [];

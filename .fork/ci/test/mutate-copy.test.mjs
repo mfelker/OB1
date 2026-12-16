@@ -108,3 +108,26 @@ test('S017-U17 edits that overlap are refused; edits that only touch are applied
   assert.deepEqual(applyMutant(run, [edit('a = ', 'z = '), edit('1;', '9;')]), { files: ['src/m.mjs'] });
   assert.equal(read(run, 'src/m.mjs'), 'const z = 9;\nconst b = 2;\n');
 });
+
+test('S017-U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason', () => {
+  const repo = tree({ '.gitignore': '.env\n', 'src/m.mjs': CODE });
+  writeFiles(repo, { '.env': 'A=1' });
+  symlinkSync('m.mjs', join(repo.dir, 'src/link.mjs'));
+  symlinkSync('src', join(repo.dir, 'linked'));
+  symlinkSync('../../elsewhere', join(repo.dir, 'src/out.mjs'));
+  const run = makeRun(repo.dir);
+  const cases = {
+    '../m.mjs': "../m.mjs is outside the feature's tree",
+    'src/../../m.mjs': "src/../../m.mjs is outside the feature's tree",
+    [join(repo.dir, 'src/m.mjs')]: `${join(repo.dir, 'src/m.mjs')} is outside the feature's tree`,
+    '.git/config': ".git/config is outside the feature's tree",
+    'src/out.mjs': 'src/out.mjs is a link that leads outside the tree',
+    '.env': '.env is ignored by git',
+    'src/none.mjs': 'src/none.mjs does not exist',
+    src: 'src is not a regular file',
+    'src/link.mjs': 'src/link.mjs is reached through a link; edit the file it points to',
+    'linked/m.mjs': 'linked/m.mjs is reached through a link; edit the file it points to',
+  };
+  for (const [file, refused] of Object.entries(cases)) assert.deepEqual(applyMutant(run, [edit('a = 1', 'a = 2', file)]), { refused }, file);
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+});
