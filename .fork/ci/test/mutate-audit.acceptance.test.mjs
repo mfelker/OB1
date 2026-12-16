@@ -54,6 +54,18 @@ test('S017-U90 a closed output pipe does not stop the run: the report is written
   assertNoLeftovers(repo);
 });
 
+test('S017-U90 a closed standard error does not stop a run with --only', async () => {
+  const repo = mutateRepo({ mutants: [CAUGHT, MISSED, NO_TEXT] });
+  const { child, done } = startMutate(repo, ['--only', 'CAUGHT,MISSED,NOTEXT']);
+  let out = '';
+  child.stdout.on('data', d => { out += d; });
+  child.stderr.once('data', () => child.stderr.destroy());
+  const { code } = await done;
+  assert.equal(code, 4);
+  assert.equal(JSON.parse(out).score, 'sampled 1/2');
+  assertNoLeftovers(repo);
+});
+
 test('S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up', async () => {
   const { repo, before, code, gone } = await interrupted('SIGHUP');
   assert.equal(code, 129);
@@ -126,6 +138,7 @@ for (const { what, program, files, code } of [
     const r = mutate(repo);
     assert.deepEqual(r.verdicts, { SAME: 'survived', FLIP: 'killed', BROKEN: COULD_NOT }, r.all);
     assert.equal(r.records.FLIP.nonAssertion, false);
+    assert.match(r.records.BROKEN.reason, /fails its syntax check$/);
   });
 }
 

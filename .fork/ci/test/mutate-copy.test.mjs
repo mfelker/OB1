@@ -401,3 +401,16 @@ test('S017-U103 an ignored file that cannot be read does not stop the run, and i
   writeFileSync(join(repo.dir, '.env'), 'A=1&B=2');
   assert.deepEqual(changesSince(before, repo.dir), ['changed .env']);
 });
+
+test('S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy', () => {
+  const home = mkdtempSync(join(tmpdir(), 'home-'));
+  writeFileSync(join(home, '.gitconfig'), '[filter "shout"]\n\tclean = cat\n\tsmudge = tr a-z A-Z\n');
+  const repo = tree({ 'a.f': 'filtered', 'a.u': 'encoded', 'src/m.mjs': CODE });
+  writeFiles(repo, { '.gitattributes': '*.f filter=shout\n*.u working-tree-encoding=UTF-16\n' });
+  withEnv({ HOME: home }, () => {
+    const run = makeRun(repo.dir);
+    for (const f of ['a.f', 'a.u']) writeFileSync(join(run.copy, f), 'changed');
+    resetCopy(run);
+    assert.deepEqual([read(run, 'a.f'), read(run, 'a.u')], ['filtered', 'encoded']);
+  });
+});
