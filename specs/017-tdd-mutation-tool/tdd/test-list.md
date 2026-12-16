@@ -84,15 +84,16 @@ The profile has no separate acceptance runner; these are ordinary `node:test` te
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U32 | If `where` doesn't name the copy, the run stops before any test | FR-012 | example | PENDING | |
-| U33 | One test, one file and the suite each run through this checkout's adapter, and the whole output is returned | FR-011 | example | PENDING | |
-| U34 | Tests run with Python bytecode off and with their temporary files and Python environments in the run folder | FR-006, FR-008 | example | PENDING | |
-| U35 | A hung `single` run is stopped at the time limit and leaves no process behind | FR-014, EC-5 | example | PENDING | |
-| U36 | A hung `suite` run is stopped at the time limit and leaves no process behind | FR-014, EC-5 | example | PENDING | |
-| U37 | The time limit is four times the unmodified run, and never below 20 s (a case on each side) | FR-014 | example | PENDING | |
-| U38 | `--timeout-sec` replaces the calculated limit | FR-014 | example | PENDING | |
-| U39 | A failing suite run returns the failing test's output | FR-019 | example | PENDING | |
-| U40 | When the adapter's result file is missing, the result stands and the failure text is the adapter's own output | FR-016, FR-019 | example | PENDING | |
+| U32 | If `where` doesn't name the copy, the run stops before any test | FR-012 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U32 the run stops when the adapter would not test the copy` |
+| U33 | One test, one file and the suite each run through this checkout's adapter, and the whole output is returned | FR-011 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U33 one test, one file and the suite run through this checkout's adapter, with the whole output` |
+| U34 | Tests run with Python bytecode off and with their temporary files and Python environments in the run folder | FR-006, FR-008 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder` |
+| U35 | A hung `single` run is stopped at the time limit and leaves no process behind | FR-014, EC-5 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U35 a hung single test is stopped at the time limit, leaving no process` |
+| U36 | A hung `suite` run is stopped at the time limit and leaves no process behind | FR-014, EC-5 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U36 a hung suite is stopped at the time limit, leaving no process` |
+| U37 | The time limit is four times the unmodified run, and never below 20 s (a case on each side) | FR-014 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U37 the time limit is four times the unmodified run, never below 20 s` |
+| U38 | `--timeout-sec` replaces the calculated limit | FR-014 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U38 --timeout-sec replaces the calculated limit, below the minimum too` |
+| U39 | A failing suite run returns the failing test's output | FR-019 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U39 a failing suite gives the failing test's own output` |
+| U40 | When the adapter's result file is missing, the result stands and the failure text is the adapter's own output | FR-016, FR-019 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U40 without the adapter's result file the failure is the adapter's own output` |
+| U85 | Output beyond the limit keeps its end, so a mutant that prints forever can't exhaust the tool's memory (found while designing the runner) | FR-014, FR-018 | example | DONE | `.fork/ci/test/mutate-run.test.mjs::S017-U85 output beyond the limit keeps its end` |
 
 ### `.fork/ci/lib/mutate-verdict.mjs`
 

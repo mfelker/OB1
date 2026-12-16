@@ -81,12 +81,12 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Running tests
 
-- [ ] T024 [P] [US1] [U32] [U33] [U34] Unit tests for running the adapter: it runs this checkout's `tdd.mjs` with the generated target; `where` must name the copy, or the run stops; output is captured in full; Python bytecode is off, and temporary files and Python environments go into the run folder, in `<TEST>/mutate-run.test.mjs`
-- [ ] T025 [US1] [U32] [U33] [U34] Generate the target folder and run the adapter for one test, one file or the suite (research R2), in `<LIB>/mutate-run.mjs`
-- [ ] T026 [US1] [U35] [U36] [U37] [U38] Unit tests for stopping: after the time limit, a hung `single` run and a hung `suite` run both leave no process behind. The limit is calculated from the unmodified run, and `--timeout-sec` replaces it, in `<TEST>/mutate-run.test.mjs`
-- [ ] T027 [US1] [U35] [U36] [U37] [U38] Time limit and stopping every descendant process (research R7), in `<LIB>/mutate-run.mjs`
-- [ ] T028 [US1] [U39] [U40] Unit test: a failing suite test's output is found through the adapter's result file; when that file is missing, the result stands and the failure text falls back to the adapter's own output, in `<TEST>/mutate-run.test.mjs`
-- [ ] T029 [US1] [U39] [U40] Collect the failure text of a suite run as evidence only (research R6, plan Complexity Tracking), in `<LIB>/mutate-run.mjs`
+- [X] T024 [P] [US1] [U32] [U33] [U34] Unit tests for running the adapter: it runs this checkout's `tdd.mjs` with the generated target; `where` must name the copy, or the run stops; output is captured in full; Python bytecode is off, and temporary files and Python environments go into the run folder, in `<TEST>/mutate-run.test.mjs`
+- [X] T025 [US1] [U32] [U33] [U34] Generate the target folder and run the adapter for one test, one file or the suite (research R2), in `<LIB>/mutate-run.mjs`
+- [X] T026 [US1] [U35] [U36] [U37] [U38] Unit tests for stopping: after the time limit, a hung `single` run and a hung `suite` run both leave no process behind. The limit is calculated from the unmodified run, and `--timeout-sec` replaces it, in `<TEST>/mutate-run.test.mjs`
+- [X] T027 [US1] [U35] [U36] [U37] [U38] Time limit and stopping every descendant process (research R7), in `<LIB>/mutate-run.mjs`
+- [X] T028 [US1] [U39] [U40] [U85] Unit test: a failing suite test's output is found through the adapter's result file; when that file is missing, the result stands and the failure text falls back to the adapter's own output, in `<TEST>/mutate-run.test.mjs`
+- [X] T029 [US1] [U39] [U40] [U85] Collect the failure text of a suite run as evidence only (research R6, plan Complexity Tracking), in `<LIB>/mutate-run.mjs`
 
 ### Verdicts
 

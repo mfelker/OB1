@@ -510,3 +510,112 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the copy module
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=627 pass=599 fail=0 todo=28, exit 0
+
+## Correction to cycles 39 and 42: S017-U24's test
+
+- Cycle 42's test had a conditional assertion and never reached the "still changed" branch. It now leaves a git filter in
+  the copy, so that branch decides. The index-flag case moved to its own test, `S017-U22 a reset brings back a file that
+  a test told git to ignore changes in`. No production change.
+- These two tests pass on their first run, so each was checked with a mutant, restored exactly from a saved copy:
+  - `if (left) throw` -> `if (false) throw`: U24 fails, `Missing expected exception.`
+  - removing the index before the reset dropped: the new U22 test fails, `+ 'changed'`, `- 'const a = 1;…'`
+- commit: `3e53f2ae`
+
+## Cycle 50: U32 the run stops when the adapter would not test the copy
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U32 the run stops when the adapter would not test the copy` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U32 the run stops when the adapter would not test the copy"`
+  -> `Error: not implemented: pointAt`
+- green: `.fork/ci/lib/mutate-copy.mjs`, `.fork/ci/lib/mutate-run.mjs`; unit files 51 passed, 0 failed
+- refactor: none needed
+- commit: `2093ba8b`
+- note: `expected` exists so the test can make the adapter name another tree; the command never passes it
+
+## Cycle 51: U33 one test, one file and the suite run through this checkout's adapter, with the whole output
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U33 one test, one file and the suite run through this checkout's adapter, with the whole output` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U33 one test, one file and the suite run through this checkout's adapter, with the whole output"`
+  -> `Error: not implemented: runTests`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 52 passed, 0 failed
+- refactor: none needed
+- commit: `ea161528`
+
+## Cycle 52: U34 tests run with Python bytecode off and their temporary files and environments in the run folder
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / [ / +   undefined, / +   '/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-rVDWsg', / +   undefined`
+- green: `.fork/ci/lib/mutate-copy.mjs`, `.fork/ci/lib/mutate-run.mjs`; unit files 53 passed, 0 failed
+- refactor: none needed
+- commit: `1705f308`
+
+## Note before cycle 53: a red that never ended
+
+- S017-U35 was first run without a bound of its own. With no time limit in the code yet, the hung test simply hung, so that run gave no red and was stopped by hand. The helper now gives up after 10 s and stops the process itself. Commit `7189ee5e`, before U35's code.
+
+## Cycle 53: U35 a hung single test is stopped at the time limit, leaving no process
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U35 a hung single test is stopped at the time limit, leaving no process` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U35 a hung single test is stopped at the time limit, leaving no process"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   gone: false, / +   timedOut: 'never', / +   timeoutSec: undefined`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 54 passed, 0 failed
+- refactor: none needed
+- commit: `eac8cbf6`
+
+## Cycle 54: U36 a hung suite is stopped at the time limit, leaving no process
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U36 a hung suite is stopped at the time limit, leaving no process` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U36 a hung suite is stopped at the time limit, leaving no process"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   gone: false, / -   gone: true, / timedOut: true,`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 55 passed, 0 failed
+- refactor: none needed
+- commit: `5f85b16f`
+
+## Cycle 55: U37 the time limit is four times the unmodified run, never below 20 s
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U37 the time limit is four times the unmodified run, never below 20 s` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U37 the time limit is four times the unmodified run, never below 20 s"`
+  -> `Error: not implemented: timeLimit`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 56 passed, 0 failed
+- refactor: none needed
+- commit: `1c4ab204`
+
+## Cycle 56: U38 --timeout-sec replaces the calculated limit, below the minimum too
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U38 --timeout-sec replaces the calculated limit, below the minimum too` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U38 --timeout-sec replaces the calculated limit, below the minimum too"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / [ / +   160, / +   20 / -   3,`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 57 passed, 0 failed
+- refactor: none needed
+- commit: `8262013f`
+
+## Cycle 57: U39 a failing suite gives the failing test's own output
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U39 a failing suite gives the failing test's own output` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U39 a failing suite gives the failing test's own output"`
+  -> `Error: not implemented: suiteFailure`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 58 passed, 0 failed
+- refactor: none needed
+- commit: `7768ee10`
+
+## Cycle 58: U40 without the adapter's result file the failure is the adapter's own output
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U40 without the adapter's result file the failure is the adapter's own output` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U40 without the adapter's result file the failure is the adapter's own output"`
+  -> `TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 59 passed, 0 failed
+- refactor: none needed
+- commit: `804c87cf`
+
+## Cycle 59: U85 output beyond the limit keeps its end
+
+- test: `.fork/ci/test/mutate-run.test.mjs::S017-U85 output beyond the limit keeps its end` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-run.test.mjs "S017-U85 output beyond the limit keeps its end"`
+  -> `AssertionError [ERR_ASSERTION]: 29203`
+- green: `.fork/ci/lib/mutate-run.mjs`; unit files 60 passed, 0 failed
+- refactor: none needed
+- commit: `7df37907`
+
+## Suite after the runner module
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=638 pass=610 fail=0 todo=28, exit 0
