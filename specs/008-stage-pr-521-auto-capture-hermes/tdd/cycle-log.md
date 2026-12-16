@@ -587,3 +587,20 @@ Commands run from the stage worktree folder `skills/auto-capture-hermes` with `e
 
 - The optional open tasks T038, T054, T055 and T056 are deferred to fork issue https://github.com/mfelker/OB1/issues/37 (labels `deferred`, `spec:008`). They stay unticked here; #37 tracks them.
 - `spec.md` status: Complete.
+
+## Deferred follow-ups T054–T056 (2026-12-15, fork issue #37)
+
+Upstream #521 was still open, at head `78f3456b`. That head only merges upstream `main` into the PR; the author's 4 files are identical to `b9cbd68`.
+
+- **T054 (Q4 on Linux):** measured in a throwaway `node:26-bookworm` container (Node v26.13.1, no network).
+  - Real script: 53 passed, 0 failed, with the sandbox on overlayfs and on tmpfs.
+  - Q4 (`.sort()` removed): U34 still passes, 3 of 3 runs on each filesystem.
+  - Cause: 61 files created in random order came back scrambled from `ls -U` and `fs.opendirSync`, but already sorted from `fs.readdirSync`, on both filesystems. Directory order never reaches the script.
+  - Judgment: Q4 is equivalent on Linux as well as APFS. The fallback in the task (10 or more entries out of name order) could not catch it either, so U34 is unchanged.
+- **T055 (config precedence):** out of scope; reason in the test list.
+- **T056 (U20 positive control):** U20 now also asserts that the log holds exactly one `dry_run:chars_<n>` line.
+  - Q2 (`DRY_RUN` guard removed from `writeSessionState`): U20 fails, `actual: [ 'session-1.json' ]`.
+  - X1, new (hook-mode dry run returns before capturing): the old U20 passes, the new U20 fails, `actual: ''`.
+  - Mutants ran on scratch copies; the author's script was not edited.
+  - Suite: 53 passed, 0 failed on macOS and Linux.
+- **T038 (optional live check):** closed without being run, by owner exception (plan Complexity Tracking). No live evidence exists.

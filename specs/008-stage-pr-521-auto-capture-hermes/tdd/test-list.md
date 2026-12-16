@@ -90,7 +90,7 @@ One per automatable acceptance scenario (US2, US3). US1 and US4 are checked by t
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| U20 | A dry-run writes no session state file | FR-013 | example | DONE | `capture-hermes-session.test.mjs::U20 a dry-run writes no session state` |
+| U20 | A dry-run reaches the payload (logs only a `dry_run:` line) and writes no session state file | FR-013 | example | DONE | `capture-hermes-session.test.mjs::U20 a dry-run writes no session state` |
 | U21 | Address set but key missing: `error:missing_env`, 0 requests | FR-014 | example | DONE | `capture-hermes-session.test.mjs::U21 an address without a key sends nothing` |
 | U22 | Key set but address missing: logs exactly `error:missing_env`, retry queue empty (no delivery attempted) | FR-014 | example | DONE | `capture-hermes-session.test.mjs::U22 a key without an address sends nothing` |
 | U23 | Address and key present only in `<OB_CAPTURE_ROOT>/.env.local` are used: 1 request with that key | FR-014 | example | DONE | `capture-hermes-session.test.mjs::U23 address and key from .env.local are used` |
@@ -146,6 +146,7 @@ None.
 
 - Wall-clock defaults (120 s debounce, 5 s finalize delay, hard timeouts): would break SC-004; supersession (U40) covers the logic with short delays (research R8).
 - Quoted values in `.env.local` (`KEY="value"`): the script strips one pair of quotes, but the README and SKILL.md only show unquoted values, so it is an undocumented convenience with no requirement behind it (second audit finding 9, mutant N6). Decided in T051; revisit if upstream documents quoting.
+- Config precedence (`.env.local` wins over the environment): SKILL.md offers the two as alternatives and never says which wins, so no requirement covers it (third audit finding 6, mutant Q3). Decided in T055; revisit if upstream documents an order.
 - The `sqlite3` CLI fallback: CI and the owner run Node 26, where `node:sqlite` is always present, so the fallback can't be reached without editing the author's script. The test-support builder still falls back to the CLI to *build* fixtures (R4).
 - Session-id prefix matching for `--session`: a lookup convenience with no requirement behind it. Tests use full ids.
 - Header lines for profile, git branch and end reason: formatting with no requirement behind it beyond U14's fields.
