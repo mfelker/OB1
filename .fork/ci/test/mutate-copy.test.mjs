@@ -394,12 +394,13 @@ test('S017-U100 the copy can be made and reset for a user with core.fsmonitor tu
 });
 
 test('S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named', () => {
-  const repo = tree({ '.gitignore': '.env\nsecret\n', 'a.txt': 'a' });
-  writeFiles(repo, { '.env': 'A=1', secret: 'x' });
-  for (const f of ['.env', 'secret']) chmodSync(join(repo.dir, f), 0o200); // write only
+  const repo = tree({ '.gitignore': '.env\nsecret\nother\n', 'a.txt': 'a' });
+  writeFiles(repo, { '.env': 'A=1', secret: 'x', other: 'x' });
+  for (const f of ['.env', 'secret', 'other']) chmodSync(join(repo.dir, f), 0o200); // write only
   const before = snapshot(repo.dir);
   writeFileSync(join(repo.dir, '.env'), 'A=1&B=2');
-  assert.deepEqual(changesSince(before, repo.dir), ['changed .env']);
+  writeFileSync(join(repo.dir, 'other'), 'y'); // same size: only its time tells
+  assert.deepEqual(changesSince(before, repo.dir), ['changed .env', 'changed other']);
 });
 
 test('S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy', () => {

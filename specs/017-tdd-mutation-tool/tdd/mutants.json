@@ -533,7 +533,7 @@
       "edits": [
         {
           "file": ".fork/ci/bin/mutate.mjs",
-          "find": " && path !== realPath(list))",
+          "find": " && !(option && path === realPath(list)))",
           "replace": ")"
         }
       ],
@@ -963,7 +963,7 @@
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-verdict.mjs",
-          "find": "if (!(countsOf(base.output)?.passed > 0)) return `${label} has no passing test on the unmodified copy`;",
+          "find": "if (!(counts?.passed > 0)) return `${label} has no passing test on the unmodified copy`;",
           "replace": ""
         }
       ],
@@ -1089,8 +1089,8 @@
       "edits": [
         {
           "file": ".fork/ci/bin/mutate.mjs",
-          "find": "const path = realPath(resolve(option));",
-          "replace": "const path = resolve(option);"
+          "find": "const path = realPath(resolve(given));",
+          "replace": "const path = resolve(given);"
         }
       ],
       "tests": [
@@ -1125,7 +1125,7 @@
       "edits": [
         {
           "file": ".fork/ci/bin/mutate.mjs",
-          "find": "join(realPath(dirname(path)), basename(path))",
+          "find": "join(realPath(dirname(path), links), basename(path))",
           "replace": "path"
         }
       ],
@@ -1341,8 +1341,8 @@
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-copy.mjs",
-          "find": "    ...ignoredFiles(tree).map(f => describe(f, (_, st) => `${st.size} ${st.mtimeMs}`)), // they may be unreadable or huge\n",
-          "replace": ""
+          "find": "    ...ignoredFiles(tree).map(",
+          "replace": "    ...[].map("
         }
       ],
       "tests": [
@@ -1467,7 +1467,7 @@
       "edits": [
         {
           "file": ".fork/ci/bin/mutate.mjs",
-          "find": "    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)));\n",
+          "find": "    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)), links - 1);\n",
           "replace": ""
         }
       ],
@@ -1485,8 +1485,8 @@
       "edits": [
         {
           "file": ".fork/ci/bin/mutate.mjs",
-          "find": "return realPath(resolve(dirname(path), readlinkSync(path)));",
-          "replace": "return realPath(resolve(readlinkSync(path)));"
+          "find": "resolve(dirname(path), readlinkSync(path))",
+          "replace": "resolve(readlinkSync(path))"
         }
       ],
       "tests": [
@@ -1539,8 +1539,8 @@
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-copy.mjs",
-          "find": "(_, st) => `${st.size} ${st.mtimeMs}`",
-          "replace": "path => hashOf(path, f)"
+          "find": "        return `${st.size} ${st.mtimeMs}`; // not",
+          "replace": "        throw new CopyError(`could not read ${f}`); // not"
         }
       ],
       "tests": [
@@ -1552,8 +1552,8 @@
     },
     {
       "id": "M87",
-      "behavior": "U96",
-      "note": "an ignored file is compared by size alone, so a change of the same length is missed",
+      "behavior": "U103",
+      "note": "an unreadable ignored file is compared by size alone, so a change of the same length is missed",
       "edits": [
         {
           "file": ".fork/ci/lib/mutate-copy.mjs",
@@ -1564,7 +1564,7 @@
       "tests": [
         {
           "file": ".fork/ci/test/mutate-copy.test.mjs",
-          "name": "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked"
+          "name": "S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named"
         }
       ]
     },
@@ -1763,6 +1763,96 @@
         {
           "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
           "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file"
+        }
+      ]
+    },
+    {
+      "id": "M99",
+      "behavior": "U104",
+      "note": "the default report path is not checked",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "  if (root && !(inTdd",
+          "replace": "  if (option && root && !(inTdd"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept"
+        }
+      ]
+    },
+    {
+      "id": "M100",
+      "behavior": "U105",
+      "note": "ignored files are compared by size and time again",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "        return hashOf(path, f);",
+          "replace": "        return `${st.size} ${st.mtimeMs}`;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time"
+        }
+      ]
+    },
+    {
+      "id": "M101",
+      "behavior": "U106",
+      "note": "an error other than a missing file is not explained",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    if (code !== 'ENOENT') throw",
+          "replace": "    if (links === 0) throw"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U106 a report path that cannot be followed is refused with its reason"
+        }
+      ]
+    },
+    {
+      "id": "M102",
+      "behavior": "U106",
+      "note": "links are followed without a limit",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "links === 0 ? 'ELOOP' : err.code",
+          "replace": "err.code"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U106 a report path that cannot be followed is refused with its reason"
+        }
+      ]
+    },
+    {
+      "id": "M103",
+      "behavior": "U107",
+      "note": "a pass without counts reads as no passing test",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "  if (!counts && base.output.includes('tests=?')) return",
+          "replace": "  if (false) return"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test"
         }
       ]
     }

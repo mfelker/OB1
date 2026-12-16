@@ -1005,3 +1005,57 @@ No production change. Each test passed on its first run, so each is proven by a 
   missed the fault. M80 is now another mutant, `'.py': 'py',` removed (Python files get no syntax check).
 - `mutate.mjs --only M80` -> killed by `S017-U99 Python mutants get correct verdicts through the command`, `suiteOnly: false`, `restored: true`:
   `AssertionError [ERR_ASSERTION]: [mutate] SAME survived: test_p.py; full suite: passed`
+
+## Test gaps from the third audit: U101, U102 and U103
+
+No production change. Each stronger test passed on its first run, so each is proven by a mutant, run with
+`mutate.mjs --only` while the test was uncommitted; every record says `restored: true`.
+
+- U102 also follows a link whose target is relative to the link's own folder (T094). M83 ->
+  `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^mutate: --report must be /`
+- U101 also checks each mutant's reason (T095). M98, new ->
+  `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + 'd_test.ts fails on the unmodified copy' - 'the test counts could not be read'`
+- commit of both: `da0cbdc9`
+- U103 also changes an unreadable file without changing its size. After cycle 95 only unreadable files are compared by
+  size and time, so M87 moved from U96's test to this one: killed, an assertion failure.
+
+## Cycle 94: U104 a default report path that links to another file of the worktree is refused, and that file is kept
+
+- test: `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-audit.acceptance.test.mjs "S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept"`
+  -> AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: the linked `data.json` held the report (`"name": "mutate.mjs"`) instead of `{"kept":true}`
+- green: `.fork/ci/bin/mutate.mjs`; all `mutate-*` test files pass
+- refactor: none needed
+- commit: `e7cd4e9d`
+
+## Cycle 95: U105 an ignored file that is only touched is not a change; new content is, even at the same size and time
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time"`
+  -> AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: + [ 'changed .env' ] - []
+- green: `.fork/ci/lib/mutate-copy.mjs`; all `mutate-*` test files pass
+- refactor: none needed
+- commit: `0ed64c3c`
+
+## Cycle 96: U106 a report path that cannot be followed is refused with its reason
+
+- test: `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U106 a report path that cannot be followed is refused with its reason` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-audit.acceptance.test.mjs "S017-U106 a report path that cannot be followed is refused with its reason"`
+  -> AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: the message was `mutate: internal error: ...`
+- green: `.fork/ci/bin/mutate.mjs`; all `mutate-*` test files pass
+- refactor: none needed
+- commit: `4a75b211`
+
+## Cycle 97: U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test
+
+- test: `.fork/ci/test/mutate-verdict.test.mjs::S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-verdict.test.mjs "S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test"`
+  -> AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + 'full suite has no passing test on the unmodified copy' - 'full suite passed on the unmodified copy, but its test counts could not be read'
+- green: `.fork/ci/lib/mutate-verdict.mjs`; all `mutate-*` test files pass
+- refactor: none needed
+- commit: `ac5df95f`
+
+## Mutants rewritten after the third remediation
+
+- M30, M54, M61, M63, M75, M82, M83, M86 and M87 make the same fault in the changed code. M99 to M103 are new, one or two
+  for each of U104 to U107. Run together with M64: `sampled 15/15`.

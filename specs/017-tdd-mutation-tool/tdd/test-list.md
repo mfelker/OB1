@@ -187,6 +187,10 @@ From the audit at `bd29fcb9`.
 | U101 | A failed suite without readable counts kills only when its output was cut short or shows failed tests; when no test ran it is unclear (re-audit finding 2) | FR-016, FR-018 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file` |
 | U102 | `--report` through a link to a missing file, and a report path that is a folder, are refused (re-audit findings 3 and 4) | FR-002, FR-021 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U102 --report through a link to a missing file, or to a folder, is refused before the run` |
 | U103 | An ignored file that can't be read doesn't stop the run (re-audit finding 5) | FR-003 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named` |
+| U104 | A default report path that is a link to another file of the worktree is refused (third audit, finding 3) | FR-002, FR-021 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept` |
+| U105 | An ignored file counts as changed by its content, not by a touch (third audit, finding 4) | FR-003 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time` |
+| U106 | A report path that loops through links or goes below a file is refused with its reason (third audit, finding 5) | FR-021 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U106 a report path that cannot be followed is refused with its reason` |
+| U107 | A test that passed without readable counts is named as such (third audit, finding 5) | FR-018 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test` |
 
 ## How to see each red
 

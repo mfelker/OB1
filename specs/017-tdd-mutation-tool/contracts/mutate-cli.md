@@ -10,7 +10,7 @@ It acts on the active feature, resolved as the TDD adapter does.
 |--------|---------|
 | `--list` | the mutant list; default `tdd/mutants.json` in the feature's folder |
 | `--only` | run only these mutants. Prints their records as JSON, and writes a report only when `--report` is given |
-| `--report` | where to write the report; default `tdd/mutation-report.json` in the feature's folder. Inside a worktree it must be a `.json` file in a feature's `tdd/` folder. It is never the list, its folder must exist, and links and letter case are resolved first |
+| `--report` | where to write the report; default `tdd/mutation-report.json` in the feature's folder. Either way, inside a worktree it must be a `.json` file in a feature's `tdd/` folder. It is never the list, its folder must exist, and links and letter case are resolved first |
 | `--timeout-sec` | the time limit for each test command, the unmodified runs included, instead of the calculated one; at most 86400 |
 
 Formats, verdict rules and exit codes are in [data-model.md](../data-model.md).
