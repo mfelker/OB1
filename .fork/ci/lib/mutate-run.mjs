@@ -83,6 +83,6 @@ export async function runTests(run, test, { timeoutSec }) {
 }
 const MIN_LIMIT_SEC = 20;
 
-/** Seconds a mutant's tests may take, from what the same tests took on the unmodified copy. */
-export const timeLimit = baseMs => Math.max(MIN_LIMIT_SEC, Math.ceil((baseMs * 4) / 1000));
+/** Seconds a mutant's tests may take, from what the same tests took on the unmodified copy; `override` wins. */
+export const timeLimit = (baseMs, override) => override ?? Math.max(MIN_LIMIT_SEC, Math.ceil((baseMs * 4) / 1000));
 export const suiteFailure = () => { throw new Error('not implemented: suiteFailure'); };
