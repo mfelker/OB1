@@ -220,6 +220,12 @@ export function worktreeState(tree, { except }) {
   return { commit: git(tree, ['rev-parse', '--short', 'HEAD']).trim(), uncommitted: changed.length > 0 };
 }
 
+/** Ignored files that stand on their own, such as `.env`; ignored folders are not looked into. Finder writes .DS_Store at will. */
+function ignoredFiles(tree) {
+  return git(tree, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory']).split('\0')
+    .filter(f => f !== '' && !f.endsWith('/') && basename(f) !== '.DS_Store');
+}
+
 function hashOf(path, file) {
   try {
     return createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -230,7 +236,7 @@ function hashOf(path, file) {
 
 /** What each file of the worktree is now: mode and content hash, or a link's target. */
 export function snapshot(tree) {
-  return new Map(filesOf(tree).map(f => {
+  return new Map([...filesOf(tree), ...ignoredFiles(tree)].map(f => {
     const path = join(tree, f);
     const st = lstatSync(path);
     return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${hashOf(path, f)}`];

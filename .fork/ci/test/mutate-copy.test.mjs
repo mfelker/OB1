@@ -350,3 +350,11 @@ test('S017-U95 files keep their exact bytes through copy and reset, whatever .gi
   resetCopy(run);
   assert.deepEqual([read(run, 'win.txt'), read(run, 'a.id')], [CRLF, '$Id$\n']);
 });
+
+test('S017-U96 a changed ignored file is named; what is inside ignored folders is not checked', () => {
+  const repo = tree({ '.gitignore': '.env\nnode_modules/\n.DS_Store\n', 'a.txt': 'a' });
+  writeFiles(repo, { '.env': 'A=1', 'node_modules/p.js': 'x', '.DS_Store': 'x' });
+  const before = snapshot(repo.dir);
+  writeFiles(repo, { '.env': 'A=2', 'node_modules/p.js': 'y', '.DS_Store': 'y' });
+  assert.deepEqual(changesSince(before, repo.dir), ['changed .env']);
+});
