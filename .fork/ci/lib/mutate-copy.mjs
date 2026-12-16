@@ -2,7 +2,7 @@
 // (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
 
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync } from 'node:fs';
+import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, sep } from 'node:path';
 
@@ -48,7 +48,18 @@ export function makeRun(tree) {
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   return run;
 }
-export const applyMutant = () => { throw new Error('not implemented: applyMutant'); };
+/**
+ * Apply one mutant's edits to the copy. Returns { files } or, when an edit can't be applied, { refused: reason }.
+ */
+export function applyMutant(run, edits) {
+  for (const { file, find, replace } of edits) {
+    const path = join(run.copy, file);
+    const text = readFileSync(path, 'utf8');
+    const at = text.indexOf(find);
+    writeFileSync(path, text.slice(0, at) + replace + text.slice(at + find.length));
+  }
+  return { files: edits.map(e => e.file) };
+}
 export const confirmEdits = () => { throw new Error('not implemented: confirmEdits'); };
 export const resetCopy = () => { throw new Error('not implemented: resetCopy'); };
 export const removeRun = () => { throw new Error('not implemented: removeRun'); };

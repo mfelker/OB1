@@ -73,3 +73,9 @@ test('S017-U12 a temporary folder inside the real worktree is refused, and nothi
   }
   assert.deepEqual(readdirSync(inside), ['keep.txt']);
 });
+
+test('S017-U13 an edit whose text occurs exactly once is applied, taking the replacement literally', () => {
+  const run = codeRun();
+  assert.deepEqual(applyMutant(run, [edit('a = 1', "a = '$&$1'")]), { files: ['src/m.mjs'] });
+  assert.equal(read(run, 'src/m.mjs'), "const a = '$&$1';\nconst b = 2;\n");
+});
