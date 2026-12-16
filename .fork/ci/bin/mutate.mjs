@@ -107,7 +107,7 @@ class Session {
     const key = JSON.stringify(test);
     if (!this.baselines.has(key)) {
       resetCopy(this.run);
-      this.baselines.set(key, await runTests(this.run, test, { timeoutSec: BASELINE_LIMIT_SEC }));
+      this.baselines.set(key, await runTests(this.run, test, { timeoutSec: this.timeoutSec ?? BASELINE_LIMIT_SEC }));
     }
     return this.baselines.get(key);
   }
@@ -154,7 +154,7 @@ class Session {
       const base = await this.baseline(test);
       return { base, result: await this.mutated(test, edits, base) };
     });
-    const record = { verdict, reason, tests: ran.map(({ test, result }) => ({ ...test, ...countsOf(result.output), durationMs: result.durationMs })), syntaxCheck };
+    const record = { verdict, reason, tests: ran.map(({ test, result }) => ({ ...test, ...countsOf(result.output), durationMs: result.durationMs, limitSec: result.timeoutSec })), syntaxCheck };
     if (verdict === 'survived') return { ...record, ...(await this.recheck(tests, edits)) };
     if (verdict !== 'killed') return record;
     const last = ran.at(-1);

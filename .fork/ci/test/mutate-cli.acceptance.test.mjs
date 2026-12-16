@@ -280,7 +280,7 @@ test('S017-U67 the report has every field of the data model and hides the run fo
     { ...killed, failure: typeof killed.failure, tests: killed.tests.map(({ durationMs: ms, ...t }) => ({ ...t, timed: ms > 0 })) },
     {
       id: 'CAUGHT', behavior: 'U1', note: 'boundary', edits: CAUGHT.edits, verdict: 'killed',
-      tests: [{ ...BELOW[0], tests: 1, passed: 0, failed: 1, timed: true }],
+      tests: [{ ...BELOW[0], tests: 1, passed: 0, failed: 1, limitSec: 20, timed: true }],
       failure: 'string', nonAssertion: false, suiteOnly: false, syntaxCheck: 'passed', restored: true,
     },
   );
@@ -455,4 +455,14 @@ test('S017-U94 a null edit and an unreadable worktree file are each named in one
   chmodSync(join(repo.dir, 'recipes/x/other.test.mjs'), 0o644);
   assert.equal(unreadable.stderr, 'mutate: could not read recipes/x/other.test.mjs in the worktree (EACCES)\n');
   assert.deepEqual([nullEdit.status, unreadable.status], [2, 2]);
+});
+
+test('S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run', () => {
+  const hang = testFile("test('always hangs', () => new Promise(() => setInterval(() => {}, 1000)));");
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  assert.deepEqual(mutate(repo).records.CAUGHT.tests.map(t => t.limitSec), [20], 'the calculated limit');
+  assert.deepEqual(mutate(repo, ['--timeout-sec', '30']).records.CAUGHT.tests.map(t => t.limitSec), [30]);
+  writeFiles(repo, { 'recipes/x/hang.test.mjs': hang, [LIST]: JSON.stringify({ mutants: [{ ...CAUGHT, tests: [{ file: 'recipes/x/hang.test.mjs' }] }] }) });
+  const r = mutate(repo, ['--timeout-sec', '3']);
+  assert.equal(r.records.CAUGHT.reason, 'hang.test.mjs timed out after 3 s on the unmodified copy', r.all);
 });
