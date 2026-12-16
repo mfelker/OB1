@@ -10,8 +10,8 @@ It acts on the active feature, resolved as the TDD adapter does.
 |--------|---------|
 | `--list` | the mutant list; default `tdd/mutants.json` in the feature's folder |
 | `--only` | run only these mutants. Prints their records as JSON, and writes a report only when `--report` is given |
-| `--report` | where to write the report; default `tdd/mutation-report.json` in the feature's folder. It must be inside a feature's `tdd/` folder or outside the worktree |
-| `--timeout-sec` | the time limit for each test command, instead of the calculated one |
+| `--report` | where to write the report; default `tdd/mutation-report.json` in the feature's folder. Inside a worktree it must be a `.json` file in a feature's `tdd/` folder. It is never the list, its folder must exist, and links and letter case are resolved first |
+| `--timeout-sec` | the time limit for each test command, the unmodified runs included, instead of the calculated one; at most 86400 |
 
 Formats, verdict rules and exit codes are in [data-model.md](../data-model.md).
 
@@ -43,5 +43,6 @@ A kill whose output has no assertion failure ends with `(not an assertion)`.
 - **C7**: after a time limit or an interrupt, no test process that descends from the tool is left running.
 - **C8**: errors are a single line, `mutate: <message>`, on standard error with exit code 2. A target error shows the
   adapter's own message.
-- **C9**: an interrupted run writes no report and leaves an earlier one as it was. It exits 130 for Ctrl-C and 143 for a
-  termination request.
+- **C9**: an interrupted run writes no report and leaves an earlier one as it was. It exits 130 for Ctrl-C, 143 for a
+  termination request and 129 when the terminal closes. A closed output pipe is not an interrupt: the run goes on and
+  writes its report.

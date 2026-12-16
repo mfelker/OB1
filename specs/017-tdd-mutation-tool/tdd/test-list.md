@@ -164,6 +164,26 @@ Wording tests. They prove what the documents say, not what an auditor does.
 | U81 | The playbook section says how `--only` gives the recorded mutant for a first-run pass, and that it doesn't apply to the staged lane's base-red procedure | FR-027 | example | DONE | `.fork/ci/test/mutate-docs.test.mjs::S017-U81 the playbook says how --only gives the recorded mutant, and that staged PRs keep the base-red procedure` |
 | U82 | The playbook's fork sections are exactly the reviewed ones, now including `recorded mutant with the tool (spec 017)` (amends spec 003's U35) | FR-027 | example | DONE | `.fork/ci/test/tdd-overrides.test.mjs::U35 tdd-loop-playbook.md override pins its base and adds only delimited fork sections` |
 
+### Audit remediation
+
+From the audit at `bd29fcb9`.
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U87 | A suite run that the adapter reports as failed kills the mutant even when its counts can't be read (audit finding 1) | US1-AS7, FR-016, FR-017 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U87 a suite with more failing output than the adapter keeps still kills the mutant` |
+| U88 | `--report` can't reach a file in a worktree through a link or other letter case, and the list is never the report (finding 2) | FR-002, FR-024 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list` |
+| U89 | A reset also restores the copy's git state: tags, branches, settings; and empties the cache apart from the adapter's environments (finding 3) | FR-008 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments` |
+| U90 | A closed output pipe doesn't stop the run: the report is written and the run folder removed (finding 4) | FR-006 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U90 a closed output pipe does not stop the run: the report is written and the run folder removed` |
+| U91 | Closing the terminal exits 129 and cleans up like the other signals (finding 5) | FR-002, FR-006 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up` |
+| U92 | A report folder that doesn't exist is refused before the run (finding 6) | FR-021 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U92 a report folder that does not exist is refused before the run` |
+| U93 | A `--timeout-sec` above one day is refused (finding 7) | FR-014 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U93 a --timeout-sec above one day is refused, and one day is accepted` |
+| U94 | A null edit is a list error, and an unreadable file in the worktree is named in one line (finding 8) | FR-007, EC-13 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U94 a null edit and an unreadable worktree file are each named in one line` |
+| U95 | Files keep their exact bytes through copy and reset, whatever `.gitattributes` says (finding 9) | FR-004, FR-008 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says` |
+| U96 | A changed ignored file, such as `.env`, is named; the contents of ignored folders aren't checked (finding 10) | FR-003 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U96 a changed ignored file is named; what is inside ignored folders is not checked` |
+| U97 | The copy's git commands ignore the caller's `GIT_*` variables and the user's own hooks (finding 11) | FR-001, FR-002 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks` |
+| U98 | Each test in the report gives the time limit it ran under, and `--timeout-sec` also limits the unmodified run (finding 14) | FR-014, FR-019 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run` |
+| U99 | Python and Deno mutants get correct verdicts through the command (finding 19) | FR-011, FR-017 | example | DONE | `.fork/ci/test/mutate-audit.acceptance.test.mjs::S017-U99 Python mutants get correct verdicts through the command`, `S017-U99 Deno mutants get correct verdicts through the command` |
+
 ## How to see each red
 
 - **Start with a stub.** Create `mutate.mjs` as a command that exits 2 with `mutate: not implemented`. Then write every test that runs the command (A1 to A7, A10, A13 to A15, U57 to U70, U78 to U80) as `{ todo: true }` and record its red against the stub. Written later, A13, A14 and U78 would pass on their first run, because story 1's code already gives them. Make each one a plain test in the cycle that makes it pass.

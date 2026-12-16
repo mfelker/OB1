@@ -50,10 +50,12 @@ run.
 
 - **Decision**: look for every edit's text in the original file. Each must occur exactly once, and edits must not
   overlap. After writing, require that the file's contents are exactly as expected and that git reports only the listed
-  files as changed. After the tests, reset the copy to its commit, delete everything untracked or ignored, empty the
-  temporary folder, and require git to report no change.
+  files as changed. After the tests, put back the saved git state (refs, index, settings, hooks), reset the copy to its
+  commit, delete everything untracked or ignored, empty the temporary folder and the cache, and require git to report no
+  change. The adapter's Python environments stay in the cache, because each new one needs a pip install.
 - **Rationale**: an edit that doesn't apply looks like a survivor. Emptying the temporary folder matters too: spec 010's
   audit filled the disk with leftover test files.
+- **Exact bytes**: the copy's own git attributes turn off line-ending changes and filters.
 - **If a reset can't be confirmed**: stop testing, mark the remaining mutants *could not run*, and report that the tool
   failed.
 - **Python**: set `PYTHONDONTWRITEBYTECODE=1` so that old bytecode is never used.
@@ -77,7 +79,9 @@ The check first runs on the original file. If that fails too, the check isn't re
   [data-model.md](data-model.md#verdict-rules). A kill needs at least one reported failure. A survival needs a pass with
   the same number of passing tests as on the unmodified copy.
 - **Rationale**: a mutant that makes tests disappear or be skipped has not been survived, and a non-zero exit with no
-  reported failure is unclear.
+  reported failure is unclear. One exception: the adapter keeps only the last 60 lines of a suite's output, so a suite
+  with many failures has no readable counts. Its summary still says `fail: tests failed`, and that is a kill (audit
+  finding 1).
 - **Failures that aren't assertions**: the tool looks for an assertion failure in the output. If there is none, the kill
   is flagged. It isn't rejected, because a crash is often the honest result of a fault.
 
@@ -89,11 +93,11 @@ The check first runs on the original file. If that fails too, the check isn't re
 
 ## R7: How is a run stopped?
 
-- **Decision**: at the time limit, list every descendant of the adapter's process, then stop them all. On Ctrl-C or a
-  termination request, do the same, remove the run folder and exit. A forced kill of the tool itself can't be handled and
+- **Decision**: at the time limit, list every descendant of the adapter's process, then stop them all. On Ctrl-C, a
+  termination request or a closed terminal, do the same, remove the run folder and exit. A forced kill of the tool itself can't be handled and
   leaves the run folder behind; it is safe to delete.
 - **Time limit**: four times what the same tests took on the unmodified copy, and at least 20 s. `--timeout-sec`
-  replaces it. The unmodified run itself has 600 s.
+  replaces it. The unmodified run itself has 600 s, or `--timeout-sec` when given.
 - **Limit of this approach**: a test process that has already detached itself from its parent isn't found.
 
 ## R8: Where do the audit's new instructions go?

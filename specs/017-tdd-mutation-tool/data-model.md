@@ -49,7 +49,7 @@ Checked in this order. The first match decides.
 | 5 | The edit can't be confirmed in the copy | could not run |
 | 6 | An edited file fails its syntax check | could not run |
 | 7 | The relevant tests reach the time limit | could not run |
-| 8 | The adapter reports at least one failed test | killed |
+| 8 | The adapter reports at least one failed test, or reports that the suite's tests failed when their output was too long for it to keep the counts | killed |
 | 9 | Any other result that isn't a pass with the unmodified copy's number of passing tests | could not run |
 | 10 | The relevant tests pass, and the full suite reports at least one failed test | killed, marked `suiteOnly` |
 | 11 | The relevant tests pass | survived |
@@ -72,7 +72,7 @@ relevant test, it needs a database, it fails on the unmodified copy, it timed ou
 | `counts` | `killed`, `survived`, `couldNotRun`, `total` |
 | `files` | the files the mutants edited |
 | `result` | the overall result (below) |
-| `changedInRealWorktree` | files that changed during the run; normally empty |
+| `changedInRealWorktree` | files that changed during the run, single ignored files such as `.env` included; normally empty |
 | `skippedLinks` | links left out of the copy |
 | `mutants` | one record per mutant |
 
@@ -82,7 +82,7 @@ Each mutant record has:
 |-------|---------|
 | `id`, `behavior`, `note`, `edits` | from the list |
 | `verdict`, `reason` | the verdict; the reason when it is *could not run* |
-| `tests` | each test that ran, with its counts and time |
+| `tests` | each test that ran, with its counts, time and time limit (`limitSec`) |
 | `failure` | when killed: the decisive output |
 | `nonAssertion` | true when no assertion failure was found in the output of a kill |
 | `suiteOnly`, `suiteCheck` | see the verdict rules |

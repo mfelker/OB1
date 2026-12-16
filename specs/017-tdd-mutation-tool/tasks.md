@@ -216,20 +216,36 @@ One session is enough. Parallel streams would save time only on the four module 
 
 From the audit at `bd29fcb9` (`tdd/verification.md`, verdict FAIL). **The feature is not done until T070 to T077, the blocking findings, are cleared.** Work through this phase before Phase 7. Each task starts with a failing test or, for a test gap, with the saved mutant that survives. For the mutants, run `node .fork/ci/bin/mutate.mjs --only <ids>` and expect *killed*.
 
-- [ ] T070 Finding 1: a suite run that the adapter reports as failed kills the mutant even when its counts can't be read, both in the recheck of a survivor and with `"tests": "suite"`, in `<LIB>/mutate-verdict.mjs` (line 65) and `<CLI>` (line 159). The adapter must not change (FR-011). Prove it in `<ACC>` with a suite of three failing tests and with one long diff
-- [ ] T071 Finding 11: test that making and resetting the copy ignores `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` that name another repository, and the user's own `core.hooksPath`, in `<TEST>/mutate-copy.test.mjs`. M37 and M39 are killed
-- [ ] T072 Finding 12: test that `--report` into a separate code worktree is refused, in `<ACC>` (line 294). M43 is killed
-- [ ] T073 Finding 13: test that a mutant whose reset failed has `restored: false`, in `<ACC>` (line 79). M45 is killed
-- [ ] T074 Finding 14: test through the command that a hung unmodified test is stopped and that the calculated limit is used, in `<ACC>`. M46 and M47 are killed
-- [ ] T075 Finding 15: test through the command that a run folder that can't be removed is named and gives exit 2, in `<ACC>`. M44 is killed
-- [ ] T076 Finding 16: test through the command a survivor with `"tests": "suite"`, a file whose original fails the syntax check, and a link left out of the copy, in `<ACC>`. M48, M49 and M51 are killed
-- [ ] T077 Finding 17: test that a signal during a synchronous step leaves an earlier report as it was, in `<ACC>` (line 97). M36 is killed
-- [ ] T078 Finding 18: extend A7's test to a suite with several failing tests, in `<ACC>` (line 212); it may be the same test as T070's
-- [ ] T079 Finding 2: compare real paths in the `--report` guard, so that a link or other letter case can't reach a file in a worktree, and refuse a list that is also the report, in `<CLI>` (lines 66 and 222). Prove it in `<ACC>`: the source file and the list are unchanged and the exit code is 2
-- [ ] T080 Finding 3: the reset also restores the copy's git state and the run's cache folder, or `restored` says that it didn't, in `<LIB>/mutate-copy.mjs` (line 154). Prove it in `<ACC>`: after a mutant that leaves a tag behind, a harmless mutant with the same test survives
-- [ ] T081 Finding 4: a closed output pipe doesn't leave the run folder or a test process behind, in `<CLI>`. Prove it in `<ACC>` by closing standard output after the first line
-- [ ] T082 Finding 5: handle SIGHUP like SIGTERM, in `<CLI>` (line 270). Prove it by adding the signal to the loop in `<ACC>` (line 124)
-- [ ] T083 Finding 19: run one Python and one Deno mutant through the command, in `<ACC>`, skipped where the program isn't installed
-- [ ] T084 Findings 6 to 10: fix each, test first, or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`: the missing report folder, the largest `--timeout-sec`, the `internal error` cases, CRLF files with `text=auto`, and ignored files that change
-- [ ] T085 Findings 20 and 21: raise U62's 3 s limit and remove the unused import, in `<ACC>`. `node .fork/ci/bin/tdd.mjs suite` passes
+- [X] T070 Finding 1: a suite run that the adapter reports as failed kills the mutant even when its counts can't be read, both in the recheck of a survivor and with `"tests": "suite"`, in `<LIB>/mutate-verdict.mjs` (line 65) and `<CLI>` (line 159). The adapter must not change (FR-011). Prove it in `<ACC>` with a suite of three failing tests and with one long diff
+  - Done 2026-12-16: U87, cycle 76. Two cases: four failing tests, and one long diff; each as a recheck and as `"suite"`.
+- [X] T071 Finding 11: test that making and resetting the copy ignores `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` that name another repository, and the user's own `core.hooksPath`, in `<TEST>/mutate-copy.test.mjs`. M37 and M39 are killed
+  - Done 2026-12-16: U97, cycle 86. M37 and M39 killed.
+- [X] T072 Finding 12: test that `--report` into a separate code worktree is refused, in `<ACC>` (line 294). M43 is killed
+  - Done 2026-12-16: `S017-U68 --report is refused inside a separate code worktree too`. M43 killed.
+- [X] T073 Finding 13: test that a mutant whose reset failed has `restored: false`, in `<ACC>` (line 79). M45 is killed
+  - Done 2026-12-16: `S017-U57 a mutant whose final reset failed is not claimed as restored`. M45 killed.
+- [X] T074 Finding 14: test through the command that a hung unmodified test is stopped and that the calculated limit is used, in `<ACC>`. M46 and M47 are killed
+  - Done 2026-12-16: U98, cycle 87: the report gives each limit, and `--timeout-sec` now also limits the unmodified run. M46 and M47 killed.
+- [X] T075 Finding 15: test through the command that a run folder that can't be removed is named and gives exit 2, in `<ACC>`. M44 is killed
+  - Done 2026-12-16: `S017-U25 a run folder that cannot be removed is named and exits 2`. M44 killed.
+- [X] T076 Finding 16: test through the command a survivor with `"tests": "suite"`, a file whose original fails the syntax check, and a link left out of the copy, in `<ACC>`. M48, M49 and M51 are killed
+  - Done 2026-12-16: Three tests (U52, U29, U67). M48, M49 and M51 killed.
+- [X] T077 Finding 17: test that a signal during a synchronous step leaves an earlier report as it was, in `<ACC>` (line 97). M36 is killed
+  - Done 2026-12-16: Cycle 88: the new test showed a real defect, now fixed. M36 killed.
+- [X] T078 Finding 18: extend A7's test to a suite with several failing tests, in `<ACC>` (line 212); it may be the same test as T070's
+  - Done 2026-12-16: Covered by U87.
+- [X] T079 Finding 2: compare real paths in the `--report` guard, so that a link or other letter case can't reach a file in a worktree, and refuse a list that is also the report, in `<CLI>` (lines 66 and 222). Prove it in `<ACC>`: the source file and the list are unchanged and the exit code is 2
+  - Done 2026-12-16: U88, cycle 77.
+- [X] T080 Finding 3: the reset also restores the copy's git state and the run's cache folder, or `restored` says that it didn't, in `<LIB>/mutate-copy.mjs` (line 154). Prove it in `<ACC>`: after a mutant that leaves a tag behind, a harmless mutant with the same test survives
+  - Done 2026-12-16: U89, cycle 78. The module test checks tags, branches, settings, hooks and stash after a reset.
+- [X] T081 Finding 4: a closed output pipe doesn't leave the run folder or a test process behind, in `<CLI>`. Prove it in `<ACC>` by closing standard output after the first line
+  - Done 2026-12-16: U90, cycle 79: the run goes on and writes its report.
+- [X] T082 Finding 5: handle SIGHUP like SIGTERM, in `<CLI>` (line 270). Prove it by adding the signal to the loop in `<ACC>` (line 124)
+  - Done 2026-12-16: U91, cycle 80.
+- [X] T083 Finding 19: run one Python and one Deno mutant through the command, in `<ACC>`, skipped where the program isn't installed
+  - Done 2026-12-16: U99: both run through the command.
+- [X] T084 Findings 6 to 10: fix each, test first, or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`: the missing report folder, the largest `--timeout-sec`, the `internal error` cases, CRLF files with `text=auto`, and ignored files that change
+  - Done 2026-12-16: U92 to U96, cycles 81 to 85: all five fixed.
+- [X] T085 Findings 20 and 21: raise U62's 3 s limit and remove the unused import, in `<ACC>`. `node .fork/ci/bin/tdd.mjs suite` passes
+  - Done 2026-12-16: 8 s, and the import is gone.
 - [ ] T086 Re-audit with `/speckit-tdd-verify`: run the saved list first, then add mutants only for code changed since `bd29fcb9`. All 11 survivors are killed

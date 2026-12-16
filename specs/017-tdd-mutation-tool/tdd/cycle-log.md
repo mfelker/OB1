@@ -800,3 +800,137 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the refactor, before the audit
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=651 pass=651 fail=0 todo=0, exit 0
+
+## Cycle 76: U87 a suite with more failing output than the adapter keeps still kills the mutant
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U87 a suite with more failing output than the adapter keeps still kills the mutant` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U87 a suite with more failing output than the adapter keeps still kills the mutant"`
+  -> `AssertionError [ERR_ASSERTION]: [mutate] SUITE survived: the limit is exclusive; full suite: unclear: the test counts could not be read`
+- green: `.fork/ci/lib/mutate-verdict.mjs`; unit files 73 passed, 0 failed
+- refactor: none needed
+- commit: `81cea171`
+
+## Cycle 77: U88 --report cannot reach a worktree file through a link or other letter case, and is never the list
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list"`
+  -> `AssertionError [ERR_ASSERTION]: --report /var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-FVSza5/fork-ci-ZZAD9S/file-link.json`
+- green: `.fork/ci/bin/mutate.mjs`, `.fork/ci/test/mutate-cli.acceptance.test.mjs`; unit files 73 passed, 0 failed
+- refactor: none needed
+- commit: `2bac82b6`
+
+## Cycle 78: U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments"`
+  -> `TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined`
+- green: `.fork/ci/lib/mutate-copy.mjs`, `.fork/ci/lib/mutate-run.mjs`, `.fork/ci/test/mutate-copy.test.mjs`; unit files 74 passed, 0 failed
+- refactor: none needed
+- commit: `77dbaee3`
+- note: S017-U24's second case changed with it: a git filter left in the copy is now undone by the reset, so the case that a reset leaves something behind uses a `git clean` that does nothing
+
+## Cycle 79: U90 a closed output pipe does not stop the run: the report is written and the run folder removed
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U90 a closed output pipe does not stop the run: the report is written and the run folder removed` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U90 a closed output pipe does not stop the run: the report is written and the run folder removed"`
+  -> `AssertionError [ERR_ASSERTION]: [mutate] CAUGHT killed: the limit is exclusive`
+- green: `.fork/ci/bin/mutate.mjs`; unit files 74 passed, 0 failed
+- refactor: none needed
+- commit: `842d17db`
+
+## Cycle 80: U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / null !== 129 / generatedMessage: true, / actual: null, / expected: 129, / operator: 'strictEqual',`
+- green: `.fork/ci/bin/mutate.mjs`; unit files 74 passed, 0 failed
+- refactor: none needed
+- commit: `dc943134`
+
+## Cycle 81: U92 a report folder that does not exist is refused before the run
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U92 a report folder that does not exist is refused before the run` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U92 a report folder that does not exist is refused before the run"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / + actual - expected / + "mutate: internal error: Error: ENOENT: no such file or directory, open '/private/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-UORfA0/fork-ci-k3YuH4/none/report.json'     at writeFileSync (node:fs:3028:20)     at main (`
+- green: `.fork/ci/bin/mutate.mjs`; unit files 74 passed, 0 failed
+- refactor: none needed
+- commit: `bd0959cf`
+
+## Cycle 82: U93 a --timeout-sec above one day is refused, and one day is accepted
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U93 a --timeout-sec above one day is refused, and one day is accepted` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U93 a --timeout-sec above one day is refused, and one day is accepted"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / + actual - expected / + '' / - 'mutate: --timeout-sec must be a whole number of seconds, from 1 to 86400: 86401\n' / generatedMessage: true, / actual: '',`
+- green: `.fork/ci/bin/mutate.mjs`; unit files 74 passed, 0 failed
+- refactor: none needed
+- commit: `013a6154`
+
+## Cycle 83: U94 a null edit and an unreadable worktree file are each named in one line
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U94 a null edit and an unreadable worktree file are each named in one line` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U94 a null edit and an unreadable worktree file are each named in one line"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / + actual - expected / + "mutate: internal error: TypeError: Cannot read properties of null (reading 'file')     at checkEdits (file:///private/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-v7t2W3/fork-ci-ignMZW/.fork/ci/lib/mutate-list.mjs:17:5`
+- green: `.fork/ci/lib/mutate-copy.mjs`, `.fork/ci/lib/mutate-list.mjs`; unit files 74 passed, 0 failed
+- refactor: none needed
+- commit: `edc38e05`
+
+## Cycle 84: U95 files keep their exact bytes through copy and reset, whatever .gitattributes says
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / [ / +   'one\ntwo\n', / +   '$Id: 055c8729cdcc372500a08db659c045e16c4409fb $\n' / -   'one\r\ntwo\r\n',`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 75 passed, 0 failed
+- refactor: none needed
+- commit: `c42e9746`
+
+## Cycle 85: U96 a changed ignored file is named; what is inside ignored folders is not checked
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U96 a changed ignored file is named; what is inside ignored folders is not checked` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / + [] / - [ / -   'changed .env' / - ]`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 76 passed, 0 failed
+- refactor: none needed
+- commit: `c7097791`
+
+## Cycle 86: U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks` (new)
+- red: none. The test passed on its first run: a test gap the audit found (M37, M39); the code was already right
+- mutant: `env: gitFreeEnv(), maxBuffer` -> `env: process.env, maxBuffer` in `.fork/ci/lib/mutate-copy.mjs` -> `CopyError: could not make the copy: ENOENT: no such file or directory, open '/private/var/folders/w3/c6_14tkx6mz6yqh_qp53jvh80000gn/T/fork-ci-run-Aqncwt/fork-mutate-SAscFK/copy/.git/info/attributes'`; restored exactly from the saved copy
+- green: no change; unit files 77 passed, 0 failed
+- refactor: none needed
+- commit: `e4141042`
+
+## Cycle 87: U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run"`
+  -> `AssertionError [ERR_ASSERTION]: the calculated limit`
+- green: `.fork/ci/bin/mutate.mjs`, `.fork/ci/test/mutate-cli.acceptance.test.mjs`; unit files 77 passed, 0 failed
+- refactor: none needed
+- commit: `e9e962bc`
+
+## Correction to cycles 76 to 87: how their green was checked
+
+- The script that ran these cycles reran only the unit files after each change, not the command-level test of the cycle.
+  Cycle 81 (U92) was therefore logged as green when it wasn't: its test compared a path with one that goes through a link
+  (`/var` and `/private/var`), and the new check ran before the list was read, which broke S017-U64. Both are fixed in
+  `00089c95`: the test uses the real path, and the folder is checked after the list. The other cycles' tests were green when
+  all command-level tests were run. The script now reruns the cycle's own test.
+
+## Cycle 88: U58 Ctrl-C during the last reset keeps the earlier report (audit finding 17)
+
+- test: `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U58 Ctrl-C during the last reset keeps the earlier report` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-cli.acceptance.test.mjs "S017-U58 Ctrl-C during the last reset keeps the earlier report"`
+  -> `AssertionError [ERR_ASSERTION]: [mutate] MISSED killed: last.test.mjs`
+- green: `.fork/ci/bin/mutate.mjs` waits for two immediates instead of one; all 45 command-level tests and 77 unit tests pass
+- note: the audit reported this as a test gap. It is a defect: the signal was lost and the earlier report overwritten.
+- commit: `00089c95`
+
+## Refactor: two files of command-level tests
+
+- The 17 command-level tests written after the audit moved unchanged to `.fork/ci/test/mutate-audit.acceptance.test.mjs`, and `interrupted()` to the fixture helper, so the two files run side by side. Both files: 45 passed. Commit `ef1ebb46`.
+
+## Suite after the audit remediation
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=672 pass=672 fail=0 todo=0, exit 0
