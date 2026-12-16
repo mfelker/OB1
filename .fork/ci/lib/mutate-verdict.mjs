@@ -51,6 +51,9 @@ export async function judgeTests(tests, run) {
   }
   return { verdict: 'survived', ran };
 }
-export const judgeSurvivor = () => { throw new Error('not implemented: judgeSurvivor'); };
+/** What the full suite makes of a survivor. */
+export function judgeSurvivor({ base, result }) {
+  return judge(base, result).verdict === 'killed' ? { verdict: 'killed', suiteOnly: true } : { verdict: 'survived' };
+}
 export const score = () => { throw new Error('not implemented: score'); };
 export const overall = () => { throw new Error('not implemented: overall'); };

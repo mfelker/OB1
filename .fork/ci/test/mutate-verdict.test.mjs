@@ -90,3 +90,7 @@ test('S017-U50 the first relevant test that fails or is unclear decides, and lat
   assert.deepEqual(await outcome(['pass', 'pass']), ['survived', ['pass', 'pass']]);
   assert.equal((await decide(['unclear'])).reason, 'the test counts could not be read');
 });
+
+test('S017-U51 a survivor the full suite fails on is killed, marked suiteOnly', () => {
+  assert.deepEqual(judgeSurvivor({ base: PASS_2, result: FAIL_1 }), { verdict: 'killed', suiteOnly: true });
+});
