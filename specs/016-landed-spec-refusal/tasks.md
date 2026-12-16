@@ -1,0 +1,158 @@
+---
+
+description: "Tasks for spec 016: a refusal for a landed spec names routes that work"
+---
+
+# Tasks: A refusal for a landed spec names routes that work
+
+**Input**: Design documents from `/specs/016-landed-spec-refusal/`
+
+**Prerequisites**: plan.md, spec.md, research.md, contracts/guard-landed.md, quickstart.md
+
+**Tests**: MANDATORY (constitution Principle IV). Fork lane: write each test first and confirm it FAILS for the right reason. Record the red in `tdd/cycle-log.md`.
+
+**TDD loop**: the `[U#]`/`[A#]` markers refer to `tdd/test-list.md`, which `/speckit-tdd-run` works through. **Never tick a marked task by hand.** Unmarked tasks are ticked when done.
+
+**Characterization tests**: a task marked *(passes today)* pins behavior that must not change, so it has no red. Run it green on untouched code, then record a killed mutant before it counts as `BASELINE` (spec 014); the test list names the mutant for each.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an open task)
+- **[Story]**: the user story the task belongs to
+
+## Path Conventions
+
+- `<ROOT>` = `/Users/mfelker/Projects/ob1/.worktrees/spec-016-landed-spec-refusal` (spec worktree; fork feature done in place)
+- `<UNIT>` = `<ROOT>/.fork/ci/test/feature-guard.test.mjs`
+- `<ACC>` = `<ROOT>/.fork/ci/test/feature-guard.acceptance.test.mjs`
+- `<DECIDE>` = `<ROOT>/.fork/ci/lib/feature-guard.mjs`
+- `<GUARD>` = `<ROOT>/.fork/ci/bin/feature-guard.mjs`
+- "The landed reason" and "today's message" are the two texts in `<ROOT>/specs/016-landed-spec-refusal/contracts/guard-landed.md`
+
+## Phase 1: Setup
+
+No setup: the guard, its fixtures and its test files exist (spec 010). Baseline on 2026-12-15: 526 tests, all passing.
+
+## Phase 2: Foundational (blocks US1 and US2)
+
+**Purpose**: one shared Status reader, so the guard and the CLI agree on what a spec's Status is (plan Complexity Tracking).
+
+- [ ] T001 [U5] Unit test: `statusOf` returns the Status line's value from a spec text, and undefined when there is no Status line, in `<ROOT>/.fork/ci/test/feature-model.test.mjs`
+- [ ] T002 [U5] Move `statusOf` from `<ROOT>/.fork/ci/bin/feature.mjs` to an export of `<ROOT>/.fork/ci/lib/feature-model.mjs`, and import it in `bin/feature.mjs`. No behavior change: `feature-cli.acceptance.test.mjs` stays green
+
+**Checkpoint**: T001 green, existing feature CLI tests green.
+
+## Phase 3: User Story 1 - A refused commit says how to record the bookkeeping (Priority: P1) 🎯 MVP
+
+**Goal**: the commit guard names the two routes for a landed spec, and drops its `--no-verify` line when every refused path is landed (FR-001 to FR-005, FR-007 to FR-009, FR-011).
+
+**Independent Test**: in a checkout held by X, stage a change to the folder of a spec that fork `main` records as landed, commit, and read the refusal.
+
+### Tests for User Story 1 (mandatory; write first, confirm red)
+
+- [ ] T003 [US1] [A1] Acceptance test, first red, the issue #39 replay: checkout held by X, Y's Status on `main` is `Landed <date> via <sha>`, a staged change to `specs/Y/tasks.md`. `--staged` exits 1 with the landed reason, and the output does not contain "from its own worktree", in `<ACC>`
+- [ ] T004 [US1] [A2] Acceptance test: the same with `Landed <date> via fork PR #<N>`, in `<ACC>`
+- [ ] T005 [US1] [U1] Unit test: given Y in the set of landed specs, `decide()` refuses with exactly the landed reason and marks the refusal as landed, in `<UNIT>`
+- [ ] T006 [US1] [U2] Unit test *(passes today)*: `decide()` gives exactly today's message, with no landed mark, when Y is not in the set and when no set is given, in `<UNIT>`
+- [ ] T007 [US1] [U3] [U4] Unit test *(passes today)*: a landed holder may still write in its own folder, and an unheld checkout may write in a landed spec's folder, in `<UNIT>`
+- [ ] T008 [US1] [U8] [U9] Acceptance test *(passes today)*: for each of `Draft`, `Spec landed — awaiting fork PR`, `Abandoned <date>`, an unrecognized Status, no Status line, and no `spec.md` on `main`, the commit is refused with exactly today's message and the `--no-verify` line, in `<ACC>`
+- [ ] T009 [US1] [U6] Acceptance test: Y is landed on `main` while the held checkout, a worktree on an older branch, still has Y as `Draft`. The refusal is the landed reason, in `<ACC>`
+- [ ] T010 [US1] [U7] Acceptance test *(passes today)*: the held checkout's copy of Y says `Landed …` but `main` says `Draft`. The refusal is today's message, in `<ACC>`
+- [ ] T011 [US1] [A5] Acceptance test: when every refused path belongs to a landed spec, including paths in two different landed specs, the output does not contain `--no-verify`, in `<ACC>`
+- [ ] T012 [US1] [U10] Acceptance test: a commit that touches one landed and one not-landed spec gives each path its own message and keeps the `--no-verify` line, in `<ACC>`
+- [ ] T013 [US1] [U11] Acceptance test *(passes today)*: a path outside a commit grant keeps the `--no-verify` line even when it belongs to a landed spec, in `<ACC>`
+- [ ] T017 [US1] [A3] Acceptance test *(passes today)*: route 1. After a refused commit, in an owner environment: release X, set Y, commit, release Y, set X, all through `bin/feature.mjs`. The commit succeeds with the pre-commit hook active, and the checkout is held by X again, in `<ACC>`
+- [ ] T018 [US1] [A4] Acceptance test *(passes today)*: route 2. With the main checkout held by X, commit a change to landed spec Y in a new worktree on a `fork/` branch that holds no feature. The commit succeeds with the pre-commit hook active, in `<ACC>`
+
+### Implementation for User Story 1
+
+- [ ] T014 [US1] [U1] [U2] [U3] [U4] In `decide()`, accept the optional set of landed spec names and, in the branch that refuses another feature's existing folder, return the landed reason and mark for a spec in the set (contract "File mode", research R1, R3), in `<DECIDE>`
+- [ ] T015 [US1] [A1] [A2] [U6] [U7] [U8] [U9] Add the landed lookup: for the spec folders a write touches, read `spec.md` from local `main` and keep those whose Status parses as landed. Any failure means not landed (contract "When a spec counts as landed", research R2), in `<GUARD>`
+- [ ] T016 [US1] [A1] [A2] [A5] [U10] [U11] In `stagedCheck()`, pass the landed set to `decide()`, and leave out the closing `--no-verify` line only when every refused path is marked landed (contract "Commit mode", research R3), in `<GUARD>`
+
+- [ ] T037 [US1] [A1] [A2] [A3] [A4] [A5] Outer loop green for US1: these pass as plain tests, with no `todo` left, in `<ACC>`
+
+**Checkpoint**: T003 to T018 green; U74, U80, U105 to U111 unchanged and green. This is a usable MVP: the case in fork issue #39 is fixed.
+
+## Phase 4: User Story 2 - A refused agent edit says the same (Priority: P2)
+
+**Goal**: the agent edit guard gives the same explanation, with route 1 as the owner's action (FR-005, FR-006).
+
+**Independent Test**: send the guard an agent edit of a landed spec's file from a held checkout and read the denial.
+
+### Tests for User Story 2 (mandatory; write first, confirm red)
+
+- [ ] T019 [US2] [A6] Acceptance test: in a checkout held by X, `--hook` with a Write to landed Y's folder denies with exactly the landed reason, the same text `--staged` prints for that path, in `<ACC>`
+- [ ] T020 [US2] [U12] Acceptance test *(passes today)*: `--hook` with a write to a spec whose Status on `main` is `Spec landed — awaiting fork PR` denies with exactly today's message, in `<ACC>`
+- [ ] T021 [US2] [A7] Acceptance test: that denial gives route 1 to "the owner, in their own terminal" and never names the release subcommand as a command to run (the rule U80 applies to the other refusals), in `<ACC>`
+
+### Implementation for User Story 2
+
+- [ ] T022 [US2] [A6] [A7] [U12] In `hook()`, pass the landed set for the target path to `decide()`, using the lookup from T015, in `<GUARD>`
+
+- [ ] T038 [US2] [A6] [A7] Outer loop green for US2: these pass as plain tests, with no `todo` left, in `<ACC>`
+
+**Checkpoint**: T019 to T021 green; U95 to U98, A10 to A17 and A20 unchanged and green.
+
+## Phase 5: User Story 3 - The README documents both routes (Priority: P3)
+
+**Goal**: the full steps of both routes are in the fork README, under the heading the message names (FR-010).
+
+**Independent Test**: follow each route using only the README.
+
+### Tests for User Story 3 (mandatory; write first, confirm red)
+
+- [ ] T023 [US3] [A8] [U14] Docs test: `.fork/README.md` has a section "Change a landed spec's folder" inside "Parallel sessions" that gives route 1 (owner only; release, set, commit, release, set, in that order), route 2 (a worktree on a `fork/` branch that holds no feature, then a fork PR), when each fits, and the `SPECIFY_FEATURE_DIRECTORY` limit, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
+- [ ] T024 [US3] [U13] Docs test: the README section named in the landed reason exists as a heading in `.fork/README.md`, so the two can't drift apart, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
+
+### Implementation for User Story 3
+
+- [ ] T025 [US3] [A8] [U13] [U14] Add the section after "Abandon a feature", with each route's commands in order (contract "README", research R4, R5), in `<ROOT>/.fork/README.md`
+- [ ] T026 [P] [US3] Update the `--hook` and `--staged` rows to describe the landed message and the closing line, in `<ROOT>/.fork/ci/README.md`
+
+- [ ] T039 [US3] [A8] Outer loop green for US3: these pass as plain tests, with no `todo` left, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
+
+**Checkpoint**: T023 and T024 green; U190 and U191 still accept every command the READMEs name.
+
+## Phase 6: Gate Self-Check
+
+- [ ] T027 Refactor with tests green, in `<DECIDE>` and `<GUARD>`
+- [ ] T028 Run the automated part of `<ROOT>/specs/016-landed-spec-refusal/quickstart.md` and record the suite counts here
+- [ ] T029 Run quickstart by-hand steps 1 and 2 (specs 015 and 009, changes nothing) and record both messages here
+- [ ] T030 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` passes on `<ROOT>/.fork/README.md`, `<ROOT>/.fork/ci/README.md` and `<ROOT>/specs/016-landed-spec-refusal/**/*.md`
+- [ ] T031 Scope check: `git diff --stat main...HEAD` lists only `.fork/` and `specs/016-landed-spec-refusal/`
+- [ ] T032 TDD audit: `/speckit-tdd-verify` writes `<ROOT>/specs/016-landed-spec-refusal/tdd/verification.md` with verdict PASS or PASS_WITH_GAPS
+
+## Phase 7: Post-merge
+
+The land command does not count open tasks under this heading, so landing is not blocked by them.
+
+- [ ] T033 Owner, in their own terminal: land `016-landed-spec-refusal` (`.fork/README.md`, "Land a finished feature"), then push `main`
+- [ ] T034 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass, and record the run ID in `specs/016-landed-spec-refusal/tasks.md`
+- [ ] T035 Record T033 and T034 in `specs/016-landed-spec-refusal/tasks.md` by one of the two documented routes, without `--no-verify` (quickstart by-hand steps 3 and 4; SC-002 in real use)
+- [ ] T036 Comment on fork issue #39 with the result and close it (owner approval before posting)
+
+## Dependencies & Execution Order
+
+- T001 (red) → T002 (green). Both block T015.
+- **US1**: write T003, T004, T009, T011 and T012 first and record each red against today's code, with `{ todo: true }` so the suite stays green. Run the baselines T006, T007, T008, T010, T013, T017 and T018 green on the same code. Then T005 (red) → T014 → T015 → T016, flipping each `todo` as it passes, and T037 last.
+- **US2**: needs T014 and T015. T019 and T021 (red), T020 (baseline) → T022 (green) → T038.
+- **US3**: T024 needs the landed reason from T014. T023, T024 (red) → T025 (green) → T039. T026 is independent.
+- Phase 6 follows all three stories. Phase 7 follows T032.
+
+### Parallel opportunities
+
+US1 and US2 share `<ACC>`, `<UNIT>` and `<GUARD>`, so run them one after the other. Only T026 (its own file) and T030 (read-only) can run beside other tasks:
+
+```bash
+Task: "T025 Add the section to .fork/README.md"
+Task: "T026 Update the --hook and --staged rows in .fork/ci/README.md"
+```
+
+## Implementation Strategy
+
+1. **MVP**: Phase 2 and US1. It fixes the case reported in fork issue #39.
+2. **US2** adds one call in the edit guard and proves that both guards say the same thing.
+3. **US3** adds the README section. Land it together with US1, because the message points to it.
+
+One session is enough: the code change is small and the stories share files.
