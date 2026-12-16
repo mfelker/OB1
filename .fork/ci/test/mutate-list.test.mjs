@@ -44,3 +44,9 @@ test('S017-U5 missing or empty tests, and any other form, are refused', () => {
     refused(list({ ...VALID, tests }), message);
   }
 });
+
+test('S017-U6 an unknown field is refused where it stands', () => {
+  refused(list({ ...VALID, test: 'x' }), 'mutant M1: unknown field test');
+  refused(list({ ...VALID, edits: [{ ...EDIT, line: 3 }] }), 'mutant M1: edits[0]: unknown field line');
+  refused(list({ ...VALID, tests: [{ file: 'a.test.mjs', title: 'x' }] }), 'mutant M1: tests[0]: unknown field title');
+});
