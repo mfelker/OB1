@@ -91,3 +91,12 @@ test('S017-U14 text that occurs zero times or twice is refused with the count', 
 test('S017-U15 an edit whose replacement is the same as its text is refused', () => {
   assert.deepEqual(applyMutant(codeRun(), [edit('a = 1', 'a = 1')]), { refused: 'the edit changes nothing in src/m.mjs' });
 });
+
+test('S017-U16 several edits, in one file and in two, are all matched against the original text', () => {
+  const run = codeRun({ 'src/n.mjs': 'n' });
+  // The first replacement contains the second edit's text: matched one after the other, it would be found twice.
+  const r = applyMutant(run, [edit('a = 1', 'a = 1, c = 2'), edit('= 2', '= 3'), edit('n', 'N', 'src/n.mjs')]);
+  assert.deepEqual(r, { files: ['src/m.mjs', 'src/n.mjs'] });
+  assert.equal(read(run, 'src/m.mjs'), 'const a = 1, c = 2;\nconst b = 3;\n');
+  assert.equal(read(run, 'src/n.mjs'), 'N');
+});

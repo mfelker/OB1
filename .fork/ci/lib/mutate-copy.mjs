@@ -59,16 +59,23 @@ function countIn(text, find) {
  * Apply one mutant's edits to the copy. Returns { files } or, when an edit can't be applied, { refused: reason }.
  */
 export function applyMutant(run, edits) {
-  for (const { file, find, replace } of edits) {
-    if (find === replace) return { refused: `the edit changes nothing in ${file}` };
+  const files = [...new Set(edits.map(e => e.file))];
+  for (const file of files) {
     const path = join(run.copy, file);
-    const text = readFileSync(path, 'utf8');
-    const at = text.indexOf(find);
-    const count = countIn(text, find);
-    if (count !== 1) return { refused: `text found ${count} times in ${file}` };
-    writeFileSync(path, text.slice(0, at) + replace + text.slice(at + find.length));
+    let text = readFileSync(path, 'utf8');
+    const spans = [];
+    for (const { find, replace } of edits.filter(e => e.file === file)) {
+      if (find === replace) return { refused: `the edit changes nothing in ${file}` };
+      const count = countIn(text, find);
+      if (count !== 1) return { refused: `text found ${count} times in ${file}` };
+      const start = text.indexOf(find);
+      spans.push({ start, end: start + find.length, replace });
+    }
+    spans.sort((a, b) => a.start - b.start);
+    for (const { start, end, replace } of spans.reverse()) text = text.slice(0, start) + replace + text.slice(end);
+    writeFileSync(path, text);
   }
-  return { files: edits.map(e => e.file) };
+  return { files };
 }
 export const confirmEdits = () => { throw new Error('not implemented: confirmEdits'); };
 export const resetCopy = () => { throw new Error('not implemented: resetCopy'); };
