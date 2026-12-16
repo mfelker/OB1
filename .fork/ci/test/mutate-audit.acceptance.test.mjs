@@ -267,3 +267,17 @@ test('S017-U104 a default report path that links to another file of the worktree
   assert.match(r.stderr, /^mutate: the report must be outside the worktree, or a \.json file in a feature's tdd\/ folder/);
   assert.deepEqual([r.status, r.stdout], [2, '']);
 });
+
+test('S017-U106 a report path that cannot be followed is refused with its reason', () => {
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  const outside = realpathSync(makeRepo().dir);
+  const at = name => join(outside, name);
+  symlinkSync('loop.json', at('loop.json'));
+  symlinkSync('missing/../self.json', at('self.json')); // a loop that the system reports as a missing folder
+  writeFiles({ dir: outside }, { file: 'x' });
+  const reasons = { 'loop.json': 'its links form a loop', 'self.json': 'its links form a loop', 'file/r.json': 'part of it is a file, not a folder' };
+  for (const [name, reason] of Object.entries(reasons)) {
+    const r = mutate(repo, ['--report', at(name)]);
+    assert.deepEqual([r.stderr, r.status, r.stdout], [`mutate: cannot follow the path ${at(name)}: ${reason}\n`, 2, '']);
+  }
+});

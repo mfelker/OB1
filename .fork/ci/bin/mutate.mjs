@@ -65,13 +65,18 @@ function readMutants(path, only) {
   return only ? mutants.filter(m => only.includes(m.id)) : mutants;
 }
 
+const UNFOLLOWABLE = { ELOOP: 'its links form a loop', ENOTDIR: 'part of it is a file, not a folder' };
+const MAX_LINKS = 40;
+
 /** `path` without links and in its true letter case, also when its last parts don't exist yet. */
-function realPath(path) {
+function realPath(path, links = MAX_LINKS) {
   try {
     return realpathSync.native(path);
-  } catch {
-    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)));
-    return dirname(path) === path ? path : join(realPath(dirname(path)), basename(path));
+  } catch (err) {
+    const code = links === 0 ? 'ELOOP' : err.code;
+    if (code !== 'ENOENT') throw new UsageError(`cannot follow the path ${shown(path)}: ${UNFOLLOWABLE[code] ?? code}`);
+    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)), links - 1);
+    return dirname(path) === path ? path : join(realPath(dirname(path), links), basename(path));
   }
 }
 
