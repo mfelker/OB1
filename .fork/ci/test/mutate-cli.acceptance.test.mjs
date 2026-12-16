@@ -429,3 +429,11 @@ test('S017-U91 closing the terminal exits 129, stops the tests, keeps the earlie
   assert.deepEqual(repoState(repo), before);
   assertNoLeftovers(repo);
 });
+
+test('S017-U92 a report folder that does not exist is refused before the run', () => {
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  const path = join(makeRepo().dir, 'none/report.json');
+  const r = mutate(repo, ['--report', path]);
+  assert.equal(r.stderr, `mutate: no folder for the report: ${join(path, '..')}\n`);
+  assert.deepEqual([r.status, r.stdout], [2, '']);
+});

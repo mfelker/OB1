@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Mutation tool for the TDD audit: run the auditor's mutants in a throwaway copy
 // (specs/017-tdd-mutation-tool/contracts/mutate-cli.md; formats and verdict rules in data-model.md).
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -230,6 +230,7 @@ async function main(argv) {
   const list = options.list ? resolve(options.list) : join(target.featureDir, 'tdd', 'mutants.json');
   const report = options.report ? reportPath(options.report, target, list) : join(target.featureDir, 'tdd', 'mutation-report.json');
   if (realPath(report) === realPath(list)) throw new UsageError(`the list and the report are the same file: ${shown(list)}`);
+  if (!existsSync(dirname(report))) throw new UsageError(`no folder for the report: ${shown(dirname(report))}`);
   const mutants = readMutants(list, options.only);
   const print = text => (options.only ? process.stderr : process.stdout).write(text);
 
