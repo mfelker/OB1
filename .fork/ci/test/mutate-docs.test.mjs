@@ -25,3 +25,7 @@ const says = (text, ...sentences) => { for (const s of sentences) assert.ok(text
 test('S017-A9 the rubric has the auditor copy the score as a sample, with its counts, files, version and who chose the mutants', () => {
   says(rubric(), "**Score.** Copy `sampled K/N` from the report, with the killed, survived and could-not-run counts, the files, the tool's version, and the fact that the auditor chose the mutants.");
 });
+
+test('S017-A11 the rubric keeps an equivalent survivor listed and counted, with the judgment beside it', () => {
+  says(rubric(), '**Survivors.** Judge each one. An equivalent mutant stays listed and counted, with the judgment beside it. One inside a `DONE` behavior is still a `HIGH` finding.');
+});

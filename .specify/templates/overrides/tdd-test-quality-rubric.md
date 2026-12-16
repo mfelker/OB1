@@ -205,6 +205,8 @@ format is in `.fork/ci/README.md`.
 - **Score.** Copy `sampled K/N` from the report, with the killed, survived and
   could-not-run counts, the files, the tool's version, and the fact that the auditor
   chose the mutants.
+- **Survivors.** Judge each one. An equivalent mutant stays listed and counted, with
+  the judgment beside it. One inside a `DONE` behavior is still a `HIGH` finding.
 
 <!-- /fork -->
 
