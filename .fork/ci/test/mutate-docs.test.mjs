@@ -68,3 +68,11 @@ test('S017-U72 both copies of the audit command have the same fork blocks, which
   for (const rel of VERIFY) says(flat(read(rel).split('## Hard Rules')[1].split('2. **Read cold.**')[0]), source[0]);
   assert.equal(realpathSync(join(ROOT, '.claude/skills/speckit-tdd-verify/SKILL.md')), realpathSync(join(ROOT, VERIFY[1])), 'the project skill is the rendered copy');
 });
+
+test('S017-U71 the profile describes the mutation tool and no longer says there is none', () => {
+  const profile = read(PROFILE);
+  const text = flat(profile);
+  assert.ok(!/no mutation tool/i.test(text), 'the old notes are gone');
+  assert.ok(!/- \*\*mutation\*\*/.test(flat(profile.split('## Null capabilities')[1].split('## Lane note')[0])), 'mutation is not a null capability');
+  says(text, "**Mutation**: `node .fork/ci/bin/mutate.mjs` runs the mutants in the active feature's `tdd/mutants.json`, one at a time in a throwaway copy. The auditor writes them, so a score is a sample. It can't run SQL mutants.");
+});
