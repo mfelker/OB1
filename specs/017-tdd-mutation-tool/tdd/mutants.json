@@ -1427,12 +1427,12 @@
     {
       "id": "M80",
       "behavior": "U99",
-      "note": "a failed bare assert in pytest is taken for a crash",
+      "note": "Python files get no syntax check",
       "edits": [
         {
-          "file": ".fork/ci/lib/mutate-verdict.mjs",
-          "find": "|^E\\s+(assert\\b|Failed: DID NOT RAISE)/m",
-          "replace": "/m"
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'.py': 'py', ",
+          "replace": ""
         }
       ],
       "tests": [
