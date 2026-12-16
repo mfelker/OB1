@@ -265,3 +265,12 @@ test('S017-U27 for TypeScript only a SyntaxError from Deno fails the check', () 
     assert.deepEqual(['enum E { A }', 'BROKEN'].map(text => { writeFileSync(path, text); return checkSyntax(path, { env }); }), ['passed', 'failed'], ext);
   }
 });
+
+test('S017-U28 with an unknown file type or no checking program the check is not available', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nocheck-'));
+  const none = { env: { PATH: dir } };
+  for (const file of ['a.css', 'README', 'a.ts', 'a.py', 'a.sh']) {
+    writeFileSync(join(dir, file), 'x');
+    assert.equal(checkSyntax(join(dir, file), none), 'not available', file);
+  }
+});
