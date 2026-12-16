@@ -268,3 +268,14 @@ From the re-audit at `fe9816dc` (`tdd/verification.md`, verdict FAIL; finding nu
 - [X] T092 Findings 3 to 7: fix each, test first, or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`: a report through a link to a missing file, a report path that is a folder, an ignored file that can't be read, `nohup`, and `process.exit(0)` in a suite run
   - Done 2026-12-16: U102 and U103 (cycles 92 and 93) fix the report link, the report folder and the ignored file. `nohup` and `process.exit(0)` in a suite run are documented limits in `.fork/ci/README.md`; the owner has yet to accept them.
 - [ ] T093 Re-audit with `/speckit-tdd-verify`: the saved list first, then mutants only for code changed since `fe9816dc`
+
+## Phase 10: TDD remediation, third audit
+
+From the audit at `89a26ea1` (`tdd/verification.md`, verdict FAIL; finding numbers are that report's). T093's result: FAIL at `89a26ea1`. **The feature is not done until T094, the one blocking finding, is cleared.** Work through this phase before Phase 7.
+
+- [ ] T094 Finding 1: extend U102's test with a link whose target is relative to the link's own folder, with the tool started from another folder, in `<TEST>/mutate-audit.acceptance.test.mjs` (line 243). `node .fork/ci/bin/mutate.mjs --only M83` reports it killed
+- [ ] T095 Finding 2: U101's command test also checks each mutant's reason, in `<TEST>/mutate-audit.acceptance.test.mjs` (line 240). `node .fork/ci/bin/tdd.mjs file .fork/ci/test/mutate-audit.acceptance.test.mjs` passes
+- [ ] T096 Finding 3: check the default report path as `--report` is checked, so that a `tdd/mutation-report.json` that is a link is refused, test first in `<TEST>/mutate-audit.acceptance.test.mjs`, then in `<CLI>` (line 235); or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`
+- [ ] T097 Findings 4 and 5: fix each, test first, or have the owner accept it as a limit in `<ROOT>/.fork/ci/README.md`: an ignored file that is only touched during a run, the two `internal error` messages for `--report`, and `"tests": "suite"` in a folder whose tests run through `npm test`
+- [ ] T098 Finding 7: the owner accepts or rejects the two limits that T092 documented (`nohup`, and `process.exit(0)` in a suite run), and the decision is recorded here
+- [ ] T099 After T094, `node .fork/ci/bin/mutate.mjs` reports `sampled 97/97`. Then re-audit with `/speckit-tdd-verify`: the saved list first, then mutants only for code changed since `89a26ea1`

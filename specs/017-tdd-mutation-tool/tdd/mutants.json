@@ -1459,6 +1459,294 @@
           "name": "S017-U99 Deno mutants get correct verdicts through the command"
         }
       ]
+    },
+    {
+      "id": "M82",
+      "behavior": "U102",
+      "note": "a link to a missing file is no longer followed",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)));\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run"
+        }
+      ]
+    },
+    {
+      "id": "M83",
+      "behavior": "U102",
+      "note": "a relative link is resolved against the current folder, not the link's own",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "return realPath(resolve(dirname(path), readlinkSync(path)));",
+          "replace": "return realPath(resolve(readlinkSync(path)));"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run"
+        }
+      ]
+    },
+    {
+      "id": "M84",
+      "behavior": "U102",
+      "note": "a report path that is a folder is not refused before the run",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "  if (statSync(report, { throwIfNoEntry: false })?.isDirectory()) throw new UsageError(`the report path is a folder: ${shown(report)}`);\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run"
+        }
+      ]
+    },
+    {
+      "id": "M85",
+      "behavior": "U100",
+      "note": "the file monitor is not turned off for the copy's git commands",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'core.fsmonitor=false', ",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on"
+        }
+      ]
+    },
+    {
+      "id": "M86",
+      "behavior": "U103",
+      "note": "ignored files are read and hashed again",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "(_, st) => `${st.size} ${st.mtimeMs}`",
+          "replace": "path => hashOf(path, f)"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named"
+        }
+      ]
+    },
+    {
+      "id": "M87",
+      "behavior": "U96",
+      "note": "an ignored file is compared by size alone, so a change of the same length is missed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "`${st.size} ${st.mtimeMs}`",
+          "replace": "`${st.size}`"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked"
+        }
+      ]
+    },
+    {
+      "id": "M88",
+      "behavior": "U101",
+      "note": "output that names failed tests no longer counts",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "(NAMES_FAILURES.test(text) || (kind",
+          "replace": "((kind"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"
+        }
+      ]
+    },
+    {
+      "id": "M89",
+      "behavior": "U101",
+      "note": "long output counts as cut short for every runtime, not only Node",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "(kind === 'node-plain' && (text.split",
+          "replace": "((text.split"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"
+        }
+      ]
+    },
+    {
+      "id": "M90",
+      "behavior": "U101",
+      "note": "a runtime that timed out counts as failed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "outputExcerpt: text = '' }) => outcome === 'fail'",
+          "replace": "outputExcerpt: text = '' }) => outcome !== 'pass'"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"
+        }
+      ]
+    },
+    {
+      "id": "M91",
+      "behavior": "U101",
+      "note": "the line limit of cut-short output is off by one",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "text.split('\\n').length >= KEPT.lines",
+          "replace": "text.split('\\n').length > KEPT.lines"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"
+        }
+      ]
+    },
+    {
+      "id": "M92",
+      "behavior": "U101",
+      "note": "the length limit of cut-short output is off by one",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "text.length >= KEPT.chars",
+          "replace": "text.length > KEPT.chars"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"
+        }
+      ]
+    },
+    {
+      "id": "M93",
+      "behavior": "U101",
+      "note": "a count of zero failures counts as failures",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "|^ℹ fail [1-9]/m",
+          "replace": "|^ℹ fail \\d/m"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them"
+        }
+      ]
+    },
+    {
+      "id": "M94",
+      "behavior": "U101",
+      "note": "every suite run claims to show failed tests",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "showsFailedTests: showsFailedTests(suiteRuntimes(run))",
+          "replace": "showsFailedTests: true"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file"
+        }
+      ]
+    },
+    {
+      "id": "M95",
+      "behavior": "U101",
+      "note": "any failed run without counts is a kill again (the second audit's finding 2)",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (!counts && result.showsFailedTests) return",
+          "replace": "if (!counts && result.code !== 0) return"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file"
+        }
+      ]
+    },
+    {
+      "id": "M96",
+      "behavior": "U87",
+      "note": "the tool's idea of how many lines the adapter keeps is one too high",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "const KEPT = { lines: 60,",
+          "replace": "const KEPT = { lines: 61,"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U87 a suite with more failing output than the adapter keeps still kills the mutant"
+        }
+      ]
+    },
+    {
+      "id": "M97",
+      "behavior": "U40",
+      "note": "a result file without runtimes is no longer read as an empty one",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "'utf8')).runtimes ?? [];",
+          "replace": "'utf8')).runtimes;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U40 without the adapter's result file the failure is the adapter's own output"
+        }
+      ]
     }
   ]
 }
