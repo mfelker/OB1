@@ -197,6 +197,14 @@ test('S017-U23 a reset empties the temporary folder, read-only folders included'
   assert.deepEqual(readdirSync(run.tmp), []);
 });
 
+test('S017-U22 a reset brings back a file that a test told git to ignore changes in', () => {
+  const run = codeRun();
+  git({ dir: run.copy }, ['update-index', '--skip-worktree', 'src/m.mjs']);
+  writeFileSync(join(run.copy, 'src/m.mjs'), 'changed');
+  resetCopy(run);
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+});
+
 test('S017-U84 a reset works although a stopped test left the git lock file behind', () => {
   const run = codeRun();
   writeFileSync(join(run.copy, 'src/m.mjs'), 'changed');
@@ -210,16 +218,11 @@ test('S017-U24 a reset that cannot be confirmed is an error', () => {
   const noGit = codeRun();
   rmSync(join(noGit.copy, '.git'), { recursive: true });
   assert.throws(() => resetCopy(noGit), failed);
-  const hidden = codeRun(); // a setting that makes reset and clean leave a file alone
-  git({ dir: hidden.copy }, ['update-index', '--skip-worktree', 'src/m.mjs']);
-  writeFileSync(join(hidden.copy, 'src/m.mjs'), 'changed');
-  try {
-    resetCopy(hidden);
-  } catch (err) {
-    assert.ok(failed(err), err.message);
-    return;
-  }
-  assert.equal(read(hidden, 'src/m.mjs'), CODE, 'no error, so the file must be back');
+  const filtered = codeRun(); // git settings a test left that change the file on every checkout
+  git({ dir: filtered.copy }, ['config', 'filter.x.smudge', 'cat; echo added']);
+  writeFileSync(join(filtered.copy, '.git/info/attributes'), 'src/m.mjs filter=x\n');
+  writeFileSync(join(filtered.copy, 'src/m.mjs'), 'changed');
+  assert.throws(() => resetCopy(filtered), err => failed(err) && err.message.endsWith('still changed: M src/m.mjs'));
 });
 
 test('S017-U25 removal deletes the run folder, and gives its path when it cannot', () => {
