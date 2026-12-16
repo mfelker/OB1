@@ -226,3 +226,16 @@ test('S017-U101 a TypeScript type error in a suite run could not run, as it does
   const r = mutate(repo);
   assert.deepEqual(r.verdicts, { FILE: COULD_NOT, SUITE: COULD_NOT }, r.all);
 });
+
+test('S017-U102 --report through a link to a missing file, or to a folder, is refused before the run', () => {
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  const outside = realpathSync(makeRepo().dir);
+  const link = join(outside, 'link.json');
+  symlinkSync(join(repo.dir, 'recipes/x/new.mjs'), link);
+  const through = mutate(repo, ['--report', link]);
+  assert.match(through.stderr, /^mutate: --report must be /);
+  assert.equal(existsSync(join(repo.dir, 'recipes/x/new.mjs')), false);
+  const folder = mutate(repo, ['--report', outside]);
+  assert.equal(folder.stderr, `mutate: the report path is a folder: ${outside}\n`);
+  assert.deepEqual([through.status, folder.status, folder.stdout], [2, 2, '']);
+});

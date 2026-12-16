@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Mutation tool for the TDD audit: run the auditor's mutants in a throwaway copy
 // (specs/017-tdd-mutation-tool/contracts/mutate-cli.md; formats and verdict rules in data-model.md).
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -70,6 +70,7 @@ function realPath(path) {
   try {
     return realpathSync.native(path);
   } catch {
+    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)));
     return dirname(path) === path ? path : join(realPath(dirname(path)), basename(path));
   }
 }
@@ -234,6 +235,7 @@ async function main(argv) {
   const report = options.report ? reportPath(options.report, target, list) : join(target.featureDir, 'tdd', 'mutation-report.json');
   if (realPath(report) === realPath(list)) throw new UsageError(`the list and the report are the same file: ${shown(list)}`);
   const mutants = readMutants(list, options.only);
+  if (statSync(report, { throwIfNoEntry: false })?.isDirectory()) throw new UsageError(`the report path is a folder: ${shown(report)}`);
   if (!existsSync(dirname(report))) throw new UsageError(`no folder for the report: ${shown(dirname(report))}`);
   const print = text => (options.only ? process.stderr : process.stdout).write(text);
 
