@@ -126,3 +126,9 @@ test('S017-U56 a failure of the tool wins over every other result', () => {
     assert.deepEqual(overall(counts, { toolFailed: true }), { result: 'tool-failed', exit: 2 });
   }
 });
+
+test('S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test', () => {
+  const uncounted = ran(0, 'tests=? pass=? fail=?', 'pass');
+  assert.equal(baselineProblem('full suite', uncounted), 'full suite passed on the unmodified copy, but its test counts could not be read');
+  assert.equal(judgeSurvivor({ base: uncounted }).suiteCheck, 'not rechecked: the full suite passed on the unmodified copy, but its test counts could not be read');
+});

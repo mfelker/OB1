@@ -29,7 +29,9 @@ export function baselineProblem(label, base) {
   if (base.code === 3) return `${label} matches no test`;
   if (base.code === 2 || base.code === 4) return base.output.trim().split('\n').at(-1); // the adapter's own message
   if (base.code !== 0) return `${label} fails on the unmodified copy`;
-  if (!(countsOf(base.output)?.passed > 0)) return `${label} has no passing test on the unmodified copy`;
+  const counts = countsOf(base.output);
+  if (!counts && base.output.includes('tests=?')) return `${label} passed on the unmodified copy, but its test counts could not be read`;
+  if (!(counts?.passed > 0)) return `${label} has no passing test on the unmodified copy`;
   return null;
 }
 
