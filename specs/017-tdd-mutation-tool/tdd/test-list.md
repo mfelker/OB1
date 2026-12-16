@@ -1,0 +1,195 @@
+---
+feature: 017-tdd-mutation-tool
+loop: outside-in
+profile: .specify/memory/tdd-profile.md
+spec_criteria: 16
+planned_at: 78707bc4
+updated_at: 78707bc4
+suite_baseline: green
+---
+
+# Test List: a mutation tool for the TDD audit
+
+Trace ids: `US<n>-AS<m>` = User Story n, Acceptance Scenario m in `spec.md`; `FR-0nn` = Functional Requirement; `SC-0nn` = Success Criterion; `EC-n` = the n-th Edge Case bullet. New test titles use the `S017-A<n>` / `S017-U<n>` scheme.
+
+## Outer loop: acceptance behaviors
+
+The profile has no separate acceptance runner; these are ordinary `node:test` tests. A1 to A7, A10 and A13 to A15 run the real command, `node .fork/ci/bin/mutate.mjs`, on fixture repositories. A8, A9, A11, A12 and A16 are about what an auditor does, so they can only check the documents the auditor follows. That is weaker than an end-to-end test; this feature's own audit (T063) is the real check.
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| A1 | A mutant that a relevant test catches is *killed*; the report names the tests that ran and shows the failure line | US1-AS1, FR-017, FR-019 | example | PENDING | |
+| A2 | A mutant that nothing catches *survived*; the report names the tests that ran and says the full suite passed too | US1-AS2, FR-016, FR-017, FR-019 | example | PENDING | |
+| A3 | A mutant whose text is missing, and one whose text appears twice, *could not run*, each with its reason, and no test ran for either | US1-AS3, FR-009 | example | PENDING | |
+| A4 | Each mutant is tested against unmodified code: the second verdict is right although the first mutant, or files its tests left behind, would have changed it. One that could not run doesn't stop the rest | US1-AS4, FR-008 | example | PENDING | |
+| A5 | After a run with uncommitted changes and new files present, the real worktree's files are identical apart from the report, and so are the branches, stash, worktree list, git settings and active feature | US1-AS5, FR-001, FR-002, FR-004, SC-002 | example | PENDING | |
+| A6 | With a plan that names the worktree by absolute path, a mutant that a relevant test catches is killed, so the tests ran on the copy | US1-AS6, FR-012 | example | PENDING | |
+| A7 | A mutant that its named tests miss and another test catches is *killed*, marked as caught only by the full suite | US1-AS7, FR-016 | example | PENDING | |
+| A8 | The audit can find and must use the tool: the profile's mutation command is a script that exists, and Phase 4 of the audit command sends the auditor to it instead of hand edits | US2-AS1, FR-022, FR-026 | example | PENDING | |
+| A9 | The rubric tells the auditor to copy the score as a sample, with the three counts, the files, the tool's version and the fact that the auditor chose the mutants | US2-AS2, FR-020, FR-023 | example | PENDING | |
+| A10 | When every mutant could not run, the score is `unmeasured` and the exit code is 3 | US2-AS3, FR-020, FR-021 | example | PENDING | |
+| A11 | The rubric says an equivalent survivor stays listed and counted, with the judgment beside it | US2-AS4, FR-023 | example | PENDING | |
+| A12 | The rubric says a sampled score is always a gap, so the verdict is at best `PASS_WITH_GAPS`, even when every mutant was killed | US2-AS5, FR-023 | example | PENDING | |
+| A13 | Two runs of one list on unchanged code give the same verdicts, score and counts | US3-AS1, SC-005 | example | PENDING | |
+| A14 | After the code changes so that a mutant's text is gone, the same list reports that mutant as *could not run* | US3-AS2, FR-009 | example | PENDING | |
+| A15 | With a new uncommitted test, `--only` on one mutant runs that test in the copy; the record has the edit, the failure and `restored: true`, and says uncommitted changes were included | US3-AS3, FR-004, FR-027 | example | PENDING | |
+| A16 | The rubric says a re-audit runs the saved list first, adds mutants only for code changed since the last report's `verified_at`, and adds none when nothing changed | US3-AS4, FR-025, SC-006 | example | PENDING | |
+
+## Inner loop: unit behaviors
+
+### `.fork/ci/lib/mutate-list.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U1 | A valid list is read with several edits per mutant and each form of `tests`: a file, a file with a name, and `"suite"` | FR-007 | example | PENDING | |
+| U2 | A missing or repeated `id` is refused, naming the mutant and the field | FR-007, EC-13 | example | PENDING | |
+| U3 | Missing or empty `edits`, a missing `file` or `find`, and an empty `find` are each refused, naming the mutant and the field | FR-007, EC-13 | example | PENDING | |
+| U4 | An empty `replace` is accepted | FR-007 | example | PENDING | |
+| U5 | Missing or empty `tests`, or a form the data model doesn't list, is refused | FR-007, EC-13 | example | PENDING | |
+| U6 | An unknown field is refused | FR-007, EC-13 | example | PENDING | |
+| U7 | Text that isn't JSON, a missing `mutants` field and an empty list are each refused | EC-13 | example | PENDING | |
+
+### `.fork/ci/lib/mutate-copy.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U8 | The copy has tracked, modified and new files as they are now, and lacks files deleted in the real worktree | FR-004 | example | PENDING | |
+| U9 | The copy lacks ignored files: `.env` and `node_modules` | FR-005 | example | PENDING | |
+| U10 | A link inside the tree is kept as a link; one that leads outside is left out and listed | FR-001, FR-002 | example | PENDING | |
+| U11 | The copy is its own repository with one commit and no remote | FR-001, FR-002 | example | PENDING | |
+| U12 | A temporary folder inside the real worktree is refused | FR-001 | example | PENDING | |
+| U13 | An edit whose text occurs exactly once is applied | FR-009 | example | PENDING | |
+| U14 | Text that occurs zero times, or twice, is refused with the count | FR-009 | example | PENDING | |
+| U15 | An edit whose replacement is the same as its text is refused | EC-6 | example | PENDING | |
+| U16 | Two edits in one file, and edits in two files, are applied together | FR-007, FR-009 | example | PENDING | |
+| U17 | Two edits that overlap are refused; two that only touch are applied | FR-009 | example | PENDING | |
+| U18 | A file that is outside the tree, ignored, missing, not a regular file or reached through a link that leads outside is refused, each with its own reason | FR-010, EC-7 | example | PENDING | |
+| U19 | A test file is refused; a file with a similar name that isn't a test is accepted | FR-010, EC-7 | example | PENDING | |
+| U20 | When one edit of a mutant is refused, its valid edits aren't left in the copy | FR-009 | example | PENDING | |
+| U21 | The confirmation fails when a file differs from what was expected, or when another file changed too | FR-009 | example | PENDING | |
+| U22 | A reset undoes edits, new files, ignored files and a commit that a test made | FR-008 | example | PENDING | |
+| U23 | A reset empties the temporary folder | FR-006, FR-008 | example | PENDING | |
+| U24 | A reset that can't be confirmed is an error | FR-008 | example | PENDING | |
+| U25 | Removal deletes the whole run folder; if it can't, the error gives the path | FR-006 | example | PENDING | |
+| U26 | The syntax check fails broken `.mjs`, `.py`, `.sh` and `.json` files and passes valid ones | FR-015, EC-2 | example | PENDING | |
+| U27 | For TypeScript, only a `SyntaxError` from Deno fails the check; a formatting complaint passes it | FR-015, EC-2 | example | PENDING | |
+| U28 | With an unknown file type, or the checking program missing, the check is "not available" | FR-015 | example | PENDING | |
+| U29 | When the original file fails the same check, the check is skipped | FR-015 | example | PENDING | |
+| U30 | The real-worktree check names a changed, an added and a deleted file | FR-003 | example | PENDING | |
+| U31 | The real-worktree check ignores the run report | FR-003, FR-024 | example | PENDING | |
+
+### `.fork/ci/lib/mutate-run.mjs`
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U32 | If `where` doesn't name the copy, the run stops before any test | FR-012 | example | PENDING | |
+| U33 | One test, one file and the suite each run through this checkout's adapter, and the whole output is returned | FR-011 | example | PENDING | |
+| U34 | Tests run with Python bytecode off and with their temporary files and Python environments in the run folder | FR-006, FR-008 | example | PENDING | |
+| U35 | A hung `single` run is stopped at the time limit and leaves no process behind | FR-014, EC-5 | example | PENDING | |
+| U36 | A hung `suite` run is stopped at the time limit and leaves no process behind | FR-014, EC-5 | example | PENDING | |
+| U37 | The time limit is four times the unmodified run, and never below 20 s (a case on each side) | FR-014 | example | PENDING | |
+| U38 | `--timeout-sec` replaces the calculated limit | FR-014 | example | PENDING | |
+| U39 | A failing suite run returns the failing test's output | FR-019 | example | PENDING | |
+| U40 | When the adapter's result file is missing, the result stands and the failure text is the adapter's own output | FR-016, FR-019 | example | PENDING | |
+
+### `.fork/ci/lib/mutate-verdict.mjs`
+
+Pure functions: results in, verdict out.
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U41 | At least one reported failure is *killed* | FR-017 | example | PENDING | |
+| U42 | A pass with the unmodified copy's number of passing tests is *survived* | FR-017 | example | PENDING | |
+| U43 | A pass with fewer passing tests than on the unmodified copy is *could not run* | FR-018 | example | PENDING | |
+| U44 | Counts the adapter couldn't read are *could not run* | FR-018, EC-4 | example | PENDING | |
+| U45 | A non-zero exit with no reported failure is *could not run* | FR-018 | example | PENDING | |
+| U46 | A relevant test that fails, or matches no test, on the unmodified copy is *could not run*, with a different reason for each | FR-013, EC-1, EC-11 | example | PENDING | |
+| U47 | A time limit reached is *could not run: timed out* | FR-014, EC-5 | example | PENDING | |
+| U48 | A relevant test that needs a database is *could not run*, with that reason | EC-9 | example | PENDING | |
+| U49 | `nonAssertion` is false for an assertion failure in Node, Deno and pytest output, and true for a missing export | FR-017, EC-3 | example | PENDING | |
+| U50 | With several relevant tests, the first that fails or is unclear decides, and later ones don't run | FR-017, FR-018 | example | PENDING | |
+| U51 | A survivor that the full suite fails on is *killed* with `suiteOnly` | FR-016 | example | PENDING | |
+| U52 | A survivor stays *survived*, with its own reason, when the suite was already the relevant test, needs a database, fails on the unmodified copy, times out or gives unreadable counts | FR-016, EC-9, EC-10 | example | PENDING | |
+| U53 | The score is `sampled K/N`, where N leaves out mutants that could not run | FR-020 | example | PENDING | |
+| U54 | With nothing killed or survived the score is `unmeasured` | FR-020 | example | PENDING | |
+| U55 | Each overall result has its own exit code: all killed 0, survived 1, could not run 3, both 4 | FR-021 | example | PENDING | |
+| U56 | `tool-failed` (2) wins over every other result | FR-021 | example | PENDING | |
+
+### `.fork/ci/bin/mutate.mjs`
+
+Observed by running the command on fixture repositories.
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U57 | A run that fails part-way exits 2, leaves the real worktree as it was and removes its run folder | US1-AS5, FR-002, FR-006 | example | PENDING | |
+| U58 | Ctrl-C during a test exits 130, leaves the real worktree and an earlier report as they were, and leaves no run folder and no test process | US1-AS5, FR-002, EC-14 | example | PENDING | |
+| U59 | A termination request does the same and exits 143 | US1-AS5, FR-002, EC-14 | example | PENDING | |
+| U60 | A feature whose code is in a separate worktree without `.fork/` is tested on a copy of that worktree | FR-012, EC-8 | example | PENDING | |
+| U61 | A mutant that breaks the copy's own adapter gets a correct verdict, and so does the mutant after it | FR-011 | example | PENDING | |
+| U62 | The reference list: every single-mutant *could not run* case in the spec's Edge Cases gets its own reason in one run, and the valid mutants around them get correct verdicts | FR-018, SC-001 | example | PENDING | |
+| U63 | When the suite fails on the unmodified copy, a survivor stays survived and the report says it wasn't rechecked | FR-016, EC-10 | example | PENDING | |
+| U64 | A missing, empty or malformed list and an unknown option each exit 2 with one `mutate:` line, and no copy is made | EC-13, FR-021 | example | PENDING | |
+| U65 | An unknown feature, and a plan whose worktree no longer exists, exit 2 with the adapter's own message | EC-12 | example | PENDING | |
+| U66 | If a real file changes during the run, the tool names it and exits 2, and the report is still written | FR-003 | example | PENDING | |
+| U67 | The report has every field in the data model, names the commit, and shows `<run>` instead of the run folder's path | FR-004, FR-019, FR-020 | example | PENDING | |
+| U68 | `--report` is refused for a path inside the worktree that isn't in a feature's `tdd/` folder | FR-002, FR-024 | example | PENDING | |
+| U69 | Progress shows one line per mutant and the summary, as the contract gives them | FR-019, FR-021 | example | PENDING | |
+| U70 | `uncommitted` is false when only the list and the report are uncommitted, and true when anything else is | FR-004 | example | PENDING | |
+
+### The audit's documents
+
+Wording tests. They prove what the documents say, not what an auditor does.
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U71 | The profile no longer says there is no mutation tool or lists `mutation` as a null capability, and says SQL mutants can't be run | FR-022 | example | PENDING | |
+| U72 | Both copies of the audit command have the same fork blocks, which allow `tdd/mutants.json` and `tdd/mutation-report.json` and point to the rubric section; the project skill is the rendered copy | FR-024, FR-026 | example | PENDING | |
+| U73 | The rubric section covers choosing mutants, `suiteOnly` and `nonAssertion` kills, *could not run* mutants, SQL, and that scores can't be compared between features | FR-023 | example | PENDING | |
+| U74 | `.fork/ci/README.md` explains the list, the command, the three verdicts and the exit codes, and its example list passes the real list check | FR-028 | example | PENDING | |
+| U75 | `.fork/README.md` names the tool in the TDD workflow, and allows marked fork blocks in the vendored extension | FR-028, FR-026 | example | PENDING | |
+| U76 | The rubric's fork sections are exactly the reviewed ones, now including `mutation tool (spec 017)` (amends spec 003's U35) | FR-023 | example | PENDING | |
+| U77 | A change to the TDD profile triggers fork-ci's own tests (reverses one line of spec 003's look-alike list) | FR-022 | example | PENDING | |
+
+### Replay and loop use
+
+| id | behavior | traces | kind | state | test |
+| --- | --- | --- | --- | --- | --- |
+| U78 | After a test is strengthened, the same list reports the former survivor as killed | US3-AS1, FR-024 | example | PENDING | |
+| U79 | `--only` runs just the named mutants, prints their records as JSON on standard output with progress on standard error, and leaves an existing report alone | FR-027 | example | PENDING | |
+| U80 | `--only` with an unknown id exits 2 and names it | EC-13 | example | PENDING | |
+| U81 | The playbook section says how `--only` gives the recorded mutant for a first-run pass, and that it doesn't apply to the staged lane's base-red procedure | FR-027 | example | PENDING | |
+| U82 | The playbook's fork sections are exactly the reviewed ones, now including `recorded mutant with the tool (spec 017)` (amends spec 003's U35) | FR-027 | example | PENDING | |
+
+## How to see each red
+
+- **Start with a stub.** Create `mutate.mjs` as a command that exits 2 with `mutate: not implemented`. Then write every test that runs the command (A1 to A7, A10, A13 to A15, U57 to U70, U78 to U80) as `{ todo: true }` and record its red against the stub. Written later, A13, A14 and U78 would pass on their first run, because story 1's code already gives them. Make each one a plain test in the cycle that makes it pass.
+- **Exit code 2 isn't a red by itself.** The stub also exits 2, so U57, U64 to U66 and U80 must check the message or the report as well.
+- **"Nothing changed" isn't a red by itself.** A5, U57, U58 and U59 must also check that the tool ran: a verdict, the exit code, or that a test had started before the interrupt.
+- **Processes left behind** (U35, U36, U58, U59): check the recorded process ids, and stop any survivors in the test's clean-up.
+- **U27** uses a stand-in `deno` on `PATH`, so it runs the same way where Deno isn't installed. U28 uses a `PATH` without one.
+- **U51 and U52** are decided by the pure function. A7 and U63 check the same rules through the command.
+- **First-run passes.** Build each unit only as far as its own test needs. If a test still passes on its first run, record a mutant by hand, as the rubric's fork rule requires.
+
+## Invariants and edge cases still to place
+
+None.
+
+## Out of scope
+
+- Generating mutants, coverage, fork issue #40, and mutation checks in CI (spec, Out of scope).
+- FR-011's "the adapter doesn't change" as a new test: its existing tests and T059 cover it.
+- FR-029 and SC-007 as tests: T061 checks the changed paths.
+- SC-003 (41 mutants in one command) and SC-004 (the first real audit): T062 and T063 show them in use.
+- Tests that connect to a database themselves, and processes that detach from their parent: known limits (research R7; T047 documents the first).
+- Deno's and npm's shared download caches (FR-006's exception).
+- Flaky tests: the spec assumes the relevant tests are stable.
+
+## Verification commands
+
+Copied from `.specify/memory/tdd-profile.md`:
+
+- Single test: `node .fork/ci/bin/tdd.mjs single {file} "{name}"`
+- File: `node .fork/ci/bin/tdd.mjs file {file}`
+- Full suite: `node .fork/ci/bin/tdd.mjs suite`
+- Coverage: none in profile
+- Mutation: none in profile until T044 (deliberate mutants by hand)
