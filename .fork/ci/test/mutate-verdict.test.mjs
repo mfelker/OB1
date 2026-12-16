@@ -120,3 +120,9 @@ test('S017-U55 each overall result has its own exit code', () => {
   assert.deepEqual(overall({ killed: 2, survived: 0, couldNotRun: 1 }), { result: 'could-not-run', exit: 3 });
   assert.deepEqual(overall({ killed: 2, survived: 1, couldNotRun: 1 }), { result: 'survived-and-could-not-run', exit: 4 });
 });
+
+test('S017-U56 a failure of the tool wins over every other result', () => {
+  for (const counts of [{ killed: 1, survived: 0, couldNotRun: 0 }, { killed: 0, survived: 1, couldNotRun: 1 }]) {
+    assert.deepEqual(overall(counts, { toolFailed: true }), { result: 'tool-failed', exit: 2 });
+  }
+});
