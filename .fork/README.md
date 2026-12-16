@@ -131,7 +131,7 @@ Features started before spec 010 (006, 007 and 009) finish under the old procedu
 
 ## TDD workflow
 
-Every lane runs its tests through the spec-kit-tdd extension (installed in `.specify/extensions/tdd/`; record under [Extension version](#extension-version)). The rules are in constitution Principle IV (v1.3.0). Never edit `.specify/extensions/tdd/`; the fork tunes it only through `.specify/templates/overrides/`.
+Every lane runs its tests through the spec-kit-tdd extension (installed in `.specify/extensions/tdd/`; record under [Extension version](#extension-version)). The rules are in constitution Principle IV (v1.3.0). The fork tunes the extension through `.specify/templates/overrides/`. Don't edit `.specify/extensions/tdd/` except in marked fork blocks that a `.fork/ci` test pins: specs 014 (`speckit.tdd.run`) and 017 (`speckit.tdd.verify`). An upgrade must put them back.
 
 | Step | Command | How it runs | Writes |
 |------|---------|-------------|--------|
@@ -141,6 +141,7 @@ Every lane runs its tests through the spec-kit-tdd extension (installed in `.spe
 
 - **Never tick a marked task by hand.** The loop ticks `[U#]`/`[A#]` tasks when their behaviors are done; `/speckit-implement` then covers only the unmarked work.
 - **Profile**: `.specify/memory/tdd-profile.md` holds the loop's single-test, file and suite commands. They all call the adapter `node .fork/ci/bin/tdd.mjs`, which resolves the active feature's plan **Worktree** and **Contribution folder** and picks fork-ci's runner for the file (see `.fork/ci/README.md`).
+- **Mutants**: the audit checks test strength with `node .fork/ci/bin/mutate.mjs`, which runs the mutants in the feature's `tdd/mutants.json` in a throwaway copy (see `.fork/ci/README.md`). The auditor writes them, so a score is a sample and the audit's verdict is at best PASS_WITH_GAPS.
 - **Staged PRs (base-red rule)**: the PR's code already exists, so a new test usually passes at once. Record the red at the PR base instead: `BASE=$(git merge-base HEAD upstream/main)`, check out the base copy of only the PR-changed source files, run the profile's single-test command and record the base SHA and failure line, restore with `git checkout HEAD -- <files>`, confirm `git status --short --untracked-files=no` is empty, then record the green at the PR head. A green at the head alone counts as test-after. The procedure lives in `.specify/templates/overrides/tdd-loop-playbook.md` and the evidence rules in `.specify/templates/overrides/tdd-test-quality-rubric.md`; both apply only when the plan's Lane is "staged upstream PR". Never commit a base checkout.
 - **CI status is advisory**: on a pull request, fork-ci's job summary adds a "TDD status (advisory)" table with each linked feature's cycle log, audit report and verdict. It never changes `fork-ci-verdict`; checking the audit verdict before merge is the owner's job.
 

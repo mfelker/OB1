@@ -89,3 +89,10 @@ test('S017-U74 the fork-ci README explains the list, the command, the verdicts a
   for (const row of ['| 0 | every mutant was killed |', '| 1 | at least one survived |', '| 2 | the tool failed: a usage, list or target error, a copy that could not be reset, or a changed real worktree |', '| 3 | at least one could not run, none survived |', '| 4 | some survived and some could not run |']) says(part, row);
   says(part, 'SQL', '`node_modules`', 'connect to a database themselves');
 });
+
+test('S017-U75 the runbook names the tool in the TDD workflow and allows pinned fork blocks in the vendored extension', () => {
+  const workflow = section(read('.fork/README.md'), '## TDD workflow');
+  says(workflow, '**Mutants**: the audit checks test strength with `node .fork/ci/bin/mutate.mjs`');
+  says(workflow, "Don't edit `.specify/extensions/tdd/` except in marked fork blocks that a `.fork/ci` test pins: specs 014 (`speckit.tdd.run`) and 017 (`speckit.tdd.verify`).");
+  assert.ok(!workflow.includes('Never edit `.specify/extensions/tdd/`'), 'the old rule is gone');
+});
