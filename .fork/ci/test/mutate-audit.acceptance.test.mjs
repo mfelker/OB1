@@ -257,3 +257,13 @@ test('S017-U102 --report through a link to a missing file, or to a folder, is re
   assert.equal(folder.stderr, `mutate: the report path is a folder: ${outside}\n`);
   assert.deepEqual([through.status, folder.status, folder.stdout], [2, 2, '']);
 });
+
+test('S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept', () => {
+  const target = 'recipes/x/data.json';
+  const repo = mutateRepo({ files: { [target]: '{"kept":true}\n' }, mutants: [CAUGHT] });
+  symlinkSync(relative(dirname(REPORT), target), join(repo.dir, REPORT));
+  const r = mutate(repo);
+  assert.equal(readFileSync(join(repo.dir, target), 'utf8'), '{"kept":true}\n');
+  assert.match(r.stderr, /^mutate: the report must be outside the worktree, or a \.json file in a feature's tdd\/ folder/);
+  assert.deepEqual([r.status, r.stdout], [2, '']);
+});
