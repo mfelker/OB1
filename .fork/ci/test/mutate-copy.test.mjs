@@ -188,3 +188,11 @@ test('S017-U22 a reset undoes edits, new files, ignored files and a commit a tes
   assert.deepEqual(readdirSync(run.copy).sort(), ['.git', '.gitignore', 'src']);
   assert.equal(git(copy, ['rev-list', '--count', 'HEAD']), '1');
 });
+
+test('S017-U23 a reset empties the temporary folder, read-only folders included', () => {
+  const run = codeRun();
+  writeFiles({ dir: run.tmp }, { 'left.txt': 'x', 'deep/locked/left.txt': 'x' });
+  chmodSync(join(run.tmp, 'deep/locked'), 0o500);
+  resetCopy(run);
+  assert.deepEqual(readdirSync(run.tmp), []);
+});

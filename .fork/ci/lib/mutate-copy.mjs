@@ -2,7 +2,7 @@
 // (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
 
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, normalize, sep } from 'node:path';
 import { SQL_VERIFY, TEST_PATTERNS } from './runtimes.mjs';
@@ -35,8 +35,8 @@ export function makeRun(tree) {
   const temp = realpathSync(tmpdir());
   if (temp === real || temp.startsWith(`${real}${sep}`)) throw new CopyError(`the temporary folder is inside the worktree: ${temp}`);
   const dir = mkdtempSync(join(temp, 'fork-mutate-'));
-  const run = { dir, tree: real, copy: join(dir, 'copy'), skippedLinks: [] };
-  mkdirSync(run.copy);
+  const run = { dir, tree: real, copy: join(dir, 'copy'), tmp: join(dir, 'tmp'), skippedLinks: [] };
+  for (const path of [run.copy, run.tmp]) mkdirSync(path);
   for (const file of filesOf(run.tree)) {
     mkdirSync(dirname(join(run.copy, file)), { recursive: true });
     const from = join(run.tree, file);
@@ -124,10 +124,21 @@ export function applyMutant(run, edits) {
   const refused = confirmEdits(run, edited);
   return refused ? { refused } : { files };
 }
+/** Delete `path`, making folders a test left read-only writable first. */
+function removeTree(path) {
+  try {
+    rmSync(path, { recursive: true, force: true });
+  } catch {
+    execFileSync('chmod', ['-R', 'u+rwX', path], { stdio: 'ignore' });
+    rmSync(path, { recursive: true, force: true });
+  }
+}
+
 /** Put the copy back to the unmodified code and confirm it. Throws CopyError when that fails. */
 export function resetCopy(run) {
   git(run.copy, ['reset', '-q', '--hard', run.base]);
   git(run.copy, ['clean', '-ffdxq']);
+  for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));
 }
 export const removeRun = () => { throw new Error('not implemented: removeRun'); };
 export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };
