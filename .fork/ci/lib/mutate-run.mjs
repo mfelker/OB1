@@ -5,16 +5,29 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gitFreeEnv } from './mutate-copy.mjs';
 
 /** The adapter can't be pointed at the copy: the run stops. */
 export class RunError extends Error {}
 
 const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'tdd.mjs');
 
+/** The caller's environment, with everything that tests write kept in the run folder. */
+function testEnv(run) {
+  const { FORK_CI_TEMP_ROOT: _root, ...env } = gitFreeEnv();
+  return {
+    ...env,
+    SPECIFY_FEATURE_DIRECTORY: run.target,
+    TMPDIR: run.tmp,
+    XDG_CACHE_HOME: join(run.dir, 'cache'), // the adapter's Python environments
+    PYTHONDONTWRITEBYTECODE: '1', // old bytecode would hide a same-size edit (research R3)
+  };
+}
+
 function adapter(run, args) {
   return new Promise(done => {
     let output = '';
-    const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: { ...process.env, SPECIFY_FEATURE_DIRECTORY: run.target }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: testEnv(run), stdio: ['ignore', 'pipe', 'pipe'] });
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', d => { output += d; });
     child.on('error', err => done({ code: 127, output: err.message }));
     child.on('close', code => done({ code, output }));

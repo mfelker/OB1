@@ -12,13 +12,13 @@ import { SQL_VERIFY, TEST_PATTERNS } from './runtimes.mjs';
 export class CopyError extends Error {}
 
 /** The environment without the GIT_* variables that would point git at another repository. */
-const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+export const gitFreeEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 
 /** No hooks, signing or line-ending changes, and a fixed identity, whatever the user's own git settings say. */
 const FLAGS = ['core.hooksPath=/dev/null', 'commit.gpgsign=false', 'core.autocrlf=false', 'user.name=mutate', 'user.email=mutate@example.test'];
 
 const git = (cwd, args) => execFileSync('git', [...FLAGS.flatMap(f => ['-c', f]), ...args], {
-  cwd, encoding: 'utf8', env: gitEnv(), maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'],
+  cwd, encoding: 'utf8', env: gitFreeEnv(), maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'],
 });
 
 /** The files of the feature's tree that exist now, relative to it. */

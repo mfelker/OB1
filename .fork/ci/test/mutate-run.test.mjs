@@ -58,3 +58,17 @@ test('S017-U33 one test, one file and the suite run through this checkout\'s ada
     assert.deepEqual([r.code, r.timedOut, r.durationMs > 0], [0, false, true]);
   }
 });
+
+test('S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder', async () => {
+  const run = await testRun(`test('shows', () => console.log('ENV ' + JSON.stringify(process.env)));`);
+  process.env.GIT_INDEX_FILE = '/real/index';
+  let env;
+  try {
+    const { output } = await runTests(run, FILE, { timeoutSec: 60 });
+    env = JSON.parse(/ENV (.*)/.exec(output)[1]);
+  } finally {
+    delete process.env.GIT_INDEX_FILE;
+  }
+  assert.deepEqual([env.PYTHONDONTWRITEBYTECODE, env.TMPDIR, env.XDG_CACHE_HOME], ['1', run.tmp, join(run.dir, 'cache')]);
+  assert.deepEqual([env.GIT_INDEX_FILE, env.FORK_CI_TEMP_ROOT], [undefined, undefined], 'nothing points tests at the real repository or temp root');
+});
