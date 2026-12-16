@@ -93,6 +93,55 @@ node .fork/ci/bin/tdd.mjs suite                  # the contribution folder, as r
 - `suite` runs `bin/run-folder.mjs --mode strict --origin fork` in the tree, and restores a lockfile (`package-lock.json`, `deno.lock`) it modified that was clean before.
 - Python `single`/`file` use a cached venv in the per-user cache (`$XDG_CACHE_HOME/fork-tdd/`, else `~/.cache/fork-tdd/`), rebuilt when `requirements.txt` changes, and also rebuilt when the cached directory is a symlink, not owned by you, or group/world-writable.
 
+## Mutation tool (`bin/mutate.mjs`)
+
+Checks whether the tests notice a fault. You write the mutants, each one a small deliberate fault; the tool tests each in a throwaway copy and never changes your worktree. The TDD audit uses it, and the loop can use it for the recorded mutant of a first-run pass. Contract: `specs/017-tdd-mutation-tool/contracts/mutate-cli.md`.
+
+1. Write the list in the active feature's `tdd/mutants.json`. `find` must occur exactly once in the file, and `tests` names the tests that should notice: files, single tests, or `"suite"` for all of them. `behavior` and `note` are optional.
+
+   ```json
+   {
+     "mutants": [
+       {
+         "id": "M1",
+         "behavior": "U37",
+         "note": "the limit's multiplier",
+         "edits": [{ "file": ".fork/ci/lib/mutate-run.mjs", "find": "baseMs * 4", "replace": "baseMs * 5" }],
+         "tests": [{ "file": ".fork/ci/test/mutate-run.test.mjs", "name": "S017-U37 the time limit is four times the unmodified run, never below 20 s" }]
+       }
+     ]
+   }
+   ```
+
+2. Run it. The report goes to `tdd/mutation-report.json`.
+
+   ```bash
+   node .fork/ci/bin/mutate.mjs                        # the whole list
+   node .fork/ci/bin/mutate.mjs --only M1,M4           # only these; prints JSON and writes no report
+   node .fork/ci/bin/mutate.mjs --report /tmp/r.json   # another report file
+   node .fork/ci/bin/mutate.mjs --timeout-sec 60       # instead of 4 times the normal run (at least 20 s)
+   ```
+
+3. Read each verdict:
+
+   | Verdict | Meaning |
+   |---------|---------|
+   | *killed* | a relevant test failed |
+   | *survived* | every relevant test passed, and the full suite caught nothing either |
+   | *could not run* | anything else; the reason says what |
+
+   `full suite only` means the named tests missed the fault but another test caught it. `not an assertion` means the test crashed instead of failing a check, so look whether the mutant was a fair one.
+
+| Exit | Meaning |
+|------|---------|
+| 0 | every mutant was killed |
+| 1 | at least one survived |
+| 2 | the tool failed: a usage, list or target error, a copy that could not be reset, or a changed real worktree |
+| 3 | at least one could not run, none survived |
+| 4 | some survived and some could not run |
+
+**Limits**: the copy has your uncommitted changes but nothing that git ignores, so tests that need `node_modules` can't run. Tests that run through `npm test` (runtime `node-script`) can't judge a mutant, in a suite run or as the full-suite check of a survivor, because the adapter reads no counts from npm's output. SQL checks need a database, so their mutants could not run. Don't name tests that connect to a database themselves: the tool can't tell, and the copy doesn't isolate the database. A TypeScript type error gives *could not run*, because Deno prints no test counts for it. Changes to files inside ignored folders of your worktree aren't noticed. In a suite run, a mutant that makes a test file call `process.exit(0)` can look like a pass, because Node counts that file as passed. Closing the terminal stops the tool and cleans up, under `nohup` too. A forced kill leaves a `fork-mutate-*` folder in the temporary folder; it is safe to delete.
+
 ## TDD status (advisory)
 
 On `pull_request` runs, `bin/verdict.mjs` adds a "TDD status (advisory)" table to the job summary (`lib/tdd-status.mjs`, from the `HEAD_REF` env var). It has one row per spec whose plan names the PR's branch: cycle log present, audit report (`tdd/verification.md`) present, and the audit verdict (PASS, PASS_WITH_GAPS, FAIL, BLOCKED, `missing` or `unreadable`). With no linked spec it prints one line; on a push it shows nothing; if reading the specs fails it prints `TDD status unavailable: … (advisory)`.
@@ -173,8 +222,8 @@ SQL verification needs `psql` and `PG*` environment variables pointing at a Post
 
 | Path | Contents |
 |------|----------|
-| `lib/` | Logic: `paths`, `changes`, `runtimes`, `exec`, `origin`, `verdict`, `report`, `bypass`, `self-test-needed`, `args`; TDD: `tdd-target`, `tdd-commands`, `tdd-env`, `tdd-status`; Principle V: `principle-v`, `principle-v-paths` |
-| `bin/` | CLIs called by the workflow: `detect`, `run-folder`, `verdict`, `self-test-needed` (contract: `specs/001-fork-ci/contracts/cli.md`); `tdd` is called by the TDD loop, `principle-v-guard` and `feature-guard` by the Claude Code and git hooks, and `feature` by the owner and agents (CI runs only its `check-status`) |
+| `lib/` | Logic: `paths`, `changes`, `runtimes`, `exec`, `origin`, `verdict`, `report`, `bypass`, `self-test-needed`, `args`; TDD: `tdd-target`, `tdd-commands`, `tdd-env`, `tdd-status`; mutation: `mutate-list`, `mutate-copy`, `mutate-run`, `mutate-verdict`; Principle V: `principle-v`, `principle-v-paths` |
+| `bin/` | CLIs called by the workflow: `detect`, `run-folder`, `verdict`, `self-test-needed` (contract: `specs/001-fork-ci/contracts/cli.md`); `tdd` is called by the TDD loop, `mutate` by the TDD audit, `principle-v-guard` and `feature-guard` by the Claude Code and git hooks, and `feature` by the owner and agents (CI runs only its `check-status`) |
 | `sql/bootstrap.sql` | Postgres bootstrap, drift-checked against `docs/01-getting-started.md` |
 | `test/` | `node:test` suites; fixtures are in-memory file maps (`fixtures.mjs`) so their sample tests are never picked up by `node --test` |
 

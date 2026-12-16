@@ -11,7 +11,7 @@ stacks:
     suite: node .fork/ci/bin/tdd.mjs suite
     watch: null
     coverage: null
-    mutation: null
+    mutation: node .fork/ci/bin/mutate.mjs
     acceptance: null
     property: null
     approval: null
@@ -98,7 +98,9 @@ own runtime detection.
   - `single` is unsupported (exit 4) for plain `test-*.mjs` scripts, SQL verify scripts and node-script runners other
     than vitest/jest. Use `file`.
   - SQL `file` runs `tests/verify.sql` with `psql` (PG* env) and doesn't apply fork-ci's bootstrap; `suite` does.
-- There is no mutation tool, so the audit uses deliberate mutants.
+- **Mutation**: `node .fork/ci/bin/mutate.mjs` runs the mutants in the active feature's `tdd/mutants.json`, one at a time
+  in a throwaway copy. The auditor writes them, so a score is a sample. It can't run SQL mutants. How to use it:
+  `.fork/ci/README.md`.
 - Never add dependencies to upstream folders.
 
 ## Null capabilities
@@ -107,8 +109,6 @@ Each is `null` because no tool for it exists in this repository, and none may be
 
 - **coverage**: no coverage tool is configured for any runtime. The audit can't measure line coverage; it relies on
   the cycle log's red evidence. Node's built-in `--experimental-test-coverage` is the default if the owner wants it.
-- **mutation**: no mutation tool. The audit applies deliberate, hand-made mutants (as the acceptance cycles of spec
-  003 did) instead of a tool run. Stryker is the JavaScript default; mutmut the Python default.
 - **acceptance**: there is no separate acceptance runner. Acceptance tests are ordinary tests in the folder's own
   runtime (for example a `describe('acceptance')` block driving a CLI), run through `single`/`file`.
 - **property**: no property-based library. A behavior can't be recorded as kind `property`. fast-check (JS) and

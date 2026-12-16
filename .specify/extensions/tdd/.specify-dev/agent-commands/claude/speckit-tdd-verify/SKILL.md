@@ -54,6 +54,12 @@ With no input, run the full audit on the current feature.
    `FEATURE_DIR/tdd/verification.md` and, unless `--no-tasks`, a remediation
    section appended to `FEATURE_DIR/tasks.md`, where `FEATURE_DIR` is what Phase 0
    resolved.
+
+   <!-- fork: mutation tool (spec 017) -->
+   You may also write `FEATURE_DIR/tdd/mutants.json`, the mutant list, and have the
+   mutation tool write `FEATURE_DIR/tdd/mutation-report.json`.
+   <!-- /fork -->
+
 2. **Read cold.** Re-read every test and source file you assess, even ones written
    earlier in this same session. Judge what the file says, not what it was meant to
    say. If you wrote these tests, be explicit in the report that the audit was not
@@ -209,6 +215,12 @@ version, and triage every surviving mutant. Map each survivor to the behavior th
 should have caught it. A survivor inside a behavior marked `DONE` is a `HIGH`
 finding: that test does not test what it claims. Judge equivalent mutants (log
 messages, redundant initialization) rather than reporting the raw list.
+
+<!-- fork: mutation tool (spec 017) -->
+When the profile's mutation command is `node .fork/ci/bin/mutate.mjs`, use it for
+every mutant and never edit the code by hand: follow the rubric's fork section on the
+mutation tool.
+<!-- /fork -->
 
 **Without a mutation tool**, use deliberate mutants on the highest-risk behaviors:
 the ones an acceptance criterion depends on, and anything touching money, auth,

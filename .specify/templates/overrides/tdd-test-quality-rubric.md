@@ -195,6 +195,37 @@ what catches tautologies and vacuous assertions that read fine.
 5. Report the score with its scope and the tool's version, so it is comparable
    next time. An unscoped score is not comparable to anything.
 
+<!-- fork: mutation tool (spec 017) -->
+**Fork rule: the mutation tool.** `node .fork/ci/bin/mutate.mjs` runs mutants that
+the auditor writes; it never invents them. Write them in
+`FEATURE_DIR/tdd/mutants.json`, run the tool, and grade from
+`FEATURE_DIR/tdd/mutation-report.json`. Never edit the code by hand for this. The
+format is in `.fork/ci/README.md`.
+
+- **Choosing mutants.** Aim at behaviors an acceptance criterion depends on, and at
+  security, data-loss and failure paths. Make one small fault for each, and name the
+  behavior's own tests.
+- **Score.** Copy `sampled K/N` from the report, with the killed, survived and
+  could-not-run counts, the files, the tool's version, and the fact that the auditor
+  chose the mutants. Don't compare scores between features: each is a different sample.
+- **Verdict.** A sampled score is always a gap: the verdict is at best
+  `PASS_WITH_GAPS`, even when every mutant was killed.
+- **Survivors.** Judge each one. An equivalent mutant stays listed and counted, with
+  the judgment beside it. One inside a `DONE` behavior is still a `HIGH` finding.
+- **`suiteOnly` kills.** The behavior's own test missed the fault and another test
+  caught it. Report it; it isn't a survivor.
+- **`nonAssertion` kills.** Check that the mutant was a fair fault and not just
+  broken code.
+- **Could not run.** Never count these as killed. List each with its reason.
+- **Re-audit.** Run the saved list first. Add mutants only for code that changed
+  since the `verified_at` commit of the last `verification.md`; if nothing changed,
+  add none. When a saved mutant's text is gone, rewrite it for the new code or remove
+  it, and say which in the report.
+- **SQL.** The tool can't run SQL mutants. Use the by-hand procedure below on a
+  throwaway copy and a throwaway database, and report them separately.
+
+<!-- /fork -->
+
 **Without a mutation tool**, use deliberate mutants on a sample. For each of the
 highest-risk behaviors (the ones an acceptance criterion depends on, the ones with
 money, auth, or data loss in the path):

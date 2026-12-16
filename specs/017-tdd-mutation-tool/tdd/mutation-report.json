@@ -1,0 +1,3025 @@
+{
+  "tool": {
+    "name": "mutate.mjs",
+    "version": "1.0.0"
+  },
+  "feature": "specs/017-tdd-mutation-tool",
+  "commit": "6a06b1a5",
+  "uncommitted": false,
+  "startedAt": "2026-12-16T16:19:49.973Z",
+  "durationMs": 208437,
+  "score": "sampled 103/103",
+  "counts": {
+    "killed": 103,
+    "survived": 0,
+    "couldNotRun": 0,
+    "total": 103
+  },
+  "files": [
+    ".fork/ci/bin/mutate.mjs",
+    ".fork/ci/lib/mutate-copy.mjs",
+    ".fork/ci/lib/mutate-list.mjs",
+    ".fork/ci/lib/mutate-run.mjs",
+    ".fork/ci/lib/mutate-verdict.mjs",
+    ".fork/ci/lib/tdd-target.mjs"
+  ],
+  "result": "all-killed",
+  "changedInRealWorktree": [],
+  "skippedLinks": [],
+  "mutants": [
+    {
+      "id": "M1",
+      "behavior": "U9",
+      "note": "ignored files reach the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'--others', '--exclude-standard']",
+          "replace": "'--others']"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U9 the copy has no ignored files: no .env, no node_modules",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 171,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:38:1\n✖ S017-U9 the copy has no ignored files: no .env, no node_modules (61.221125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'a',\n  +   'SECRET=1',\n  +   'x'\n  -   null,\n  -   null\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:42:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M2",
+      "behavior": "U10",
+      "note": "an absolute link leads back to the real worktree",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "!isAbsolute(target) && ",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 168,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:45:1\n✖ S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed (59.006667ms)\n  AssertionError [ERR_ASSERTION]: an absolute link would lead back to the real worktree\n  + actual - expected\n  \n    [\n  -   'absolute',\n      'docs/outside'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:55:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M3",
+      "behavior": "U12",
+      "note": "the temporary folder is the worktree itself",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "temp === real || ",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U12 a temporary folder inside the real worktree is refused, and nothing is left in it",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 166,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:71:1\n✖ S017-U12 a temporary folder inside the real worktree is refused, and nothing is left in it (55.8695ms)\n  AssertionError [ERR_ASSERTION]: Missing expected exception.\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:78:14)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: [Function (anonymous)],\n    operator: 'throws',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M4",
+      "behavior": "U14",
+      "note": "an ambiguous edit is applied",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "if (count !== 1) return",
+          "replace": "if (count === 0) return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U14 text that occurs zero times or twice is refused with the count",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 169,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:92:1\n✖ S017-U14 text that occurs zero times or twice is refused with the count (61.713292ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   files: [\n  +     'src/m.mjs'\n  +   ]\n  -   refused: 'text found 2 times in src/m.mjs'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:95:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M5",
+      "behavior": "U14",
+      "note": "overlapping matches are not counted",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "find, at + 1)",
+          "replace": "find, at + find.length)"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U14 text that occurs zero times or twice is refused with the count",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 169,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:92:1\n✖ S017-U14 text that occurs zero times or twice is refused with the count (61.710833ms)\n  AssertionError [ERR_ASSERTION]: overlapping matches count\n  + actual - expected\n  \n    {\n  +   files: [\n  +     'src/aaa.txt'\n  +   ]\n  -   refused: 'text found 2 times in src/aaa.txt'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:96:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M6",
+      "behavior": "U17",
+      "note": "edits that only touch count as overlapping",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "s.start < spans[i - 1].end",
+          "replace": "s.start <= spans[i - 1].end"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U17 edits that overlap are refused; edits that only touch are applied",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 181,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:113:1\n✖ S017-U17 edits that overlap are refused; edits that only touch are applied (66.162833ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   refused: 'two edits overlap in src/m.mjs'\n  -   files: [\n  -     'src/m.mjs'\n  -   ]\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:117:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M7",
+      "behavior": "U18",
+      "note": "git's own files can be edited",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " || inside.split(sep)[0] === '.git'",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 170,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:121:1\n✖ S017-U18 a file outside the tree, ignored, missing, not regular or behind a link is refused with its own reason (62.178083ms)\n  AssertionError [ERR_ASSERTION]: .git/config\n  + actual - expected\n  \n    {\n  +   refused: 'text found 0 times in .git/config'\n  -   refused: \".git/config is outside the feature's tree\"\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:140:63)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M8",
+      "behavior": "U19",
+      "note": "a test file can be mutated",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "return isTest(inside) ?",
+          "replace": "return false ?"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U19 a test file is refused; a similar name that is not a test is accepted",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 175,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:144:1\n✖ S017-U19 a test file is refused; a similar name that is not a test is accepted (64.835791ms)\n  AssertionError [ERR_ASSERTION]: a.test.mjs\n  + actual - expected\n  \n    {\n  +   files: [\n  +     'a.test.mjs'\n  +   ]\n  -   refused: 'a.test.mjs is a test file'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:148:36)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M9",
+      "behavior": "U21",
+      "note": "the edit is never confirmed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "const refused = confirmEdits(run, edited);",
+          "replace": "const refused = null;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U21 applying a mutant to a copy that is not clean is refused by the confirmation",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 166,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:182:1\n✖ S017-U21 applying a mutant to a copy that is not clean is refused by the confirmation (56.439ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   files: [\n  +     'src/m.mjs'\n  +   ]\n  -   refused: 'the edit could not be confirmed: extra.txt changed too'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:185:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M10",
+      "behavior": "U22",
+      "note": "files a test left stay",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    git(run.copy, ['clean', '-ffdxq']);\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U22 a reset undoes edits, new files, ignored files and a commit a test made",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 209,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:188:1\n✖ S017-U22 a reset undoes edits, new files, ignored files and a commit a test made (98.041333ms)\n  CopyError: could not reset the copy: still changed: ?? again.txt\n      at resetCopy (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:176:19)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:195:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M11",
+      "behavior": "U23",
+      "note": "the temporary folder is not emptied",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U23 a reset empties the temporary folder, read-only folders included",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 182,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:201:1\n✖ S017-U23 a reset empties the temporary folder, read-only folders included (72.513666ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'deep',\n  +   'left.txt'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:206:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M12",
+      "behavior": "U24",
+      "note": "a failed reset goes unnoticed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "  if (left) throw",
+          "replace": "  if (false) throw"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U24 a reset that cannot be confirmed is an error",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 430,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:225:1\n✖ S017-U24 a reset that cannot be confirmed is an error (311.265042ms)\n  AssertionError [ERR_ASSERTION]: Missing expected exception.\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:233:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: [Function (anonymous)],\n    operator: 'throws',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M13",
+      "behavior": "U29",
+      "note": "a check that does not fit the file decides",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "if (original === 'failed') return 'skipped';",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U29 when the original file fails the same check, the check is skipped",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 139,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:289:1\n✖ S017-U29 when the original file fails the same check, the check is skipped (38.128167ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'failed'\n  - 'skipped'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:292:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'failed',\n    expected: 'skipped',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M14",
+      "behavior": "U31",
+      "note": "the changed-worktree filter is inverted",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "!== except)",
+          "replace": "=== except)"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U31 the real-worktree check ignores the run report",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 144,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:308:1\n✖ S017-U31 the real-worktree check ignores the run report (40.123083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'changed specs/1/tdd/mutation-report.json'\n  -   'changed a.txt'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:312:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M15",
+      "behavior": "U32",
+      "note": "tests may run on another tree",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "if (tree !== run.copy) throw",
+          "replace": "if (false) throw"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U32 the run stops when the adapter would not test the copy",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 306,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:41:1\n✖ S017-U32 the run stops when the adapter would not test the copy (195.951584ms)\n  AssertionError [ERR_ASSERTION]: Missing expected rejection.\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:46:3)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: [Function (anonymous)],\n    operator: 'rejects',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M16",
+      "behavior": "U34",
+      "note": "old Python bytecode can be used",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "    PYTHONDONTWRITEBYTECODE: '1', // old bytecode would hide a same-size edit (research R3)\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 304,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:65:1\n✖ S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder (196.233667ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   undefined,\n  -   '1',\n      '<run>/tmp/fork-ci-run-WLKddW/fork-mutate-SOJiN5/tmp',\n      '<run>/tmp/fork-ci-run-WLKddW/fork-mutate-SOJiN5/cache'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:78:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M17",
+      "behavior": "U36",
+      "note": "only the adapter itself is stopped",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "  for (const pid of found) found.push(...rows.filter(([, parent]) => parent === pid).map(([child]) => child));\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U36 a hung suite is stopped at the time limit, leaving no process",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 5282,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:86:1\n✖ S017-U36 a hung suite is stopped at the time limit, leaving no process (5158.743375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   gone: false,\n  -   gone: true,\n      timedOut: true,\n      timeoutSec: 3\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:87:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M18",
+      "behavior": "U37",
+      "note": "the limit is rounded down",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "Math.ceil((baseMs * 4)",
+          "replace": "Math.floor((baseMs * 4)"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U37 the time limit is four times the unmodified run, never below 20 s",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 101,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:90:1\n✖ S017-U37 the time limit is four times the unmodified run, never below 20 s (0.969042ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      20,\n      20,\n      20,\n  +   20,\n  -   21,\n      160\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:91:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M19",
+      "behavior": "U43",
+      "note": "one lost test goes unnoticed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "counts.passed < before",
+          "replace": "counts.passed < before - 1"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U43 a pass with fewer passing tests than on the unmodified copy could not run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 97,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:25:1\n✖ S017-U43 a pass with fewer passing tests than on the unmodified copy could not run (1.007709ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   verdict: 'survived'\n  -   reason: 'only 1 of 2 tests passed, and none failed',\n  -   verdict: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:27:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M20",
+      "behavior": "U45",
+      "note": "exit 1 with no failure counts as a pass",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (result.code !== 0) return",
+          "replace": "if (result.code > 1) return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U45 a non-zero exit with no reported failure could not run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 95,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:37:1\n✖ S017-U45 a non-zero exit with no reported failure could not run (1.0055ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   verdict: 'survived'\n  -   reason: 'the test run failed (exit 1) but reported no failed test',\n  -   verdict: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:39:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M21",
+      "behavior": "U47",
+      "note": "a timeout is judged by its output",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "  if (result.timedOut) return couldNot(`timed out after ${result.timeoutSec} s`);\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U47 a run stopped at the time limit could not run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 99,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:55:1\n✖ S017-U47 a run stopped at the time limit could not run (0.974084ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   reason: 'the test counts could not be read',\n  -   reason: 'timed out after 20 s',\n      verdict: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:56:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M22",
+      "behavior": "U50",
+      "note": "an unclear test does not stop the run",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (verdict.verdict !== 'survived') return",
+          "replace": "if (verdict.verdict === 'killed') return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U50 the first relevant test that fails or is unclear decides, and later ones do not run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 99,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:84:1\n✖ S017-U50 the first relevant test that fails or is unclear decides, and later ones do not run (1.119792ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'killed',\n  -   'could not run',\n      [\n        'unclear',\n  +     'fail'\n      ]\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:89:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M23",
+      "behavior": "U54",
+      "note": "nothing killed counts as unmeasured",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "killed + survived === 0 ?",
+          "replace": "killed === 0 ?"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U54 with nothing killed or survived the score is unmeasured",
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "durationMs": 97,
+          "limitSec": 20
+        },
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U53 the score is a sample that leaves out mutants that could not run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 99,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:108:1\n✖ S017-U53 the score is a sample that leaves out mutants that could not run (0.699083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'unmeasured'\n  - 'sampled 0/2'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:110:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'unmeasured',\n    expected: 'sampled 0/2',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M24",
+      "behavior": "U56",
+      "note": "a tool failure is hidden",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "  if (toolFailed) return { result: 'tool-failed', exit: 2 };\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U56 a failure of the tool wins over every other result",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 98,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:124:1\n✖ S017-U56 a failure of the tool wins over every other result (0.977042ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   exit: 0,\n  +   result: 'all-killed'\n  -   exit: 2,\n  -   result: 'tool-failed'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:126:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M25",
+      "behavior": "U2",
+      "note": "two mutants share an id",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-list.mjs",
+          "find": "seen.has(m.id)",
+          "replace": "false"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-list.test.mjs",
+          "name": "S017-U2 a missing or repeated id is refused, naming the mutant and the field",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 100,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-list.test.mjs:20:1\n✖ S017-U2 a missing or repeated id is refused, naming the mutant and the field (0.766667ms)\n  AssertionError [ERR_ASSERTION]: Missing expected exception.\n      at refused (file://<run>/copy/.fork/ci/test/mutate-list.test.mjs:9:43)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-list.test.mjs:24:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: [Function (anonymous)],\n    operator: 'throws',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M26",
+      "behavior": "A4",
+      "note": "tests of one mutant share a dirty copy",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "  async mutated(test, edits, base) {\n    resetCopy(this.run);",
+          "replace": "  async mutated(test, edits, base) {"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-A4 each mutant is tested against unmodified code, and one that could not run does not stop the rest",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 923,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:43:1\n✖ S017-A4 each mutant is tested against unmodified code, and one that could not run does not stop the rest (815.558667ms)\n  AssertionError [ERR_ASSERTION]: [mutate] FIRST killed: clean.test.mjs\n  [mutate] NOTEXT could not run: text found 0 times in recipes/x/m.mjs\n  [mutate] MISSED could not run: the tool stopped: could not apply the same edits again: text found 0 times in recipes/x/m.mjs\n  [mutate] feature=specs/001-a commit=567088f\n  [mutate] sampled 1/1: killed=1 survived=0 could-not-run=2 → tool-failed\n  mutate: could not apply the same edits again: text found 0 times in recipes/x/m.mjs\n  \n  + actual - expected\n  \n    {\n      FIRST: 'killed',\n  +   MISSED: 'could not run',\n  -   MISSED: 'survived',\n      NOTEXT: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:63:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M27",
+      "behavior": "U58",
+      "note": "Ctrl-C leaves the tests running",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "  stopAll();\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 3794,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:97:3\n✖ S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up (3660.839209ms)\n  AssertionError [ERR_ASSERTION]: no test process is left\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:100:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M28",
+      "behavior": "U57",
+      "note": "a failed reset is forgotten",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "if (!(err instanceof CopyError)) throw err;\n      failure = err.message;",
+          "replace": "if (!(err instanceof CopyError)) throw err;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 715,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:79:1\n✖ S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder (602.407125ms)\n  AssertionError [ERR_ASSERTION]: [mutate] WRECK could not run: the tool stopped: null\n  [mutate] CAUGHT could not run: the tool stopped: null\n  [mutate] feature=specs/001-a commit=010bb53\n  [mutate] unmeasured: killed=0 survived=0 could-not-run=2 → could-not-run\n  \n  \n  3 !== 2\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:88:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M29",
+      "behavior": "U66",
+      "note": "a changed real worktree is not an error",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "if (changedInRealWorktree.length) failures",
+          "replace": "if (false) failures"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U66 a real file that changes during the run is named, exits 2, and the report is still written",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1162,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:224:1\n✖ S017-U66 a real file that changes during the run is named, exits 2, and the report is still written (1049.635917ms)\n  AssertionError [ERR_ASSERTION]: [mutate] MISSED survived: meddle.test.mjs; full suite: passed\n  [mutate] feature=specs/001-a commit=18a3488 (with uncommitted changes)\n  [mutate] sampled 0/1: killed=0 survived=1 could-not-run=0 → survived\n  \n  \n  1 !== 2\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:231:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M30",
+      "behavior": "U68",
+      "note": "the report can overwrite the list",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": " && !(option && path === realPath(list)))",
+          "replace": ")"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 332,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:266:1\n✖ S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder (219.312084ms)\n  AssertionError [ERR_ASSERTION]: specs/001-a/tdd/mutants.json\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:270:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'mutate: the list and the report are the same file: specs/001-a/tdd/mutants.json\\n',\n    expected: /^mutate: --report [^\\n]*\\n$/,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M31",
+      "behavior": "U70",
+      "note": "an uncommitted report counts as a change",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "const own = [list, report]",
+          "replace": "const own = [list]"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U70 uncommitted ignores only the list and the report",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1138,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:299:1\n✖ S017-U70 uncommitted ignores only the list and the report (1022.438125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:302:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M32",
+      "behavior": "A7",
+      "note": "a suite-only kill shows no failure",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "test.suite ? suiteFailure(this.run, result.output) : result.output",
+          "replace": "result.output"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-A7 a mutant only another test catches is killed, marked as caught by the full suite",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1149,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:184:1\n✖ S017-A7 a mutant only another test catches is killed, marked as caught by the full suite (1035.121958ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /label names the item/. Input:\n  \n  'recipes/x: fail (tests failed (exit 1))\\n' +\n    '[tdd] suite node-plain recipes/x: fail (tests failed (exit 1))\\n' +\n    '[tdd] suite feature=../mutate-tmp-5MOf91/fork-mutate-XbJLZt/target folder=recipes/x: tests=2 pass=1 fail=1 → fail: tests failed (exit 1)'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:188:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'recipes/x: fail (tests failed (exit 1))\\n[tdd] suite node-plain recipes/x: fail (tests failed (exit 1))\\n[tdd] suite feature=../mutate-tmp-5MOf91/fork-mutate-XbJLZt/target folder=recipes/x: tests=2 pass=1 fail=1 → fail: tests failed (exit 1)',\n    expected: /label names the item/,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M33",
+      "note": "the copy breaks its own adapter (quickstart 3)",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/tdd-target.mjs",
+          "find": "const dir = env.SPECIFY_FEATURE_DIRECTORY || featureJsonDir(repoRoot);",
+          "replace": "throw new Error('broken adapter');"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/tdd-target.test.mjs",
+          "tests": 11,
+          "passed": 0,
+          "failed": 11,
+          "durationMs": 145,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/tdd-target.test.mjs:32:1\n✖ U1 SPECIFY_FEATURE_DIRECTORY wins over feature.json (1.023667ms)\n  Error: broken adapter\n      at resolveTarget (file://<run>/copy/.fork/ci/lib/tdd-target.mjs:81:9)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/tdd-target.test.mjs:39:13)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n\ntest at test/tdd-target.test.mjs:43:1\n✖ U2 feature.json feature_directory is used when there is no env (0.452417ms)\n  Error: broken adapter\n      at resolveTarget (file://<run>/copy/.fork/ci/lib/tdd-target.mjs:81:9)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/tdd-target.test.mjs:49:13)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n\ntest at test/tdd-target.test.mjs:64:1\n✖ U3 neither env nor feature.json gives \"no active feature\" (0.543042ms)\n  AssertionError [ERR_ASSERTION]: expected TargetError, got Error: broken adapter\n      at Object.<anonymous> (file://<run>/copy/.fork/ci/test/tdd-target.test.mjs:58:12)\n      at expectedException (node:assert:547:17)\n      at expectsError (node:assert:672:21)\n      at strict.throws (node:assert:728:3)\n      at throwsTarget (file://<run>/copy/.fork/ci/test/tdd-target.test.mjs:57:10)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/tdd-target.test.mjs:65:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M34",
+      "behavior": "U58",
+      "note": "an interrupt leaves the run folder behind",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    if (live.run) removeRun(live.run);\n",
+          "replace": "    // not removed\n"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 760,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:97:3\n✖ S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up (632.923458ms)\n  AssertionError [ERR_ASSERTION]: the run folder is removed\n  + actual - expected\n  \n  + [\n  +   'fork-mutate-snsetU'\n  + ]\n  - []\n  \n      at assertNoLeftovers (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:17:42)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:102:5)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M35",
+      "behavior": "U59",
+      "note": "a termination request is not handled",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "process.on('SIGTERM', () => interrupt(143));\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U59 a termination request exits 143, stops the tests, keeps the earlier report and cleans up",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 3792,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:97:3\n✖ S017-U59 a termination request exits 143, stops the tests, keeps the earlier report and cleans up (3639.504959ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== 143\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:99:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 143,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M36",
+      "behavior": "U58",
+      "note": "a signal that arrived during a synchronous step is not handled first",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "for (let i = 0; i < 2; i++) await new Promise(setImmediate);",
+          "replace": "await new Promise(setImmediate);"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U58 Ctrl-C during the last reset keeps the earlier report",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 941,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:210:1\n✖ S017-U58 Ctrl-C during the last reset keeps the earlier report (817.09275ms)\n  AssertionError [ERR_ASSERTION]: [mutate] MISSED killed: last.test.mjs\n  [mutate] feature=specs/001-a commit=528bb31\n  [mutate] sampled 1/1: killed=1 survived=0 could-not-run=0 → all-killed\n  \n  \n  0 !== 130\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:224:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 130,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M37",
+      "behavior": "U11",
+      "note": "the copy is made and reset with the GIT_* variables of a hook, which point at the real repository",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "cwd, encoding: 'utf8', env: gitFreeEnv(), maxBuffer",
+          "replace": "cwd, encoding: 'utf8', env: process.env, maxBuffer"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 169,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:362:1\n✖ S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks (64.953125ms)\n  CopyError: could not make the copy: ENOENT: no such file or directory, open '<run>/tmp/fork-ci-run-uA5Aob/fork-mutate-IPg9xO/copy/.git/info/attributes'\n      at makeRun (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:47:11)\n      at file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:373:18\n      at withEnv (file://<run>/copy/.fork/ci/test/helpers/mutate-fixture.mjs:143:12)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:372:15)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M38",
+      "behavior": "U34",
+      "note": "tests get the GIT_* variables that point at the real repository",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "...env } = gitFreeEnv();",
+          "replace": "...env } = process.env;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 304,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:65:1\n✖ S017-U34 tests run with Python bytecode off and their temporary files and environments in the run folder (198.54825ms)\n  AssertionError [ERR_ASSERTION]: nothing points tests at the real repository or temp root\n  + actual - expected\n  \n    [\n  +   '/real/index',\n      undefined,\n  -   undefined\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:79:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M39",
+      "behavior": "A5",
+      "note": "the user's own git hooks run in the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'core.hooksPath=/dev/null', ",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 446,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:362:1\n✖ S017-U97 the copy's git commands ignore the caller's GIT_* variables and the user's own hooks (337.292542ms)\n  AssertionError [ERR_ASSERTION]: no hook ran\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:380:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M40",
+      "behavior": "U33",
+      "note": "tests run on the active feature instead of the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "    SPECIFY_FEATURE_DIRECTORY: run.target,\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U32 the run stops when the adapter would not test the copy",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 219,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:41:1\n✖ S017-U32 the run stops when the adapter would not test the copy (111.859542ms)\n  RunError: the adapter would test <run>/copy, not the copy\n      at pointAt (file://<run>/copy/.fork/ci/lib/mutate-run.mjs:84:32)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async testRun (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:18:3)\n      at async TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:42:15)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M41",
+      "behavior": "U10",
+      "note": "a link's own folder is ignored when deciding whether it leads outside",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "!join(dirname(file), target)",
+          "replace": "!join(target)"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 167,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:45:1\n✖ S017-U10 a link inside the tree stays a link; one that leads outside is left out and listed (58.541875ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== 'real'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:54:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 'real',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M42",
+      "behavior": "U30",
+      "note": "a changed file mode in the real worktree goes unnoticed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "`${st.mode} ${contentOf(path, st)}`",
+          "replace": "`${contentOf(path, st)}`"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U30 the real-worktree check names changed, added and deleted files, sorted",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 151,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:296:1\n✖ S017-U30 the real-worktree check names changed, added and deleted files, sorted (48.467083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'added new.txt',\n      'changed a.txt',\n  -   'changed c.txt',\n      'changed link',\n      'deleted b.txt'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:305:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M43",
+      "behavior": "U68",
+      "note": "a separate code worktree is not protected from --report",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "[REPO_ROOT, tree].map(",
+          "replace": "[REPO_ROOT].map("
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U68 --report is refused inside a separate code worktree too",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 708,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:199:1\n✖ S017-U68 --report is refused inside a separate code worktree too (582.637584ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^mutate: --report must be /. Input:\n  \n  ''\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:206:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: /^mutate: --report must be /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M44",
+      "behavior": "U25",
+      "note": "a run folder that could not be removed is not reported by the command",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "      failures.push(err.message);\n    }\n    live.run = null;",
+          "replace": "    }\n    live.run = null;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U25 a run folder that cannot be removed is named and exits 2",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1145,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:158:1\n✖ S017-U25 a run folder that cannot be removed is named and exits 2 (1020.669958ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - 'mutate: could not remove <run>/tmp/fork-ci-run-yRE5vx/mutate-tmp-j9HCDr/fork-mutate-4Aebwx; it is safe to delete\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:168:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'mutate: could not remove <run>/tmp/fork-ci-run-yRE5vx/mutate-tmp-j9HCDr/fork-mutate-4Aebwx; it is safe to delete\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M45",
+      "behavior": "A13",
+      "note": "restored is claimed without a reset",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "        resetCopy(session.run);\n        result.restored = true;",
+          "replace": "        result.restored = true;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U57 a mutant whose final reset failed is not claimed as restored",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 701,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:145:1\n✖ S017-U57 a mutant whose final reset failed is not claimed as restored (578.31875ms)\n  AssertionError [ERR_ASSERTION]: [mutate] MISSED killed: wreck.test.mjs\n  [mutate] feature=specs/001-a commit=0a82674\n  [mutate] sampled 1/1: killed=1 survived=0 could-not-run=0 → all-killed\n  \n  + actual - expected\n  \n    [\n  +   'killed',\n  +   true,\n  +   0\n  -   'could not run',\n  -   false,\n  -   2\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:154:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M46",
+      "behavior": "U46",
+      "note": "the unmodified run has no time limit",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "{ timeoutSec: this.timeoutSec ?? BASELINE_LIMIT_SEC }",
+          "replace": "{}"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 11339,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:104:1\n✖ S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run (11214.006375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - 'hang.test.mjs timed out after 3 s on the unmodified copy'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:111:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 'hang.test.mjs timed out after 3 s on the unmodified copy',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M47",
+      "behavior": "U37",
+      "note": "the command ignores the calculated time limit",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "timeLimit(base.durationMs, this.timeoutSec)",
+          "replace": "(this.timeoutSec ?? 600)"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 715,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:104:1\n✖ S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run (592.714042ms)\n  AssertionError [ERR_ASSERTION]: the calculated limit\n  + actual - expected\n  \n    [\n  +   600\n  -   20\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:107:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M48",
+      "behavior": "U29",
+      "note": "the command does not pass the original file's syntax result",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": ", { original: this.originals.get(file) }",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U29 a file whose original fails the syntax check is still tested, with the check skipped",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 607,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:181:1\n✖ S017-U29 a file whose original fails the syntax check is still tested, with the check skipped (482.707541ms)\n  AssertionError [ERR_ASSERTION]: [mutate] JSONC could not run: recipes/x/settings.json fails its syntax check\n  [mutate] feature=specs/001-a commit=c9be608\n  [mutate] unmeasured: killed=0 survived=0 could-not-run=1 → could-not-run\n  \n  + actual - expected\n  \n    [\n  +   'could not run',\n  +   'failed'\n  -   'killed',\n  -   'skipped'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:190:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M49",
+      "behavior": "U52",
+      "note": "the suite is rerun although it was the relevant test",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "tests.some(t => t.suite) ? 'the full suite was already the relevant test' : ",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U52 with the suite as the relevant test a survivor is not rechecked",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1418,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:172:1\n✖ S017-U52 with the suite as the relevant test a survivor is not rechecked (1295.789708ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'passed'\n  - 'not rechecked: the full suite was already the relevant test'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:176:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'passed',\n    expected: 'not rechecked: the full suite was already the relevant test',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M50",
+      "behavior": "U62",
+      "note": "a suite that needs a database is used to recheck survivors",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "databaseReason(SUITE, this);",
+          "replace": "null;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 10410,
+          "limitSec": 41
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:146:1\n✖ S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged (10299.49575ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /needs a database/. Input:\n  \n  'not rechecked: the full suite fails on the unmodified copy'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:174:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'not rechecked: the full suite fails on the unmodified copy',\n    expected: /needs a database/,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M51",
+      "behavior": "U67",
+      "note": "links left out of the copy are not reported",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "skippedLinks: run.skippedLinks",
+          "replace": "skippedLinks: []"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U67 links left out of the copy are listed in the report",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 737,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:193:1\n✖ S017-U67 links left out of the copy are listed in the report (615.772584ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'recipes/x/outside'\n  - ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:196:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M52",
+      "behavior": "U69",
+      "note": "a crash is not marked as a non-assertion kill",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "nonAssertion: nonAssertion(output) }",
+          "replace": "nonAssertion: false }"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U69 the output has one line per mutant and the summary",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 2031,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:282:1\n✖ S017-U69 the output has one line per mutant and the summary (1920.551667ms)\n  AssertionError [ERR_ASSERTION]: [mutate] CAUGHT killed: the limit is exclusive\n  [mutate] SUITE killed: full suite only\n  [mutate] MISSED survived: the limit is exclusive; full suite: passed\n  [mutate] NOTEXT could not run: text found 0 times in recipes/x/m.mjs\n  [mutate] CRASH killed: the limit is exclusive\n  [mutate] feature=specs/001-a commit=dfc3ecf\n  [mutate] sampled 3/4: killed=3 survived=1 could-not-run=1 → survived-and-could-not-run\n  \n  + actual - expected\n  \n    [\n      '[mutate] CAUGHT killed: the limit is exclusive',\n      '[mutate] SUITE killed: full suite only',\n      '[mutate] MISSED survived: the limit is exclusive; full suite: passed',\n      '[mutate] NOTEXT could not run: text found 0 times in recipes/x/m.mjs',\n  +   '[mutate] CRASH killed: the limit is exclusive',\n  -   '[mutate] CRASH killed: the limit is exclusive (not an assertion)',\n      '[mutate] feature=specs/001-a commit=dfc3ecf',\n      '[mutate] sampled 3/4: killed=3 survived=1 could-not-run=1 → survived-and-could-not-run'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:287:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M53",
+      "behavior": "U41",
+      "note": "one failed test is not enough for a kill",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (counts.failed > 0) return",
+          "replace": "if (counts.failed > 1) return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U41 at least one reported failure is killed",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 100,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:17:1\n✖ S017-U41 at least one reported failure is killed (0.99125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   reason: 'the test run failed (exit 1) but reported no failed test',\n  +   verdict: 'could not run'\n  -   verdict: 'killed'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:18:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M54",
+      "behavior": "U46",
+      "note": "a test with no passing test on the unmodified copy can judge",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (!(counts?.passed > 0)) return `${label} has no passing test on the unmodified copy`;",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U46 a test that fails or matches nothing on the unmodified copy is a baseline problem, each with its own reason",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 98,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:42:1\n✖ S017-U46 a test that fails or matches nothing on the unmodified copy is a baseline problem, each with its own reason (0.768083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + null\n  - 'a.test.mjs has no passing test on the unmodified copy'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:48:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 'a.test.mjs has no passing test on the unmodified copy',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M55",
+      "behavior": "U44",
+      "note": "an earlier summary line decides instead of the last",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": ".findLast(l => l.startsWith('[tdd] '))",
+          "replace": ".find(l => l.startsWith('[tdd] '))"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U44 counts the adapter could not read could not run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 98,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:30:1\n✖ S017-U44 counts the adapter could not read could not run (1.058875ms)\n  AssertionError [ERR_ASSERTION]: only the last summary counts\n  + actual - expected\n  \n    {\n  +   verdict: 'killed'\n  -   reason: 'the test counts could not be read',\n  -   verdict: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:34:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M56",
+      "behavior": "U52",
+      "note": "a suite run that failed without readable counts counts as a pass",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "suiteCheck: reason ? `unclear: ${reason}` : 'passed'",
+          "replace": "suiteCheck: 'passed'"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U52 a survivor stays survived, saying whether the full suite passed or why it was no help",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 99,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:98:1\n✖ S017-U52 a survivor stays survived, saying whether the full suite passed or why it was no help (0.810042ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'passed'\n  - 'unclear: timed out after 20 s'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:104:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'passed',\n    expected: 'unclear: timed out after 20 s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M57",
+      "behavior": "U23",
+      "note": "a folder that a test left read-only stops the run",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    execFileSync('chmod', ['-R', 'u+rwX', path], { stdio: 'ignore' });\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U23 a reset empties the temporary folder, read-only folders included",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 203,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:201:1\n✖ S017-U23 a reset empties the temporary folder, read-only folders included (96.32225ms)\n  CopyError: could not reset the copy: ENOTEMPTY, Directory not empty: '<run>/tmp/fork-ci-run-NK25K3/fork-mutate-NTUtjr/tmp/deep'\n      at resetCopy (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:173:11)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:205:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M58",
+      "behavior": "U22",
+      "note": "the reset does not restore the copy's git state",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    replaceGitState(run.gitState, join(run.copy, '.git')); // also drops a lock left by a git command that was killed\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U22 a reset brings back a file that a test told git to ignore changes in",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 178,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:209:1\n✖ S017-U22 a reset brings back a file that a test told git to ignore changes in (70.431042ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'changed'\n  - 'const a = 1;\\nconst b = 2;\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:214:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'changed',\n    expected: 'const a = 1;\\nconst b = 2;\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M59",
+      "behavior": "U60",
+      "note": "the report names the commit of the spec checkout, not of the code worktree",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "const state = worktreeState(tree,",
+          "replace": "const state = worktreeState(REPO_ROOT,"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-cli.acceptance.test.mjs",
+          "name": "S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1325,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-cli.acceptance.test.mjs:111:1\n✖ S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree (1212.074792ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '6d720b3'\n  - 'f06ecce'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-cli.acceptance.test.mjs:122:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '6d720b3',\n    expected: 'f06ecce',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M60",
+      "behavior": "U87",
+      "note": "a failed suite without readable counts is unclear again",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "  if (!counts && result.showsFailedTests) return { verdict: 'killed' };\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U87 a suite with more failing output than the adapter keeps still kills the mutant",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1476,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:20:1\n✖ S017-U87 a suite with more failing output than the adapter keeps still kills the mutant (1350.319417ms)\n  AssertionError [ERR_ASSERTION]: [mutate] SUITE survived: the limit is exclusive; full suite: unclear: the test counts could not be read\n  [mutate] DIRECT could not run: the test counts could not be read\n  [mutate] feature=specs/001-a commit=f48f2fc\n  [mutate] sampled 0/1: killed=0 survived=1 could-not-run=1 → survived-and-could-not-run\n  \n  + actual - expected\n  \n    {\n  +   DIRECT: 'could not run',\n  +   SUITE: 'survived'\n  -   DIRECT: 'killed',\n  -   SUITE: 'killed'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:26:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M61",
+      "behavior": "U88",
+      "note": "the report path is not resolved",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "const path = realPath(resolve(given));",
+          "replace": "const path = resolve(given);"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 765,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:31:1\n✖ S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list (638.688417ms)\n  AssertionError [ERR_ASSERTION]: --report <run>/tmp/fork-ci-run-ta6dhx/fork-ci-DZvq0V/file-link.json\n      at refused (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:37:77)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:40:29)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: /^mutate: --report must be /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M62",
+      "behavior": "U88",
+      "note": "other letter case is not resolved",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "return realpathSync.native(path);",
+          "replace": "return realpathSync(path);"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 876,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:31:1\n✖ S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list (746.699333ms)\n  AssertionError [ERR_ASSERTION]: --report /PRIVATE/VAR/FOLDERS/W3/C6_14TKX6MZ6YQH_QP53JVH80000GN/T/FORK-MUTATE-2HEGZ4/TMP/FORK-CI-RUN-DISURR/FORK-CI-YNAJDF/recipes/x/m.mjs\n      at refused (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:37:77)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:40:29)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: /^mutate: --report must be /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M63",
+      "behavior": "U88",
+      "note": "a new file in a linked folder is not resolved",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "join(realPath(dirname(path), links), basename(path))",
+          "replace": "path"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 793,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:31:1\n✖ S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list (665.990333ms)\n  AssertionError [ERR_ASSERTION]: --report <run>/tmp/fork-ci-run-SnNU7f/fork-ci-7oo6lL/folder-link/new.json\n      at refused (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:37:77)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:40:29)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: /^mutate: --report must be /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M64",
+      "behavior": "U88",
+      "note": "the default report may overwrite the list",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "if (realPath(report) === realPath(list)) throw",
+          "replace": "if (false) throw"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 924,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:31:1\n✖ S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list (797.467958ms)\n  AssertionError [ERR_ASSERTION]: --list specs/001-a/tdd/mutation-report.json\n      at refused (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:37:77)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:42:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: /^mutate: the list and the report are the same file: /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M65",
+      "behavior": "U92",
+      "note": "a missing report folder is found after the run",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "if (!existsSync(dirname(report))) throw",
+          "replace": "if (false) throw"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U92 a report folder that does not exist is refused before the run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 747,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:77:1\n✖ S017-U92 a report folder that does not exist is refused before the run (620.502083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + \"mutate: internal error: Error: ENOENT: no such file or directory, open '<run>/tmp/fork-ci-run-2wCk86/fork-ci-4U7usg/none/report.json'     at writeFileSync (node:fs:3028:20)     at main (file://<run>/tmp/fork-ci-run-2wCk86/fork-ci-cqqIPi/.fork/ci/bin/mutate.mjs:286:40)     at async file://<run>/tmp/fork-ci-run-2wCk86/fork-ci-cqqIPi/.fork/ci/bin/mutate.mjs:299:22\\n\"\n  - 'mutate: no folder for the report: <run>/tmp/fork-ci-run-2wCk86/fork-ci-4U7usg/none\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:81:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'k-ci-run-2wCk86/fork-ci-cqqIPi/.fork/ci/bin/mutate.mjs:299:22\\n...',\n    expected: 'mutate: no folder for the report: <run>/tmp/fork-ci-run-2wCk86/fork-ci-4U7usg/none\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M66",
+      "behavior": "U93",
+      "note": "one day is refused",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "Number(seconds) <= MAX_LIMIT_SEC",
+          "replace": "Number(seconds) < MAX_LIMIT_SEC"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U93 a --timeout-sec above one day is refused, and one day is accepted",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 261,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:85:1\n✖ S017-U93 a --timeout-sec above one day is refused, and one day is accepted (133.856292ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - 'killed'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:90:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 'killed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M67",
+      "behavior": "U91",
+      "note": "a closed terminal is not handled",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "process.on('SIGHUP', () => interrupt(129));\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 3771,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:69:1\n✖ S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up (3611.817833ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== 129\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:71:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 129,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M68",
+      "behavior": "U90",
+      "note": "a closed standard error still crashes the tool",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "[process.stdout, process.stderr]) stream",
+          "replace": "[process.stdout]) stream"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U90 a closed standard error does not stop a run with --only",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1374,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:57:1\n✖ S017-U90 a closed standard error does not stop a run with --only (1238.41375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 4\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:64:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 4,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M69",
+      "behavior": "U89",
+      "note": "the cache is kept between mutants",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    for (const name of readdirSync(run.cache)) if (name !== ADAPTER_CACHE) removeTree(join(run.cache, name));\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 230,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:328:1\n✖ S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments (121.346541ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'fork-tdd',\n  +   'left'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:341:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M70",
+      "behavior": "U89",
+      "note": "the adapter's environments are deleted too",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "if (name !== ADAPTER_CACHE) removeTree",
+          "replace": "removeTree"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 234,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:328:1\n✖ S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments (122.931792ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'fork-tdd'\n  - ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:341:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M71",
+      "behavior": "U89",
+      "note": "git files that a test added stay",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "  for (const name of readdirSync(gitDir)) if (name !== OBJECTS) removeTree(join(gitDir, name));\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 230,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:328:1\n✖ S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments (121.992917ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   '17ea83f32ca55afe5736a0a851276d4bb2409066 commit\\trefs/heads/main\\n' +\n  +     '17ea83f32ca55afe5736a0a851276d4bb2409066 commit\\trefs/heads/other\\n' +\n  +     'f6e7f8890ae4700c29defff0a89cd862d6ca2839 commit\\trefs/stash\\n' +\n  +     '17ea83f32ca55afe5736a0a851276d4bb2409066 commit\\trefs/tags/left',\n  -   '17ea83f32ca55afe5736a0a851276d4bb2409066 commit\\trefs/heads/main',\n      'refs/heads/main',\n      'core.repositoryformatversion=0\\n' +\n        'core.filemode=true\\n' +\n        'core.bare=false\\n' +\n        'core.logallrefupdates=true\\n' +\n        'core.ignorecase=true\\n' +\n        'core.precomposeunicode=true',\n  +   'stash@{0}: WIP on main: 17ea83f the code under test'\n  -   ''\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:338:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M72",
+      "behavior": "U95",
+      "note": "line endings are changed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "* -text -ident",
+          "replace": "* -ident"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 184,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:344:1\n✖ S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says (76.864917ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'one\\ntwo\\n',\n  -   'one\\r\\ntwo\\r\\n',\n      '$Id$\\n'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:351:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M73",
+      "behavior": "U95",
+      "note": "a filter named in .gitattributes changes the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " -filter -working",
+          "replace": " -working"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 192,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:406:1\n✖ S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy (86.4435ms)\n  CopyError: could not reset the copy: still changed: M a.f\n      at resetCopy (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:177:19)\n      at file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:414:5\n      at withEnv (file://<run>/copy/.fork/ci/test/helpers/mutate-fixture.mjs:143:12)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:411:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M74",
+      "behavior": "U95",
+      "note": "a working-tree encoding in .gitattributes changes the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " -working-tree-encoding\\n",
+          "replace": "\\n"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 145,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:406:1\n✖ S017-U95 a git filter or a text encoding that .gitattributes names does not touch the copy (43.56075ms)\n  CopyError: could not make the copy: fatal: BOM is required in 'a.u' if encoded as UTF-16\n      at makeRun (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:47:11)\n      at file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:412:17\n      at withEnv (file://<run>/copy/.fork/ci/test/helpers/mutate-fixture.mjs:143:12)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:411:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M75",
+      "behavior": "U96",
+      "note": "a changed ignored file is not noticed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    ...ignoredFiles(tree).map(",
+          "replace": "    ...[].map("
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 135,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:354:1\n✖ S017-U96 a changed ignored file is named; what is inside ignored folders is not checked (33.8735ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + []\n  - [\n  -   'changed .env'\n  - ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:359:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M76",
+      "behavior": "U96",
+      "note": "Finder's files count as a change",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " && basename(f) !== '.DS_Store'",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 142,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:354:1\n✖ S017-U96 a changed ignored file is named; what is inside ignored folders is not checked (38.533041ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'changed .DS_Store',\n      'changed .env'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:359:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M77",
+      "behavior": "U94",
+      "note": "an unreadable file is an internal error",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "throw new CopyError(`could not read ${file} in the worktree (${err.code})`);",
+          "replace": "throw err;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U94 a null edit and an unreadable worktree file are each named in one line",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 336,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:93:1\n✖ S017-U94 a null edit and an unreadable worktree file are each named in one line (199.059292ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + \"mutate: internal error: Error: EACCES: permission denied, open '<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/recipes/x/other.test.mjs'     at Object.openSync (node:fs:782:18)     at readFileSync (node:fs:628:35)     at hashOf (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:231:40)     at file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:245:51     at describe (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:242:81)     at file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:245:31     at Array.map (<anonymous>)     at snapshot (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:245:22)     at main (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/bin/mutate.mjs:251:18)     at file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/bin/mutate.mjs:299:28\\n\"\n  - 'mutate: could not read recipes/x/other.test.mjs in the worktree (EACCES)\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:100:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'jvh80000gn/T/fork-mutate-2HeGz4/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:245:51     at describe (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:242:81)     at file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:245:31     at Array.map (<anonymous>)     at snapshot (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/lib/mutate-copy.mjs:245:22)     at main (file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/bin/mutate.mjs:251:18)     at file://<run>/tmp/fork-ci-run-ol4yKd/fork-ci-wNmi0z/.fork/ci/bin/mutate.mjs:299:28\\n...',\n    expected: 'mutate: could not read recipes/x/other.test.mjs in the worktree (EACCES)\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M78",
+      "behavior": "U94",
+      "note": "a null edit is an internal error",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-list.mjs",
+          "find": "filled(e?.[field])",
+          "replace": "filled(e[field])"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U94 a null edit and an unreadable worktree file are each named in one line",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 224,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:93:1\n✖ S017-U94 a null edit and an unreadable worktree file are each named in one line (95.65675ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + \"mutate: internal error: TypeError: Cannot read properties of null (reading 'file')     at checkEdits (file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/lib/mutate-list.mjs:17:56)     at parseList (file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/lib/mutate-list.mjs:45:5)     at readMutants (file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/bin/mutate.mjs:58:15)     at main (file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/bin/mutate.mjs:243:19)     at file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/bin/mutate.mjs:299:28     at ModuleJob.run (node:internal/modules/esm/module_job:569:25)     at async node:internal/modules/esm/loader:650:26     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)\\n\"\n  - 'mutate: specs/001-a/tdd/mutants.json: mutant CAUGHT: edits[0].file is missing\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:95:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gn/T/fork-mutate-2HeGz4/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/bin/mutate.mjs:58:15)     at main (file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/bin/mutate.mjs:243:19)     at file://<run>/tmp/fork-ci-run-fI9wyB/fork-ci-YqZ6qA/.fork/ci/bin/mutate.mjs:299:28     at ModuleJob.run (node:internal/modules/esm/module_job:569:25)     at async node:internal/modules/esm/loader:650:26     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)\\n...',\n    expected: 'mutate: specs/001-a/tdd/mutants.json: mutant CAUGHT: edits[0].file is missing\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M79",
+      "behavior": "U98",
+      "note": "--timeout-sec does not limit the unmodified run",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "this.timeoutSec ?? BASELINE_LIMIT_SEC",
+          "replace": "BASELINE_LIMIT_SEC"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 11362,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:104:1\n✖ S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run (11237.438583ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - 'hang.test.mjs timed out after 3 s on the unmodified copy'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:111:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 'hang.test.mjs timed out after 3 s on the unmodified copy',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M80",
+      "behavior": "U99",
+      "note": "Python files get no syntax check",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'.py': 'py', ",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U99 Python mutants get correct verdicts through the command",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 11002,
+          "limitSec": 42
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:128:3\n✖ S017-U99 Python mutants get correct verdicts through the command (10879.771333ms)\n  AssertionError [ERR_ASSERTION]: [mutate] SAME survived: test_p.py; full suite: passed\n  [mutate] FLIP killed: test_p.py\n  [mutate] BROKEN killed: test_p.py (not an assertion)\n  [mutate] feature=specs/001-a commit=617b380\n  [mutate] sampled 2/3: killed=2 survived=1 could-not-run=0 → survived\n  \n  + actual - expected\n  \n    {\n  +   BROKEN: 'killed',\n  -   BROKEN: 'could not run',\n      FLIP: 'killed',\n      SAME: 'survived'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:139:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M81",
+      "behavior": "U99",
+      "note": "broken TypeScript passes the syntax check",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "return r.stderr.includes('SyntaxError') ? 'failed' : 'passed';",
+          "replace": "return 'passed';"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U99 Deno mutants get correct verdicts through the command",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 2378,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:128:3\n✖ S017-U99 Deno mutants get correct verdicts through the command (2253.598375ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /fails its syntax check$/. Input:\n  \n  'the test counts could not be read'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:141:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'the test counts could not be read',\n    expected: /fails its syntax check$/,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M82",
+      "behavior": "U102",
+      "note": "a link to a missing file is no longer followed",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return realPath(resolve(dirname(path), readlinkSync(path)), links - 1);\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 730,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:244:1\n✖ S017-U102 --report through a link to a missing file, or to a folder, is refused before the run (604.729958ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^mutate: --report must be /. Input:\n  \n  ''\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:250:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: /^mutate: --report must be /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M83",
+      "behavior": "U102",
+      "note": "a relative link is resolved against the current folder, not the link's own",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "resolve(dirname(path), readlinkSync(path))",
+          "replace": "resolve(readlinkSync(path))"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 269,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:244:1\n✖ S017-U102 --report through a link to a missing file, or to a folder, is refused before the run (144.038042ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^mutate: --report must be /. Input:\n  \n  'mutate: no folder for the report: <run>/tmp/fork-ci-Koog4s/recipes/x\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:254:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'mutate: no folder for the report: <run>/tmp/fork-ci-Koog4s/recipes/x\\n',\n    expected: /^mutate: --report must be /,\n    operator: 'match',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M84",
+      "behavior": "U102",
+      "note": "a report path that is a folder is not refused before the run",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "  if (statSync(report, { throwIfNoEntry: false })?.isDirectory()) throw new UsageError(`the report path is a folder: ${shown(report)}`);\n",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U102 --report through a link to a missing file, or to a folder, is refused before the run",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 840,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:244:1\n✖ S017-U102 --report through a link to a missing file, or to a folder, is refused before the run (712.973542ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + \"mutate: internal error: Error: EISDIR: illegal operation on a directory, open '<run>/tmp/fork-ci-run-wChqZ4/fork-ci-G7guwl'     at writeFileSync (node:fs:3028:20)     at main (file://<run>/tmp/fork-ci-run-wChqZ4/fork-ci-EEfYcM/.fork/ci/bin/mutate.mjs:285:40)     at async file://<run>/tmp/fork-ci-run-wChqZ4/fork-ci-EEfYcM/.fork/ci/bin/mutate.mjs:298:22\\n\"\n  - 'mutate: the report path is a folder: <run>/tmp/fork-ci-run-wChqZ4/fork-ci-G7guwl\\n'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:257:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'ChqZ4/fork-ci-EEfYcM/.fork/ci/bin/mutate.mjs:298:22\\n...',\n    expected: 'mutate: the report path is a folder: <run>/tmp/fork-ci-run-wChqZ4/fork-ci-G7guwl\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M85",
+      "behavior": "U100",
+      "note": "the file monitor is not turned off for the copy's git commands",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "'core.fsmonitor=false', ",
+          "replace": ""
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 204,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:383:1\n✖ S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on (101.985417ms)\n  CopyError: could not make the copy: Please open an issue with this stack trace at https://github.com/nodejs/node/issues\n      at makeRun (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:47:11)\n      at file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:388:17\n      at withEnv (file://<run>/copy/.fork/ci/test/helpers/mutate-fixture.mjs:143:12)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:387:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M86",
+      "behavior": "U103",
+      "note": "ignored files are read and hashed again",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "        return `${st.size} ${st.mtimeMs}`; // not",
+          "replace": "        throw new CopyError(`could not read ${f}`); // not"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 132,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:396:1\n✖ S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named (32.372041ms)\n  CopyError: could not read .env\n      at file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:250:15\n      at describe (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:242:81)\n      at file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:246:36\n      at Array.map (<anonymous>)\n      at snapshot (file://<run>/copy/.fork/ci/lib/mutate-copy.mjs:246:27)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:400:18)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M87",
+      "behavior": "U103",
+      "note": "an unreadable ignored file is compared by size alone, so a change of the same length is missed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "`${st.size} ${st.mtimeMs}`",
+          "replace": "`${st.size}`"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 142,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:396:1\n✖ S017-U103 an ignored file that cannot be read does not stop the run, and its change is still named (40.442125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'changed .env',\n  -   'changed other'\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:403:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M88",
+      "behavior": "U101",
+      "note": "output that names failed tests no longer counts",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "(NAMES_FAILURES.test(text) || (kind",
+          "replace": "((kind"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 98,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:127:1\n✖ S017-U101 a failed suite shows failed tests only when its output was cut short or names them (0.690375ms)\n  AssertionError [ERR_ASSERTION]: vitest\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:143:62)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M89",
+      "behavior": "U101",
+      "note": "long output counts as cut short for every runtime, not only Node",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "(kind === 'node-plain' && (text.split",
+          "replace": "((text.split"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 99,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:127:1\n✖ S017-U101 a failed suite shows failed tests only when its output was cut short or names them (0.75725ms)\n  AssertionError [ERR_ASSERTION]: deno type error, however long\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:144:61)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M90",
+      "behavior": "U101",
+      "note": "a runtime that timed out counts as failed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "outputExcerpt: text = '' }) => outcome === 'fail'",
+          "replace": "outputExcerpt: text = '' }) => outcome !== 'pass'"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 99,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:127:1\n✖ S017-U101 a failed suite shows failed tests only when its output was cut short or names them (0.733333ms)\n  AssertionError [ERR_ASSERTION]: a timeout\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:144:61)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M91",
+      "behavior": "U101",
+      "note": "the line limit of cut-short output is off by one",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "text.split('\\n').length >= KEPT.lines",
+          "replace": "text.split('\\n').length > KEPT.lines"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 97,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:127:1\n✖ S017-U101 a failed suite shows failed tests only when its output was cut short or names them (0.702333ms)\n  AssertionError [ERR_ASSERTION]: node, cut short\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:143:62)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M92",
+      "behavior": "U101",
+      "note": "the length limit of cut-short output is off by one",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "text.length >= KEPT.chars",
+          "replace": "text.length > KEPT.chars"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 101,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:127:1\n✖ S017-U101 a failed suite shows failed tests only when its output was cut short or names them (0.694583ms)\n  AssertionError [ERR_ASSERTION]: node, cut short by length\n  \n  false !== true\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:143:62)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M93",
+      "behavior": "U101",
+      "note": "a count of zero failures counts as failures",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "|^ℹ fail [1-9]/m",
+          "replace": "|^ℹ fail \\d/m"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U101 a failed suite shows failed tests only when its output was cut short or names them",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 98,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:127:1\n✖ S017-U101 a failed suite shows failed tests only when its output was cut short or names them (0.764875ms)\n  AssertionError [ERR_ASSERTION]: npm script that never ran\n  \n  true !== false\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:144:61)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M94",
+      "behavior": "U101",
+      "note": "every suite run claims to show failed tests",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "showsFailedTests: showsFailedTests(suiteRuntimes(run))",
+          "replace": "showsFailedTests: true"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1884,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:229:1\n✖ S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file (1759.449666ms)\n  AssertionError [ERR_ASSERTION]: [mutate] FILE could not run: the test counts could not be read\n  [mutate] SUITE killed: full suite (not an assertion)\n  [mutate] feature=specs/001-a commit=fcadcc6\n  [mutate] sampled 1/1: killed=1 survived=0 could-not-run=1 → could-not-run\n  \n  + actual - expected\n  \n    {\n      FILE: 'could not run',\n  +   SUITE: 'killed'\n  -   SUITE: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:240:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M95",
+      "behavior": "U101",
+      "note": "any failed run without counts is a kill again (the second audit's finding 2)",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (!counts && result.showsFailedTests) return",
+          "replace": "if (!counts && result.code !== 0) return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1904,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:229:1\n✖ S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file (1779.247708ms)\n  AssertionError [ERR_ASSERTION]: [mutate] FILE killed: d_test.ts (not an assertion)\n  [mutate] SUITE killed: full suite (not an assertion)\n  [mutate] feature=specs/001-a commit=069876c\n  [mutate] sampled 2/2: killed=2 survived=0 could-not-run=0 → all-killed\n  \n  + actual - expected\n  \n    {\n  +   FILE: 'killed',\n  +   SUITE: 'killed'\n  -   FILE: 'could not run',\n  -   SUITE: 'could not run'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:240:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M96",
+      "behavior": "U87",
+      "note": "the tool's idea of how many lines the adapter keeps is one too high",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "const KEPT = { lines: 60,",
+          "replace": "const KEPT = { lines: 61,"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U87 a suite with more failing output than the adapter keeps still kills the mutant",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1459,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:20:1\n✖ S017-U87 a suite with more failing output than the adapter keeps still kills the mutant (1332.678375ms)\n  AssertionError [ERR_ASSERTION]: [mutate] SUITE survived: the limit is exclusive; full suite: unclear: the test counts could not be read\n  [mutate] DIRECT could not run: the test counts could not be read\n  [mutate] feature=specs/001-a commit=dd78109\n  [mutate] sampled 0/1: killed=0 survived=1 could-not-run=1 → survived-and-could-not-run\n  \n  + actual - expected\n  \n    {\n  +   DIRECT: 'could not run',\n  +   SUITE: 'survived'\n  -   DIRECT: 'killed',\n  -   SUITE: 'killed'\n    }\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:26:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Object],\n    expected: [Object],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M97",
+      "behavior": "U40",
+      "note": "a result file without runtimes is no longer read as an empty one",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-run.mjs",
+          "find": "'utf8')).runtimes ?? [];",
+          "replace": "'utf8')).runtimes;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-run.test.mjs",
+          "name": "S017-U40 without the adapter's result file the failure is the adapter's own output",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 222,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-run.test.mjs:105:1\n✖ S017-U40 without the adapter's result file the failure is the adapter's own output (111.789958ms)\n  TypeError: Cannot read properties of undefined (reading 'filter')\n      at suiteFailure (file://<run>/copy/.fork/ci/lib/mutate-run.mjs:129:28)\n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-run.test.mjs:114:18)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": true,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M98",
+      "behavior": "U101",
+      "note": "every passing baseline counts as failing, so nothing is judged",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "if (base.code !== 0) return",
+          "replace": "if (base.code === 0) return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 1139,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:229:1\n✖ S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file (1013.277417ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'd_test.ts fails on the unmodified copy'\n  - 'the test counts could not be read'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:241:46)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'd_test.ts fails on the unmodified copy',\n    expected: 'the test counts could not be read',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M99",
+      "behavior": "U104",
+      "note": "the default report path is not checked",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "  if (root && !(inTdd",
+          "replace": "  if (option && root && !(inTdd"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 738,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:261:1\n✖ S017-U104 a default report path that links to another file of the worktree is refused, and that file is kept (612.924959ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '{\\n' +\n  +   '  \"tool\": {\\n' +\n  +   '    \"name\": \"mutate.mjs\",\\n' +\n  +   '    \"version\": \"1.0.0\"\\n' +\n  +   '  },\\n' +\n  +   '  \"feature\": \"specs/001-a\",\\n' +\n  +   '  \"commit\": \"4c5a9ae\",\\n' +\n  +   '  \"uncommitted\": true,\\n' +\n  +   '  \"startedAt\": \"2026-12-16T16:23:14.660Z\",\\n' +\n  +   '  \"durationMs\": 517,\\n' +\n  +   '  \"score\": \"sampled 1/1\",\\n' +\n  +   '  \"counts\": {\\n' +\n  +   '    \"killed\": 1,\\n' +\n  +   '    \"survived\": 0,\\n' +\n  +   '    \"couldNotRun\": 0,\\n' +\n  +   '    \"total\": 1\\n' +\n  +   '  },\\n' +\n  +   '  \"files\": [\\n' +\n  +   '    \"recipes/x/m.mjs\"\\n' +\n  +   '  ],\\n' +\n  +   '  \"result\": \"all-killed\",\\n' +\n  +   '  \"changedInRealWorktree\": [],\\n' +\n  +   '  \"skippedLinks\": [],\\n' +\n  +   '  \"mutants\": [\\n' +\n  +   '    {\\n' +\n  +   '      \"id\": \"CAUGHT\",\\n' +\n  +   '      \"edits\": [\\n' +\n  +   '        {\\n' +\n  +   '          \"file\": \"recipes/x/m.mjs\",\\n' +\n  +   '          \"find\": \"n < LIMIT\",\\n' +\n  +   '          \"replace\": \"n <= LIMIT\"\\n' +\n  +   '        }\\n' +\n  +   '      ],\\n' +\n  +   '      \"verdict\": \"killed\",\\n' +\n  +   '      \"tests\": [\\n' +",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M100",
+      "behavior": "U105",
+      "note": "ignored files are compared by size and time again",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "        return hashOf(path, f);",
+          "replace": "        return `${st.size} ${st.mtimeMs}`;"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 143,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-copy.test.mjs:419:1\n✖ S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time (40.440209ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'changed .env'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-copy.test.mjs:427:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M101",
+      "behavior": "U106",
+      "note": "an error other than a missing file is not explained",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "    if (code !== 'ENOENT') throw",
+          "replace": "    if (links === 0) throw"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U106 a report path that cannot be followed is refused with its reason",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 317,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:271:1\n✖ S017-U106 a report path that cannot be followed is refused with its reason (190.551667ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   \"mutate: internal error: Error: ENOTDIR: not a directory, lstat '<run>/tmp/fork-ci-run-tzGTGG/fork-ci-dCdtVO/file/r.json'     at lstatSync (node:fs:2153:25)     at realPath (file://<run>/tmp/fork-ci-run-tzGTGG/fork-ci-MNT5f5/.fork/ci/bin/mutate.mjs:78:9)     at reportPath (file://<run>/tmp/fork-ci-run-tzGTGG/fork-ci-MNT5f5/.fork/ci/bin/mutate.mjs:86:16)     at main (file://<run>/tmp/fork-ci-run-tzGTGG/fork-ci-MNT5f5/.fork/ci/bin/mutate.mjs:241:18)     at file://<run>/tmp/fork-ci-run-tzGTGG/fork-ci-MNT5f5/.fork/ci/bin/mutate.mjs:299:28     at ModuleJob.run (node:internal/modules/esm/module_job:569:25)     at async node:internal/modules/esm/loader:650:26     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)\\n\",\n  -   'mutate: cannot follow the path <run>/tmp/fork-ci-run-tzGTGG/fork-ci-dCdtVO/file/r.json: part of it is a file, not a folder\\n',\n      2,\n      ''\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:281:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M102",
+      "behavior": "U106",
+      "note": "links are followed without a limit",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "links === 0 ? 'ELOOP' : err.code",
+          "replace": "err.code"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U106 a report path that cannot be followed is refused with its reason",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 364,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-audit.acceptance.test.mjs:271:1\n✖ S017-U106 a report path that cannot be followed is refused with its reason (238.166458ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'mutate: internal error: RangeError: Maximum call stack size exceeded     at Stats.StatsBase (node:internal/fs/utils:469:19)     at new Stats (node:internal/fs/utils:733:3)     at getStatsFromBinding (node:internal/fs/utils:776:10)     at lstatSync (node:fs:2163:10)     at realPath (file://<run>/tmp/fork-ci-run-GcvjWB/fork-ci-OvGYQu/.fork/ci/bin/mutate.mjs:78:9)     at realPath (file://<run>/tmp/fork-ci-run-GcvjWB/fork-ci-OvGYQu/.fork/ci/bin/mutate.mjs:78:78)     at realPath (file://<run>/tmp/fork-ci-run-GcvjWB/fork-ci-OvGYQu/.fork/ci/bin/mutate.mjs:78:78)     at realPath (file://<run>/tmp/fork-ci-run-GcvjWB/fork-ci-OvGYQu/.fork/ci/bin/mutate.mjs:78:78)     at realPath (file://<run>/tmp/fork-ci-run-GcvjWB/fork-ci-OvGYQu/.fork/ci/bin/mutate.mjs:78:78)     at realPath (file://<run>/tmp/fork-ci-run-GcvjWB/fork-ci-OvGYQu/.fork/ci/bin/mutate.mjs:78:78)\\n',\n  -   'mutate: cannot follow the path <run>/tmp/fork-ci-run-GcvjWB/fork-ci-UKs1Du/self.json: its links form a loop\\n',\n      2,\n      ''\n    ]\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-audit.acceptance.test.mjs:281:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    },
+    {
+      "id": "M103",
+      "behavior": "U107",
+      "note": "a pass without counts reads as no passing test",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "  if (!counts && base.output.includes('tests=?')) return",
+          "replace": "  if (false) return"
+        }
+      ],
+      "verdict": "killed",
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-verdict.test.mjs",
+          "name": "S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test",
+          "tests": 1,
+          "passed": 0,
+          "failed": 1,
+          "durationMs": 96,
+          "limitSec": 20
+        }
+      ],
+      "syntaxCheck": "passed",
+      "failure": "test at test/mutate-verdict.test.mjs:130:1\n✖ S017-U107 a test that passed without counts on the unmodified copy is named as such, not as having no passing test (0.727958ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'full suite has no passing test on the unmodified copy'\n  - 'full suite passed on the unmodified copy, but its test counts could not be read'\n  \n      at TestContext.<anonymous> (file://<run>/copy/.fork/ci/test/mutate-verdict.test.mjs:132:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'full suite has no passing test on the unmodified copy',\n    expected: 'full suite passed on the unmodified copy, but its test counts could not be read',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n[tdd] single node-test feature=../../../../../..<run>/target folder=.fork/ci: tests=1 pass=0 fail=1 → fail",
+      "nonAssertion": false,
+      "suiteOnly": false,
+      "restored": true
+    }
+  ]
+}

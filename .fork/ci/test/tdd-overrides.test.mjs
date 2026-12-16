@@ -20,8 +20,9 @@ const ANY_SECTION = /<!-- fork: ([^>\n]+) -->\n[\s\S]*?\n<!-- \/fork -->\n\n/g;
 // The reviewed fork sections, by name and in order (spec 010 re-audit Finding 3, T085): a new section is
 // a change to the grading standard, so it must be added here as well as in the override.
 const REVIEWED = {
-  'tdd-test-quality-rubric.md': ['staged-pr evidence', 'first-run pass with a recorded mutant (owner rule 2026-11-28, spec 010 T069)'],
-  'tdd-loop-playbook.md': ['staged-pr evidence'],
+  'tdd-test-quality-rubric.md': ['staged-pr evidence', 'first-run pass with a recorded mutant (owner rule 2026-11-28, spec 010 T069)',
+    'mutation tool (spec 017)'],
+  'tdd-loop-playbook.md': ['recorded mutant with the tool (spec 017)', 'staged-pr evidence'],
 };
 
 for (const name of NAMES) {

@@ -26,12 +26,13 @@ test('U36 true for TDD overrides, the tdd extension, the constitution and .fork/
     '.specify/extensions/tdd/templates/tdd-test-quality-rubric.md',
     '.specify/memory/constitution.md',
     '.fork/README.md',
+    '.specify/memory/tdd-profile.md', // spec 017: mutate-docs.test.mjs reads it
   ]) assert.equal(selfTestNeeded([p]), true, p);
   for (const p of [
     '.specify/templates/spec-template.md',
     '.specify/extensions/other/x.md',
     '.specify/extensions/tddx/x.md',
-    '.specify/memory/tdd-profile.md',
+    '.specify/memory/tdd-profile.md.bak',
     '.fork/README.md.bak',
     'docs/.fork/README.md',
   ]) assert.equal(selfTestNeeded([p]), false, p);
