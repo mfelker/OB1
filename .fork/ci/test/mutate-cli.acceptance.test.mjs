@@ -445,3 +445,14 @@ test('S017-U93 a --timeout-sec above one day is refused, and one day is accepted
   assert.equal(over.status, 2);
   assert.equal(mutate(repo, ['--timeout-sec', '86400']).verdicts.CAUGHT, 'killed');
 });
+
+test('S017-U94 a null edit and an unreadable worktree file are each named in one line', () => {
+  const nullEdit = mutate(mutateRepo({ mutants: [{ ...CAUGHT, edits: [null] }] }));
+  assert.equal(nullEdit.stderr, `mutate: ${LIST}: mutant CAUGHT: edits[0].file is missing\n`);
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  chmodSync(join(repo.dir, 'recipes/x/other.test.mjs'), 0o000);
+  const unreadable = mutate(repo);
+  chmodSync(join(repo.dir, 'recipes/x/other.test.mjs'), 0o644);
+  assert.equal(unreadable.stderr, 'mutate: could not read recipes/x/other.test.mjs in the worktree (EACCES)\n');
+  assert.deepEqual([nullEdit.status, unreadable.status], [2, 2]);
+});

@@ -219,12 +219,20 @@ export function worktreeState(tree, { except }) {
   return { commit: git(tree, ['rev-parse', '--short', 'HEAD']).trim(), uncommitted: changed.length > 0 };
 }
 
+function hashOf(path, file) {
+  try {
+    return createHash('sha256').update(readFileSync(path)).digest('hex');
+  } catch (err) {
+    throw new CopyError(`could not read ${file} in the worktree (${err.code})`);
+  }
+}
+
 /** What each file of the worktree is now: mode and content hash, or a link's target. */
 export function snapshot(tree) {
   return new Map(filesOf(tree).map(f => {
     const path = join(tree, f);
     const st = lstatSync(path);
-    return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${createHash('sha256').update(readFileSync(path)).digest('hex')}`];
+    return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${hashOf(path, f)}`];
   }));
 }
 

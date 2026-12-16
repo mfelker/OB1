@@ -14,7 +14,7 @@ function checkEdits({ id, edits }) {
   if (!Array.isArray(edits) || edits.length === 0) throw new ListError(`mutant ${id}: edits must list at least one edit`);
   for (const [i, e] of edits.entries()) {
     noUnknown(e, ['file', 'find', 'replace'], `mutant ${id}: edits[${i}]`);
-    for (const field of ['file', 'find']) if (!filled(e[field])) throw new ListError(`mutant ${id}: edits[${i}].${field} is missing`);
+    for (const field of ['file', 'find']) if (!filled(e?.[field])) throw new ListError(`mutant ${id}: edits[${i}].${field} is missing`);
     if (typeof e.replace !== 'string') throw new ListError(`mutant ${id}: edits[${i}].replace is missing`);
   }
 }
