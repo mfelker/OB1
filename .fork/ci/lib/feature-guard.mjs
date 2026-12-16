@@ -4,6 +4,9 @@
 const ACTIVE = '.specify/feature.json';
 const name = dir => dir.replace(/^specs\//, '');
 
+/** The spec folder name a repo-relative path is inside, or undefined. */
+export const specFolder = relPath => /^specs\/([^/]+)\//.exec(relPath ?? '')?.[1];
+
 /**
  * Decide one agent write. `relPath` is repo-relative (null outside any checkout), `holder` the
  * session's active feature dir or null, `newActive` the feature_directory a write of
@@ -21,7 +24,7 @@ export function decide({ relPath, holder, newActive, folders, landed = new Set()
       reason: `this checkout is held by ${held}; to work on ${name(newActive)}, ask the owner to release ${held}, then run feature.mjs set ${name(newActive)}`,
     };
   }
-  const folder = /^specs\/([^/]+)\//.exec(relPath ?? '')?.[1];
+  const folder = specFolder(relPath);
   if (holder && folder && folder !== name(holder)) {
     const held = name(holder);
     if (!folders.has(folder)) {

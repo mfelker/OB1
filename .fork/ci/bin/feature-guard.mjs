@@ -23,6 +23,7 @@ async function existingFolders(root) {
 async function landedSpecs(root, relPaths) {
   const { git } = await lib('feature-git.mjs');
   const { parseStatus, statusOf } = await lib('feature-model.mjs');
+  const { specFolder } = await lib('feature-guard.mjs');
   const isLanded = id => {
     try {
       return parseStatus(statusOf(git(root, ['show', `main:specs/${id}/spec.md`])) ?? '')?.kind === 'landed';
@@ -30,8 +31,7 @@ async function landedSpecs(root, relPaths) {
       return false;
     }
   };
-  const ids = new Set(relPaths.map(p => /^specs\/([^/]+)\//.exec(p)?.[1]).filter(Boolean));
-  return new Set([...ids].filter(isLanded));
+  return new Set([...new Set(relPaths.map(specFolder).filter(Boolean))].filter(isLanded));
 }
 
 /** The file text a Write, Edit or MultiEdit would leave, from the hook's tool_input and the current file. */
@@ -131,12 +131,10 @@ async function stagedCheck() {
   const paths = git(root, ['diff', '--cached', '--name-only', '-z', '--no-renames']).split('\0').filter(Boolean);
   const nonce = process.env.FORK_FEATURE_GRANT;
   const grant = nonce ? validGrant(await stateDir(root), nonce, { checkout: root }) : null;
-  const lines = [];
-  let allLanded = true; // every refused path is in a landed spec: its routes need no bypass (spec 016, FR-011)
+  const refusals = [];
   if (grant) {
     for (const relPath of paths.filter(p => !grant.paths.includes(p))) {
-      lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
-      allLanded = false;
+      refusals.push({ relPath, reason: `not in the grant for this tool commit (${grant.tool})` });
     }
   }
   const held = holder(root);
@@ -145,12 +143,12 @@ async function stagedCheck() {
   for (const relPath of grant ? [] : paths) {
     if (relPath === '.specify/feature.json') continue;
     const d = decide({ relPath, holder: held, folders, landed });
-    if (d.allowed) continue;
-    lines.push(`  ${relPath}: ${d.reason}`);
-    if (!d.landed) allLanded = false;
+    if (!d.allowed) refusals.push({ relPath, ...d });
   }
-  if (lines.length === 0) return;
-  if (!allLanded) lines.push('Bypass deliberately with git commit --no-verify.');
+  if (refusals.length === 0) return;
+  const lines = refusals.map(r => `  ${r.relPath}: ${r.reason}`);
+  // A landed spec's message names two routes that need no bypass, so it is not suggested (spec 016, FR-011).
+  if (!refusals.every(r => r.landed)) lines.push('Bypass deliberately with git commit --no-verify.');
   console.error(['feature-guard: commit refused (spec 010, parallel sessions)', ...lines].join('\n'));
   process.exitCode = 1;
 }
