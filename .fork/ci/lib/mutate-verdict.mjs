@@ -59,6 +59,6 @@ export function judgeSurvivor({ skip, base, result }) {
   if (verdict === 'killed') return { verdict, suiteOnly: true };
   return { verdict: 'survived', suiteCheck: reason ? `unclear: ${reason}` : 'passed' };
 }
-/** `sampled K/N` over the mutants that were killed or survived. */
-export const score = ({ killed, survived }) => `sampled ${killed}/${killed + survived}`;
+/** `sampled K/N` over the mutants that were killed or survived; `unmeasured` when there are none. */
+export const score = ({ killed, survived }) => (killed + survived === 0 ? 'unmeasured' : `sampled ${killed}/${killed + survived}`);
 export const overall = () => { throw new Error('not implemented: overall'); };

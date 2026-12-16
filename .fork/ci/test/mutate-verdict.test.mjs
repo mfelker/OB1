@@ -109,3 +109,7 @@ test('S017-U53 the score is a sample that leaves out mutants that could not run'
   assert.equal(score({ killed: 38, survived: 3, couldNotRun: 4 }), 'sampled 38/41');
   assert.equal(score({ killed: 0, survived: 2, couldNotRun: 0 }), 'sampled 0/2');
 });
+
+test('S017-U54 with nothing killed or survived the score is unmeasured', () => {
+  assert.equal(score({ killed: 0, survived: 0, couldNotRun: 2 }), 'unmeasured');
+});
