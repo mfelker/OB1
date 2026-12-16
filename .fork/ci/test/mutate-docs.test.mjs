@@ -33,3 +33,15 @@ test('S017-A11 the rubric keeps an equivalent survivor listed and counted, with 
 test('S017-A12 the rubric makes a sampled score a gap, so the verdict is at best PASS_WITH_GAPS', () => {
   says(rubric(), '**Verdict.** A sampled score is always a gap: the verdict is at best `PASS_WITH_GAPS`, even when every mutant was killed.');
 });
+
+test('S017-U73 the rubric covers choosing mutants, suite-only and crash kills, could not run, SQL and comparing scores', () => {
+  says(
+    rubric(),
+    "**Choosing mutants.** Aim at behaviors an acceptance criterion depends on, and at security, data-loss and failure paths. Make one small fault for each, and name the behavior's own tests.",
+    "Don't compare scores between features: each is a different sample.",
+    "**`suiteOnly` kills.** The behavior's own test missed the fault and another test caught it. Report it; it isn't a survivor.",
+    '**`nonAssertion` kills.** Check that the mutant was a fair fault and not just broken code.',
+    '**Could not run.** Never count these as killed. List each with its reason.',
+    "**SQL.** The tool can't run SQL mutants. Use the by-hand procedure below on a throwaway copy and a throwaway database, and report them separately.",
+  );
+});
