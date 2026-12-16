@@ -59,3 +59,12 @@ test('S017-A8 the audit can find the tool in the profile and Phase 4 sends the a
     says(phase4, "When the profile's mutation command is `node .fork/ci/bin/mutate.mjs`, use it for every mutant and never edit the code by hand: follow the rubric's fork section on the mutation tool.");
   }
 });
+
+test('S017-U72 both copies of the audit command have the same fork blocks, which allow the two mutation files', () => {
+  const [source, rendered] = VERIFY.map(rel => forkBlocks(rel, 'mutation tool (spec 017)'));
+  assert.deepEqual(rendered, source, 'the copies agree');
+  assert.equal(source.length, 2);
+  assert.equal(source[0], 'You may also write `FEATURE_DIR/tdd/mutants.json`, the mutant list, and have the mutation tool write `FEATURE_DIR/tdd/mutation-report.json`.');
+  for (const rel of VERIFY) says(flat(read(rel).split('## Hard Rules')[1].split('2. **Read cold.**')[0]), source[0]);
+  assert.equal(realpathSync(join(ROOT, '.claude/skills/speckit-tdd-verify/SKILL.md')), realpathSync(join(ROOT, VERIFY[1])), 'the project skill is the rendered copy');
+});

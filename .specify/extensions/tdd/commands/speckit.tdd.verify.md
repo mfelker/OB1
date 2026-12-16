@@ -46,6 +46,12 @@ With no input, run the full audit on the current feature.
    `FEATURE_DIR/tdd/verification.md` and, unless `--no-tasks`, a remediation
    section appended to `FEATURE_DIR/tasks.md`, where `FEATURE_DIR` is what Phase 0
    resolved.
+
+   <!-- fork: mutation tool (spec 017) -->
+   You may also write `FEATURE_DIR/tdd/mutants.json`, the mutant list, and have the
+   mutation tool write `FEATURE_DIR/tdd/mutation-report.json`.
+   <!-- /fork -->
+
 2. **Read cold.** Re-read every test and source file you assess, even ones written
    earlier in this same session. Judge what the file says, not what it was meant to
    say. If you wrote these tests, be explicit in the report that the audit was not
