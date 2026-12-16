@@ -18,7 +18,7 @@ const git = (cwd, args) => execFileSync('git', args, {
 
 /** The files of the feature's tree that exist now, relative to it. */
 function filesOf(tree) {
-  const listed = git(tree, ['ls-files', '-z', '--cached', '--others']).split('\0');
+  const listed = git(tree, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0');
   return [...new Set(listed)].filter(f => f !== '' && lstatSync(join(tree, f), { throwIfNoEntry: false })?.isDirectory() === false);
 }
 

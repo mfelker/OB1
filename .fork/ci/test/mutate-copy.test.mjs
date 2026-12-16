@@ -27,3 +27,10 @@ test('S017-U8 the copy has tracked, modified and new files as they are now, with
   const run = makeRun(repo.dir);
   assert.deepEqual(['kept.txt', 'changed.txt', 'deep/added.txt', 'deleted.txt'].map(f => read(run, f)), ['kept', 'new', 'added', null]);
 });
+
+test('S017-U9 the copy has no ignored files: no .env, no node_modules', () => {
+  const repo = tree({ '.gitignore': '.env\nnode_modules/\n', 'a.txt': 'a' });
+  writeFiles(repo, { '.env': 'SECRET=1', 'node_modules/p/index.js': 'x' });
+  const run = makeRun(repo.dir);
+  assert.deepEqual(['a.txt', '.env', 'node_modules/p/index.js'].map(f => read(run, f)), ['a', null, null]);
+});
