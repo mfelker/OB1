@@ -379,3 +379,16 @@ test('S017-U97 the copy\'s git commands ignore the caller\'s GIT_* variables and
   assert.equal(read(run, 'src/m.mjs'), CODE);
   assert.equal(existsSync(marker), false, 'no hook ran');
 });
+
+test('S017-U100 the copy can be made and reset for a user with core.fsmonitor turned on', () => {
+  const home = mkdtempSync(join(tmpdir(), 'home-'));
+  writeFileSync(join(home, '.gitconfig'), '[core]\n\tfsmonitor = true\n');
+  const repo = tree({ 'src/m.mjs': CODE });
+  withEnv({ HOME: home }, () => {
+    const run = makeRun(repo.dir);
+    writeFileSync(join(run.copy, 'src/m.mjs'), 'changed');
+    resetCopy(run);
+    assert.equal(read(run, 'src/m.mjs'), CODE);
+    assert.equal(existsSync(join(run.copy, '.git/fsmonitor--daemon.ipc')), false, 'no monitor was started on the copy');
+  });
+});

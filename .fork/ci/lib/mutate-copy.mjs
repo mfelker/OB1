@@ -14,8 +14,8 @@ export class CopyError extends Error {}
 /** The environment without the GIT_* variables that would point git at another repository. */
 export const gitFreeEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 
-/** No hooks, signing or line-ending changes, and a fixed identity, whatever the user's own git settings say. */
-const FLAGS = ['core.hooksPath=/dev/null', 'commit.gpgsign=false', 'core.autocrlf=false', 'user.name=mutate', 'user.email=mutate@example.test'];
+/** No hooks, signing, line-ending changes or file monitor, and a fixed identity, whatever the user's own git settings say. */
+const FLAGS = ['core.hooksPath=/dev/null', 'commit.gpgsign=false', 'core.autocrlf=false', 'core.fsmonitor=false', 'user.name=mutate', 'user.email=mutate@example.test'];
 
 const git = (cwd, args) => execFileSync('git', [...FLAGS.flatMap(f => ['-c', f]), ...args], {
   cwd, encoding: 'utf8', env: gitFreeEnv(), maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'],
