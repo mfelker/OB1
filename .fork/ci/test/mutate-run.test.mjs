@@ -43,3 +43,18 @@ test('S017-U32 the run stops when the adapter would not test the copy', async ()
   await assert.rejects(() => pointAt(elsewhere, 'recipes/x', { expected: run.copy }), err => err instanceof RunError && err.message === `the adapter would test ${run.tree}, not the copy`);
   await assert.rejects(() => pointAt(run, 'recipes/none'), err => err instanceof RunError && err.message === 'folder not found in tree: recipes/none');
 });
+
+test('S017-U33 one test, one file and the suite run through this checkout\'s adapter, with the whole output', async () => {
+  const LINES = 3000;
+  const run = await testRun(`test('noisy', () => { for (let i = 0; i < ${LINES}; i++) console.log('line ' + i); });\ntest('other', () => {});`);
+  const one = await runTests(run, { ...FILE, name: 'other' }, { timeoutSec: 60 });
+  const file = await runTests(run, FILE, { timeoutSec: 60 });
+  const suite = await runTests(run, { suite: true }, { timeoutSec: 60 });
+  const summary = r => /(tests=\d+ pass=\d+ fail=\d+ → \w+)\n$/.exec(r.output)?.[1];
+  assert.deepEqual([one, file, suite].map(summary), ['tests=1 pass=1 fail=0 → pass', 'tests=2 pass=2 fail=0 → pass', 'tests=2 pass=2 fail=0 → pass']);
+  assert.ok(file.output.includes('line 0\n') && file.output.includes(`line ${LINES - 1}\n`), 'nothing is cut');
+  for (const r of [one, file, suite]) {
+    assert.ok(!r.output.includes('DECOY'), "the copy's own adapter is never used");
+    assert.deepEqual([r.code, r.timedOut, r.durationMs > 0], [0, false, true]);
+  }
+});

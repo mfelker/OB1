@@ -34,6 +34,13 @@ export async function pointAt(run, folder, { expected = run.copy } = {}) {
   if (tree !== expected) throw new RunError(`the adapter would test ${tree}, not the copy`);
   if (!folderExists) throw new RunError(`folder not found in tree: ${folder}`);
 }
-export const runTests = () => { throw new Error('not implemented: runTests'); };
+/** Run one relevant test: { file, name }, { file } or { suite: true }. */
+export async function runTests(run, test, { timeoutSec }) {
+  const path = test.file && join(run.copy, test.file);
+  const args = test.suite ? ['suite'] : test.name ? ['single', path, test.name] : ['file', path];
+  const start = Date.now();
+  const r = await adapter(run, args);
+  return { ...r, timedOut: false, timeoutSec, durationMs: Date.now() - start };
+}
 export const timeLimit = () => { throw new Error('not implemented: timeLimit'); };
 export const suiteFailure = () => { throw new Error('not implemented: suiteFailure'); };
