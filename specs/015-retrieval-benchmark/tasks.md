@@ -338,9 +338,9 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 **Purpose**: work after the fork merge. `feature.mjs land` does not count open tasks under this heading as pre-merge (spec 010, FR-017).
 
 - [X] T054 **Upstream PR, after T053. Ask the owner first.** `gh pr create -R NateBJones-Projects/OB1 --head mfelker:contrib/mfelker/retrieval-benchmark --title "[recipes] Retrieval benchmark: Danny Mitchell's synthetic suite plus a live-run harness"`, linked to #529, with the body from `W/.github/PULL_REQUEST_TEMPLATE.md`, ending with the "Generated with Claude Code" line only. Update the ledger row in `.fork/staged-prs.md`.
-- [ ] T055 Post the approved #529 reply (T045) only with the owner's go-ahead, and invite Danny to review the upstream PR.
-- [ ] T056 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass on fork `main`.
-- [ ] T057 Cleanup: after T053 merges, remove the `rb-*` worktrees and branches (each checked clean and merged first), the scratch checkouts and env files, and the scratch 006 stack with its volumes. Keep the spare Cloud project unless the owner says otherwise. After the upstream PR merges or closes, remove `W` and its local branch, and reconcile the ledger.
+- [X] T055 Post the approved #529 reply (T045) only with the owner's go-ahead, and invite Danny to review the upstream PR. Done 2026-12-04: [reply posted](https://github.com/NateBJones-Projects/OB1/issues/529#issuecomment-7423349731), Danny invited to review #541.
+- [X] T056 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass on fork `main`. Both passed on the landing merge `3ef3a12b` (run 47414699592) and on the latest `main`, `a47c6723` (run 49611189857).
+- [ ] T057 Cleanup: after T053 merges, remove the `rb-*` worktrees and branches (each checked clean and merged first), the scratch checkouts and env files, and the scratch 006 stack with its volumes. Keep the spare Cloud project unless the owner says otherwise. After the upstream PR merges or closes, remove `W` and its local branch, and reconcile the ledger. Progress: the `rb-*` worktrees and branches, the scratch 006 stack and `selfhosted.env` are gone; the Cloud project and `cloud.env` are kept (owner). Open until #541 merges or closes (approved 2026-12-16 UTC, merge waiting on upstream #559).
 
 ---
 
