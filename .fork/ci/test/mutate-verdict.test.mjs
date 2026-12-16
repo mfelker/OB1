@@ -21,3 +21,8 @@ test('S017-U41 at least one reported failure is killed', () => {
 test('S017-U42 a pass with as many passing tests as on the unmodified copy survived', () => {
   assert.deepEqual(judge(PASS_2, PASS_2), { verdict: 'survived' });
 });
+
+test('S017-U43 a pass with fewer passing tests than on the unmodified copy could not run', () => {
+  const fewer = ran(0, 'tests=2 pass=1 fail=0', 'pass');
+  assert.deepEqual(judge(PASS_2, fewer), { verdict: COULD_NOT, reason: 'only 1 of 2 tests passed, and none failed' });
+});

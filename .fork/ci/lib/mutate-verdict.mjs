@@ -7,9 +7,14 @@ export function countsOf(output) {
   return m ? { tests: Number(m[1]), passed: Number(m[2]), failed: Number(m[3]) } : null;
 }
 
+const couldNot = reason => ({ verdict: 'could not run', reason });
+
 /** One relevant test's verdict on a mutant, from its adapter runs on the unmodified copy and on the mutant. */
 export function judge(base, result) {
-  if (countsOf(result.output).failed > 0) return { verdict: 'killed' };
+  const counts = countsOf(result.output);
+  if (counts.failed > 0) return { verdict: 'killed' };
+  const before = countsOf(base.output).passed;
+  if (counts.passed < before) return couldNot(`only ${counts.passed} of ${before} tests passed, and none failed`);
   return { verdict: 'survived' };
 }
 export const baselineProblem = () => { throw new Error('not implemented: baselineProblem'); };
