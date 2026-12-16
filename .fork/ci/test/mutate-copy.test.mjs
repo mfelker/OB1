@@ -303,3 +303,16 @@ test('S017-U31 the real-worktree check ignores the run report', () => {
   writeFiles(repo, { 'specs/1/tdd/mutation-report.json': '{"new":1}', 'a.txt': 'A' });
   assert.deepEqual(changesSince(before, repo.dir, { except: 'specs/1/tdd/mutation-report.json' }), ['changed a.txt']);
 });
+
+test('S017-U86 when copying fails part-way the run folder is removed and the error says why', () => {
+  const repo = tree({ 'a.txt': 'a', 'b.txt': 'b' });
+  chmodSync(join(repo.dir, 'b.txt'), 0o000);
+  const runs = () => readdirSync(tmpdir()).filter(f => f.startsWith('fork-mutate-')).length;
+  const before = runs();
+  try {
+    assert.throws(() => makeRun(repo.dir), err => err instanceof CopyError && /^could not make the copy: EACCES.*b\.txt/.test(err.message));
+  } finally {
+    chmodSync(join(repo.dir, 'b.txt'), 0o600);
+  }
+  assert.equal(runs(), before);
+});

@@ -30,6 +30,9 @@ function filesOf(tree) {
 /** True for a relative link at `file` whose target is inside the tree. An absolute one would lead back to the real worktree. */
 const staysInside = (file, target) => !isAbsolute(target) && !join(dirname(file), target).startsWith('..');
 
+/** The last line of an error's message: for a failed git command, what git said. */
+const lastLine = err => err.message.trim().split('\n').at(-1);
+
 /** Make the run folder with a copy of the worktree `tree`. */
 export function makeRun(tree) {
   const real = realpathSync(tree);
@@ -37,6 +40,17 @@ export function makeRun(tree) {
   if (temp === real || temp.startsWith(`${real}${sep}`)) throw new CopyError(`the temporary folder is inside the worktree: ${temp}`);
   const dir = mkdtempSync(join(temp, 'fork-mutate-'));
   const run = { dir, tree: real, copy: join(dir, 'copy'), tmp: join(dir, 'tmp'), target: join(dir, 'target'), skippedLinks: [] };
+  try {
+    fill(run);
+  } catch (err) {
+    removeTree(dir);
+    throw new CopyError(`could not make the copy: ${lastLine(err)}`);
+  }
+  return run;
+}
+
+/** Copy the feature's tree into the run folder and commit it there. */
+function fill(run) {
   for (const path of [run.copy, run.tmp]) mkdirSync(path);
   for (const file of filesOf(run.tree)) {
     mkdirSync(dirname(join(run.copy, file)), { recursive: true });
@@ -49,7 +63,6 @@ export function makeRun(tree) {
   git(run.copy, ['add', '--all', '--force']);
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   run.base = git(run.copy, ['rev-parse', 'HEAD']).trim();
-  return run;
 }
 const ignoredByGit = (tree, file) => {
   try {
@@ -144,7 +157,7 @@ export function resetCopy(run) {
     git(run.copy, ['clean', '-ffdxq']);
     for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));
   } catch (err) {
-    throw new CopyError(`could not reset the copy: ${err.message.trim().split('\n').at(-1)}`);
+    throw new CopyError(`could not reset the copy: ${lastLine(err)}`);
   }
   const left = git(run.copy, ['status', '--porcelain', '--ignored', '--untracked-files=all']).trim();
   if (left) throw new CopyError(`could not reset the copy: still changed: ${left.split('\n')[0]}`);
