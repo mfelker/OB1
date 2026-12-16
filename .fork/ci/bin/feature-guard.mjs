@@ -61,7 +61,7 @@ async function hook() {
   const { root, relPath } = repoRelative(input.tool_input?.file_path ?? input.tool_input?.notebook_path, input.cwd);
   if (relPath === null) return;
   const newActive = relPath === '.specify/feature.json' ? activeAfter(input.tool_input, join(root, relPath)) : undefined;
-  const d = decide({ relPath, holder: holder(root), newActive, folders: await existingFolders(root) });
+  const d = decide({ relPath, holder: holder(root), newActive, folders: await existingFolders(root), landed: await landedSpecs(root, [relPath]) });
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 

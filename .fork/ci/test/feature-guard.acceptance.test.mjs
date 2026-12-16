@@ -818,3 +818,21 @@ test('S016-U11 a path outside a commit grant keeps the --no-verify line even in 
   assertRefusedWith(r, '009-f9', 'not in the grant for this tool commit (new)');
   assert.match(r.stderr, CLOSING_LINE);
 });
+
+test('S016-A6 an agent write to a landed spec is denied with the same text the commit guard prints', () => {
+  const repo = repoWithStatuses({ '009-f9': LANDED });
+  const reason = reasonOf(guard('--hook', write(repo, 'specs/009-f9/tasks.md')));
+  assert.equal(reason, landedReason('009-f9', '011-foo'));
+  assertRefusedWith(stageBookkeeping(repo, '009-f9'), '009-f9', reason);
+});
+
+test('S016-A7 the denial of an agent write to a landed spec gives the release to the owner, not the agent', () => {
+  const reason = reasonOf(guard('--hook', write(repoWithStatuses({ '009-f9': LANDED }), 'specs/009-f9/tasks.md')));
+  assert.match(reason, /\(1\) the owner, in their own terminal, releases 011-foo/);
+  assert.doesNotMatch(reason, /feature\.mjs release|\brun release\b/); // as U80 requires of the other refusals
+});
+
+test('S016-U12 an agent write to a spec that awaits its fork PR keeps the message for a spec that has not landed', () => {
+  const repo = repoWithStatuses({ '009-f9': 'Spec landed — awaiting fork PR' });
+  assert.equal(reasonOf(guard('--hook', write(repo, 'specs/009-f9/tasks.md'))), todaysMessage('009-f9', '011-foo'));
+});

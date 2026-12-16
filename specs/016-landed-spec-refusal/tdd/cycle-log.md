@@ -87,3 +87,20 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
   - A3, `set` in `bin/feature.mjs` skips `setActive`: killed, `ENOENT … .specify/feature.json` when the test reads which
     feature holds the checkout at the end
   - A4, `stagedCheck()` takes the holder from the main checkout: killed, the worktree's commit is refused
+
+## Cycle 5: A6, A7 the agent edit guard gives the same refusal, with baseline U12
+
+- tests: `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A6`, `S016-A7` (new)
+- red: `node --test --test-name-pattern="^S016-<id> " …`, with `hook()` not yet wired
+  - A6 -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal`, actual `… work on 009-f9 from its own
+    worktree`, expected the landed reason
+  - A7 -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\(1\) the owner, in their own
+    terminal, releases 011-foo/`
+- green: `hook()` passes `landedSpecs(root, [relPath])` to `decide()`. Suite -> tests=545 pass=545 fail=0
+- refactor: none. The structural commit before this cycle (`80bf787a`) had already made the refusals a list and shared
+  `specFolder`, with 542/542 before and after and no test changed
+- A7's second assertion never failed in the red, so it was checked with a mutant: "(or run release yourself)" added to
+  route 1 -> killed, `expected to not match …|\brun release\b/`
+- baseline U12: passed before `hook()` was wired. Mutant, the lookup tests `/landed/i` on the Status text instead of
+  `parseStatus`: killed, actual landed reason for `Spec landed — awaiting fork PR`. Files restored from the saved bytes
+- note: one wiring change turned A6 and A7 green together; each had its own red first

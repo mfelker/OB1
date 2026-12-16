@@ -82,15 +82,15 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 ### Tests for User Story 2 (mandatory; write first, confirm red)
 
-- [ ] T019 [US2] [A6] Acceptance test: in a checkout held by X, `--hook` with a Write to landed Y's folder denies with exactly the landed reason, the same text `--staged` prints for that path, in `<ACC>`
-- [ ] T020 [US2] [U12] Acceptance test *(passes today)*: `--hook` with a write to a spec whose Status on `main` is `Spec landed — awaiting fork PR` denies with exactly today's message, in `<ACC>`
-- [ ] T021 [US2] [A7] Acceptance test: that denial gives route 1 to "the owner, in their own terminal" and never names the release subcommand as a command to run (the rule U80 applies to the other refusals), in `<ACC>`
+- [X] T019 [US2] [A6] Acceptance test: in a checkout held by X, `--hook` with a Write to landed Y's folder denies with exactly the landed reason, the same text `--staged` prints for that path, in `<ACC>`
+- [X] T020 [US2] [U12] Acceptance test *(passes today)*: `--hook` with a write to a spec whose Status on `main` is `Spec landed — awaiting fork PR` denies with exactly today's message, in `<ACC>`
+- [X] T021 [US2] [A7] Acceptance test: that denial gives route 1 to "the owner, in their own terminal" and never names the release subcommand as a command to run (the rule U80 applies to the other refusals), in `<ACC>`
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] [A6] [A7] [U12] In `hook()`, pass the landed set for the target path to `decide()`, using the lookup from T015, in `<GUARD>`
+- [X] T022 [US2] [A6] [A7] [U12] In `hook()`, pass the landed set for the target path to `decide()`, using the lookup from T015, in `<GUARD>`
 
-- [ ] T038 [US2] [A6] [A7] Outer loop green for US2: these pass as plain tests, with no `todo` left, in `<ACC>`
+- [X] T038 [US2] [A6] [A7] Outer loop green for US2: these pass as plain tests, with no `todo` left, in `<ACC>`
 
 **Checkpoint**: T019 to T021 green; U95 to U98, A10 to A17 and A20 unchanged and green.
 
