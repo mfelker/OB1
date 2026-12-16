@@ -41,3 +41,19 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
 - green: moved `statusOf` unchanged from `bin/feature.mjs` to an export of `lib/feature-model.mjs`; the CLI imports it.
   Suite -> tests=538 pass=533 fail=0 todo=5
 - refactor: none; the move left one copy
+
+## Cycle 2: U1 decide() words the refusal of a landed spec, with baselines U2, U3, U4
+
+- test: `.fork/ci/test/feature-guard.test.mjs::S016-U1 …` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/feature-guard.test.mjs "S016-U1 …"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal`, actual reason `… work on 009-f9 from its
+  own worktree`, expected `landed: true` and the landed reason (tests=1 pass=0 fail=1)
+- green: `decide()` takes `landed` (default: empty set) and, inside the branch that already refuses, returns the landed
+  reason and mark for a spec in it. Suite -> tests=542 pass=537 fail=0 todo=5
+- refactor: none
+- baselines U2, U3, U4 (new, same file): passed on the untouched `decide()` before this change. Mutants of
+  `lib/feature-guard.mjs`, each restored from the saved bytes (same checksum, 17/17 pass after):
+  - U2, `if (landed.has(folder))` -> `if (true)`: killed, `AssertionError: no set`, actual carries `landed: true`
+  - U3, the folder check also taken when `landed.has(folder)`, whoever holds: killed, actual `allowed: false`,
+    expected `allowed: true`
+  - U4, the same check also taken with no holder: killed, actual `allowed: false`, expected `allowed: true`

@@ -52,9 +52,9 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 - [ ] T003 [US1] [A1] Acceptance test, first red, the issue #39 replay: checkout held by X, Y's Status on `main` is `Landed <date> via <sha>`, a staged change to `specs/Y/tasks.md`. `--staged` exits 1 with the landed reason, and the output does not contain "from its own worktree", in `<ACC>`
 - [ ] T004 [US1] [A2] Acceptance test: the same with `Landed <date> via fork PR #<N>`, in `<ACC>`
-- [ ] T005 [US1] [U1] Unit test: given Y in the set of landed specs, `decide()` refuses with exactly the landed reason and marks the refusal as landed, in `<UNIT>`
-- [ ] T006 [US1] [U2] Unit test *(passes today)*: `decide()` gives exactly today's message, with no landed mark, when Y is not in the set and when no set is given, in `<UNIT>`
-- [ ] T007 [US1] [U3] [U4] Unit test *(passes today)*: a landed holder may still write in its own folder, and an unheld checkout may write in a landed spec's folder, in `<UNIT>`
+- [X] T005 [US1] [U1] Unit test: given Y in the set of landed specs, `decide()` refuses with exactly the landed reason and marks the refusal as landed, in `<UNIT>`
+- [X] T006 [US1] [U2] Unit test *(passes today)*: `decide()` gives exactly today's message, with no landed mark, when Y is not in the set and when no set is given, in `<UNIT>`
+- [X] T007 [US1] [U3] [U4] Unit test *(passes today)*: a landed holder may still write in its own folder, and an unheld checkout may write in a landed spec's folder, in `<UNIT>`
 - [ ] T008 [US1] [U8] [U9] Acceptance test *(passes today)*: for each of `Draft`, `Spec landed — awaiting fork PR`, `Abandoned <date>`, an unrecognized Status, no Status line, and no `spec.md` on `main`, the commit is refused with exactly today's message and the `--no-verify` line, in `<ACC>`
 - [ ] T009 [US1] [U6] Acceptance test: Y is landed on `main` while the held checkout, a worktree on an older branch, still has Y as `Draft`. The refusal is the landed reason, in `<ACC>`
 - [ ] T010 [US1] [U7] Acceptance test *(passes today)*: the held checkout's copy of Y says `Landed …` but `main` says `Draft`. The refusal is today's message, in `<ACC>`
@@ -66,7 +66,7 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] [U1] [U2] [U3] [U4] In `decide()`, accept the optional set of landed spec names and, in the branch that refuses another feature's existing folder, return the landed reason and mark for a spec in the set (contract "File mode", research R1, R3), in `<DECIDE>`
+- [X] T014 [US1] [U1] [U2] [U3] [U4] In `decide()`, accept the optional set of landed spec names and, in the branch that refuses another feature's existing folder, return the landed reason and mark for a spec in the set (contract "File mode", research R1, R3), in `<DECIDE>`
 - [ ] T015 [US1] [A1] [A2] [U6] [U7] [U8] [U9] Add the landed lookup: for the spec folders a write touches, read `spec.md` from local `main` and keep those whose Status parses as landed. Any failure means not landed (contract "When a spec counts as landed", research R2), in `<GUARD>`
 - [ ] T016 [US1] [A1] [A2] [A5] [U10] [U11] In `stagedCheck()`, pass the landed set to `decide()`, and leave out the closing `--no-verify` line only when every refused path is marked landed (contract "Commit mode", research R3), in `<GUARD>`
 

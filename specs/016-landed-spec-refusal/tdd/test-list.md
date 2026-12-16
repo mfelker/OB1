@@ -41,10 +41,10 @@ A1 to A7 run the real guard, `node .fork/ci/bin/feature-guard.mjs --staged|--hoo
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| U1  | With Y in the set of landed specs, a write under `specs/Y/` held by X is refused as a landed refusal: exactly the landed reason, plus the landed mark the commit guard reads | FR-002, FR-003, FR-004, FR-011 | example | PENDING | |
-| U2  | With Y not in the set, or no set given, the refusal is exactly today's message with no landed mark | FR-008 | characterization | PENDING | |
-| U3  | A holder that is itself in the landed set may still write under its own folder | EC-6, FR-001 | characterization | PENDING | |
-| U4  | An unheld checkout may write under a landed spec's folder | FR-001, FR-004 | characterization | PENDING | |
+| U1  | With Y in the set of landed specs, a write under `specs/Y/` held by X is refused as a landed refusal: exactly the landed reason, plus the landed mark the commit guard reads | FR-002, FR-003, FR-004, FR-011 | example | DONE | `.fork/ci/test/feature-guard.test.mjs::S016-U1 a write to a spec in the landed set is refused with the two routes, marked as landed` |
+| U2  | With Y not in the set, or no set given, the refusal is exactly today's message with no landed mark | FR-008 | characterization | BASELINE | `.fork/ci/test/feature-guard.test.mjs::S016-U2 a spec outside the landed set, or with no set given, keeps its message and is not marked landed` |
+| U3  | A holder that is itself in the landed set may still write under its own folder | EC-6, FR-001 | characterization | BASELINE | `.fork/ci/test/feature-guard.test.mjs::S016-U3 a holder that has itself landed may still write under its own folder` |
+| U4  | An unheld checkout may write under a landed spec's folder | FR-001, FR-004 | characterization | BASELINE | `.fork/ci/test/feature-guard.test.mjs::S016-U4 unheld: a write under a landed spec folder is allowed` |
 
 ### `.fork/ci/bin/feature-guard.mjs`
 
