@@ -647,3 +647,137 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the command
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=639 pass=639 fail=0 todo=0, exit 0
+
+## Refactor before the document cycles
+
+- `section()` moved unchanged from `tdd-docs.test.mjs` to `helpers/text.mjs`, so the new document tests can use it. Its tests pass. Commit `16945d50`.
+
+## Cycle 62: U76 the rubric's fork sections include the mutation tool
+
+- test: `.fork/ci/test/tdd-overrides.test.mjs::U35 tdd-test-quality-rubric.md override pins its base and adds only delimited fork sections` (existing, amended: `REVIEWED` lists the new section; nothing removed)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/tdd-overrides.test.mjs "U35 tdd-test-quality-rubric.md override pins its base and adds only delimited fork sections"`
+  -> `AssertionError [ERR_ASSERTION]: fork sections must be exactly the reviewed ones`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md`; that file and the unit files (62) pass
+- refactor: none needed
+- commit: `010a8b78`
+
+## Cycle 63: A9 the rubric has the auditor copy the score as a sample, with its counts, files, version and who chose the mutants
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-A9 the rubric has the auditor copy the score as a sample, with its counts, files, version and who chose the mutants` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-A9 the rubric has the auditor copy the score as a sample, with its counts, files, version and who chose the mutants"`
+  -> `AssertionError [ERR_ASSERTION]: missing: **Score.** Copy 'sampled K/N' from the report, with the killed, survived and could-not-run counts, the files, the tool's version, and the fact that the auditor chose the mutants.`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md`; unit files 62 passed, 0 failed
+- refactor: none needed
+- commit: `5752bedb`
+
+## Cycle 64: A11 the rubric keeps an equivalent survivor listed and counted, with the judgment beside it
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-A11 the rubric keeps an equivalent survivor listed and counted, with the judgment beside it` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-A11 the rubric keeps an equivalent survivor listed and counted, with the judgment beside it"`
+  -> `AssertionError [ERR_ASSERTION]: missing: **Survivors.** Judge each one. An equivalent mutant stays listed and counted, with the judgment beside it. One inside a 'DONE' behavior is still a 'HIGH' finding.`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md`; unit files 63 passed, 0 failed
+- refactor: none needed
+- commit: `ab3306da`
+
+## Cycle 65: A12 the rubric makes a sampled score a gap, so the verdict is at best PASS_WITH_GAPS
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-A12 the rubric makes a sampled score a gap, so the verdict is at best PASS_WITH_GAPS` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-A12 the rubric makes a sampled score a gap, so the verdict is at best PASS_WITH_GAPS"`
+  -> `AssertionError [ERR_ASSERTION]: missing: **Verdict.** A sampled score is always a gap: the verdict is at best 'PASS_WITH_GAPS', even when every mutant was killed.`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md`; unit files 64 passed, 0 failed
+- refactor: none needed
+- commit: `9da22eaf`
+
+## Cycle 66: U73 the rubric covers choosing mutants, suite-only and crash kills, could not run, SQL and comparing scores
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-U73 the rubric covers choosing mutants, suite-only and crash kills, could not run, SQL and comparing scores` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-U73 the rubric covers choosing mutants, suite-only and crash kills, could not run, SQL and comparing scores"`
+  -> `AssertionError [ERR_ASSERTION]: missing: **Choosing mutants.** Aim at behaviors an acceptance criterion depends on, and at security, data-loss and failure paths. Make one small fault for each, and name the behavior's own tests.`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md`; unit files 65 passed, 0 failed
+- refactor: none needed
+- commit: `3cba8a53`
+
+## Cycle 67: A16 the rubric has a re-audit run the saved list first and add mutants only for code changed since the last audit
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-A16 the rubric has a re-audit run the saved list first and add mutants only for code changed since the last audit` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-A16 the rubric has a re-audit run the saved list first and add mutants only for code changed since the last audit"`
+  -> `AssertionError [ERR_ASSERTION]: missing: **Re-audit.** Run the saved list first. Add mutants only for code that changed since the 'verified_at' commit of the last 'verification.md'; if nothing changed, add none. When a saved mutant's text is gone, rewrite it for the new code or remove it, and say which in the report.`
+- green: `.specify/templates/overrides/tdd-test-quality-rubric.md`; unit files 66 passed, 0 failed
+- refactor: none needed
+- commit: `d4da5326`
+
+## Cycle 68: A8 the audit can find the tool in the profile and Phase 4 sends the auditor to it instead of hand edits
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-A8 the audit can find the tool in the profile and Phase 4 sends the auditor to it instead of hand edits` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-A8 the audit can find the tool in the profile and Phase 4 sends the auditor to it instead of hand edits"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / + actual - expected / + 'null' / - 'node .fork/ci/bin/mutate.mjs' / generatedMessage: true, / actual: 'null',`
+- green: `.specify/extensions/tdd/.specify-dev/agent-commands/claude/speckit-tdd-verify/SKILL.md`, `.specify/extensions/tdd/commands/speckit.tdd.verify.md`, `.specify/memory/tdd-profile.md`; unit files 67 passed, 0 failed
+- refactor: none needed
+- commit: `80c98c59`
+
+## Cycle 69: U72 both copies of the audit command have the same fork blocks, which allow the two mutation files
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-U72 both copies of the audit command have the same fork blocks, which allow the two mutation files` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-U72 both copies of the audit command have the same fork blocks, which allow the two mutation files"`
+  -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: / 1 !== 2 / generatedMessage: true, / actual: 1, / expected: 2, / operator: 'strictEqual',`
+- green: `.specify/extensions/tdd/.specify-dev/agent-commands/claude/speckit-tdd-verify/SKILL.md`, `.specify/extensions/tdd/commands/speckit.tdd.verify.md`; unit files 68 passed, 0 failed
+- refactor: none needed
+- commit: `b620766a`
+
+## Cycle 70: U71 the profile describes the mutation tool and no longer says there is none
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-U71 the profile describes the mutation tool and no longer says there is none` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-U71 the profile describes the mutation tool and no longer says there is none"`
+  -> `AssertionError [ERR_ASSERTION]: the old notes are gone`
+- green: `.specify/memory/tdd-profile.md`; unit files 69 passed, 0 failed
+- refactor: none needed
+- commit: `795d9b9a`
+
+## Cycle 71: U74 the fork-ci README explains the list, the command, the verdicts and the exit codes, with an example that is a valid list
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-U74 the fork-ci README explains the list, the command, the verdicts and the exit codes, with an example that is a valid list` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-U74 the fork-ci README explains the list, the command, the verdicts and the exit codes, with an example that is a valid list"`
+  -> `AssertionError [ERR_ASSERTION]: the section exists`
+- green: `.fork/ci/README.md`; unit files 70 passed, 0 failed
+- refactor: none needed
+- commit: `8eeddd76`
+
+## Cycle 72: U75 the runbook names the tool in the TDD workflow and allows pinned fork blocks in the vendored extension
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-U75 the runbook names the tool in the TDD workflow and allows pinned fork blocks in the vendored extension` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-U75 the runbook names the tool in the TDD workflow and allows pinned fork blocks in the vendored extension"`
+  -> `AssertionError [ERR_ASSERTION]: missing: **Mutants**: the audit checks test strength with 'node .fork/ci/bin/mutate.mjs'`
+- green: `.fork/README.md`; unit files 71 passed, 0 failed
+- refactor: none needed
+- commit: `b54fd5c7`
+
+## Cycle 73: U77 a change to the TDD profile triggers fork-ci's own tests
+
+- test: `.fork/ci/test/self-test-needed.test.mjs::U36 true for TDD overrides, the tdd extension, the constitution and .fork/README.md` (existing, amended: the profile moved from the look-alikes to the positive cases, because a test now reads it; a new look-alike took its place)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/self-test-needed.test.mjs "U36 true for TDD overrides, the tdd extension, the constitution and .fork/README.md"`
+  -> `AssertionError [ERR_ASSERTION]: .specify/memory/tdd-profile.md`
+- green: `.fork/ci/lib/self-test-needed.mjs`; that file and the unit files (71) pass
+- refactor: none needed
+- commit: `e7f6a121`
+
+## Cycle 74: U82 the playbook's fork sections include the recorded mutant
+
+- test: `.fork/ci/test/tdd-overrides.test.mjs::U35 tdd-loop-playbook.md override pins its base and adds only delimited fork sections` (existing, amended: `REVIEWED` lists the new section; nothing removed)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/tdd-overrides.test.mjs "U35 tdd-loop-playbook.md override pins its base and adds only delimited fork sections"`
+  -> `AssertionError [ERR_ASSERTION]: fork sections must be exactly the reviewed ones`
+- green: `.specify/templates/overrides/tdd-loop-playbook.md`; that file and the unit files (71) pass
+- refactor: none needed
+- commit: `1c36d902`
+
+## Cycle 75: U81 the playbook says how --only gives the recorded mutant, and that staged PRs keep the base-red procedure
+
+- test: `.fork/ci/test/mutate-docs.test.mjs::S017-U81 the playbook says how --only gives the recorded mutant, and that staged PRs keep the base-red procedure` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-docs.test.mjs "S017-U81 the playbook says how --only gives the recorded mutant, and that staged PRs keep the base-red procedure"`
+  -> `AssertionError [ERR_ASSERTION]: missing: Add the mutant to the feature's 'tdd/mutants.json' with the new test as its relevant test, and run 'node .fork/ci/bin/mutate.mjs --only <id>'; uncommitted changes are included.`
+- green: `.specify/templates/overrides/tdd-loop-playbook.md`; unit files 72 passed, 0 failed
+- refactor: none needed
+- commit: `988a1db3`
+
+## Suite after the audit documents
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=650 pass=650 fail=0 todo=0, exit 0

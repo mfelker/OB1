@@ -114,23 +114,23 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Tests for User Story 2 (write first, confirm red)
 
-- [ ] T038 [P] [US2] [U71] Docs test: the profile names the command, no longer says there is no mutation tool, and no longer lists `mutation` as a null capability (contract `audit-documents.md`), in `<TEST>/mutate-docs.test.mjs`
-- [ ] T039 [US2] [A9] [A11] [A12] [U73] Docs test: the rubric section `mutation tool (spec 017)` covers every point under "Rubric section" of the contract except the re-audit rule, in `<TEST>/mutate-docs.test.mjs`
-- [ ] T040 [US2] [A8] [U72] Docs test: both copies of the audit command have identical fork blocks that allow the two files, send Phase 4 to the tool and point to the rubric section; the project skill resolves to the rendered copy, in `<TEST>/mutate-docs.test.mjs`
-- [ ] T041 [US2] [U74] [U75] Docs test: `.fork/ci/README.md` explains the list, the command, the three verdicts and the exit codes, and its example list passes the real list check; `.fork/README.md` names the tool and the amended command, in `<TEST>/mutate-docs.test.mjs`
-- [ ] T042 [P] [US2] [U76] Add `mutation tool (spec 017)` to `REVIEWED` for the rubric, in `<TEST>/tdd-overrides.test.mjs`
-- [ ] T043 [P] [US2] [U77] A change to the TDD profile triggers fork-ci's own tests. The existing look-alike list asserts the opposite for `.specify/memory/tdd-profile.md`, so move that path to the positive case, in `<TEST>/self-test-needed.test.mjs`
+- [X] T038 [P] [US2] [U71] Docs test: the profile names the command, no longer says there is no mutation tool, and no longer lists `mutation` as a null capability (contract `audit-documents.md`), in `<TEST>/mutate-docs.test.mjs`
+- [X] T039 [US2] [A9] [A11] [A12] [U73] Docs test: the rubric section `mutation tool (spec 017)` covers every point under "Rubric section" of the contract except the re-audit rule, in `<TEST>/mutate-docs.test.mjs`
+- [X] T040 [US2] [A8] [U72] Docs test: both copies of the audit command have identical fork blocks that allow the two files, send Phase 4 to the tool and point to the rubric section; the project skill resolves to the rendered copy, in `<TEST>/mutate-docs.test.mjs`
+- [X] T041 [US2] [U74] [U75] Docs test: `.fork/ci/README.md` explains the list, the command, the three verdicts and the exit codes, and its example list passes the real list check; `.fork/README.md` names the tool and the amended command, in `<TEST>/mutate-docs.test.mjs`
+- [X] T042 [P] [US2] [U76] Add `mutation tool (spec 017)` to `REVIEWED` for the rubric, in `<TEST>/tdd-overrides.test.mjs`
+- [X] T043 [P] [US2] [U77] A change to the TDD profile triggers fork-ci's own tests. The existing look-alike list asserts the opposite for `.specify/memory/tdd-profile.md`, so move that path to the positive case, in `<TEST>/self-test-needed.test.mjs`
 
 ### Implementation for User Story 2
 
-- [ ] T044 [P] [US2] [A8] [U71] Name the command and rewrite the mutation notes, in `<ROOT>/.specify/memory/tdd-profile.md`
-- [ ] T045 [P] [US2] [A9] [A11] [A12] [U73] [U76] Add the rubric section, leaving the base text and existing fork sections as they are, in `<ROOT>/.specify/templates/overrides/tdd-test-quality-rubric.md`
-- [ ] T046 [P] [US2] [A8] [U72] Add the fork blocks to both `<TDDEXT>/commands/speckit.tdd.verify.md` and `<TDDEXT>/.specify-dev/agent-commands/claude/speckit-tdd-verify/SKILL.md`
-- [ ] T047 [P] [US2] [U74] Add the tool's section, including the limits (SQL, tests that need installed packages, tests that use a database themselves), and the new modules in "Layout", in `<ROOT>/.fork/ci/README.md`
-- [ ] T048 [P] [US2] [U75] Describe the tool in "TDD workflow", and correct "Never edit `.specify/extensions/tdd/`" to allow marked fork blocks that a test pins, naming specs 014 and 017, in `<ROOT>/.fork/README.md`
-- [ ] T049 [P] [US2] [U77] Add `.specify/memory/tdd-profile.md` to the exact paths, in `<LIB>/self-test-needed.mjs`
+- [X] T044 [P] [US2] [A8] [U71] Name the command and rewrite the mutation notes, in `<ROOT>/.specify/memory/tdd-profile.md`
+- [X] T045 [P] [US2] [A9] [A11] [A12] [U73] [U76] Add the rubric section, leaving the base text and existing fork sections as they are, in `<ROOT>/.specify/templates/overrides/tdd-test-quality-rubric.md`
+- [X] T046 [P] [US2] [A8] [U72] Add the fork blocks to both `<TDDEXT>/commands/speckit.tdd.verify.md` and `<TDDEXT>/.specify-dev/agent-commands/claude/speckit-tdd-verify/SKILL.md`
+- [X] T047 [P] [US2] [U74] Add the tool's section, including the limits (SQL, tests that need installed packages, tests that use a database themselves), and the new modules in "Layout", in `<ROOT>/.fork/ci/README.md`
+- [X] T048 [P] [US2] [U75] Describe the tool in "TDD workflow", and correct "Never edit `.specify/extensions/tdd/`" to allow marked fork blocks that a test pins, naming specs 014 and 017, in `<ROOT>/.fork/README.md`
+- [X] T049 [P] [US2] [U77] Add `.specify/memory/tdd-profile.md` to the exact paths, in `<LIB>/self-test-needed.mjs`
 
-- [ ] T067 [US2] [A8] [A9] [A11] [A12] Outer loop green for US2: these pass as plain tests, with no `todo` left, in `<TEST>/mutate-docs.test.mjs`
+- [X] T067 [US2] [A8] [A9] [A11] [A12] Outer loop green for US2: these pass as plain tests, with no `todo` left, in `<TEST>/mutate-docs.test.mjs`
 
 **Checkpoint**: T038 to T043 green. `tdd-run-baseline.test.mjs` is unchanged and green.
 
@@ -144,16 +144,16 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 - [X] T050 [US3] [A13] [A14] [U78] Two runs of one list on unchanged code give the same verdicts, score and counts (SC-005). After the test is strengthened, the survivor is killed. After the code changes so that a mutant's text is gone, that mutant could not run, in `<ACC>`
 - [X] T051 [US3] [A15] [U79] [U80] `--only` runs just the named mutants, prints their records as JSON on standard output with progress on standard error, leaves an existing report alone, and refuses an unknown id. With an uncommitted new test, the record has the edit, the failure and `restored: true`, in `<ACC>`
-- [ ] T052 [P] [US3] [A16] [U81] Docs test: the rubric section has the re-audit rule, and the playbook section `recorded mutant with the tool (spec 017)` says what the contract requires, in `<TEST>/mutate-docs.test.mjs`
-- [ ] T053 [P] [US3] [U82] Add the new section to `REVIEWED` for the playbook, in `<TEST>/tdd-overrides.test.mjs`
+- [X] T052 [P] [US3] [A16] [U81] Docs test: the rubric section has the re-audit rule, and the playbook section `recorded mutant with the tool (spec 017)` says what the contract requires, in `<TEST>/mutate-docs.test.mjs`
+- [X] T053 [P] [US3] [U82] Add the new section to `REVIEWED` for the playbook, in `<TEST>/tdd-overrides.test.mjs`
 
 ### Implementation for User Story 3
 
 - [X] T054 [US3] [A13] [A14] [A15] [U78] [U79] [U80] Add `--only`, in `<CLI>`
-- [ ] T055 [P] [US3] [A16] Add the re-audit rule to the rubric section, in `<ROOT>/.specify/templates/overrides/tdd-test-quality-rubric.md`
-- [ ] T056 [P] [US3] [U81] [U82] Add the playbook section, in `<ROOT>/.specify/templates/overrides/tdd-loop-playbook.md`
+- [X] T055 [P] [US3] [A16] Add the re-audit rule to the rubric section, in `<ROOT>/.specify/templates/overrides/tdd-test-quality-rubric.md`
+- [X] T056 [P] [US3] [U81] [U82] Add the playbook section, in `<ROOT>/.specify/templates/overrides/tdd-loop-playbook.md`
 
-- [ ] T068 [US3] [A13] [A14] [A15] [A16] Outer loop green for US3: these pass as plain tests, with no `todo` left, in `<ACC>` and `<TEST>/mutate-docs.test.mjs`
+- [X] T068 [US3] [A13] [A14] [A15] [A16] Outer loop green for US3: these pass as plain tests, with no `todo` left, in `<ACC>` and `<TEST>/mutate-docs.test.mjs`
 
 **Checkpoint**: T050 to T053 green.
 
