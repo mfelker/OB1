@@ -96,3 +96,14 @@ test('S017-U75 the runbook names the tool in the TDD workflow and allows pinned 
   says(workflow, "Don't edit `.specify/extensions/tdd/` except in marked fork blocks that a `.fork/ci` test pins: specs 014 (`speckit.tdd.run`) and 017 (`speckit.tdd.verify`).");
   assert.ok(!workflow.includes('Never edit `.specify/extensions/tdd/`'), 'the old rule is gone');
 });
+
+test('S017-U81 the playbook says how --only gives the recorded mutant, and that staged PRs keep the base-red procedure', () => {
+  const [block] = forkBlocks(`${OVERRIDES}/tdd-loop-playbook.md`, 'recorded mutant with the tool (spec 017)');
+  says(
+    block,
+    "Add the mutant to the feature's `tdd/mutants.json` with the new test as its relevant test, and run `node .fork/ci/bin/mutate.mjs --only <id>`; uncommitted changes are included.",
+    'When the verdict is *killed*, copy the edit, the failure and `restored: true` into the cycle log.',
+    "When it *survived*, or was killed by the full suite only, the new test doesn't check the behavior: rewrite it.",
+    "This doesn't replace the base-red procedure for a staged upstream PR.",
+  );
+});

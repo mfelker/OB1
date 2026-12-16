@@ -131,7 +131,13 @@ still passes with the mutant in place, the test is worthless. Rewrite it.
 
 <!-- fork: recorded mutant with the tool (spec 017) -->
 **Fork procedure: the recorded mutant.** `node .fork/ci/bin/mutate.mjs` can do the
-check above without touching the working tree.
+check above without touching the working tree. Add the mutant to the feature's
+`tdd/mutants.json` with the new test as its relevant test, and run
+`node .fork/ci/bin/mutate.mjs --only <id>`; uncommitted changes are included. When the
+verdict is *killed*, copy the edit, the failure and `restored: true` into the cycle
+log. When it *survived*, or was killed by the full suite only, the new test doesn't
+check the behavior: rewrite it. This doesn't replace the base-red procedure for a
+staged upstream PR.
 
 <!-- /fork -->
 
