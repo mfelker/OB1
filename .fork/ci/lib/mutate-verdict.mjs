@@ -21,6 +21,7 @@ export function judge(base, result) {
   if (counts.passed < before) return couldNot(`only ${counts.passed} of ${before} tests passed, and none failed`);
   return { verdict: 'survived' };
 }
+
 /** Why the relevant test `label` can't judge any mutant, from its run on the unmodified copy; null when it can. */
 export function baselineProblem(label, base) {
   if (base.timedOut) return `${label} timed out after ${base.timeoutSec} s on the unmodified copy`;
@@ -30,13 +31,16 @@ export function baselineProblem(label, base) {
   if (!(countsOf(base.output)?.passed > 0)) return `${label} has no passing test on the unmodified copy`;
   return null;
 }
+
 /** Why a relevant test can't run in a copy of the files alone, or null: SQL checks need a database. */
 export function databaseReason(test, { suiteUsesDatabase }) {
   if (test.suite) return suiteUsesDatabase ? 'the full suite needs a database' : null;
   return test.file.endsWith('.sql') ? `${test.file} needs a database` : null;
 }
+
 /** True when a failing run's output shows no assertion failure, so the mutant may just be broken code. */
 export const nonAssertion = output => !/\bAssertionError\b|^E\s+(assert\b|Failed: DID NOT RAISE)/m.test(output);
+
 /**
  * A mutant's verdict over its relevant tests, in order, stopping at the first that decides.
  * `run(test)` gives { base, result }; `ran` lists each test that ran with its result.
@@ -51,6 +55,7 @@ export async function judgeTests(tests, run) {
   }
   return { verdict: 'survived', ran };
 }
+
 /** What the full suite makes of a survivor. `skip` says why it isn't used; a suite that is red unmodified isn't either. */
 export function judgeSurvivor({ skip, base, result }) {
   const why = skip ?? baselineProblem('the full suite', base);
@@ -59,8 +64,10 @@ export function judgeSurvivor({ skip, base, result }) {
   if (verdict === 'killed') return { verdict, suiteOnly: true };
   return { verdict: 'survived', suiteCheck: reason ? `unclear: ${reason}` : 'passed' };
 }
+
 /** `sampled K/N` over the mutants that were killed or survived; `unmeasured` when there are none. */
 export const score = ({ killed, survived }) => (killed + survived === 0 ? 'unmeasured' : `sampled ${killed}/${killed + survived}`);
+
 /** The run's overall result and exit code. */
 export function overall({ survived, couldNotRun }, { toolFailed = false } = {}) {
   if (toolFailed) return { result: 'tool-failed', exit: 2 };

@@ -139,6 +139,7 @@ export function applyMutant(run, edits) {
   const refused = confirmEdits(run, edited);
   return refused ? { refused } : { files };
 }
+
 /** Delete `path`, making folders a test left read-only writable first. */
 function removeTree(path) {
   try {
@@ -163,6 +164,7 @@ export function resetCopy(run) {
   const left = git(run.copy, ['status', '--porcelain', '--ignored', '--untracked-files=all']).trim();
   if (left) throw new CopyError(`could not reset the copy: still changed: ${left.split('\n')[0]}`);
 }
+
 /** Delete the run folder. Throws CopyError, naming it, when that fails. */
 export function removeRun(run) {
   try {
@@ -199,6 +201,7 @@ export function checkSyntax(path, { env = process.env, original } = {}) {
   if (r.error) return 'not available';
   return r.status === 0 ? 'passed' : 'failed';
 }
+
 /** The worktree's commit, and whether anything but the `except` files is uncommitted. */
 export function worktreeState(tree, { except }) {
   const changed = changedFiles(tree).filter(f => !except.includes(f));
@@ -213,6 +216,7 @@ export function snapshot(tree) {
     return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${createHash('sha256').update(readFileSync(path)).digest('hex')}`];
   }));
 }
+
 /** The worktree's differences from an earlier snapshot, as `added|changed|deleted <file>`; `except` is the run report. */
 export function changesSince(before, tree, { except } = {}) {
   const now = snapshot(tree);

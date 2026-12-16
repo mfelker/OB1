@@ -85,6 +85,7 @@ export async function pointAt(run, folder) {
   if (tree !== run.copy) throw new RunError(`the adapter would test ${tree}, not the copy`);
   if (!folderExists) throw new RunError(`folder not found in tree: ${folder}`);
 }
+
 /** Run one relevant test: { file, name }, { file } or { suite: true }. */
 export async function runTests(run, test, { timeoutSec, maxOutput }) {
   const path = test.file && join(run.copy, test.file);
@@ -93,10 +94,12 @@ export async function runTests(run, test, { timeoutSec, maxOutput }) {
   const r = await adapter(run, args, { timeoutSec, maxOutput });
   return { ...r, timeoutSec, durationMs: Date.now() - start };
 }
+
 const MIN_LIMIT_SEC = 20;
 
 /** Seconds a mutant's tests may take, from what the same tests took on the unmodified copy; `override` wins. */
 export const timeLimit = (baseMs, override) => override ?? Math.max(MIN_LIMIT_SEC, Math.ceil((baseMs * 4) / 1000));
+
 /**
  * The failing tests' output of the last suite run. The adapter leaves it only in the result file that run-folder
  * writes to the temporary folder; it is evidence for the report and never decides a verdict.
