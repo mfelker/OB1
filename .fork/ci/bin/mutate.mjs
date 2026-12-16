@@ -233,8 +233,8 @@ async function main(argv) {
   const list = options.list ? resolve(options.list) : join(target.featureDir, 'tdd', 'mutants.json');
   const report = options.report ? reportPath(options.report, target, list) : join(target.featureDir, 'tdd', 'mutation-report.json');
   if (realPath(report) === realPath(list)) throw new UsageError(`the list and the report are the same file: ${shown(list)}`);
-  if (!existsSync(dirname(report))) throw new UsageError(`no folder for the report: ${shown(dirname(report))}`);
   const mutants = readMutants(list, options.only);
+  if (!existsSync(dirname(report))) throw new UsageError(`no folder for the report: ${shown(dirname(report))}`);
   const print = text => (options.only ? process.stderr : process.stdout).write(text);
 
   const started = new Date();
@@ -252,7 +252,9 @@ async function main(argv) {
     records = done.records;
     if (done.failure) failures.push(done.failure);
   } finally {
-    await new Promise(setImmediate); // a signal that arrived during a synchronous step is handled first
+    // A signal that arrived during a synchronous step is handled first. It is read when the event loop polls, and only
+    // the second of two immediates is sure to run after a poll.
+    for (let i = 0; i < 2; i++) await new Promise(setImmediate);
     try {
       removeRun(run);
     } catch (err) {
