@@ -1,0 +1,21 @@
+// Verdicts, score and overall result of a mutation run: results in, words out, no I/O
+// (specs/017-tdd-mutation-tool/data-model.md, "Verdict rules").
+
+/** The last `tests=N pass=N fail=N` of the adapter's summary line, as numbers; null when there is none to read. */
+export function countsOf(output) {
+  const m = [...output.matchAll(/^\[tdd\] .*tests=(\d+) pass=(\d+) fail=(\d+) → /gm)].at(-1);
+  return m ? { tests: Number(m[1]), passed: Number(m[2]), failed: Number(m[3]) } : null;
+}
+
+/** One relevant test's verdict on a mutant, from its adapter runs on the unmodified copy and on the mutant. */
+export function judge(base, result) {
+  if (countsOf(result.output).failed > 0) return { verdict: 'killed' };
+  throw new Error('not implemented: no failure');
+}
+export const baselineProblem = () => { throw new Error('not implemented: baselineProblem'); };
+export const databaseReason = () => { throw new Error('not implemented: databaseReason'); };
+export const nonAssertion = () => { throw new Error('not implemented: nonAssertion'); };
+export const judgeTests = () => { throw new Error('not implemented: judgeTests'); };
+export const judgeSurvivor = () => { throw new Error('not implemented: judgeSurvivor'); };
+export const score = () => { throw new Error('not implemented: score'); };
+export const overall = () => { throw new Error('not implemented: overall'); };

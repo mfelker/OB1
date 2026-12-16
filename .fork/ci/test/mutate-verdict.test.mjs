@@ -1,0 +1,19 @@
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  baselineProblem, databaseReason, judge, judgeSurvivor, judgeTests, nonAssertion, overall, score,
+} from '../lib/mutate-verdict.mjs';
+
+const COULD_NOT = 'could not run';
+/** An adapter run that ended with this summary line. */
+const ran = (code, counts, result) => ({ code, timedOut: false, output: `test output\n[tdd] file node-test feature=f folder=x: ${counts} → ${result}\n` });
+const PASS_2 = ran(0, 'tests=2 pass=2 fail=0', 'pass');
+const FAIL_1 = ran(1, 'tests=2 pass=1 fail=1', 'fail');
+const NO_COUNTS = ran(1, 'tests=? pass=? fail=?', 'fail: test counts unreadable');
+const ZERO = ran(3, 'tests=0 pass=0 fail=0', 'no tests matched');
+const TIMED_OUT = { code: 137, timedOut: true, timeoutSec: 20, output: 'cut off' };
+
+test('S017-U41 at least one reported failure is killed', () => {
+  assert.deepEqual(judge(PASS_2, FAIL_1), { verdict: 'killed' });
+});
