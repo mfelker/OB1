@@ -148,3 +148,31 @@ export function withEnv(vars, body) {
     }
   }
 }
+
+/** Interrupt a run while its mutated test hangs; returns what the signal tests check. */
+export async function interrupted(signal) {
+  const repo = mutateRepo({ mutants: [{ ...MISSED, tests: [{ file: 'recipes/x/hang.test.mjs' }] }] });
+  const marks = makeRepo().dir;
+  writeFiles(repo, {
+    'recipes/x/hang.test.mjs': testFile(`import { writeFileSync } from 'node:fs';
+test('hangs when mutated', async () => {
+  if (m.twice(2) === 4) return;
+  writeFileSync(${JSON.stringify(join(marks, 'pid'))}, String(process.pid));
+  await new Promise(() => setInterval(() => {}, 1000));
+});`),
+    [REPORT]: '{"earlier":true}\n',
+  });
+  const before = repoState(repo);
+  const { child, done } = startMutate(repo);
+  const ended = done.then(r => { throw new Error(`ended before the interrupt: ${r.code} ${r.all}`); });
+  ended.catch(() => {});
+  const pid = Number(await Promise.race([until(() => existsSync(join(marks, 'pid')) && readFileSync(join(marks, 'pid'), 'utf8'), 'the mutated test'), ended]));
+  try {
+    child.kill(signal);
+    const { code } = await done;
+    const gone = await until(() => !alive(pid), 'the test process to end', 3000).catch(() => false);
+    return { repo, before, code, gone };
+  } finally {
+    if (alive(pid)) process.kill(pid, 'SIGKILL');
+  }
+}
