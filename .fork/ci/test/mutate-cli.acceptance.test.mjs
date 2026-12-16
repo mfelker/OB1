@@ -421,3 +421,11 @@ test('S017-U90 a closed output pipe does not stop the run: the report is written
   assert.equal(JSON.parse(readFileSync(join(repo.dir, REPORT), 'utf8')).score, 'sampled 1/2');
   assertNoLeftovers(repo);
 });
+
+test('S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up', async () => {
+  const { repo, before, code, gone } = await interrupted('SIGHUP');
+  assert.equal(code, 129);
+  assert.equal(gone, true, 'no test process is left');
+  assert.deepEqual(repoState(repo), before);
+  assertNoLeftovers(repo);
+});
