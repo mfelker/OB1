@@ -10,7 +10,7 @@ export function countsOf(output) {
 /** One relevant test's verdict on a mutant, from its adapter runs on the unmodified copy and on the mutant. */
 export function judge(base, result) {
   if (countsOf(result.output).failed > 0) return { verdict: 'killed' };
-  throw new Error('not implemented: no failure');
+  return { verdict: 'survived' };
 }
 export const baselineProblem = () => { throw new Error('not implemented: baselineProblem'); };
 export const databaseReason = () => { throw new Error('not implemented: databaseReason'); };

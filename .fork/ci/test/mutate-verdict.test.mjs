@@ -17,3 +17,7 @@ const TIMED_OUT = { code: 137, timedOut: true, timeoutSec: 20, output: 'cut off'
 test('S017-U41 at least one reported failure is killed', () => {
   assert.deepEqual(judge(PASS_2, FAIL_1), { verdict: 'killed' });
 });
+
+test('S017-U42 a pass with as many passing tests as on the unmodified copy survived', () => {
+  assert.deepEqual(judge(PASS_2, PASS_2), { verdict: 'survived' });
+});
