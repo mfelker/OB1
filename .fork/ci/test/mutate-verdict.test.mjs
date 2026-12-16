@@ -64,3 +64,19 @@ test('S017-U48 a relevant test that needs a database is named as such', () => {
   assert.equal(databaseReason({ suite: true }, { suiteUsesDatabase: false }), null);
   assert.equal(databaseReason({ file: 'a.test.mjs' }, { suiteUsesDatabase: true }), null);
 });
+
+test('S017-U49 an assertion failure is told apart from any other error in Node, Deno and pytest output', () => {
+  const assertions = {
+    node: "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n    code: 'ERR_ASSERTION',",
+    deno: 'error: AssertionError: Values are not equal.',
+    'pytest, bare assert': 'E       assert False\nE        +  where False = f(1)',
+    'pytest, raises': "E       Failed: DID NOT RAISE <class 'ValueError'>",
+  };
+  const others = {
+    'node, missing export': "  SyntaxError: The requested module './m.mjs' does not provide an export named 'f'",
+    'deno, crash': "error: TypeError: Cannot read properties of undefined (reading 'x')",
+    'pytest, crash': 'E       KeyError: 1\n    assert f(1)',
+  };
+  for (const [what, output] of Object.entries(assertions)) assert.equal(nonAssertion(output), false, what);
+  for (const [what, output] of Object.entries(others)) assert.equal(nonAssertion(output), true, what);
+});
