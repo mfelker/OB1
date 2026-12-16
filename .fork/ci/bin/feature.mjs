@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UsageError, parseFeatureArgs } from '../lib/args.mjs';
-import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree, statusOf } from '../lib/feature-model.mjs';
 import {
   LockBusy, acquireLock, commitPaths, countAhead, featureStateDir, git, mainCheckout, mergeSubjects, operationInProgress, toplevel, worktreePaths,
 } from '../lib/feature-git.mjs';
@@ -287,9 +287,6 @@ function writeStatus(main, id, status) {
   writeFileSync(join(main, path), text.replace(/^\*\*Status\*\*: .*$/m, `**Status**: ${status}`));
   grantedCommit(main, [path], `[fork] Spec ${id.slice(0, 3)}: Status ${status}`, 'land');
 }
-
-/** The Status line value of a spec text, or undefined. */
-const statusOf = text => text.match(/^\*\*Status\*\*: (.*)$/m)?.[1];
 
 /** Propose (and with no --dry-run, commit) Status lines for specs on main from their merges (FR-032). */
 function backfillStatus({ 'dry-run': dryRun, repo }) {

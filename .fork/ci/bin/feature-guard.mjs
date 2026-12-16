@@ -18,6 +18,22 @@ async function existingFolders(root) {
   return new Set([...onMain, ...local]);
 }
 
+/** Of the spec folders `relPaths` touch, those whose Status on main is Landed (spec 016). The checkout's own copy may
+ *  predate the landing. This only words a refusal, so a Status that can't be read counts as not landed. */
+async function landedSpecs(root, relPaths) {
+  const { git } = await lib('feature-git.mjs');
+  const { parseStatus, statusOf } = await lib('feature-model.mjs');
+  const { specFolder } = await lib('feature-guard.mjs');
+  const isLanded = id => {
+    try {
+      return parseStatus(statusOf(git(root, ['show', `main:specs/${id}/spec.md`])) ?? '')?.kind === 'landed';
+    } catch {
+      return false;
+    }
+  };
+  return new Set([...new Set(relPaths.map(specFolder).filter(Boolean))].filter(isLanded));
+}
+
 /** The file text a Write, Edit or MultiEdit would leave, from the hook's tool_input and the current file. */
 function contentAfter(toolInput, file) {
   if (typeof toolInput.content === 'string') return toolInput.content;
@@ -45,7 +61,7 @@ async function hook() {
   const { root, relPath } = repoRelative(input.tool_input?.file_path ?? input.tool_input?.notebook_path, input.cwd);
   if (relPath === null) return;
   const newActive = relPath === '.specify/feature.json' ? activeAfter(input.tool_input, join(root, relPath)) : undefined;
-  const d = decide({ relPath, holder: holder(root), newActive, folders: await existingFolders(root) });
+  const d = decide({ relPath, holder: holder(root), newActive, folders: await existingFolders(root), landed: await landedSpecs(root, [relPath]) });
   if (!d.allowed) console.log(denyJson(d.reason));
 }
 
@@ -115,19 +131,25 @@ async function stagedCheck() {
   const paths = git(root, ['diff', '--cached', '--name-only', '-z', '--no-renames']).split('\0').filter(Boolean);
   const nonce = process.env.FORK_FEATURE_GRANT;
   const grant = nonce ? validGrant(await stateDir(root), nonce, { checkout: root }) : null;
-  const lines = [];
+  const refusals = [];
   if (grant) {
-    for (const relPath of paths.filter(p => !grant.paths.includes(p))) lines.push(`  ${relPath}: not in the grant for this tool commit (${grant.tool})`);
+    for (const relPath of paths.filter(p => !grant.paths.includes(p))) {
+      refusals.push({ relPath, reason: `not in the grant for this tool commit (${grant.tool})` });
+    }
   }
   const held = holder(root);
   const folders = await existingFolders(root);
+  const landed = await landedSpecs(root, paths);
   for (const relPath of grant ? [] : paths) {
     if (relPath === '.specify/feature.json') continue;
-    const d = decide({ relPath, holder: held, folders });
-    if (!d.allowed) lines.push(`  ${relPath}: ${d.reason}`);
+    const d = decide({ relPath, holder: held, folders, landed });
+    if (!d.allowed) refusals.push({ relPath, ...d });
   }
-  if (lines.length === 0) return;
-  console.error(['feature-guard: commit refused (spec 010, parallel sessions)', ...lines, 'Bypass deliberately with git commit --no-verify.'].join('\n'));
+  if (refusals.length === 0) return;
+  const lines = refusals.map(r => `  ${r.relPath}: ${r.reason}`);
+  // A landed spec's message names two routes that need no bypass, so it is not suggested (spec 016, FR-011).
+  if (!refusals.every(r => r.landed)) lines.push('Bypass deliberately with git commit --no-verify.');
+  console.error(['feature-guard: commit refused (spec 010, parallel sessions)', ...lines].join('\n'));
   process.exitCode = 1;
 }
 

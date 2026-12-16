@@ -78,6 +78,9 @@ export function parseStatus(text) {
   return null;
 }
 
+/** The Status line value of a spec text, or undefined. */
+export const statusOf = text => text.match(/^\*\*Status\*\*: (.*)$/m)?.[1];
+
 /** The Status line text for a parsed Status (the inverse of parseStatus). */
 export function formatStatus(status) {
   switch (status.kind) {

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURE_COMMANDS } from '../lib/args.mjs';
+import { decide } from '../lib/feature-guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
@@ -68,15 +69,18 @@ test('A36 the constitution Lanes & Branching runs spec-kit in the spec worktree,
   assert.match(lanes, /the plan MUST record the code worktree's absolute path and every task path MUST be rooted at it/);
 });
 
-/** The runbook's Parallel sessions section, whitespace collapsed. */
-function parallelSessions() {
+/** The runbook's Parallel sessions section, with its line breaks. */
+function parallelSessionsText() {
   const text = read('.fork', 'README.md');
   const start = text.indexOf('\n## Parallel sessions\n');
   assert.ok(start >= 0, 'no "## Parallel sessions" section in .fork/README.md');
   const rest = text.slice(start + 1);
   const end = rest.indexOf('\n## ', 3);
-  return (end < 0 ? rest : rest.slice(0, end)).replace(/\s+/g, ' ');
+  return end < 0 ? rest : rest.slice(0, end);
 }
+
+/** The runbook's Parallel sessions section, whitespace collapsed. */
+const parallelSessions = () => parallelSessionsText().replace(/\s+/g, ' ');
 
 test('A37 the runbook start-up recipe goes from feature.mjs new to a running session in the new spec worktree', () => {
   const s = parallelSessions();
@@ -181,4 +185,69 @@ test('U195 .claude/settings.json registers the file hook with both guards, Bash 
   assert.deepEqual(entry('PreToolUse', 'Bash').map(h => h.command), [cmd('--bash-pre')]);
   assert.deepEqual(entry('PostToolUse', 'Bash').map(h => h.command), [cmd('--bash-post')]);
   for (const h of [...file, ...entry('PreToolUse', 'Bash'), ...entry('PostToolUse', 'Bash')]) assert.equal(h.timeout, 30, h.command);
+});
+
+// ---- Spec 016: the two routes for a landed spec's folder ----
+
+/** The runbook's "Change a landed spec's folder" section, inside Parallel sessions, with its line breaks. */
+function landedSpecSection() {
+  const section = parallelSessionsText().split("\n### Change a landed spec's folder\n")[1];
+  assert.ok(section, 'no "### Change a landed spec\'s folder" section under Parallel sessions');
+  return section.split('\n### ')[0];
+}
+
+/** The two routes of landedSpecSection(): each one's commands, without comments, and its text, whitespace collapsed. */
+function landedSpecRoutes() {
+  const routes = landedSpecSection().split(/^\*\*Route \d/m).slice(1);
+  assert.equal(routes.length, 2, 'expected a paragraph starting "**Route 1" and one starting "**Route 2"');
+  return routes.map(route => ({
+    commands: (/```bash\n([\s\S]*?)```/.exec(route)?.[1] ?? '').split('\n').map(line => line.replace(/\s*#.*$/, '')).filter(Boolean),
+    text: route.replace(/\s+/g, ' '),
+  }));
+}
+
+// Readers copy these commands, so each list is compared whole: a lost step or argument is a wrong instruction.
+test('S016-A8 the runbook gives both routes for a landed spec: who runs each, the steps in order, and when each fits', () => {
+  const [route1, route2] = landedSpecRoutes();
+  assert.deepEqual(route1.commands, [
+    'cd ~/Projects/ob1',
+    'node .fork/ci/bin/feature.mjs where',
+    'node .fork/ci/bin/feature.mjs release',
+    'node .fork/ci/bin/feature.mjs set <landed id>',
+    'git add specs/<landed id>',
+    'git commit -m "[fork] Spec NNN: <what you recorded>" -- specs/<landed id>',
+    'node .fork/ci/bin/feature.mjs release',
+    'node .fork/ci/bin/feature.mjs set <previous id>',
+  ]);
+  assert.match(route1.text, /owner only, in your own terminal/);
+  assert.match(route1.text, /Fits one small change to one spec\./);
+  assert.deepEqual(route2.commands, [
+    'cd ~/Projects/ob1',
+    'git worktree add .worktrees/fork-<desc> -b fork/<desc> main',
+    'cd .worktrees/fork-<desc>',
+    'git add specs/<landed id>',
+    'git commit -m "[fork] <what you recorded>"',
+    'git push -u origin fork/<desc>',
+    'gh pr create -R mfelker/OB1 --base main',
+  ]);
+  assert.match(route2.text, /holds no feature/);
+  assert.match(route2.text, /owner or an agent/);
+  assert.match(route2.text, /Fits a change to several specs at once, or one that should go through CI\./);
+});
+
+test('S016-U13 the runbook section the landed refusal names is a real heading', () => {
+  const { reason } = decide({ relPath: 'specs/009-f9/x.md', holder: 'specs/011-foo', folders: new Set(['009-f9']), landed: new Set(['009-f9']) });
+  const title = /Steps: \.fork\/README\.md, "([^"]+)"$/.exec(reason)?.[1];
+  assert.ok(title, `the refusal names no runbook section: ${reason}`);
+  assert.ok(read('.fork', 'README.md').split('\n').includes(`### ${title}`), `no "### ${title}" heading in .fork/README.md`);
+});
+
+test('S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY can use neither route for a landed spec', () => {
+  assert.match(landedSpecSection().replace(/\s+/g, ' '), /held through `SPECIFY_FEATURE_DIRECTORY` can use neither route/);
+});
+
+test('S016-U17 route 1 says which id set takes, and when to skip the last set', () => {
+  const [{ text: route1 }] = landedSpecRoutes();
+  assert.match(route1, /`where` prints the holder as `specs\/<id>`, but `set` takes the id without `specs\/`/);
+  assert.match(route1, /If it prints `holder: none`, skip the last `set`/);
 });

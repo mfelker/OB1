@@ -72,6 +72,43 @@ node .fork/ci/bin/feature.mjs abandon <id>         # owner only
 
 For a feature that has not landed: it commits `Abandoned <date>` on `main`, releases the feature, and removes only worktrees and branches that are clean and fully on `main` (the rest are kept and listed). Nothing is merged, and the number stays taken.
 
+### Change a landed spec's folder
+
+Landing removes a spec's worktree, but its folder still needs small changes afterwards, such as ticking the land task or recording a CI run. A checkout held by another feature refuses them, for commits and for agent edits. Two routes work, and neither needs `--no-verify`.
+
+**Route 1: switch the fork-`main` checkout (owner only, in your own terminal).** Fits one small change to one spec.
+
+```bash
+cd ~/Projects/ob1
+node .fork/ci/bin/feature.mjs where              # note the feature that holds the checkout
+node .fork/ci/bin/feature.mjs release
+node .fork/ci/bin/feature.mjs set <landed id>
+# make the change, then:
+git add specs/<landed id>
+git commit -m "[fork] Spec NNN: <what you recorded>" -- specs/<landed id>
+node .fork/ci/bin/feature.mjs release
+node .fork/ci/bin/feature.mjs set <previous id>
+```
+
+`where` prints the holder as `specs/<id>`, but `set` takes the id without `specs/`. If it prints `holder: none`, skip the last `set`.
+
+**Route 2: a worktree that holds no feature (the owner or an agent).** Fits a change to several specs at once, or one that should go through CI. Push `main` first if it is ahead of `origin/main`, or the two diverge when the PR merges.
+
+```bash
+cd ~/Projects/ob1
+git worktree add .worktrees/fork-<desc> -b fork/<desc> main
+cd .worktrees/fork-<desc>                        # no .specify/feature.json here, so no feature holds it
+# make the change, then:
+git add specs/<landed id>
+git commit -m "[fork] <what you recorded>"
+git push -u origin fork/<desc>
+gh pr create -R mfelker/OB1 --base main
+```
+
+Don't set a feature in that worktree, and remove it once the PR is merged.
+
+A session held through `SPECIFY_FEATURE_DIRECTORY` can use neither route, because its hold follows it into every checkout. Use a terminal or session without it.
+
 ### Tracker panel
 
 The speckit-companion tracker keys its saved pin by the checkout's folder. Open one tracker per worktree and pin it per worktree, or set it to `auto` so it follows that checkout's active feature. Never pin one tracker to another worktree's feature.

@@ -1,7 +1,7 @@
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLane, checkName, codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree } from '../lib/feature-model.mjs';
+import { checkLane, checkName, codeBranch, codeWorktree, featureId, formatStatus, nextNumber, parseStatus, specBranch, specWorktree, statusOf } from '../lib/feature-model.mjs';
 
 test('U1 accepts the kebab-case name foo-bar', () => {
   assert.equal(checkName('foo-bar'), null);
@@ -173,4 +173,10 @@ test('U35 formatting then parsing returns the same value for each of the four ki
     { kind: 'abandoned', date: '2027-01-10' },
   ];
   for (const status of samples) assert.deepEqual(parseStatus(formatStatus(status)), status);
+});
+
+test('S016-U5 statusOf reads the Status line of a spec text, undefined when it has none', () => {
+  assert.equal(statusOf('# foo\n\n**Status**: Landed 2026-11-24 via abc1234\n\n**Input**: x\n'), 'Landed 2026-11-24 via abc1234');
+  assert.equal(statusOf('# foo\n\nStatus: Draft\n'), undefined);
+  assert.equal(statusOf('# foo\n\nIt said **Status**: Draft once.\n\n**Status**: Landed 2026-11-24 via abc1234\n'), 'Landed 2026-11-24 via abc1234', 'a Status quoted mid-line');
 });
