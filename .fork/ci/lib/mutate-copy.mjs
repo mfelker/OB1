@@ -1,0 +1,42 @@
+// The throwaway copy a mutation run works on: make, change, reset, remove
+// (specs/017-tdd-mutation-tool/research.md R1, R3, R4).
+
+import { execFileSync } from 'node:child_process';
+import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+/** The copy can't be made, reset or removed: the run stops. */
+export class CopyError extends Error {}
+
+/** The environment without the GIT_* variables that would point git at another repository. */
+const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+
+const git = (cwd, args) => execFileSync('git', args, {
+  cwd, encoding: 'utf8', env: gitEnv(), maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'],
+});
+
+/** The files of the feature's tree that exist now, relative to it. */
+function filesOf(tree) {
+  const listed = git(tree, ['ls-files', '-z', '--cached', '--others']).split('\0');
+  return [...new Set(listed)].filter(f => f !== '' && lstatSync(join(tree, f), { throwIfNoEntry: false })?.isDirectory() === false);
+}
+
+/** Make the run folder with a copy of the worktree `tree`. */
+export function makeRun(tree) {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'fork-mutate-')));
+  const run = { dir, tree: realpathSync(tree), copy: join(dir, 'copy') };
+  mkdirSync(run.copy);
+  for (const file of filesOf(run.tree)) {
+    mkdirSync(dirname(join(run.copy, file)), { recursive: true });
+    copyFileSync(join(run.tree, file), join(run.copy, file), constants.COPYFILE_FICLONE);
+  }
+  return run;
+}
+export const applyMutant = () => { throw new Error('not implemented: applyMutant'); };
+export const confirmEdits = () => { throw new Error('not implemented: confirmEdits'); };
+export const resetCopy = () => { throw new Error('not implemented: resetCopy'); };
+export const removeRun = () => { throw new Error('not implemented: removeRun'); };
+export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };
+export const snapshot = () => { throw new Error('not implemented: snapshot'); };
+export const changesSince = () => { throw new Error('not implemented: changesSince'); };
