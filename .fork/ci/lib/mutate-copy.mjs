@@ -4,7 +4,8 @@
 import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, normalize, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, normalize, sep } from 'node:path';
+import { SQL_VERIFY, TEST_PATTERNS } from './runtimes.mjs';
 
 /** The copy can't be made, reset or removed: the run stops. */
 export class CopyError extends Error {}
@@ -57,6 +58,9 @@ const ignoredByGit = (tree, file) => {
   }
 };
 
+/** True for a name that any of fork-ci's runtimes would run as a test. */
+const isTest = file => Object.values(TEST_PATTERNS).some(rx => rx.test(basename(file))) || `/${file}`.endsWith(`/${SQL_VERIFY}`);
+
 /** Why `file` can't be mutated, or null. */
 function fileProblem(run, file) {
   const inside = normalize(file);
@@ -65,7 +69,8 @@ function fileProblem(run, file) {
   const path = join(run.copy, inside);
   if (!existsSync(path)) return ignoredByGit(run.tree, inside) ? `${file} is ignored by git` : `${file} does not exist`;
   if (realpathSync(path) !== path) return `${file} is reached through a link; edit the file it points to`;
-  return lstatSync(path).isFile() ? null : `${file} is not a regular file`;
+  if (!lstatSync(path).isFile()) return `${file} is not a regular file`;
+  return isTest(inside) ? `${file} is a test file` : null;
 }
 
 /** How often `find` occurs in `text`, overlapping matches included. */

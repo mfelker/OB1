@@ -131,3 +131,13 @@ test('S017-U18 a file outside the tree, ignored, missing, not regular or behind 
   for (const [file, refused] of Object.entries(cases)) assert.deepEqual(applyMutant(run, [edit('a = 1', 'a = 2', file)]), { refused }, file);
   assert.equal(read(run, 'src/m.mjs'), CODE);
 });
+
+test('S017-U19 a test file is refused; a similar name that is not a test is accepted', () => {
+  const tests = ['a.test.mjs', 'b_test.ts', 'test-c.mjs', 'test_d.py', 'e_test.py', 'x/tests/verify.sql'];
+  const code = ['latest.mjs', 'contest.py', 'testing.mjs', 'verify.sql', 'tests/helper.mjs'];
+  const run = makeRun(tree(Object.fromEntries([...tests, ...code].map(f => [f, 'old']))).dir);
+  for (const file of tests) assert.deepEqual(applyMutant(run, [edit('old', 'new', file)]), { refused: `${file} is a test file` }, file);
+  for (const file of code) {
+    assert.deepEqual(applyMutant(run, [edit('old', 'new', file)]), { files: [file] }, file);
+  }
+});
