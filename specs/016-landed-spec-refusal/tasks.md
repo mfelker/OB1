@@ -108,7 +108,7 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 ### Implementation for User Story 3
 
 - [X] T025 [US3] [A8] [U13] [U14] Add the section after "Abandon a feature", with each route's commands in order (contract "README", research R4, R5), in `<ROOT>/.fork/README.md`
-- [ ] T026 [P] [US3] Update the `--hook` and `--staged` rows to describe the landed message and the closing line, in `<ROOT>/.fork/ci/README.md`
+- [X] T026 [P] [US3] Update the `--hook` and `--staged` rows to describe the landed message and the closing line, in `<ROOT>/.fork/ci/README.md`
 
 - [X] T039 [US3] [A8] Outer loop green for US3: these pass as plain tests, with no `todo` left, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
 
@@ -116,11 +116,16 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 ## Phase 6: Gate Self-Check
 
-- [ ] T027 Refactor with tests green, in `<DECIDE>` and `<GUARD>`
-- [ ] T028 Run the automated part of `<ROOT>/specs/016-landed-spec-refusal/quickstart.md` and record the suite counts here
-- [ ] T029 Run quickstart by-hand steps 1 and 2 (specs 015 and 009, changes nothing) and record both messages here
-- [ ] T030 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` passes on `<ROOT>/.fork/README.md`, `<ROOT>/.fork/ci/README.md` and `<ROOT>/specs/016-landed-spec-refusal/**/*.md`
-- [ ] T031 Scope check: `git diff --stat main...HEAD` lists only `.fork/` and `specs/016-landed-spec-refusal/`
+- [X] T027 Refactor with tests green, in `<DECIDE>` and `<GUARD>`
+  - Done 2026-12-15: refactored mid-loop in `80bf787a` (refusals as a list, one `specFolder` pattern). The reread here changed only a stale comment in `<DECIDE>`.
+- [X] T028 Run the automated part of `<ROOT>/specs/016-landed-spec-refusal/quickstart.md` and record the suite counts here
+  - Result 2026-12-15: `feature-guard` 17/17, `feature-guard.acceptance` 67/67, `feature-model` 37/37, `feature-docs` 22/22; suite tests=548 pass=548 fail=0 (sql-unverified, advisory). No existing test changed: the only line removed from a test file is an import that gained `statusOf`.
+- [X] T029 Run quickstart by-hand steps 1 and 2 (specs 015 and 009, changes nothing) and record both messages here
+  - Result 2026-12-15, live guard in this worktree. 015 (landed): `specs/015-retrieval-benchmark belongs to feature 015-retrieval-benchmark, which has landed; this session is held by 016-landed-spec-refusal. Two routes work: (1) …; (2) …. Steps: .fork/README.md, "Change a landed spec's folder"`, as the contract gives it. 009 (not landed): `specs/009-stage-pr-513-mcp-auth-401 belongs to feature 009-stage-pr-513-mcp-auth-401; this session is held by 016-landed-spec-refusal; work on 009-stage-pr-513-mcp-auth-401 from its own worktree`.
+- [X] T030 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` passes on `<ROOT>/.fork/README.md`, `<ROOT>/.fork/ci/README.md` and `<ROOT>/specs/016-landed-spec-refusal/**/*.md`
+  - Result 2026-12-15: 0 issues.
+- [X] T031 Scope check: `git diff --stat main...HEAD` lists only `.fork/` and `specs/016-landed-spec-refusal/`
+  - Result 2026-12-15: only those two paths.
 - [ ] T032 TDD audit: `/speckit-tdd-verify` writes `<ROOT>/specs/016-landed-spec-refusal/tdd/verification.md` with verdict PASS or PASS_WITH_GAPS
 
 ## Phase 7: Post-merge

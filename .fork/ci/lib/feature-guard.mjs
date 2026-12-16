@@ -1,5 +1,5 @@
 // The parallel-sessions guard's decision table (spec 010, contracts/guard.md "File mode").
-// Pure: the caller supplies the holder, the target path and the folders that exist.
+// Pure: the caller supplies the holder, the target path, the folders that exist and which have landed.
 
 const ACTIVE = '.specify/feature.json';
 const name = dir => dir.replace(/^specs\//, '');

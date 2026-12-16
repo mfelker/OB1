@@ -147,10 +147,10 @@ Keeps a session that holds a feature inside that feature's folder. The holder is
 
 | Mode | Called by | Does |
 |------|-----------|------|
-| `--hook` | `PreToolUse` on `Write\|Edit\|MultiEdit\|NotebookEdit`, after the Principle V guard | Denies a write that changes the held feature, touches another feature's `specs/` folder or starts a new one; always exit 0, with a `permissionDecision: "deny"` JSON to refuse |
+| `--hook` | `PreToolUse` on `Write\|Edit\|MultiEdit\|NotebookEdit`, after the Principle V guard | Denies a write that changes the held feature, touches another feature's `specs/` folder or starts a new one; always exit 0, with a `permissionDecision: "deny"` JSON to refuse. For a spec whose Status on `main` is `Landed`, the reason names the two routes in `.fork/README.md`, "Change a landed spec's folder", instead of the spec's own worktree |
 | `--bash-pre` | `PreToolUse` on `Bash` | Denies owner-only `feature.mjs` subcommands, and shell writes to `.specify/feature.json` in a held checkout; otherwise records a snapshot |
 | `--bash-post` | `PostToolUse` on `Bash` | Restores the snapshot's `feature.json` if the command changed the active feature of a held checkout, and tells the model; says so when it has no snapshot to compare |
-| `--staged` | git `pre-commit`, after `principle-v-guard.mjs --staged` | In a held checkout refuses staged paths under another feature's `specs/` folder; a commit under a valid `FORK_FEATURE_GRANT` may stage only the granted paths. Exit 1 with the paths listed; `git commit --no-verify` bypasses it |
+| `--staged` | git `pre-commit`, after `principle-v-guard.mjs --staged` | In a held checkout refuses staged paths under another feature's `specs/` folder; a commit under a valid `FORK_FEATURE_GRANT` may stage only the granted paths. Exit 1 with the paths listed, each with the same reason `--hook` gives; `git commit --no-verify` bypasses it, and the output says so unless every refused path is in a landed spec |
 
 **Fail closed.** If the guard can't read its input, the checkout's state or git, it refuses: hook modes deny with a reason starting `feature-guard failed:`, and `--staged` exits 1.
 
