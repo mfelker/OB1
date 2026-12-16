@@ -1063,6 +1063,366 @@
           "name": "S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree"
         }
       ]
+    },
+    {
+      "id": "M60",
+      "behavior": "U87",
+      "note": "a failed suite without readable counts is unclear again",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-verdict.mjs",
+          "find": "  if (!counts && SUITE_FAILED.test(result.output)) return { verdict: 'killed' };\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U87 a suite with more failing output than the adapter keeps still kills the mutant"
+        }
+      ]
+    },
+    {
+      "id": "M61",
+      "behavior": "U88",
+      "note": "the report path is not resolved",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "const path = realPath(resolve(option));",
+          "replace": "const path = resolve(option);"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list"
+        }
+      ]
+    },
+    {
+      "id": "M62",
+      "behavior": "U88",
+      "note": "other letter case is not resolved",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "return realpathSync.native(path);",
+          "replace": "return realpathSync(path);"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list"
+        }
+      ]
+    },
+    {
+      "id": "M63",
+      "behavior": "U88",
+      "note": "a new file in a linked folder is not resolved",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "join(realPath(dirname(path)), basename(path))",
+          "replace": "path"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list"
+        }
+      ]
+    },
+    {
+      "id": "M64",
+      "behavior": "U88",
+      "note": "the default report may overwrite the list",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "if (realPath(report) === realPath(list)) throw",
+          "replace": "if (false) throw"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list"
+        }
+      ]
+    },
+    {
+      "id": "M65",
+      "behavior": "U92",
+      "note": "a missing report folder is found after the run",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "if (!existsSync(dirname(report))) throw",
+          "replace": "if (false) throw"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U92 a report folder that does not exist is refused before the run"
+        }
+      ]
+    },
+    {
+      "id": "M66",
+      "behavior": "U93",
+      "note": "one day is refused",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "Number(seconds) <= MAX_LIMIT_SEC",
+          "replace": "Number(seconds) < MAX_LIMIT_SEC"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U93 a --timeout-sec above one day is refused, and one day is accepted"
+        }
+      ]
+    },
+    {
+      "id": "M67",
+      "behavior": "U91",
+      "note": "a closed terminal is not handled",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "process.on('SIGHUP', () => interrupt(129));\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U91 closing the terminal exits 129, stops the tests, keeps the earlier report and cleans up"
+        }
+      ]
+    },
+    {
+      "id": "M68",
+      "behavior": "U90",
+      "note": "a closed standard error still crashes the tool",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "[process.stdout, process.stderr]) stream",
+          "replace": "[process.stdout]) stream"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U90 a closed output pipe does not stop the run: the report is written and the run folder removed"
+        }
+      ]
+    },
+    {
+      "id": "M69",
+      "behavior": "U89",
+      "note": "the cache is kept between mutants",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "    for (const name of readdirSync(run.cache)) if (name !== ADAPTER_CACHE) removeTree(join(run.cache, name));\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments"
+        }
+      ]
+    },
+    {
+      "id": "M70",
+      "behavior": "U89",
+      "note": "the adapter's environments are deleted too",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "if (name !== ADAPTER_CACHE) removeTree",
+          "replace": "removeTree"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments"
+        }
+      ]
+    },
+    {
+      "id": "M71",
+      "behavior": "U89",
+      "note": "git files that a test added stay",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "  for (const name of readdirSync(gitDir)) if (name !== OBJECTS) removeTree(join(gitDir, name));\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U89 a reset restores the copy's git state and empties the cache, apart from the adapter's environments"
+        }
+      ]
+    },
+    {
+      "id": "M72",
+      "behavior": "U95",
+      "note": "line endings are changed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "* -text -ident",
+          "replace": "* -ident"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says"
+        }
+      ]
+    },
+    {
+      "id": "M73",
+      "behavior": "U95",
+      "note": "a filter named in .gitattributes changes the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " -filter -working",
+          "replace": " -working"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says"
+        }
+      ]
+    },
+    {
+      "id": "M74",
+      "behavior": "U95",
+      "note": "a working-tree encoding in .gitattributes changes the copy",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " -working-tree-encoding\\n",
+          "replace": "\\n"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says"
+        }
+      ]
+    },
+    {
+      "id": "M75",
+      "behavior": "U96",
+      "note": "a changed ignored file is not noticed",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "[...filesOf(tree), ...ignoredFiles(tree)]",
+          "replace": "[...filesOf(tree)]"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked"
+        }
+      ]
+    },
+    {
+      "id": "M76",
+      "behavior": "U96",
+      "note": "Finder's files count as a change",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": " && basename(f) !== '.DS_Store'",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-copy.test.mjs",
+          "name": "S017-U96 a changed ignored file is named; what is inside ignored folders is not checked"
+        }
+      ]
+    },
+    {
+      "id": "M77",
+      "behavior": "U94",
+      "note": "an unreadable file is an internal error",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-copy.mjs",
+          "find": "throw new CopyError(`could not read ${file} in the worktree (${err.code})`);",
+          "replace": "throw err;"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U94 a null edit and an unreadable worktree file are each named in one line"
+        }
+      ]
+    },
+    {
+      "id": "M78",
+      "behavior": "U94",
+      "note": "a null edit is an internal error",
+      "edits": [
+        {
+          "file": ".fork/ci/lib/mutate-list.mjs",
+          "find": "filled(e?.[field])",
+          "replace": "filled(e[field])"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U94 a null edit and an unreadable worktree file are each named in one line"
+        }
+      ]
+    },
+    {
+      "id": "M79",
+      "behavior": "U98",
+      "note": "--timeout-sec does not limit the unmodified run",
+      "edits": [
+        {
+          "file": ".fork/ci/bin/mutate.mjs",
+          "find": "this.timeoutSec ?? BASELINE_LIMIT_SEC",
+          "replace": "BASELINE_LIMIT_SEC"
+        }
+      ],
+      "tests": [
+        {
+          "file": ".fork/ci/test/mutate-audit.acceptance.test.mjs",
+          "name": "S017-U98 each test in the report gives its time limit, and --timeout-sec also limits the unmodified run"
+        }
+      ]
     }
   ]
 }
