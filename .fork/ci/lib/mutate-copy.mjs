@@ -89,7 +89,9 @@ export function applyMutant(run, edits) {
   for (const file of files) {
     const refused = fileProblem(run, file);
     if (refused) return { refused };
-    let text = readFileSync(join(run.copy, file), 'utf8');
+    const bytes = readFileSync(join(run.copy, file));
+    let text = bytes.toString('utf8');
+    if (!Buffer.from(text).equals(bytes)) return { refused: `${file} is not UTF-8 text` };
     const spans = [];
     for (const { find, replace } of edits.filter(e => e.file === file)) {
       if (find === replace) return { refused: `the edit changes nothing in ${file}` };

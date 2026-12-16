@@ -147,3 +147,11 @@ test('S017-U20 when one edit is refused, the valid ones are not left in the copy
   assert.deepEqual(applyMutant(run, [edit('a = 1', 'a = 2'), edit('missing', 'x', 'src/n.mjs')]), { refused: 'text found 0 times in src/n.mjs' });
   assert.equal(read(run, 'src/m.mjs'), CODE);
 });
+
+test('S017-U83 a file that is not UTF-8 text is refused', () => {
+  const repo = tree({ 'ok.txt': 'déjà' });
+  writeFileSync(join(repo.dir, 'latin1.txt'), Buffer.from([0x64, 0xe9, 0x6a, 0xe0]));
+  const run = makeRun(repo.dir);
+  assert.deepEqual(applyMutant(run, [edit('d', 'D', 'latin1.txt')]), { refused: 'latin1.txt is not UTF-8 text' });
+  assert.deepEqual(applyMutant(run, [edit('d', 'D', 'ok.txt')]), { files: ['ok.txt'] });
+});
