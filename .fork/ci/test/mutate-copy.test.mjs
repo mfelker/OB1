@@ -358,3 +358,24 @@ test('S017-U96 a changed ignored file is named; what is inside ignored folders i
   writeFiles(repo, { '.env': 'A=2', 'node_modules/p.js': 'y', '.DS_Store': 'y' });
   assert.deepEqual(changesSince(before, repo.dir), ['changed .env']);
 });
+
+test('S017-U97 the copy\'s git commands ignore the caller\'s GIT_* variables and the user\'s own hooks', () => {
+  const other = tree({ 'other.txt': 'other' });
+  const state = () => ['rev-parse HEAD', 'status --porcelain', 'for-each-ref'].map(c => git(other, c.split(' ')));
+  const before = state();
+  const home = mkdtempSync(join(tmpdir(), 'home-'));
+  const marker = join(home, 'hook-ran');
+  mkdirSync(join(home, 'hooks'));
+  for (const hook of ['pre-commit', 'post-commit', 'post-checkout']) writeFileSync(join(home, 'hooks', hook), `#!/bin/sh\ntouch '${marker}'\n`, { mode: 0o755 });
+  writeFileSync(join(home, '.gitconfig'), `[core]\n\thooksPath = ${join(home, 'hooks')}\n`);
+  const real = tree({ 'src/m.mjs': CODE });
+  const run = withEnv({ HOME: home, GIT_DIR: join(other.dir, '.git'), GIT_WORK_TREE: other.dir, GIT_INDEX_FILE: join(other.dir, '.git/index') }, () => {
+    const made = makeRun(real.dir);
+    assert.deepEqual(applyMutant(made, [edit('a = 1', 'a = 2')]), { files: ['src/m.mjs'] });
+    resetCopy(made);
+    return made;
+  });
+  assert.deepEqual(state(), before, 'the repository those variables name is untouched');
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+  assert.equal(existsSync(marker), false, 'no hook ran');
+});
