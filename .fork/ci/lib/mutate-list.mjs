@@ -5,6 +5,14 @@ export class ListError extends Error {}
 
 const filled = v => typeof v === 'string' && v !== '';
 
+function checkEdits({ id, edits }) {
+  if (!Array.isArray(edits) || edits.length === 0) throw new ListError(`mutant ${id}: edits must list at least one edit`);
+  for (const [i, e] of edits.entries()) {
+    for (const field of ['file', 'find']) if (!filled(e[field])) throw new ListError(`mutant ${id}: edits[${i}].${field} is missing`);
+    if (typeof e.replace !== 'string') throw new ListError(`mutant ${id}: edits[${i}].replace is missing`);
+  }
+}
+
 /** The list's mutants, checked; `tests: "suite"` becomes `[{ suite: true }]`. Throws ListError. */
 export function parseList(text) {
   const { mutants } = JSON.parse(text);
@@ -13,6 +21,7 @@ export function parseList(text) {
     if (!filled(m.id)) throw new ListError(`mutant ${i + 1}: id is missing`);
     if (seen.has(m.id)) throw new ListError(`mutant ${m.id}: id is used twice`);
     seen.add(m.id);
+    checkEdits(m);
   }
   return mutants.map(m => ({ ...m, tests: m.tests === 'suite' ? [{ suite: true }] : m.tests }));
 }

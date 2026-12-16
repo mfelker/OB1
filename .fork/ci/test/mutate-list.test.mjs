@@ -23,3 +23,13 @@ test('S017-U2 a missing or repeated id is refused, naming the mutant and the fie
   refused(list({ ...VALID, id: '' }), 'mutant 1: id is missing');
   refused(list(VALID, VALID), 'mutant M1: id is used twice');
 });
+
+test('S017-U3 missing or empty edits, files and find texts are refused, naming the field', () => {
+  const withEdits = edits => list({ ...VALID, edits });
+  refused(withEdits(undefined), 'mutant M1: edits must list at least one edit');
+  refused(withEdits([]), 'mutant M1: edits must list at least one edit');
+  refused(withEdits([EDIT, { ...EDIT, file: undefined }]), 'mutant M1: edits[1].file is missing');
+  refused(withEdits([{ ...EDIT, find: undefined }]), 'mutant M1: edits[0].find is missing');
+  refused(withEdits([{ ...EDIT, find: '' }]), 'mutant M1: edits[0].find is missing');
+  refused(withEdits([{ ...EDIT, replace: undefined }]), 'mutant M1: edits[0].replace is missing');
+});
