@@ -76,3 +76,16 @@ test('S017-U71 the profile describes the mutation tool and no longer says there 
   assert.ok(!/- \*\*mutation\*\*/.test(flat(profile.split('## Null capabilities')[1].split('## Lane note')[0])), 'mutation is not a null capability');
   says(text, "**Mutation**: `node .fork/ci/bin/mutate.mjs` runs the mutants in the active feature's `tdd/mutants.json`, one at a time in a throwaway copy. The auditor writes them, so a score is a sample. It can't run SQL mutants.");
 });
+
+test('S017-U74 the fork-ci README explains the list, the command, the verdicts and the exit codes, with an example that is a valid list', () => {
+  const text = read('.fork/ci/README.md');
+  const part = section(text, '## Mutation tool (`bin/mutate.mjs`)');
+  assert.ok(part, 'the section exists');
+  const raw = text.split('## Mutation tool (`bin/mutate.mjs`)')[1].split('\n## ')[0];
+  const [example] = parseList(/```json\n([\s\S]*?)```/.exec(raw)[1]);
+  assert.ok(example.behavior && example.tests[0].name, 'the example shows the optional fields');
+  says(part, 'node .fork/ci/bin/mutate.mjs', '--only', '--report', '--timeout-sec', 'tdd/mutants.json', 'tdd/mutation-report.json');
+  says(part, '| *killed* | a relevant test failed |', '| *survived* | every relevant test passed, and the full suite caught nothing either |', '| *could not run* | anything else; the reason says what |');
+  for (const row of ['| 0 | every mutant was killed |', '| 1 | at least one survived |', '| 2 | the tool failed: a usage, list or target error, a copy that could not be reset, or a changed real worktree |', '| 3 | at least one could not run, none survived |', '| 4 | some survived and some could not run |']) says(part, row);
+  says(part, 'SQL', '`node_modules`', 'connect to a database themselves');
+});
