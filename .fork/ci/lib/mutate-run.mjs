@@ -1,7 +1,7 @@
 // Run the TDD adapter on the throwaway copy, with a time limit
 // (specs/017-tdd-mutation-tool/research.md R2, R6, R7).
 
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,24 @@ import { gitFreeEnv } from './mutate-copy.mjs';
 export class RunError extends Error {}
 
 const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'tdd.mjs');
+
+/** Every process below `root`. The suite runs its tests in process groups of their own, so the group isn't enough. */
+function descendants(root) {
+  const rows = execFileSync('ps', ['-axo', 'pid=,ppid='], { encoding: 'utf8' }).trim().split('\n').map(l => l.trim().split(/\s+/).map(Number));
+  const found = [root];
+  for (const pid of found) found.push(...rows.filter(([, parent]) => parent === pid).map(([child]) => child));
+  return found;
+}
+
+function stopTree(root) {
+  for (const pid of descendants(root)) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // already gone
+    }
+  }
+}
 
 /** The caller's environment, with everything that tests write kept in the run folder. */
 function testEnv(run) {
@@ -31,7 +49,7 @@ function adapter(run, args, timeoutSec) {
     let timedOut = false;
     const timer = timeoutSec && setTimeout(() => {
       timedOut = true;
-      process.kill(-child.pid, 'SIGKILL');
+      stopTree(child.pid);
     }, timeoutSec * 1000);
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', d => { output += d; });
     child.on('error', err => done({ code: 127, output: err.message }));

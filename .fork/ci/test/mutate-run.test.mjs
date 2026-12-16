@@ -78,3 +78,7 @@ test('S017-U34 tests run with Python bytecode off and their temporary files and 
 test('S017-U35 a hung single test is stopped at the time limit, leaving no process', async () => {
   assert.deepEqual(await stopped({ ...FILE, name: 'hangs' }), { timedOut: true, timeoutSec: 3, gone: true });
 });
+
+test('S017-U36 a hung suite is stopped at the time limit, leaving no process', async () => {
+  assert.deepEqual(await stopped({ suite: true }), { timedOut: true, timeoutSec: 3, gone: true });
+});
