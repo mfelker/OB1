@@ -81,5 +81,8 @@ export async function runTests(run, test, { timeoutSec }) {
   const r = await adapter(run, args, timeoutSec);
   return { ...r, timeoutSec, durationMs: Date.now() - start };
 }
-export const timeLimit = () => { throw new Error('not implemented: timeLimit'); };
+const MIN_LIMIT_SEC = 20;
+
+/** Seconds a mutant's tests may take, from what the same tests took on the unmodified copy. */
+export const timeLimit = baseMs => Math.max(MIN_LIMIT_SEC, Math.ceil((baseMs * 4) / 1000));
 export const suiteFailure = () => { throw new Error('not implemented: suiteFailure'); };

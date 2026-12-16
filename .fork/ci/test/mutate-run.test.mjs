@@ -82,3 +82,7 @@ test('S017-U35 a hung single test is stopped at the time limit, leaving no proce
 test('S017-U36 a hung suite is stopped at the time limit, leaving no process', async () => {
   assert.deepEqual(await stopped({ suite: true }), { timedOut: true, timeoutSec: 3, gone: true });
 });
+
+test('S017-U37 the time limit is four times the unmodified run, never below 20 s', () => {
+  assert.deepEqual([0, 4999, 5000, 5001, 40_000].map(ms => timeLimit(ms)), [20, 20, 20, 21, 160]);
+});
