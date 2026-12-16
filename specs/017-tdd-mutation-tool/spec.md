@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Landed 2026-12-16 via 2ece1400
 
 **Input**: User description: "Give the fork's TDD audit a mutation tool. Today .specify/memory/tdd-profile.md has "mutation: null", so /speckit-tdd-verify plants deliberate mutants by hand and reports mutation_score: unmeasured. The tool should apply one mutant at a time to a throwaway copy, confirm the edit really applied, run the relevant tests through the existing TDD adapter, and report killed, survived or could not run. It must never change the real worktree or add dependencies to upstream folders. Out of scope: fork issue #40 and coverage tooling."
 
