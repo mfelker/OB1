@@ -41,13 +41,13 @@ The profile has no separate acceptance runner; these are ordinary `node:test` te
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U1 | A valid list is read with several edits per mutant and each form of `tests`: a file, a file with a name, and `"suite"` | FR-007 | example | PENDING | |
-| U2 | A missing or repeated `id` is refused, naming the mutant and the field | FR-007, EC-13 | example | PENDING | |
-| U3 | Missing or empty `edits`, a missing `file` or `find`, and an empty `find` are each refused, naming the mutant and the field | FR-007, EC-13 | example | PENDING | |
-| U4 | An empty `replace` is accepted | FR-007 | example | PENDING | |
-| U5 | Missing or empty `tests`, or a form the data model doesn't list, is refused | FR-007, EC-13 | example | PENDING | |
-| U6 | An unknown field is refused | FR-007, EC-13 | example | PENDING | |
-| U7 | Text that isn't JSON, a missing `mutants` field and an empty list are each refused | EC-13 | example | PENDING | |
+| U1 | A valid list is read with several edits per mutant and each form of `tests`: a file, a file with a name, and `"suite"` | FR-007 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U1 a valid list keeps every edit and reads each form of tests` |
+| U2 | A missing or repeated `id` is refused, naming the mutant and the field | FR-007, EC-13 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U2 a missing or repeated id is refused, naming the mutant and the field` |
+| U3 | Missing or empty `edits`, a missing `file` or `find`, and an empty `find` are each refused, naming the mutant and the field | FR-007, EC-13 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U3 missing or empty edits, files and find texts are refused, naming the field` |
+| U4 | An empty `replace` is accepted | FR-007 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U4 an empty replace is accepted: it deletes the text` |
+| U5 | Missing or empty `tests`, or a form the data model doesn't list, is refused | FR-007, EC-13 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U5 missing or empty tests, and any other form, are refused` |
+| U6 | An unknown field is refused | FR-007, EC-13 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U6 an unknown field is refused where it stands` |
+| U7 | Text that isn't JSON, a missing `mutants` field and an empty list are each refused | EC-13 | example | DONE | `.fork/ci/test/mutate-list.test.mjs::S017-U7 text that is not JSON, a missing mutants field and an empty list are refused` |
 
 ### `.fork/ci/lib/mutate-copy.mjs`
 
@@ -98,22 +98,22 @@ Pure functions: results in, verdict out.
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U41 | At least one reported failure is *killed* | FR-017 | example | PENDING | |
-| U42 | A pass with the unmodified copy's number of passing tests is *survived* | FR-017 | example | PENDING | |
-| U43 | A pass with fewer passing tests than on the unmodified copy is *could not run* | FR-018 | example | PENDING | |
-| U44 | Counts the adapter couldn't read are *could not run* | FR-018, EC-4 | example | PENDING | |
-| U45 | A non-zero exit with no reported failure is *could not run* | FR-018 | example | PENDING | |
-| U46 | A relevant test that fails, or matches no test, on the unmodified copy is *could not run*, with a different reason for each | FR-013, EC-1, EC-11 | example | PENDING | |
-| U47 | A time limit reached is *could not run: timed out* | FR-014, EC-5 | example | PENDING | |
-| U48 | A relevant test that needs a database is *could not run*, with that reason | EC-9 | example | PENDING | |
-| U49 | `nonAssertion` is false for an assertion failure in Node, Deno and pytest output, and true for a missing export | FR-017, EC-3 | example | PENDING | |
-| U50 | With several relevant tests, the first that fails or is unclear decides, and later ones don't run | FR-017, FR-018 | example | PENDING | |
-| U51 | A survivor that the full suite fails on is *killed* with `suiteOnly` | FR-016 | example | PENDING | |
-| U52 | A survivor stays *survived*, with its own reason, when the suite was already the relevant test, needs a database, fails on the unmodified copy, times out or gives unreadable counts | FR-016, EC-9, EC-10 | example | PENDING | |
-| U53 | The score is `sampled K/N`, where N leaves out mutants that could not run | FR-020 | example | PENDING | |
-| U54 | With nothing killed or survived the score is `unmeasured` | FR-020 | example | PENDING | |
-| U55 | Each overall result has its own exit code: all killed 0, survived 1, could not run 3, both 4 | FR-021 | example | PENDING | |
-| U56 | `tool-failed` (2) wins over every other result | FR-021 | example | PENDING | |
+| U41 | At least one reported failure is *killed* | FR-017 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U41 at least one reported failure is killed` |
+| U42 | A pass with the unmodified copy's number of passing tests is *survived* | FR-017 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U42 a pass with as many passing tests as on the unmodified copy survived` |
+| U43 | A pass with fewer passing tests than on the unmodified copy is *could not run* | FR-018 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U43 a pass with fewer passing tests than on the unmodified copy could not run` |
+| U44 | Counts the adapter couldn't read are *could not run* | FR-018, EC-4 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U44 counts the adapter could not read could not run` |
+| U45 | A non-zero exit with no reported failure is *could not run* | FR-018 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U45 a non-zero exit with no reported failure could not run` |
+| U46 | A relevant test that fails, or matches no test, on the unmodified copy is *could not run*, with a different reason for each | FR-013, EC-1, EC-11 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U46 a test that fails or matches nothing on the unmodified copy is a baseline problem, each with its own reason` |
+| U47 | A time limit reached is *could not run: timed out* | FR-014, EC-5 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U47 a run stopped at the time limit could not run` |
+| U48 | A relevant test that needs a database is *could not run*, with that reason | EC-9 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U48 a relevant test that needs a database is named as such` |
+| U49 | `nonAssertion` is false for an assertion failure in Node, Deno and pytest output, and true for a missing export | FR-017, EC-3 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U49 an assertion failure is told apart from any other error in Node, Deno and pytest output` |
+| U50 | With several relevant tests, the first that fails or is unclear decides, and later ones don't run | FR-017, FR-018 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U50 the first relevant test that fails or is unclear decides, and later ones do not run` |
+| U51 | A survivor that the full suite fails on is *killed* with `suiteOnly` | FR-016 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U51 a survivor the full suite fails on is killed, marked suiteOnly` |
+| U52 | A survivor stays *survived*, with its own reason, when the suite was already the relevant test, needs a database, fails on the unmodified copy, times out or gives unreadable counts | FR-016, EC-9, EC-10 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U52 a survivor stays survived, saying whether the full suite passed or why it was no help` |
+| U53 | The score is `sampled K/N`, where N leaves out mutants that could not run | FR-020 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U53 the score is a sample that leaves out mutants that could not run` |
+| U54 | With nothing killed or survived the score is `unmeasured` | FR-020 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U54 with nothing killed or survived the score is unmeasured` |
+| U55 | Each overall result has its own exit code: all killed 0, survived 1, could not run 3, both 4 | FR-021 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U55 each overall result has its own exit code` |
+| U56 | `tool-failed` (2) wins over every other result | FR-021 | example | DONE | `.fork/ci/test/mutate-verdict.test.mjs::S017-U56 a failure of the tool wins over every other result` |
 
 ### `.fork/ci/bin/mutate.mjs`
 

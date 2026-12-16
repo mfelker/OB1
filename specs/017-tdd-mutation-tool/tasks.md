@@ -63,8 +63,8 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Mutant list
 
-- [ ] T012 [P] [US1] [U1] [U2] [U3] [U4] [U5] [U6] [U7] Unit tests for reading and checking a list: a valid list with several edits and each form of `tests`; and one refusal per rule, each naming the mutant and the field, in `<TEST>/mutate-list.test.mjs`
-- [ ] T013 [US1] [U1] [U2] [U3] [U4] [U5] [U6] [U7] Read and check the mutant list, enforcing the data-model.md rules for `Mutant.id`, `Mutant.edits`, `Mutant.edits[].file`, `Mutant.edits[].find`, `Mutant.edits[].replace` and `Mutant.tests`, and refusing unknown fields, in `<LIB>/mutate-list.mjs`
+- [X] T012 [P] [US1] [U1] [U2] [U3] [U4] [U5] [U6] [U7] Unit tests for reading and checking a list: a valid list with several edits and each form of `tests`; and one refusal per rule, each naming the mutant and the field, in `<TEST>/mutate-list.test.mjs`
+- [X] T013 [US1] [U1] [U2] [U3] [U4] [U5] [U6] [U7] Read and check the mutant list, enforcing the data-model.md rules for `Mutant.id`, `Mutant.edits`, `Mutant.edits[].file`, `Mutant.edits[].find`, `Mutant.edits[].replace` and `Mutant.tests`, and refusing unknown fields, in `<LIB>/mutate-list.mjs`
 
 ### Throwaway copy
 
@@ -90,10 +90,10 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Verdicts
 
-- [ ] T030 [P] [US1] [U41] [U42] [U43] [U44] [U45] [U46] [U47] [U48] [U49] [U50] [U51] [U52] Unit tests for the verdict: rules 3, 4 and 7 to 11, including unreadable counts, a non-zero exit with no failure, fewer passing tests than on the unmodified copy, and the `nonAssertion` mark for Node, Deno and pytest output, in `<TEST>/mutate-verdict.test.mjs`
-- [ ] T031 [US1] [U41] [U42] [U43] [U44] [U45] [U46] [U47] [U48] [U49] [U50] [U51] [U52] Decide one mutant's verdict from the results, with no I/O, following the data-model.md rules for `Record.verdict`, `Record.reason`, `Record.nonAssertion`, `Record.suiteOnly` and `Record.suiteCheck`, in `<LIB>/mutate-verdict.mjs`
-- [ ] T032 [US1] [U53] [U54] [U55] [U56] Unit tests for the score and overall result: `sampled K/N`, `unmeasured`, all five results with their exit codes, and `tool-failed` winning over the others, in `<TEST>/mutate-verdict.test.mjs`
-- [ ] T033 [US1] [U53] [U54] [U55] [U56] Compute the totals, following the data-model.md rules for `Report.score`, `Report.counts` and `Report.result`, in `<LIB>/mutate-verdict.mjs`
+- [X] T030 [P] [US1] [U41] [U42] [U43] [U44] [U45] [U46] [U47] [U48] [U49] [U50] [U51] [U52] Unit tests for the verdict: rules 3, 4 and 7 to 11, including unreadable counts, a non-zero exit with no failure, fewer passing tests than on the unmodified copy, and the `nonAssertion` mark for Node, Deno and pytest output, in `<TEST>/mutate-verdict.test.mjs`
+- [X] T031 [US1] [U41] [U42] [U43] [U44] [U45] [U46] [U47] [U48] [U49] [U50] [U51] [U52] Decide one mutant's verdict from the results, with no I/O, following the data-model.md rules for `Record.verdict`, `Record.reason`, `Record.nonAssertion`, `Record.suiteOnly` and `Record.suiteCheck`, in `<LIB>/mutate-verdict.mjs`
+- [X] T032 [US1] [U53] [U54] [U55] [U56] Unit tests for the score and overall result: `sampled K/N`, `unmeasured`, all five results with their exit codes, and `tool-failed` winning over the others, in `<TEST>/mutate-verdict.test.mjs`
+- [X] T033 [US1] [U53] [U54] [U55] [U56] Compute the totals, following the data-model.md rules for `Report.score`, `Report.counts` and `Report.result`, in `<LIB>/mutate-verdict.mjs`
 
 ### The command
 
