@@ -340,3 +340,13 @@ test('S017-U89 a reset restores the copy\'s git state and empties the cache, apa
   assert.equal(read(run, 'src/m.mjs'), CODE);
   assert.deepEqual(readdirSync(run.cache), ['fork-tdd']);
 });
+
+test('S017-U95 files keep their exact bytes through copy and reset, whatever .gitattributes says', () => {
+  const CRLF = 'one\r\ntwo\r\n';
+  const repo = tree({ '.gitattributes': '* text=auto\n*.id ident\n' });
+  writeFiles(repo, { 'win.txt': CRLF, 'a.id': '$Id$\n' });
+  const run = makeRun(repo.dir);
+  assert.deepEqual(applyMutant(run, [edit('one', 'ONE', 'win.txt'), edit('$Id$', 'x', 'a.id')]), { files: ['win.txt', 'a.id'] });
+  resetCopy(run);
+  assert.deepEqual([read(run, 'win.txt'), read(run, 'a.id')], [CRLF, '$Id$\n']);
+});

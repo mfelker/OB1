@@ -60,6 +60,7 @@ function fill(run) {
     else run.skippedLinks.push(file);
   }
   git(run.copy, ['init', '-q', '-b', 'main']);
+  writeFileSync(join(run.copy, '.git', 'info', 'attributes'), '* -text -ident -filter -working-tree-encoding\n'); // exact bytes
   git(run.copy, ['add', '--all', '--force']);
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   run.base = git(run.copy, ['rev-parse', 'HEAD']).trim();
