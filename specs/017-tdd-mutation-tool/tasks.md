@@ -51,15 +51,15 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Acceptance tests for User Story 1 (write first as `{ todo: true }`, with each red recorded)
 
-- [ ] T003 [US1] [A1] [A2] [A3] Three mutants (caught, missed, text not found) give killed, survived and could not run in one run. The report names the tests that ran, the kill shows its failure line, the score is `sampled 1/2`, and the exit code is 4, in `<ACC>`
-- [ ] T004 [US1] [A4] Each mutant starts from unmodified code: a list whose second mutant would change verdict if the first were still applied, and one whose tests leave files behind, in `<ACC>`
-- [ ] T005 [US1] [A5] [U66] After a normal run with uncommitted changes and new files present, every file in the real worktree is identical apart from the report, and so are its branches, stash, worktree list, git settings and active feature. The report says `uncommitted: true` (C1 to C3), in `<ACC>`
-- [ ] T006 [US1] [U57] [U58] [U59] The same checks as T005 after a run that fails and after one interrupted while tests run. The interrupted run exits 130 (143 for a termination request), writes no report, leaves an earlier report alone, and leaves no run folder and no test process (C6, C7, C9), in `<ACC>`
-- [ ] T007 [US1] [A6] [U60] A plan that names the worktree by absolute path, and a feature whose code is in a separate worktree without `.fork/`, both run their tests against the copy: a caught mutant is killed in each (FR-012), in `<ACC>`
-- [ ] T008 [US1] [U61] A mutant that breaks the copy's own `.fork/ci/lib/tdd-target.mjs` gets a correct verdict, and so does the mutant after it (FR-011), in `<ACC>`
-- [ ] T009 [US1] [A10] [U62] The reference list (SC-001): one mutant for each *could not run* case in the spec's Edge Cases that concerns a single mutant. Each gets *could not run* with its own reason, and the valid mutants in the list still get verdicts, in `<ACC>`
-- [ ] T010 [US1] [A7] [U63] Survivors and the full suite: one that another test catches is killed with `suiteOnly`; one that nothing catches survives; one whose suite fails on the unmodified copy survives with the reason it wasn't rechecked (FR-016), in `<ACC>`
-- [ ] T011 [US1] [U64] [U65] Tool errors exit 2 with one `mutate: …` line and make no copy: missing, empty or malformed list, unknown option, unknown feature, and a removed worktree with the adapter's own message (C8), in `<ACC>`
+- [X] T003 [US1] [A1] [A2] [A3] Three mutants (caught, missed, text not found) give killed, survived and could not run in one run. The report names the tests that ran, the kill shows its failure line, the score is `sampled 1/2`, and the exit code is 4, in `<ACC>`
+- [X] T004 [US1] [A4] Each mutant starts from unmodified code: a list whose second mutant would change verdict if the first were still applied, and one whose tests leave files behind, in `<ACC>`
+- [X] T005 [US1] [A5] [U66] After a normal run with uncommitted changes and new files present, every file in the real worktree is identical apart from the report, and so are its branches, stash, worktree list, git settings and active feature. The report says `uncommitted: true` (C1 to C3), in `<ACC>`
+- [X] T006 [US1] [U57] [U58] [U59] The same checks as T005 after a run that fails and after one interrupted while tests run. The interrupted run exits 130 (143 for a termination request), writes no report, leaves an earlier report alone, and leaves no run folder and no test process (C6, C7, C9), in `<ACC>`
+- [X] T007 [US1] [A6] [U60] A plan that names the worktree by absolute path, and a feature whose code is in a separate worktree without `.fork/`, both run their tests against the copy: a caught mutant is killed in each (FR-012), in `<ACC>`
+- [X] T008 [US1] [U61] A mutant that breaks the copy's own `.fork/ci/lib/tdd-target.mjs` gets a correct verdict, and so does the mutant after it (FR-011), in `<ACC>`
+- [X] T009 [US1] [A10] [U62] The reference list (SC-001): one mutant for each *could not run* case in the spec's Edge Cases that concerns a single mutant. Each gets *could not run* with its own reason, and the valid mutants in the list still get verdicts, in `<ACC>`
+- [X] T010 [US1] [A7] [U63] Survivors and the full suite: one that another test catches is killed with `suiteOnly`; one that nothing catches survives; one whose suite fails on the unmodified copy survives with the reason it wasn't rechecked (FR-016), in `<ACC>`
+- [X] T011 [US1] [U64] [U65] Tool errors exit 2 with one `mutate: …` line and make no copy: missing, empty or malformed list, unknown option, unknown feature, and a removed worktree with the adapter's own message (C8), in `<ACC>`
 
 ### Mutant list
 
@@ -97,11 +97,12 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### The command
 
-- [ ] T066 [US1] [U67] [U68] [U69] [U70] The report has every field in the data-model.md "Run report" tables, with `<run>` in place of the run folder's path. `--report` is refused for a path the contract doesn't allow. The printed lines match the contract's "Output". `uncommitted` ignores only the list and the report. Write it with T003 to T011, as `{ todo: true }`, in `<ACC>`
-- [ ] T034 [US1] [A1] [A2] [A3] [A4] [A6] [A7] [A10] [U60] [U61] [U62] [U63] [U64] [U65] [U69] Join the modules: options `--list`, `--report` and `--timeout-sec`; run the unmodified tests once each; apply, check, test and reset each mutant; rerun survivors on the suite; print a line per mutant and the summary (contract "Output"), in `<CLI>`
-- [ ] T035 [US1] [A5] [U66] [U67] [U68] [U70] Write the run report with every field in the data-model.md "Run report" tables, with `<run>` in place of the run folder's path, and refuse a `--report` path the contract doesn't allow, in `<CLI>`
-- [ ] T036 [US1] [U57] [U58] [U59] Handle Ctrl-C and termination requests (C6, C7, C9), in `<CLI>`
-- [ ] T037 [US1] [A1] [A2] [A3] [A4] [A5] [A6] [A7] [A10] Outer loop green for US1: T003 to T011 and T066 pass as plain tests, with no `todo` left, in `<ACC>`
+- [X] T066 [US1] [U67] [U68] [U69] [U70] The report has every field in the data-model.md "Run report" tables, with `<run>` in place of the run folder's path. `--report` is refused for a path the contract doesn't allow. The printed lines match the contract's "Output". `uncommitted` ignores only the list and the report. Write it with T003 to T011, as `{ todo: true }`, in `<ACC>`
+- [X] T034 [US1] [A1] [A2] [A3] [A4] [A6] [A7] [A10] [U60] [U61] [U62] [U63] [U64] [U65] [U69] Join the modules: options `--list`, `--report` and `--timeout-sec`; run the unmodified tests once each; apply, check, test and reset each mutant; rerun survivors on the suite; print a line per mutant and the summary (contract "Output"), in `<CLI>`
+- [X] T069 [US1] [U86] Remove the run folder when making the copy fails, test first in `<TEST>/mutate-copy.test.mjs`, then in `<LIB>/mutate-copy.mjs`
+- [X] T035 [US1] [A5] [U66] [U67] [U68] [U70] Write the run report with every field in the data-model.md "Run report" tables, with `<run>` in place of the run folder's path, and refuse a `--report` path the contract doesn't allow, in `<CLI>`
+- [X] T036 [US1] [U57] [U58] [U59] Handle Ctrl-C and termination requests (C6, C7, C9), in `<CLI>`
+- [X] T037 [US1] [A1] [A2] [A3] [A4] [A5] [A6] [A7] [A10] Outer loop green for US1: T003 to T011 and T066 pass as plain tests, with no `todo` left, in `<ACC>`
 
 **Checkpoint**: quickstart scenarios 1 to 4 work. The tool is useful by itself, even if the audit documents haven't changed.
 
@@ -141,14 +142,14 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ### Tests for User Story 3 (write first, confirm red)
 
-- [ ] T050 [US3] [A13] [A14] [U78] Two runs of one list on unchanged code give the same verdicts, score and counts (SC-005). After the test is strengthened, the survivor is killed. After the code changes so that a mutant's text is gone, that mutant could not run, in `<ACC>`
-- [ ] T051 [US3] [A15] [U79] [U80] `--only` runs just the named mutants, prints their records as JSON on standard output with progress on standard error, leaves an existing report alone, and refuses an unknown id. With an uncommitted new test, the record has the edit, the failure and `restored: true`, in `<ACC>`
+- [X] T050 [US3] [A13] [A14] [U78] Two runs of one list on unchanged code give the same verdicts, score and counts (SC-005). After the test is strengthened, the survivor is killed. After the code changes so that a mutant's text is gone, that mutant could not run, in `<ACC>`
+- [X] T051 [US3] [A15] [U79] [U80] `--only` runs just the named mutants, prints their records as JSON on standard output with progress on standard error, leaves an existing report alone, and refuses an unknown id. With an uncommitted new test, the record has the edit, the failure and `restored: true`, in `<ACC>`
 - [ ] T052 [P] [US3] [A16] [U81] Docs test: the rubric section has the re-audit rule, and the playbook section `recorded mutant with the tool (spec 017)` says what the contract requires, in `<TEST>/mutate-docs.test.mjs`
 - [ ] T053 [P] [US3] [U82] Add the new section to `REVIEWED` for the playbook, in `<TEST>/tdd-overrides.test.mjs`
 
 ### Implementation for User Story 3
 
-- [ ] T054 [US3] [A13] [A14] [A15] [U78] [U79] [U80] Add `--only`, in `<CLI>`
+- [X] T054 [US3] [A13] [A14] [A15] [U78] [U79] [U80] Add `--only`, in `<CLI>`
 - [ ] T055 [P] [US3] [A16] Add the re-audit rule to the rubric section, in `<ROOT>/.specify/templates/overrides/tdd-test-quality-rubric.md`
 - [ ] T056 [P] [US3] [U81] [U82] Add the playbook section, in `<ROOT>/.specify/templates/overrides/tdd-loop-playbook.md`
 

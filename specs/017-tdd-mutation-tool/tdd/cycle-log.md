@@ -619,3 +619,31 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the runner module
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=638 pass=610 fail=0 todo=28, exit 0
+
+## Refactor after cycle 59: U32
+
+- `pointAt` lost its `expected` option, which only the test used; the test now reaches the mismatch through a link. Unit files 60 passed. With the check removed (`if (false) throw`) U32 fails: `AssertionError [ERR_ASSERTION]: Missing expected rejection.`; restored exactly. Commit `2c0aab73`.
+
+## Cycle 60: U86 when copying fails part-way the run folder is removed and the error says why
+
+- test: `.fork/ci/test/mutate-copy.test.mjs::S017-U86 when copying fails part-way the run folder is removed and the error says why` (new)
+- red: `node .fork/ci/bin/tdd.mjs single .fork/ci/test/mutate-copy.test.mjs "S017-U86 when copying fails part-way the run folder is removed and the error says why"`
+  -> `AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false`
+- green: `.fork/ci/lib/mutate-copy.mjs`; unit files 61 passed, 0 failed
+- refactor: none needed
+- commit: `2351480e`
+
+## Cycle 61: the outer loop closes: A1 to A7, A10, A13 to A15, U57 to U70 and U78 to U80
+
+- tests: the 28 tests in `.fork/ci/test/mutate-cli.acceptance.test.mjs`, made plain (the `todo` option removed, assertions unchanged)
+- red: recorded in "Opening", against the stub, before any module existed
+- green: `.fork/ci/bin/mutate.mjs`, with `stopAll` in `mutate-run.mjs` and `worktreeState` in `mutate-copy.mjs` -> 28 passed, 0 failed
+- deviation: one step for 28 behaviors. The units they compose were done in cycles 1 to 60; the command joins them, and a
+  partial command could not have passed most of these tests. T054 (`--only`) was written here too, with its reds (A15, U79,
+  U80) already recorded.
+- refactor: `changedFiles` is shared by the edit confirmation and the report's `uncommitted`
+- commit: `b635856e`
+
+## Suite after the command
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=639 pass=639 fail=0 todo=0, exit 0

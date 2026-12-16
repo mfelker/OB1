@@ -18,21 +18,21 @@ The profile has no separate acceptance runner; these are ordinary `node:test` te
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| A1 | A mutant that a relevant test catches is *killed*; the report names the tests that ran and shows the failure line | US1-AS1, FR-017, FR-019 | example | PENDING | |
-| A2 | A mutant that nothing catches *survived*; the report names the tests that ran and says the full suite passed too | US1-AS2, FR-016, FR-017, FR-019 | example | PENDING | |
-| A3 | A mutant whose text is missing, and one whose text appears twice, *could not run*, each with its reason, and no test ran for either | US1-AS3, FR-009 | example | PENDING | |
-| A4 | Each mutant is tested against unmodified code: the second verdict is right although the first mutant, or files its tests left behind, would have changed it. One that could not run doesn't stop the rest | US1-AS4, FR-008 | example | PENDING | |
-| A5 | After a run with uncommitted changes and new files present, the real worktree's files are identical apart from the report, and so are the branches, stash, worktree list, git settings and active feature | US1-AS5, FR-001, FR-002, FR-004, SC-002 | example | PENDING | |
-| A6 | With a plan that names the worktree by absolute path, a mutant that a relevant test catches is killed, so the tests ran on the copy | US1-AS6, FR-012 | example | PENDING | |
-| A7 | A mutant that its named tests miss and another test catches is *killed*, marked as caught only by the full suite | US1-AS7, FR-016 | example | PENDING | |
+| A1 | A mutant that a relevant test catches is *killed*; the report names the tests that ran and shows the failure line | US1-AS1, FR-017, FR-019 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A1 a mutant a relevant test catches is killed, with the tests that ran and the failure` |
+| A2 | A mutant that nothing catches *survived*; the report names the tests that ran and says the full suite passed too | US1-AS2, FR-016, FR-017, FR-019 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A2 a mutant nothing catches survived, and the report says the full suite passed too` |
+| A3 | A mutant whose text is missing, and one whose text appears twice, *could not run*, each with its reason, and no test ran for either | US1-AS3, FR-009 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A3 a mutant whose text is missing, or there twice, could not run, and no test ran for it` |
+| A4 | Each mutant is tested against unmodified code: the second verdict is right although the first mutant, or files its tests left behind, would have changed it. One that could not run doesn't stop the rest | US1-AS4, FR-008 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A4 each mutant is tested against unmodified code, and one that could not run does not stop the rest` |
+| A5 | After a run with uncommitted changes and new files present, the real worktree's files are identical apart from the report, and so are the branches, stash, worktree list, git settings and active feature | US1-AS5, FR-001, FR-002, FR-004, SC-002 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A5 a run leaves the real worktree and its repository as they were, apart from the report` |
+| A6 | With a plan that names the worktree by absolute path, a mutant that a relevant test catches is killed, so the tests ran on the copy | US1-AS6, FR-012 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A6 a plan that names the worktree by absolute path still tests the copy` |
+| A7 | A mutant that its named tests miss and another test catches is *killed*, marked as caught only by the full suite | US1-AS7, FR-016 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A7 a mutant only another test catches is killed, marked as caught by the full suite` |
 | A8 | The audit can find and must use the tool: the profile's mutation command is a script that exists, and Phase 4 of the audit command sends the auditor to it instead of hand edits | US2-AS1, FR-022, FR-026 | example | PENDING | |
 | A9 | The rubric tells the auditor to copy the score as a sample, with the three counts, the files, the tool's version and the fact that the auditor chose the mutants | US2-AS2, FR-020, FR-023 | example | PENDING | |
-| A10 | When every mutant could not run, the score is `unmeasured` and the exit code is 3 | US2-AS3, FR-020, FR-021 | example | PENDING | |
+| A10 | When every mutant could not run, the score is `unmeasured` and the exit code is 3 | US2-AS3, FR-020, FR-021 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A10 when every mutant could not run the score is unmeasured and the exit code 3` |
 | A11 | The rubric says an equivalent survivor stays listed and counted, with the judgment beside it | US2-AS4, FR-023 | example | PENDING | |
 | A12 | The rubric says a sampled score is always a gap, so the verdict is at best `PASS_WITH_GAPS`, even when every mutant was killed | US2-AS5, FR-023 | example | PENDING | |
-| A13 | Two runs of one list on unchanged code give the same verdicts, score and counts | US3-AS1, SC-005 | example | PENDING | |
-| A14 | After the code changes so that a mutant's text is gone, the same list reports that mutant as *could not run* | US3-AS2, FR-009 | example | PENDING | |
-| A15 | With a new uncommitted test, `--only` on one mutant runs that test in the copy; the record has the edit, the failure and `restored: true`, and says uncommitted changes were included | US3-AS3, FR-004, FR-027 | example | PENDING | |
+| A13 | Two runs of one list on unchanged code give the same verdicts, score and counts | US3-AS1, SC-005 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A13 two runs of one list on unchanged code give the same result` |
+| A14 | After the code changes so that a mutant's text is gone, the same list reports that mutant as *could not run* | US3-AS2, FR-009 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A14 a saved mutant whose text is gone could not run` |
+| A15 | With a new uncommitted test, `--only` on one mutant runs that test in the copy; the record has the edit, the failure and `restored: true`, and says uncommitted changes were included | US3-AS3, FR-004, FR-027 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-A15 --only with a new uncommitted test gives the record a first-run pass needs` |
 | A16 | The rubric says a re-audit runs the saved list first, adds mutants only for code changed since the last report's `verified_at`, and adds none when nothing changed | US3-AS4, FR-025, SC-006 | example | PENDING | |
 
 ## Inner loop: unit behaviors
@@ -79,6 +79,7 @@ The profile has no separate acceptance runner; these are ordinary `node:test` te
 | U31 | The real-worktree check ignores the run report | FR-003, FR-024 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U31 the real-worktree check ignores the run report` |
 | U83 | A file that isn't UTF-8 text is refused, because rewriting it would change more than the edit (found while designing the copy) | FR-009 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U83 a file that is not UTF-8 text is refused` |
 | U84 | A reset works although a stopped test left git's `index.lock` behind (found while designing the copy) | FR-008, FR-014 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U84 a reset works although a stopped test left the git lock file behind` |
+| U86 | When copying fails part-way, the run folder is removed and the error says why (found while designing the command) | FR-006 | example | DONE | `.fork/ci/test/mutate-copy.test.mjs::S017-U86 when copying fails part-way the run folder is removed and the error says why` |
 
 ### `.fork/ci/lib/mutate-run.mjs`
 
@@ -124,20 +125,20 @@ Observed by running the command on fixture repositories.
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U57 | A run that fails part-way exits 2, leaves the real worktree as it was and removes its run folder | US1-AS5, FR-002, FR-006 | example | PENDING | |
-| U58 | Ctrl-C during a test exits 130, leaves the real worktree and an earlier report as they were, and leaves no run folder and no test process | US1-AS5, FR-002, EC-14 | example | PENDING | |
-| U59 | A termination request does the same and exits 143 | US1-AS5, FR-002, EC-14 | example | PENDING | |
-| U60 | A feature whose code is in a separate worktree without `.fork/` is tested on a copy of that worktree | FR-012, EC-8 | example | PENDING | |
-| U61 | A mutant that breaks the copy's own adapter gets a correct verdict, and so does the mutant after it | FR-011 | example | PENDING | |
-| U62 | The reference list: every single-mutant *could not run* case in the spec's Edge Cases gets its own reason in one run, and the valid mutants around them get correct verdicts | FR-018, SC-001 | example | PENDING | |
-| U63 | When the suite fails on the unmodified copy, a survivor stays survived and the report says it wasn't rechecked | FR-016, EC-10 | example | PENDING | |
-| U64 | A missing, empty or malformed list and an unknown option each exit 2 with one `mutate:` line, and no copy is made | EC-13, FR-021 | example | PENDING | |
-| U65 | An unknown feature, and a plan whose worktree no longer exists, exit 2 with the adapter's own message | EC-12 | example | PENDING | |
-| U66 | If a real file changes during the run, the tool names it and exits 2, and the report is still written | FR-003 | example | PENDING | |
-| U67 | The report has every field in the data model, names the commit, and shows `<run>` instead of the run folder's path | FR-004, FR-019, FR-020 | example | PENDING | |
-| U68 | `--report` is refused for a path inside the worktree that isn't in a feature's `tdd/` folder | FR-002, FR-024 | example | PENDING | |
-| U69 | Progress shows one line per mutant and the summary, as the contract gives them | FR-019, FR-021 | example | PENDING | |
-| U70 | `uncommitted` is false when only the list and the report are uncommitted, and true when anything else is | FR-004 | example | PENDING | |
+| U57 | A run that fails part-way exits 2, leaves the real worktree as it was and removes its run folder | US1-AS5, FR-002, FR-006 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder` |
+| U58 | Ctrl-C during a test exits 130, leaves the real worktree and an earlier report as they were, and leaves no run folder and no test process | US1-AS5, FR-002, EC-14 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U58 Ctrl-C exits 130, stops the tests, keeps the earlier report and cleans up` |
+| U59 | A termination request does the same and exits 143 | US1-AS5, FR-002, EC-14 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U59 a termination request exits 143, stops the tests, keeps the earlier report and cleans up` |
+| U60 | A feature whose code is in a separate worktree without `.fork/` is tested on a copy of that worktree | FR-012, EC-8 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree` |
+| U61 | A mutant that breaks the copy's own adapter gets a correct verdict, and so does the mutant after it | FR-011 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U61 a mutant that breaks the adapter in the copy gets a correct verdict, and so does the next one` |
+| U62 | The reference list: every single-mutant *could not run* case in the spec's Edge Cases gets its own reason in one run, and the valid mutants around them get correct verdicts | FR-018, SC-001 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged` |
+| U63 | When the suite fails on the unmodified copy, a survivor stays survived and the report says it wasn't rechecked | FR-016, EC-10 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U63 when the suite fails on the unmodified copy a survivor is not rechecked, and the report says so` |
+| U64 | A missing, empty or malformed list and an unknown option each exit 2 with one `mutate:` line, and no copy is made | EC-13, FR-021 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U64 list and option errors exit 2 with one line, and make no copy` |
+| U65 | An unknown feature, and a plan whose worktree no longer exists, exit 2 with the adapter's own message | EC-12 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U65 an unknown feature and a removed worktree exit 2 with the adapter's own message` |
+| U66 | If a real file changes during the run, the tool names it and exits 2, and the report is still written | FR-003 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U66 a real file that changes during the run is named, exits 2, and the report is still written` |
+| U67 | The report has every field in the data model, names the commit, and shows `<run>` instead of the run folder's path | FR-004, FR-019, FR-020 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U67 the report has every field of the data model and hides the run folder` |
+| U68 | `--report` is refused for a path inside the worktree that isn't in a feature's `tdd/` folder | FR-002, FR-024 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder` |
+| U69 | Progress shows one line per mutant and the summary, as the contract gives them | FR-019, FR-021 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U69 the output has one line per mutant and the summary` |
+| U70 | `uncommitted` is false when only the list and the report are uncommitted, and true when anything else is | FR-004 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U70 uncommitted ignores only the list and the report` |
 
 ### The audit's documents
 
@@ -157,9 +158,9 @@ Wording tests. They prove what the documents say, not what an auditor does.
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U78 | After a test is strengthened, the same list reports the former survivor as killed | US3-AS1, FR-024 | example | PENDING | |
-| U79 | `--only` runs just the named mutants, prints their records as JSON on standard output with progress on standard error, and leaves an existing report alone | FR-027 | example | PENDING | |
-| U80 | `--only` with an unknown id exits 2 and names it | EC-13 | example | PENDING | |
+| U78 | After a test is strengthened, the same list reports the former survivor as killed | US3-AS1, FR-024 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U78 after the test is strengthened the same list reports the survivor as killed` |
+| U79 | `--only` runs just the named mutants, prints their records as JSON on standard output with progress on standard error, and leaves an existing report alone | FR-027 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U79 --only runs just the named mutants, keeps stdout to JSON and leaves the report alone` |
+| U80 | `--only` with an unknown id exits 2 and names it | EC-13 | example | DONE | `.fork/ci/test/mutate-cli.acceptance.test.mjs::S017-U80 --only with an unknown id exits 2 and names it` |
 | U81 | The playbook section says how `--only` gives the recorded mutant for a first-run pass, and that it doesn't apply to the staged lane's base-red procedure | FR-027 | example | PENDING | |
 | U82 | The playbook's fork sections are exactly the reviewed ones, now including `recorded mutant with the tool (spec 017)` (amends spec 003's U35) | FR-027 | example | PENDING | |
 
