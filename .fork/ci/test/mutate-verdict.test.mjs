@@ -38,3 +38,16 @@ test('S017-U45 a non-zero exit with no reported failure could not run', () => {
   const exit7 = ran(1, 'tests=2 pass=2 fail=0', 'fail (exit 7)');
   assert.deepEqual(judge(PASS_2, exit7), { verdict: COULD_NOT, reason: 'the test run failed (exit 1) but reported no failed test' });
 });
+
+test('S017-U46 a test that fails or matches nothing on the unmodified copy is a baseline problem, each with its own reason', () => {
+  const LABEL = 'a.test.mjs';
+  assert.equal(baselineProblem(LABEL, PASS_2), null);
+  assert.equal(baselineProblem(LABEL, FAIL_1), 'a.test.mjs fails on the unmodified copy');
+  assert.equal(baselineProblem(LABEL, NO_COUNTS), 'a.test.mjs fails on the unmodified copy');
+  assert.equal(baselineProblem(LABEL, ZERO), 'a.test.mjs matches no test');
+  assert.equal(baselineProblem(LABEL, ran(0, 'tests=1 pass=0 fail=0', 'pass')), 'a.test.mjs has no passing test on the unmodified copy');
+  assert.equal(baselineProblem(LABEL, { ...TIMED_OUT, timeoutSec: 600 }), 'a.test.mjs timed out after 600 s on the unmodified copy');
+  const unsupported = { code: 4, timedOut: false, output: 'tdd: single unsupported for sql: no named tests\n' };
+  assert.equal(baselineProblem(LABEL, unsupported), 'tdd: single unsupported for sql: no named tests');
+  assert.equal(baselineProblem(LABEL, { ...unsupported, code: 2, output: 'tdd: file not found: a.test.mjs\n' }), 'tdd: file not found: a.test.mjs');
+});

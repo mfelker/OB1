@@ -20,7 +20,15 @@ export function judge(base, result) {
   if (counts.passed < before) return couldNot(`only ${counts.passed} of ${before} tests passed, and none failed`);
   return { verdict: 'survived' };
 }
-export const baselineProblem = () => { throw new Error('not implemented: baselineProblem'); };
+/** Why the relevant test `label` can't judge any mutant, from its run on the unmodified copy; null when it can. */
+export function baselineProblem(label, base) {
+  if (base.timedOut) return `${label} timed out after ${base.timeoutSec} s on the unmodified copy`;
+  if (base.code === 3) return `${label} matches no test`;
+  if (base.code === 2 || base.code === 4) return base.output.trim().split('\n').at(-1); // the adapter's own message
+  if (base.code !== 0) return `${label} fails on the unmodified copy`;
+  if (!(countsOf(base.output)?.passed > 0)) return `${label} has no passing test on the unmodified copy`;
+  return null;
+}
 export const databaseReason = () => { throw new Error('not implemented: databaseReason'); };
 export const nonAssertion = () => { throw new Error('not implemented: nonAssertion'); };
 export const judgeTests = () => { throw new Error('not implemented: judgeTests'); };
