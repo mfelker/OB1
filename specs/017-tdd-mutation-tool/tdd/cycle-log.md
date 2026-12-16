@@ -781,3 +781,22 @@ Written before any module existed, as `{ todo: true }` (spec 010 precedent), aga
 ## Suite after the audit documents
 
 - `node --test .fork/ci/test/*.test.mjs` -> tests=650 pass=650 fail=0 todo=0, exit 0
+
+## The tool's first run on its own code, and three stronger tests
+
+- `node .fork/ci/bin/mutate.mjs` with 33 mutants (`tdd/mutants.json`) at `dee65283` -> `sampled 30/33`, 3 survived, 0 could not run, 6 min
+- survivors, all real gaps in the tests, with no production change:
+  - M3 (U12): the temporary folder being the worktree itself was untested. The test now covers it.
+  - M9 (U21): nothing tested that `applyMutant` calls the confirmation. New test `S017-U21 applying a mutant to a copy
+    that is not clean is refused by the confirmation`; M9 now names it.
+  - M16 (U34): the test could pass on an inherited `PYTHONDONTWRITEBYTECODE`, as it does when the tool runs it. The test
+    now removes the variable first.
+- proof, `mutate.mjs --only M3,M9,M16` with the new tests uncommitted -> all three killed, `restored: true`:
+  - M3: `AssertionError [ERR_ASSERTION]: Missing expected exception.`
+  - M9: `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / { / +   files: [ / +     'src/m.mjs' / +   ]`
+  - M16: `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: / + actual - expected / [ / +   undefined, / -   '1', / '<run>/tmp/fork-ci-run-06V3Lo/fork-mutate-aEkg6z/tmp',`
+- commit: `4af58d2b`
+
+## Suite after the refactor, before the audit
+
+- `node --test .fork/ci/test/*.test.mjs` -> tests=651 pass=651 fail=0 todo=0, exit 0

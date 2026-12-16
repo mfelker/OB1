@@ -33,13 +33,15 @@ description: "Tasks for spec 017: a mutation tool for the TDD audit"
 
 No project setup: the runner, the adapter and the git fixtures exist. Baseline on 2026-12-15: 550 tests, all passing.
 
-- [ ] T001 Run `node .fork/ci/bin/tdd.mjs where` and `node .fork/ci/bin/tdd.mjs suite` in `<ROOT>`, confirm the target is this feature with folder `.fork/ci`, and record the suite counts here
+- [X] T001 Run `node .fork/ci/bin/tdd.mjs where` and `node .fork/ci/bin/tdd.mjs suite` in `<ROOT>`, confirm the target is this feature with folder `.fork/ci`, and record the suite counts here
+  - Result 2026-12-15 at `78707bc4`: target is this feature, folder `.fork/ci`; suite tests=550 pass=550 fail=0.
 
 ## Phase 2: Foundational (blocks all stories)
 
 **Purpose**: the fixture that every acceptance test uses.
 
-- [ ] T002 Add a fixture helper that builds a temporary repository with a copy of `.fork/ci/{bin,lib,sql}`, an active feature with a `plan.md`, a small contribution folder with code and a passing test, and a mutant list; plus a function that runs the tool in it and returns exit code, output and report. Reuse `git-fixture.mjs` and `hookSafeEnv()`, in `<TEST>/helpers/mutate-fixture.mjs`
+- [X] T002 Add a fixture helper that builds a temporary repository with a copy of `.fork/ci/{bin,lib,sql}`, an active feature with a `plan.md`, a small contribution folder with code and a passing test, and a mutant list; plus a function that runs the tool in it and returns exit code, output and report. Reuse `git-fixture.mjs` and `hookSafeEnv()`, in `<TEST>/helpers/mutate-fixture.mjs`
+  - Done 2026-12-15 in `0521964b`. It also holds the ready-made mutants and the repository-state comparison.
 
 **Checkpoint**: the adapter's `where` and `suite` work in the fixture.
 
@@ -159,12 +161,18 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 ## Phase 6: Gate Self-Check
 
-- [ ] T057 Refactor with tests green, in `<CLI>` and `<LIB>/mutate-*.mjs`
-- [ ] T058 Run quickstart scenarios 1 to 4 from `<ROOT>/specs/017-tdd-mutation-tool/quickstart.md` and record the results here
-- [ ] T059 Confirm that `.fork/ci/bin/tdd.mjs`, the modules it uses and their tests are unchanged: `git diff --stat main...HEAD -- .fork/ci/bin/tdd.mjs .fork/ci/bin/run-folder.mjs .fork/ci/lib/tdd-*.mjs .fork/ci/lib/exec.mjs .fork/ci/lib/runtimes.mjs .fork/ci/test/tdd-cli.test.mjs .fork/ci/test/tdd-commands.test.mjs .fork/ci/test/tdd-target.test.mjs` is empty (FR-011)
-- [ ] T060 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` passes on `<ROOT>/.fork/README.md`, `<ROOT>/.fork/ci/README.md` and `<ROOT>/specs/017-tdd-mutation-tool/**/*.md`
-- [ ] T061 Scope check: `git diff --stat main...HEAD` lists only `.fork/`, `.specify/` and `specs/017-tdd-mutation-tool/` (FR-029, SC-007)
-- [ ] T062 Write this feature's own list in `<ROOT>/specs/017-tdd-mutation-tool/tdd/mutants.json`, aimed at the copy's isolation, the confirmed edit and the verdict rules, and run the tool on it (quickstart scenario 5)
+- [X] T057 Refactor with tests green, in `<CLI>` and `<LIB>/mutate-*.mjs`
+  - Done 2026-12-16: a reread changed only blank lines (`9082428f`). Refactors made during the loop are in `tdd/cycle-log.md`.
+- [X] T058 Run quickstart scenarios 1 to 4 from `<ROOT>/specs/017-tdd-mutation-tool/quickstart.md` and record the results here
+  - Result 2026-12-16. 1: suite green (counts in the cycle log). 2: killed, survived and could not run, `sampled 1/2`, exit 4, worktree unchanged. 3: M33 breaks the adapter in the copy and is killed. 4: Ctrl-C during a suite run, at six different moments: exit 130, no run folder, no process, no report, worktree unchanged.
+- [X] T059 Confirm that `.fork/ci/bin/tdd.mjs`, the modules it uses and their tests are unchanged: `git diff --stat main...HEAD -- .fork/ci/bin/tdd.mjs .fork/ci/bin/run-folder.mjs .fork/ci/lib/tdd-*.mjs .fork/ci/lib/exec.mjs .fork/ci/lib/runtimes.mjs .fork/ci/test/tdd-cli.test.mjs .fork/ci/test/tdd-commands.test.mjs .fork/ci/test/tdd-target.test.mjs` is empty (FR-011)
+  - Result 2026-12-16: empty.
+- [X] T060 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc` passes on `<ROOT>/.fork/README.md`, `<ROOT>/.fork/ci/README.md` and `<ROOT>/specs/017-tdd-mutation-tool/**/*.md`
+  - Result 2026-12-16: 0 issues.
+- [X] T061 Scope check: `git diff --stat main...HEAD` lists only `.fork/`, `.specify/` and `specs/017-tdd-mutation-tool/` (FR-029, SC-007)
+  - Result 2026-12-16: only those paths.
+- [X] T062 Write this feature's own list in `<ROOT>/specs/017-tdd-mutation-tool/tdd/mutants.json`, aimed at the copy's isolation, the confirmed edit and the verdict rules, and run the tool on it (quickstart scenario 5)
+  - Result 2026-12-16: 33 mutants, first run `sampled 30/33` in 6 min. The three survivors were gaps in the tests, now closed and killed (cycle log, "The tool's first run on its own code").
 - [ ] T063 TDD audit: `/speckit-tdd-verify` uses the tool and writes `<ROOT>/specs/017-tdd-mutation-tool/tdd/verification.md` with verdict PASS_WITH_GAPS (the best possible with a sampled score)
 
 ## Phase 7: Post-merge
