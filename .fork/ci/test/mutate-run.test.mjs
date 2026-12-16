@@ -1,7 +1,7 @@
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { commit, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import { alive, testFile, until } from './helpers/mutate-fixture.mjs';
@@ -40,9 +40,10 @@ async function stopped(target) {
 
 test('S017-U32 the run stops when the adapter would not test the copy', async () => {
   const run = await testRun("test('ok', () => {});");
-  const elsewhere = { ...run, copy: run.tree };
-  await assert.rejects(() => pointAt({ ...run, tree: run.copy, copy: join(run.dir, 'nowhere') }, 'recipes/x'), err => err instanceof RunError && err.message === `worktree not found: ${join(run.dir, 'nowhere')}`);
-  await assert.rejects(() => pointAt(elsewhere, 'recipes/x', { expected: run.copy }), err => err instanceof RunError && err.message === `the adapter would test ${run.tree}, not the copy`);
+  const link = join(run.dir, 'link');
+  symlinkSync(run.tree, link);
+  await assert.rejects(() => pointAt({ ...run, copy: join(run.dir, 'nowhere') }, 'recipes/x'), err => err instanceof RunError && err.message === `worktree not found: ${join(run.dir, 'nowhere')}`);
+  await assert.rejects(() => pointAt({ ...run, copy: link }, 'recipes/x'), err => err instanceof RunError && err.message === `the adapter would test ${run.tree}, not the copy`);
   await assert.rejects(() => pointAt(run, 'recipes/none'), err => err instanceof RunError && err.message === 'folder not found in tree: recipes/none');
 });
 

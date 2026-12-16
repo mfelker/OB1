@@ -67,13 +67,13 @@ function adapter(run, args, { timeoutSec, maxOutput = MAX_OUTPUT } = {}) {
  * Point this checkout's adapter at the copy, through a generated plan, and confirm it with `where`.
  * Throws RunError when the adapter would test anything else.
  */
-export async function pointAt(run, folder, { expected = run.copy } = {}) {
+export async function pointAt(run, folder) {
   mkdirSync(run.target, { recursive: true });
   writeFileSync(join(run.target, 'plan.md'), `**Lane**: fork feature\n**Contribution folder**: \`${folder}\`\n**Worktree**: \`${run.copy}\`\n`);
   const { code, output } = await adapter({ ...run, copy: run.dir }, ['where']);
   if (code !== 0) throw new RunError(output.trim().replace(/^tdd: /, ''));
   const { tree, folderExists } = JSON.parse(output);
-  if (tree !== expected) throw new RunError(`the adapter would test ${tree}, not the copy`);
+  if (tree !== run.copy) throw new RunError(`the adapter would test ${tree}, not the copy`);
   if (!folderExists) throw new RunError(`folder not found in tree: ${folder}`);
 }
 /** Run one relevant test: { file, name }, { file } or { suite: true }. */
