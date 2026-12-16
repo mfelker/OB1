@@ -80,3 +80,13 @@ test('S017-U49 an assertion failure is told apart from any other error in Node, 
   for (const [what, output] of Object.entries(assertions)) assert.equal(nonAssertion(output), false, what);
   for (const [what, output] of Object.entries(others)) assert.equal(nonAssertion(output), true, what);
 });
+
+test('S017-U50 the first relevant test that fails or is unclear decides, and later ones do not run', async () => {
+  const runs = { pass: PASS_2, fail: FAIL_1, unclear: NO_COUNTS };
+  const decide = tests => judgeTests(tests, async t => ({ base: PASS_2, result: runs[t] }));
+  const outcome = async tests => { const r = await decide(tests); return [r.verdict, r.ran.map(x => x.test)]; };
+  assert.deepEqual(await outcome(['pass', 'fail', 'unclear']), ['killed', ['pass', 'fail']]);
+  assert.deepEqual(await outcome(['unclear', 'fail']), [COULD_NOT, ['unclear']]);
+  assert.deepEqual(await outcome(['pass', 'pass']), ['survived', ['pass', 'pass']]);
+  assert.equal((await decide(['unclear'])).reason, 'the test counts could not be read');
+});

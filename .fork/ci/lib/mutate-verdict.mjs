@@ -37,7 +37,20 @@ export function databaseReason(test, { suiteUsesDatabase }) {
 }
 /** True when a failing run's output shows no assertion failure, so the mutant may just be broken code. */
 export const nonAssertion = output => !/\bAssertionError\b|^E\s+(assert\b|Failed: DID NOT RAISE)/m.test(output);
-export const judgeTests = () => { throw new Error('not implemented: judgeTests'); };
+/**
+ * A mutant's verdict over its relevant tests, in order, stopping at the first that decides.
+ * `run(test)` gives { base, result }; `ran` lists each test that ran with its result.
+ */
+export async function judgeTests(tests, run) {
+  const ran = [];
+  for (const test of tests) {
+    const { base, result } = await run(test);
+    ran.push({ test, result });
+    const verdict = judge(base, result);
+    if (verdict.verdict !== 'survived') return { ...verdict, ran };
+  }
+  return { verdict: 'survived', ran };
+}
 export const judgeSurvivor = () => { throw new Error('not implemented: judgeSurvivor'); };
 export const score = () => { throw new Error('not implemented: score'); };
 export const overall = () => { throw new Error('not implemented: overall'); };
