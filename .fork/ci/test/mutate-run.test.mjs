@@ -97,3 +97,16 @@ test('S017-U39 a failing suite gives the failing test\'s own output', async () =
   assert.ok(!output.includes('decisive failure marker'), 'the adapter itself does not show it');
   assert.match(suiteFailure(run, output), /decisive failure marker/);
 });
+
+test('S017-U40 without the adapter\'s result file the failure is the adapter\'s own output', async () => {
+  const run = await testRun("test('breaks', () => assert.equal(1, 2));");
+  mkdirSync(run.tmp, { recursive: true });
+  assert.equal(suiteFailure(run, 'adapter output'), 'adapter output', 'no folder');
+  const folder = join(run.tmp, 'fork-tdd-suite-x');
+  mkdirSync(folder);
+  assert.equal(suiteFailure(run, 'adapter output'), 'adapter output', 'no file');
+  for (const text of ['{', '{}', '{"runtimes":[]}']) {
+    writeFileSync(join(folder, 'result.json'), text);
+    assert.equal(suiteFailure(run, 'adapter output'), 'adapter output', text);
+  }
+});

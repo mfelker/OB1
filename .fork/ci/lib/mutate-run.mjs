@@ -90,7 +90,11 @@ export const timeLimit = (baseMs, override) => override ?? Math.max(MIN_LIMIT_SE
  * writes to the temporary folder; it is evidence for the report and never decides a verdict.
  */
 export function suiteFailure(run, output) {
-  const folder = readdirSync(run.tmp).find(name => name.startsWith('fork-tdd-suite-'));
-  const { runtimes } = JSON.parse(readFileSync(join(run.tmp, folder, 'result.json'), 'utf8'));
-  return runtimes.filter(r => r.outcome === 'fail').map(r => r.outputExcerpt).join('\n');
+  try {
+    const folder = readdirSync(run.tmp).find(name => name.startsWith('fork-tdd-suite-'));
+    const { runtimes } = JSON.parse(readFileSync(join(run.tmp, folder, 'result.json'), 'utf8'));
+    return runtimes.filter(r => r.outcome === 'fail').map(r => r.outputExcerpt).join('\n') || output;
+  } catch {
+    return output;
+  }
 }
