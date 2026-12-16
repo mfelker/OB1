@@ -90,9 +90,12 @@ node .fork/ci/bin/feature.mjs release
 node .fork/ci/bin/feature.mjs set <previous id>
 ```
 
+`where` prints the holder as `specs/<id>`, but `set` takes the id without `specs/`. If it prints `holder: none`, skip the last `set`.
+
 **Route 2: a worktree that holds no feature (the owner or an agent).** Fits a change to several specs at once, or one that should go through CI. Push `main` first if it is ahead of `origin/main`, or the two diverge when the PR merges.
 
 ```bash
+cd ~/Projects/ob1
 git worktree add .worktrees/fork-<desc> -b fork/<desc> main
 cd .worktrees/fork-<desc>                        # no .specify/feature.json here, so no feature holds it
 # make the change, then:

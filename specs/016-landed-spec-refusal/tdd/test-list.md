@@ -4,7 +4,7 @@ loop: outside-in
 profile: .specify/memory/tdd-profile.md
 spec_criteria: 8
 planned_at: 96e49ec8
-updated_at: 96e49ec8
+updated_at: a6f2a96a # audit remediation, cycle 7
 suite_baseline: green
 ---
 
@@ -59,6 +59,7 @@ Observed through the CLI: the lookup and its wiring have no unit seam (spec 013,
 | U10 | A commit touching one landed and one not-landed spec gives each path its own message and keeps the `--no-verify` line | EC-5, FR-002, FR-008, FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U10 a commit to a landed and a not-landed spec gives each its own message and keeps the --no-verify line` |
 | U11 | A path outside a commit grant keeps the `--no-verify` line even when it is in a landed spec | FR-011 | characterization | BASELINE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U11 a path outside a commit grant keeps the --no-verify line even in a landed spec` |
 | U12 | `--hook` on a spec that is `Spec landed — awaiting fork PR` on `main` denies with exactly today's message | EC-1, FR-006, FR-008 | characterization | BASELINE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U12 an agent write to a spec that awaits its fork PR keeps the message for a spec that has not landed` |
+| U15 | A session in the held checkout may edit a landed spec in a worktree that holds no feature (route 2 for an agent; audit finding 4) | US2-AS1, FR-001, FR-004 | characterization | BASELINE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-U15 route 2 for an agent: a session in the held checkout may edit a landed spec in a worktree that holds no feature` |
 
 ### `.fork/README.md`
 
@@ -66,6 +67,8 @@ Observed through the CLI: the lookup and its wiring have no unit seam (spec 013,
 | --- | -------- | ------ | ---- | ----- | ---- |
 | U13 | The section title quoted in the landed reason is a real heading in the README | FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U13 the runbook section the landed refusal names is a real heading` |
 | U14 | The section says a session held through `SPECIFY_FEATURE_DIRECTORY` can use neither route | EC-7, FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY can use neither route for a landed spec` |
+| U16 | The commands of both routes start in the fork-`main` checkout (audit finding 7) | FR-010, SC-002 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U16 both routes for a landed spec start in the fork-main checkout` |
+| U17 | Route 1 says that `set` takes the id without `specs/`, unlike what `where` prints, and when to skip the last `set` (audit finding 6) | FR-010, SC-002 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U17 route 1 says which id set takes, and when to skip the last set` |
 
 ## How to see each red and prove each baseline
 
@@ -84,6 +87,7 @@ Observed through the CLI: the lookup and its wiring have no unit seam (spec 013,
 | U9  | after: let a failed `git show` throw |
 | U11 | after: drop the closing line for every refusal |
 | U12 | after: match Status text containing "landed", ignoring case |
+| U15 | `hook()` takes the holder from the session's directory |
 
 ## Invariants and edge cases still to place
 

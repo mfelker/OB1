@@ -679,20 +679,25 @@ function repoWithStatuses(statuses) {
   return repo;
 }
 
-/** Stage a tasks.md change in each spec folder and run the commit guard. */
-function stageBookkeeping(repo, ...ids) {
+/** Stage a tasks.md change in each spec folder. */
+function stageTasks(repo, ...ids) {
   for (const id of ids) {
     writeFiles(repo, { [`specs/${id}/tasks.md`]: '- [X] T001\n' });
     git(repo, ['add', `specs/${id}/tasks.md`]);
   }
+}
+
+/** Stage a tasks.md change in each spec folder and run the commit guard. */
+function stageBookkeeping(repo, ...ids) {
+  stageTasks(repo, ...ids);
   return staged(repo);
 }
 
 /** The commit was refused, and the line for specs/<id>/tasks.md gives exactly `reason`. */
 function assertRefusedWith(r, id, reason, label = id) {
-  assert.equal(r.status, 1, label);
+  assert.equal(r.status, 1, `${label}: ${r.stderr}`);
   const prefix = `  specs/${id}/tasks.md: `;
-  assert.equal(r.stderr.split('\n').find(l => l.startsWith(prefix)), prefix + reason, label);
+  assert.equal(r.stderr.split('\n').find(l => l.startsWith(prefix)), prefix + reason, `${label}: ${r.stderr}`);
 }
 
 /** A linked worktree on `branch` cut from main now, held by `held` (a specs/ dir) or by nothing. */
@@ -772,17 +777,20 @@ test('S016-U6 a spec landed on main counts as landed though the held worktree st
 test('S016-U7 a spec that only the held checkout calls landed keeps the message for a spec that has not landed', () => {
   const repo = heldRepo(null);
   commitStatus(repo, '009-f9', 'Draft');
-  const wt = linkedWorktree(repo, 'fork/spec-011-foo');
+  const wt = linkedWorktree(repo, 'fork/spec-011-foo', 'specs/011-foo');
   commitStatus(wt, '009-f9', LANDED);
-  writeFiles(wt, { '.specify/feature.json': JSON.stringify({ feature_directory: 'specs/011-foo' }) });
   assertRefusedWith(stageBookkeeping(wt, '009-f9'), '009-f9', todaysMessage('009-f9', '011-foo'));
 });
 
 test('S016-U8 a commit to a Draft, spec-landed or Abandoned spec keeps its message and the --no-verify line', () => {
   for (const status of ['Draft', 'Spec landed — awaiting fork PR', 'Abandoned 2026-12-01']) {
     const r = stageBookkeeping(repoWithStatuses({ '009-f9': status }), '009-f9');
-    assertRefusedWith(r, '009-f9', todaysMessage('009-f9', '011-foo'), status);
-    assert.match(r.stderr, CLOSING_LINE, status);
+    assert.equal(r.status, 1, status);
+    assert.equal(r.stderr, [ // the whole output, word for word (SC-004)
+      'feature-guard: commit refused (spec 010, parallel sessions)',
+      `  specs/009-f9/tasks.md: ${todaysMessage('009-f9', '011-foo')}`,
+      'Bypass deliberately with git commit --no-verify.\n',
+    ].join('\n'), status);
   }
 });
 
@@ -811,8 +819,7 @@ test('S016-U10 a commit to a landed and a not-landed spec gives each its own mes
 
 test('S016-U11 a path outside a commit grant keeps the --no-verify line even in a landed spec', () => {
   const repo = repoWithStatuses({ '009-f9': LANDED });
-  writeFiles(repo, { 'specs/009-f9/tasks.md': '- [X] T001\n' });
-  git(repo, ['add', 'specs/009-f9/tasks.md']);
+  stageTasks(repo, '009-f9');
   const nonce = createGrant(state(repo), { checkout: repo.dir, paths: ['specs/012-new/reservation.json'], tool: 'new' });
   const r = staged(repo, { FORK_FEATURE_GRANT: nonce });
   assertRefusedWith(r, '009-f9', 'not in the grant for this tool commit (new)');
@@ -826,6 +833,7 @@ test('S016-A6 an agent write to a landed spec is denied with the same text the c
   assertRefusedWith(stageBookkeeping(repo, '009-f9'), '009-f9', reason);
 });
 
+// US2-AS2 through the real hook. U80 applies the same rule to every refusal decide() gives.
 test('S016-A7 the denial of an agent write to a landed spec gives the release to the owner, not the agent', () => {
   const reason = reasonOf(guard('--hook', write(repoWithStatuses({ '009-f9': LANDED }), 'specs/009-f9/tasks.md')));
   assert.match(reason, /\(1\) the owner, in their own terminal, releases 011-foo/);
@@ -835,4 +843,10 @@ test('S016-A7 the denial of an agent write to a landed spec gives the release to
 test('S016-U12 an agent write to a spec that awaits its fork PR keeps the message for a spec that has not landed', () => {
   const repo = repoWithStatuses({ '009-f9': 'Spec landed — awaiting fork PR' });
   assert.equal(reasonOf(guard('--hook', write(repo, 'specs/009-f9/tasks.md'))), todaysMessage('009-f9', '011-foo'));
+});
+
+test('S016-U15 route 2 for an agent: a session in the held checkout may edit a landed spec in a worktree that holds no feature', () => {
+  const repo = repoWithStatuses({ '009-f9': LANDED });
+  const wt = linkedWorktree(repo, 'fork/f9-bookkeeping');
+  assertAllowed(guard('--hook', { ...write(wt, 'specs/009-f9/tasks.md'), cwd: repo.dir }));
 });

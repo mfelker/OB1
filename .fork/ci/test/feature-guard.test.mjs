@@ -66,6 +66,7 @@ test('U80 no refusal reason tells the agent to run feature.mjs release', () => {
     decide({ relPath: ACTIVE, holder: held, newActive: 'specs/009-f9', folders: FOLDERS }),
     decide({ relPath: ACTIVE, holder: held, newActive: null, folders: FOLDERS }),
     decide({ relPath: 'specs/009-f9/spec.md', holder: held, folders: FOLDERS }),
+    decide({ relPath: 'specs/009-f9/spec.md', holder: held, folders: FOLDERS, landed: new Set(['009-f9']) }),
     decide({ relPath: 'specs/012-new/spec.md', holder: held, folders: FOLDERS }),
   ];
   for (const d of denials) {

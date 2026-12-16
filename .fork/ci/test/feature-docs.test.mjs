@@ -69,15 +69,18 @@ test('A36 the constitution Lanes & Branching runs spec-kit in the spec worktree,
   assert.match(lanes, /the plan MUST record the code worktree's absolute path and every task path MUST be rooted at it/);
 });
 
-/** The runbook's Parallel sessions section, whitespace collapsed. */
-function parallelSessions() {
+/** The runbook's Parallel sessions section, with its line breaks. */
+function parallelSessionsText() {
   const text = read('.fork', 'README.md');
   const start = text.indexOf('\n## Parallel sessions\n');
   assert.ok(start >= 0, 'no "## Parallel sessions" section in .fork/README.md');
   const rest = text.slice(start + 1);
   const end = rest.indexOf('\n## ', 3);
-  return (end < 0 ? rest : rest.slice(0, end)).replace(/\s+/g, ' ');
+  return end < 0 ? rest : rest.slice(0, end);
 }
+
+/** The runbook's Parallel sessions section, whitespace collapsed. */
+const parallelSessions = () => parallelSessionsText().replace(/\s+/g, ' ');
 
 test('A37 the runbook start-up recipe goes from feature.mjs new to a running session in the new spec worktree', () => {
   const s = parallelSessions();
@@ -188,8 +191,7 @@ test('U195 .claude/settings.json registers the file hook with both guards, Bash 
 
 /** The runbook's "Change a landed spec's folder" section, inside Parallel sessions, with its line breaks. */
 function landedSpecSection() {
-  const sessions = read('.fork', 'README.md').split('\n## Parallel sessions\n')[1].split('\n## ')[0];
-  const section = sessions.split("\n### Change a landed spec's folder\n")[1];
+  const section = parallelSessionsText().split("\n### Change a landed spec's folder\n")[1];
   assert.ok(section, 'no "### Change a landed spec\'s folder" section under Parallel sessions');
   return section.split('\n### ')[0];
 }
@@ -197,15 +199,18 @@ function landedSpecSection() {
 test('S016-A8 the runbook gives both routes for a landed spec: who runs each, the steps in order, and when each fits', () => {
   const [, route1, route2] = landedSpecSection().split(/^\*\*Route \d/m);
   assert.ok(route1 && route2, 'expected a paragraph starting "**Route 1" and one starting "**Route 2"');
-  const steps = [...route1.matchAll(/feature\.mjs (release|set)\b|git (commit)\b/g)].map(m => m[1] ?? m[2]);
-  assert.deepEqual(steps, ['release', 'set', 'commit', 'release', 'set']);
+  const steps = [...route1.matchAll(/feature\.mjs (release|set <[^>]+>)|git (commit)\b/g)].map(m => m[1] ?? m[2]);
+  assert.deepEqual(steps, ['release', 'set <landed id>', 'commit', 'release', 'set <previous id>']);
   assert.match(route1, /owner only, in your own terminal/);
-  assert.match(route1, /Fits /);
-  const order = ['git worktree add', '-b fork/', 'git commit', 'git push', 'gh pr create'].map(step => route2.indexOf(step));
+  assert.match(route1, /Fits one small change to one spec\./);
+  const order = [
+    'git worktree add .worktrees/fork-<desc> -b fork/<desc> main\n', 'cd .worktrees/fork-<desc>', 'git commit',
+    'git push -u origin fork/<desc>\n', 'gh pr create -R mfelker/OB1 --base main\n',
+  ].map(step => route2.indexOf(step));
   assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `route 2 steps missing or out of order: ${order}`);
   assert.match(route2, /holds no feature/);
   assert.match(route2, /owner or an agent/);
-  assert.match(route2, /Fits /);
+  assert.match(route2, /Fits a change to several specs at once, or one that should go through CI\./);
 });
 
 test('S016-U13 the runbook section the landed refusal names is a real heading', () => {
@@ -217,4 +222,15 @@ test('S016-U13 the runbook section the landed refusal names is a real heading', 
 
 test('S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY can use neither route for a landed spec', () => {
   assert.match(landedSpecSection().replace(/\s+/g, ' '), /held through `SPECIFY_FEATURE_DIRECTORY` can use neither route/);
+});
+
+test('S016-U16 both routes for a landed spec start in the fork-main checkout', () => {
+  const blocks = [...landedSpecSection().matchAll(/```bash\n(.*)\n/g)].map(m => m[1]);
+  assert.deepEqual(blocks, ['cd ~/Projects/ob1', 'cd ~/Projects/ob1']);
+});
+
+test('S016-U17 route 1 says which id set takes, and when to skip the last set', () => {
+  const route1 = landedSpecSection().split(/^\*\*Route \d/m)[1];
+  assert.match(route1, /`where` prints the holder as `specs\/<id>`, but `set` takes the id without `specs\/`/);
+  assert.match(route1, /If it prints `holder: none`, skip the last `set`/);
 });

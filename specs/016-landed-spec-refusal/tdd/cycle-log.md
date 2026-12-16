@@ -117,3 +117,25 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
   README (restored, same checksum): route 1 without its last `set` -> A8 killed; "can use neither route" reworded -> U14
   killed. Renaming the heading kills U13.
 - note: one section turned all three green together; each had its own red first
+
+## Cycle 7: audit remediation T040 to T047, with U15, U16, U17
+
+- red, new behaviors (README, finding 6 and 7): `node --test .fork/ci/test/feature-docs.test.mjs`
+  - U16 -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal`, actual `git worktree add …`,
+    expected `cd ~/Projects/ob1`
+  - U17 -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`where` prints the holder …/`
+- green: `.fork/README.md` route 2 starts in the fork-`main` checkout, and route 1 says which id `set` takes and when to
+  skip the last one. Suite -> tests=551 pass=551 fail=0
+- strengthened tests, where the code was already right, so each passed at once. The evidence is the audit's surviving
+  mutant, replayed in a throwaway clone and now killed:
+  - A8 (T040, T041): what each route fits, and the commands' arguments. R1, R2, R3, R4, M18 killed
+  - U5 (T042): a Status quoted mid-line. M14 killed
+  - U80, an existing test (T044): gained the landed refusal as one more case; nothing removed. Mutant, route 1 reworded to
+    "run release on X": killed by U80 and U1
+  - U8 (T046): compares the whole output. R6 killed
+- baseline U15 (T043, characterization): an agent edit in an unheld worktree from a session in the held checkout, allowed
+  on untouched code. Mutant R5, `hook()` takes the holder from `input.cwd`: killed, `expected an allow`
+- refactor, tests only (T046): `assertRefusedWith` reports stderr; `stageTasks` and `parallelSessionsText` are shared
+  instead of repeated; U7 uses `linkedWorktree`'s holder argument. Suite unchanged at 551/551
+- commits of the earlier cycles, which their entries did not name: opening `90b01f26`, 1 `30697729`, 2 `4f1c0021`,
+  3 `e49d41f4`, 4 `e8c48801`, structural `80bf787a`, 5 `cbae8bbc`, 6 `16ac9748`

@@ -178,4 +178,5 @@ test('U35 formatting then parsing returns the same value for each of the four ki
 test('S016-U5 statusOf reads the Status line of a spec text, undefined when it has none', () => {
   assert.equal(statusOf('# foo\n\n**Status**: Landed 2026-11-24 via abc1234\n\n**Input**: x\n'), 'Landed 2026-11-24 via abc1234');
   assert.equal(statusOf('# foo\n\nStatus: Draft\n'), undefined);
+  assert.equal(statusOf('# foo\n\nIt said **Status**: Draft once.\n\n**Status**: Landed 2026-11-24 via abc1234\n'), 'Landed 2026-11-24 via abc1234', 'a Status quoted mid-line');
 });
