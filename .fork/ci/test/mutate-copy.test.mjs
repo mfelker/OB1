@@ -100,3 +100,11 @@ test('S017-U16 several edits, in one file and in two, are all matched against th
   assert.equal(read(run, 'src/m.mjs'), 'const a = 1, c = 2;\nconst b = 3;\n');
   assert.equal(read(run, 'src/n.mjs'), 'N');
 });
+
+test('S017-U17 edits that overlap are refused; edits that only touch are applied', () => {
+  const run = codeRun();
+  assert.deepEqual(applyMutant(run, [edit('a = 1', 'x'), edit('1;\nconst b', 'y')]), { refused: 'two edits overlap in src/m.mjs' });
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+  assert.deepEqual(applyMutant(run, [edit('a = ', 'z = '), edit('1;', '9;')]), { files: ['src/m.mjs'] });
+  assert.equal(read(run, 'src/m.mjs'), 'const z = 9;\nconst b = 2;\n');
+});

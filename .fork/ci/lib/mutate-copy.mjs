@@ -72,6 +72,7 @@ export function applyMutant(run, edits) {
       spans.push({ start, end: start + find.length, replace });
     }
     spans.sort((a, b) => a.start - b.start);
+    if (spans.some((s, i) => i > 0 && s.start < spans[i - 1].end)) return { refused: `two edits overlap in ${file}` };
     for (const { start, end, replace } of spans.reverse()) text = text.slice(0, start) + replace + text.slice(end);
     writeFileSync(path, text);
   }
