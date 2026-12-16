@@ -30,7 +30,11 @@ export function baselineProblem(label, base) {
   if (!(countsOf(base.output)?.passed > 0)) return `${label} has no passing test on the unmodified copy`;
   return null;
 }
-export const databaseReason = () => { throw new Error('not implemented: databaseReason'); };
+/** Why a relevant test can't run in a copy of the files alone, or null: SQL checks need a database. */
+export function databaseReason(test, { suiteUsesDatabase }) {
+  if (test.suite) return suiteUsesDatabase ? 'the full suite needs a database' : null;
+  return test.file.endsWith('.sql') ? `${test.file} needs a database` : null;
+}
 export const nonAssertion = () => { throw new Error('not implemented: nonAssertion'); };
 export const judgeTests = () => { throw new Error('not implemented: judgeTests'); };
 export const judgeSurvivor = () => { throw new Error('not implemented: judgeSurvivor'); };

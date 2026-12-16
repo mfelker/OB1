@@ -56,3 +56,11 @@ test('S017-U47 a run stopped at the time limit could not run', () => {
   assert.deepEqual(judge(PASS_2, TIMED_OUT), { verdict: COULD_NOT, reason: 'timed out after 20 s' });
   assert.deepEqual(judge(PASS_2, { ...FAIL_1, timedOut: true, timeoutSec: 20 }).verdict, COULD_NOT, 'even with a failure printed before the limit');
 });
+
+test('S017-U48 a relevant test that needs a database is named as such', () => {
+  const sql = { file: 'recipes/x/tests/verify.sql' };
+  assert.equal(databaseReason(sql, { suiteUsesDatabase: true }), 'recipes/x/tests/verify.sql needs a database');
+  assert.equal(databaseReason({ suite: true }, { suiteUsesDatabase: true }), 'the full suite needs a database');
+  assert.equal(databaseReason({ suite: true }, { suiteUsesDatabase: false }), null);
+  assert.equal(databaseReason({ file: 'a.test.mjs' }, { suiteUsesDatabase: true }), null);
+});
