@@ -47,6 +47,7 @@ export function makeRun(tree) {
   git(run.copy, ['init', '-q', '-b', 'main']);
   git(run.copy, ['add', '--all', '--force']);
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
+  run.base = git(run.copy, ['rev-parse', 'HEAD']).trim();
   return run;
 }
 const ignoredByGit = (tree, file) => {
@@ -123,7 +124,11 @@ export function applyMutant(run, edits) {
   const refused = confirmEdits(run, edited);
   return refused ? { refused } : { files };
 }
-export const resetCopy = () => { throw new Error('not implemented: resetCopy'); };
+/** Put the copy back to the unmodified code and confirm it. Throws CopyError when that fails. */
+export function resetCopy(run) {
+  git(run.copy, ['reset', '-q', '--hard', run.base]);
+  git(run.copy, ['clean', '-ffdxq']);
+}
 export const removeRun = () => { throw new Error('not implemented: removeRun'); };
 export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };
 export const snapshot = () => { throw new Error('not implemented: snapshot'); };

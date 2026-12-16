@@ -19,6 +19,12 @@ function tree(files) {
 const read = (run, rel) => (existsSync(join(run.copy, rel)) ? readFileSync(join(run.copy, rel), 'utf8') : null);
 const CODE = 'const a = 1;\nconst b = 2;\n';
 const codeRun = (files = {}) => makeRun(tree({ 'src/m.mjs': CODE, ...files }).dir);
+/** A repository inside another one, as a test might leave behind. */
+function makeRepoIn(dir) {
+  mkdirSync(dir);
+  git({ dir }, ['init', '-q']);
+  return { dir };
+}
 const edit = (find, replace, file = 'src/m.mjs') => ({ file, find, replace });
 
 test('S017-U8 the copy has tracked, modified and new files as they are now, without deleted ones', () => {
@@ -168,4 +174,17 @@ test('S017-U21 the confirmation fails when a file is not as expected or another 
   assert.equal(confirmEdits(run, expected), 'the edit could not be confirmed: src/m.mjs is not as expected');
   writeFileSync(join(run.copy, 'src/m.mjs'), CODE);
   assert.equal(confirmEdits(run, new Map([['src/m.mjs', CODE]])), 'the edit could not be confirmed: git sees no change in src/m.mjs');
+});
+
+test('S017-U22 a reset undoes edits, new files, ignored files and a commit a test made', () => {
+  const run = codeRun({ '.gitignore': 'out/\n' });
+  const copy = { dir: run.copy };
+  writeFiles(copy, { 'src/m.mjs': 'changed', 'new/file.txt': 'x', 'out/ignored.txt': 'x' });
+  commit(copy, 'made by a test');
+  writeFiles(copy, { 'src/m.mjs': null, 'again.txt': 'x' });
+  git(makeRepoIn(join(run.copy, 'nested')), ['status']);
+  resetCopy(run);
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+  assert.deepEqual(readdirSync(run.copy).sort(), ['.git', '.gitignore', 'src']);
+  assert.equal(git(copy, ['rev-list', '--count', 'HEAD']), '1');
 });
