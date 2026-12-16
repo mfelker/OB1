@@ -155,3 +155,17 @@ test('S017-U83 a file that is not UTF-8 text is refused', () => {
   assert.deepEqual(applyMutant(run, [edit('d', 'D', 'latin1.txt')]), { refused: 'latin1.txt is not UTF-8 text' });
   assert.deepEqual(applyMutant(run, [edit('d', 'D', 'ok.txt')]), { files: ['ok.txt'] });
 });
+
+test('S017-U21 the confirmation fails when a file is not as expected or another file changed too', () => {
+  const run = codeRun({ 'src/n.mjs': 'n' });
+  applyMutant(run, [edit('a = 1', 'a = 2')]);
+  const expected = new Map([['src/m.mjs', CODE.replace('a = 1', 'a = 2')]]);
+  assert.equal(confirmEdits(run, expected), null);
+  writeFileSync(join(run.copy, 'extra.txt'), 'x');
+  assert.equal(confirmEdits(run, expected), 'the edit could not be confirmed: extra.txt changed too');
+  rmSync(join(run.copy, 'extra.txt'));
+  writeFileSync(join(run.copy, 'src/m.mjs'), CODE.replace('a = 1', 'a = 3'));
+  assert.equal(confirmEdits(run, expected), 'the edit could not be confirmed: src/m.mjs is not as expected');
+  writeFileSync(join(run.copy, 'src/m.mjs'), CODE);
+  assert.equal(confirmEdits(run, new Map([['src/m.mjs', CODE]])), 'the edit could not be confirmed: git sees no change in src/m.mjs');
+});

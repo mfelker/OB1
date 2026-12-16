@@ -80,6 +80,20 @@ function countIn(text, find) {
   return count;
 }
 
+/** Files of the copy that git reports as changed, new ones included. */
+const changedInCopy = run => git(run.copy, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'])
+  .split('\0').filter(Boolean).map(l => l.slice(3));
+
+/** Why the copy does not differ from the unmodified code by exactly `expected` (file → text), or null. */
+export function confirmEdits(run, expected) {
+  const changed = changedInCopy(run);
+  const extra = changed.find(f => !expected.has(f));
+  const unseen = [...expected.keys()].find(f => !changed.includes(f));
+  const wrong = [...expected].find(([f, text]) => readFileSync(join(run.copy, f), 'utf8') !== text)?.[0];
+  const why = (extra && `${extra} changed too`) ?? (wrong && `${wrong} is not as expected`) ?? (unseen && `git sees no change in ${unseen}`);
+  return why ? `the edit could not be confirmed: ${why}` : null;
+}
+
 /**
  * Apply one mutant's edits to the copy. Returns { files } or, when an edit can't be applied, { refused: reason }.
  */
@@ -106,9 +120,9 @@ export function applyMutant(run, edits) {
     edited.set(file, text);
   }
   for (const [file, text] of edited) writeFileSync(join(run.copy, file), text);
-  return { files };
+  const refused = confirmEdits(run, edited);
+  return refused ? { refused } : { files };
 }
-export const confirmEdits = () => { throw new Error('not implemented: confirmEdits'); };
 export const resetCopy = () => { throw new Error('not implemented: resetCopy'); };
 export const removeRun = () => { throw new Error('not implemented: removeRun'); };
 export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };
