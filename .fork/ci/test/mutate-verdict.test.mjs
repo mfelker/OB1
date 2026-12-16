@@ -104,3 +104,8 @@ test('S017-U52 a survivor stays survived, saying whether the full suite passed o
   assert.equal(check({ base: PASS_2, result: TIMED_OUT }), 'unclear: timed out after 20 s');
   assert.equal(check({ base: PASS_2, result: NO_COUNTS }), 'unclear: the test counts could not be read');
 });
+
+test('S017-U53 the score is a sample that leaves out mutants that could not run', () => {
+  assert.equal(score({ killed: 38, survived: 3, couldNotRun: 4 }), 'sampled 38/41');
+  assert.equal(score({ killed: 0, survived: 2, couldNotRun: 0 }), 'sampled 0/2');
+});
