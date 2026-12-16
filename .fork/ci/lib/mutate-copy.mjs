@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join, sep } from 'node:path';
 
 /** The copy can't be made, reset or removed: the run stops. */
 export class CopyError extends Error {}
@@ -30,8 +30,11 @@ const staysInside = (file, target) => !isAbsolute(target) && !join(dirname(file)
 
 /** Make the run folder with a copy of the worktree `tree`. */
 export function makeRun(tree) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'fork-mutate-')));
-  const run = { dir, tree: realpathSync(tree), copy: join(dir, 'copy'), skippedLinks: [] };
+  const real = realpathSync(tree);
+  const temp = realpathSync(tmpdir());
+  if (temp === real || temp.startsWith(`${real}${sep}`)) throw new CopyError(`the temporary folder is inside the worktree: ${temp}`);
+  const dir = mkdtempSync(join(temp, 'fork-mutate-'));
+  const run = { dir, tree: real, copy: join(dir, 'copy'), skippedLinks: [] };
   mkdirSync(run.copy);
   for (const file of filesOf(run.tree)) {
     mkdirSync(dirname(join(run.copy, file)), { recursive: true });

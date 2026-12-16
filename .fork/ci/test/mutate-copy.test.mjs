@@ -60,3 +60,16 @@ test('S017-U11 the copy is its own repository: one commit, no remote, nothing un
   assert.equal(git(copy, ['remote']), '');
   assert.equal(git(copy, ['status', '--porcelain', '--ignored']), '');
 });
+
+test('S017-U12 a temporary folder inside the real worktree is refused, and nothing is left in it', () => {
+  const repo = tree({ 'tmp/keep.txt': 'x' });
+  const inside = join(realpathSync(repo.dir), 'tmp');
+  const { TMPDIR } = process.env;
+  process.env.TMPDIR = inside;
+  try {
+    assert.throws(() => makeRun(repo.dir), err => err instanceof CopyError && err.message === `the temporary folder is inside the worktree: ${inside}`);
+  } finally {
+    process.env.TMPDIR = TMPDIR;
+  }
+  assert.deepEqual(readdirSync(inside), ['keep.txt']);
+});
