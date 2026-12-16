@@ -1,6 +1,5 @@
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
-// Written first as `todo` against a stub command (reds in specs/017-tdd-mutation-tool/tdd/cycle-log.md) and
-// made plain in the cycle that passes them.
+// Written first as `todo` against a stub command; the reds are in specs/017-tdd-mutation-tool/tdd/cycle-log.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +16,7 @@ const COULD_NOT = 'could not run';
 const edit = (find, replace, file = M) => [{ file, find, replace }];
 const assertNoLeftovers = repo => assert.deepEqual(readdirSync(repo.tmp), [], 'the run folder is removed');
 
-test('S017-A1 a mutant a relevant test catches is killed, with the tests that ran and the failure', { todo: true }, () => {
+test('S017-A1 a mutant a relevant test catches is killed, with the tests that ran and the failure', () => {
   const r = mutate(mutateRepo({ mutants: [CAUGHT] }));
   assert.equal(r.verdicts.CAUGHT, 'killed', r.all);
   assert.deepEqual(r.records.CAUGHT.tests.map(t => [t.file, t.name, t.failed]), [['recipes/x/m.test.mjs', 'the limit is exclusive', 1]]);
@@ -25,7 +24,7 @@ test('S017-A1 a mutant a relevant test catches is killed, with the tests that ra
   assert.equal(r.status, 0, 'all killed');
 });
 
-test('S017-A2 a mutant nothing catches survived, and the report says the full suite passed too', { todo: true }, () => {
+test('S017-A2 a mutant nothing catches survived, and the report says the full suite passed too', () => {
   const r = mutate(mutateRepo({ mutants: [MISSED] }));
   assert.equal(r.verdicts.MISSED, 'survived', r.all);
   assert.deepEqual(r.records.MISSED.tests.map(t => [t.name, t.passed]), [['the limit is exclusive', 1]]);
@@ -33,7 +32,7 @@ test('S017-A2 a mutant nothing catches survived, and the report says the full su
   assert.equal(r.status, 1);
 });
 
-test('S017-A3 a mutant whose text is missing, or there twice, could not run, and no test ran for it', { todo: true }, () => {
+test('S017-A3 a mutant whose text is missing, or there twice, could not run, and no test ran for it', () => {
   const r = mutate(mutateRepo({ mutants: [NO_TEXT, { ...NO_TEXT, id: 'TWICE', edits: edit('LIMIT', 'MAX') }] }));
   assert.deepEqual(r.verdicts, { NOTEXT: COULD_NOT, TWICE: COULD_NOT }, r.all);
   assert.match(r.records.NOTEXT.reason, /found 0 times in recipes\/x\/m\.mjs/);
@@ -41,7 +40,7 @@ test('S017-A3 a mutant whose text is missing, or there twice, could not run, and
   assert.deepEqual([r.records.NOTEXT.tests, r.records.TWICE.tests], [[], []]);
 });
 
-test('S017-A4 each mutant is tested against unmodified code, and one that could not run does not stop the rest', { todo: true }, () => {
+test('S017-A4 each mutant is tested against unmodified code, and one that could not run does not stop the rest', () => {
   const leaves = testFile(`import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -64,7 +63,7 @@ test('starts clean', () => {
   assert.deepEqual(r.verdicts, { FIRST: 'killed', NOTEXT: COULD_NOT, MISSED: 'survived' }, r.all);
 });
 
-test('S017-A5 a run leaves the real worktree and its repository as they were, apart from the report', { todo: true }, () => {
+test('S017-A5 a run leaves the real worktree and its repository as they were, apart from the report', () => {
   const repo = mutateRepo({ mutants: [CAUGHT, MISSED, NO_TEXT] });
   writeFiles(repo, { 'recipes/x/stashed.txt': 'x' });
   git(repo, ['stash', 'push', '-q', '-u']);
@@ -77,7 +76,7 @@ test('S017-A5 a run leaves the real worktree and its repository as they were, ap
   assertNoLeftovers(repo);
 });
 
-test('S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder', { todo: true }, () => {
+test('S017-U57 a run that fails part-way exits 2, leaves the real worktree alone and removes its folder', () => {
   const wrecks = testFile(`import { rmSync } from 'node:fs';
 test('wrecks the copy', () => { if (m.twice(2) !== 4) rmSync(new URL('../../.git', import.meta.url), { recursive: true }); });`);
   const repo = mutateRepo({
@@ -123,7 +122,7 @@ test('hangs when mutated', async () => {
 }
 
 for (const [id, signal, what, exit] of [['S017-U58', 'SIGINT', 'Ctrl-C', 130], ['S017-U59', 'SIGTERM', 'a termination request', 143]]) {
-  test(`${id} ${what} exits ${exit}, stops the tests, keeps the earlier report and cleans up`, { todo: true }, async () => {
+  test(`${id} ${what} exits ${exit}, stops the tests, keeps the earlier report and cleans up`, async () => {
     const { repo, before, code, gone } = await interrupted(signal);
     assert.equal(code, exit);
     assert.equal(gone, true, 'no test process is left');
@@ -132,12 +131,12 @@ for (const [id, signal, what, exit] of [['S017-U58', 'SIGINT', 'Ctrl-C', 130], [
   });
 }
 
-test('S017-A6 a plan that names the worktree by absolute path still tests the copy', { todo: true }, () => {
+test('S017-A6 a plan that names the worktree by absolute path still tests the copy', () => {
   const r = mutate(mutateRepo({ mutants: [CAUGHT], plan: dir => ({ worktree: `\`${dir}\` (done in place)` }) }));
   assert.equal(r.verdicts.CAUGHT, 'killed', r.all);
 });
 
-test('S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree', { todo: true }, () => {
+test('S017-U60 code in a separate worktree without .fork/ is tested on a copy of that worktree', () => {
   const code = makeRepo();
   writeFiles(code, { ...FILES, [M]: `${CODE}export const only = 'in the code worktree';\n` });
   commit(code, 'code');
@@ -152,7 +151,7 @@ test('S017-U60 code in a separate worktree without .fork/ is tested on a copy of
   assert.deepEqual(repoState(code), before);
 });
 
-test('S017-U61 a mutant that breaks the adapter in the copy gets a correct verdict, and so does the next one', { todo: true }, () => {
+test('S017-U61 a mutant that breaks the adapter in the copy gets a correct verdict, and so does the next one', () => {
   const target = '.fork/ci/lib/tdd-target.mjs';
   const adapterTest = `import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -172,7 +171,7 @@ test('needs a feature', () => assert.throws(() => resolveTarget({ repoRoot: '/no
   assert.deepEqual(r.verdicts, { BREAKS: 'killed', NEXT: 'survived' }, r.all);
 });
 
-test('S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged', { todo: true }, () => {
+test('S017-U62 the reference list: every could-not-run case has its own reason, and valid mutants around them are judged', () => {
   const files = {
     'recipes/x/red.test.mjs': testFile("test('always red', () => assert.equal(1, 2));"),
     'recipes/x/package.test.mjs': testFile("import 'not-installed-package';\ntest('needs a package', () => {});"),
@@ -203,28 +202,28 @@ test('S017-U62 the reference list: every could-not-run case has its own reason, 
   assert.match(r.records.MISSED.suiteCheck, /needs a database/);
 });
 
-test('S017-A10 when every mutant could not run the score is unmeasured and the exit code 3', { todo: true }, () => {
+test('S017-A10 when every mutant could not run the score is unmeasured and the exit code 3', () => {
   const r = mutate(mutateRepo({ mutants: [NO_TEXT] }));
   assert.equal(r.report?.score, 'unmeasured', r.all);
   assert.deepEqual(r.report.counts, { killed: 0, survived: 0, couldNotRun: 1, total: 1 });
   assert.equal(r.status, 3);
 });
 
-test('S017-A7 a mutant only another test catches is killed, marked as caught by the full suite', { todo: true }, () => {
+test('S017-A7 a mutant only another test catches is killed, marked as caught by the full suite', () => {
   const r = mutate(mutateRepo({ mutants: [SUITE_ONLY] }));
   assert.equal(r.verdicts.SUITE, 'killed', r.all);
   assert.equal(r.records.SUITE.suiteOnly, true);
   assert.match(r.records.SUITE.failure, /label names the item/);
 });
 
-test('S017-U63 when the suite fails on the unmodified copy a survivor is not rechecked, and the report says so', { todo: true }, () => {
+test('S017-U63 when the suite fails on the unmodified copy a survivor is not rechecked, and the report says so', () => {
   const red = { 'recipes/x/red.test.mjs': testFile("test('always red', () => assert.equal(1, 2));") };
   const r = mutate(mutateRepo({ files: red, mutants: [SUITE_ONLY] }));
   assert.equal(r.verdicts.SUITE, 'survived', r.all);
   assert.match(r.records.SUITE.suiteCheck, /not rechecked: the full suite fails on the unmodified copy/);
 });
 
-test('S017-U64 list and option errors exit 2 with one line, and make no copy', { todo: true }, () => {
+test('S017-U64 list and option errors exit 2 with one line, and make no copy', () => {
   const cases = [
     [mutateRepo(), [], /^mutate: mutant list not found: specs\/001-a\/tdd\/mutants\.json\n$/],
     [mutateRepo({ mutants: [] }), [], /^mutate: .*mutants\.json: the list is empty\n$/],
@@ -241,7 +240,7 @@ test('S017-U64 list and option errors exit 2 with one line, and make no copy', {
   }
 });
 
-test("S017-U65 an unknown feature and a removed worktree exit 2 with the adapter's own message", { todo: true }, () => {
+test("S017-U65 an unknown feature and a removed worktree exit 2 with the adapter's own message", () => {
   const unknown = mutate(mutateRepo({ mutants: [CAUGHT] }), [], { SPECIFY_FEATURE_DIRECTORY: 'specs/999-none' });
   assert.equal(unknown.stderr, 'mutate: plan not found: specs/999-none/plan.md\n');
   const gone = join(tmpdir(), 'no-such-worktree');
@@ -250,7 +249,7 @@ test("S017-U65 an unknown feature and a removed worktree exit 2 with the adapter
   assert.deepEqual([unknown.status, removed.status], [2, 2]);
 });
 
-test('S017-U66 a real file that changes during the run is named, exits 2, and the report is still written', { todo: true }, () => {
+test('S017-U66 a real file that changes during the run is named, exits 2, and the report is still written', () => {
   const repo = mutateRepo({ mutants: [{ ...MISSED, tests: [{ file: 'recipes/x/meddle.test.mjs' }] }] });
   writeFiles(repo, {
     'recipes/x/meddle.test.mjs': testFile(`import { writeFileSync } from 'node:fs';
@@ -263,7 +262,7 @@ test('meddles', () => writeFileSync(${JSON.stringify(join(repo.dir, 'recipes/x/m
   assert.equal(r.verdicts.MISSED, 'survived', 'the verdicts still stand');
 });
 
-test('S017-U67 the report has every field of the data model and hides the run folder', { todo: true }, () => {
+test('S017-U67 the report has every field of the data model and hides the run folder', () => {
   const repo = mutateRepo({ mutants: [{ ...CAUGHT, behavior: 'U1', note: 'boundary' }, MISSED, NO_TEXT] });
   const r = mutate(repo);
   assert.ok(r.report, r.all);
@@ -292,7 +291,7 @@ test('S017-U67 the report has every field of the data model and hides the run fo
   assert.ok(text.includes('<run>/copy/recipes/x/'), 'shown as <run>');
 });
 
-test("S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder", { todo: true }, () => {
+test("S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder", () => {
   const repo = mutateRepo({ mutants: [CAUGHT] });
   for (const path of ['recipes/x/report.json', `${FEATURE}/report.json`, `${FEATURE}/tdd/cycle-log.md`, LIST]) {
     const r = mutate(repo, ['--report', path]);
@@ -308,7 +307,7 @@ test("S017-U68 --report is refused inside the worktree unless it is a JSON file 
   assert.equal(existsSync(join(repo.dir, REPORT)), false, 'the default report is not written as well');
 });
 
-test('S017-U69 the output has one line per mutant and the summary', { todo: true }, () => {
+test('S017-U69 the output has one line per mutant and the summary', () => {
   const crash = { ...CAUGHT, id: 'CRASH', edits: edit('export const below', 'export const under') };
   const repo = mutateRepo({ mutants: [CAUGHT, SUITE_ONLY, MISSED, NO_TEXT, crash] });
   const r = mutate(repo);
@@ -325,7 +324,7 @@ test('S017-U69 the output has one line per mutant and the summary', { todo: true
   assert.equal(r.status, 4);
 });
 
-test('S017-U70 uncommitted ignores only the list and the report', { todo: true }, () => {
+test('S017-U70 uncommitted ignores only the list and the report', () => {
   const repo = mutateRepo({ mutants: [CAUGHT] });
   writeFiles(repo, { [LIST]: JSON.stringify({ mutants: [MISSED] }), [REPORT]: '{}\n' });
   assert.equal(mutate(repo).report.uncommitted, false);
@@ -335,7 +334,7 @@ test('S017-U70 uncommitted ignores only the list and the report', { todo: true }
   assert.match(r.stdout, /commit=\w+ \(with uncommitted changes\)/);
 });
 
-test('S017-A13 two runs of one list on unchanged code give the same result', { todo: true }, () => {
+test('S017-A13 two runs of one list on unchanged code give the same result', () => {
   const repo = mutateRepo({ mutants: [CAUGHT, SUITE_ONLY, MISSED, NO_TEXT] });
   const outcome = ({ verdicts, report }) => ({ verdicts, score: report?.score, counts: report?.counts });
   const first = outcome(mutate(repo));
@@ -343,7 +342,7 @@ test('S017-A13 two runs of one list on unchanged code give the same result', { t
   assert.deepEqual(outcome(mutate(repo)), first);
 });
 
-test('S017-A14 a saved mutant whose text is gone could not run', { todo: true }, () => {
+test('S017-A14 a saved mutant whose text is gone could not run', () => {
   const repo = mutateRepo({ mutants: [CAUGHT] });
   assert.equal(mutate(repo).verdicts.CAUGHT, 'killed');
   writeFiles(repo, { [M]: CODE.replace('n < LIMIT', 'LIMIT > n') });
@@ -352,14 +351,14 @@ test('S017-A14 a saved mutant whose text is gone could not run', { todo: true },
   assert.match(r.records.CAUGHT.reason, /found 0 times/);
 });
 
-test('S017-U78 after the test is strengthened the same list reports the survivor as killed', { todo: true }, () => {
+test('S017-U78 after the test is strengthened the same list reports the survivor as killed', () => {
   const repo = mutateRepo({ mutants: [{ ...MISSED, tests: [{ file: 'recipes/x/m.test.mjs' }] }] });
   assert.equal(mutate(repo).verdicts.MISSED, 'survived');
   writeFiles(repo, { 'recipes/x/m.test.mjs': `${FILES['recipes/x/m.test.mjs']}test('twice', () => assert.equal(m.twice(2), 4));\n` });
   assert.equal(mutate(repo).verdicts.MISSED, 'killed');
 });
 
-test('S017-A15 --only with a new uncommitted test gives the record a first-run pass needs', { todo: true }, () => {
+test('S017-A15 --only with a new uncommitted test gives the record a first-run pass needs', () => {
   const repo = mutateRepo({ mutants: [CAUGHT, { ...MISSED, tests: [{ file: 'recipes/x/new.test.mjs' }] }] });
   writeFiles(repo, { 'recipes/x/new.test.mjs': testFile("test('twice', () => assert.equal(m.twice(2), 4));") });
   const r = mutate(repo, ['--only', 'MISSED']);
@@ -371,7 +370,7 @@ test('S017-A15 --only with a new uncommitted test gives the record a first-run p
   assert.match(record.failure, /AssertionError/);
 });
 
-test('S017-U79 --only runs just the named mutants, keeps stdout to JSON and leaves the report alone', { todo: true }, () => {
+test('S017-U79 --only runs just the named mutants, keeps stdout to JSON and leaves the report alone', () => {
   const repo = mutateRepo({ mutants: [CAUGHT, SUITE_ONLY, NO_TEXT] });
   writeFileSync(join(repo.dir, REPORT), '{"earlier":true}\n');
   const r = mutate(repo, ['--only', 'CAUGHT,NOTEXT']);
@@ -380,7 +379,7 @@ test('S017-U79 --only runs just the named mutants, keeps stdout to JSON and leav
   assert.deepEqual(r.report, { earlier: true });
 });
 
-test('S017-U80 --only with an unknown id exits 2 and names it', { todo: true }, () => {
+test('S017-U80 --only with an unknown id exits 2 and names it', () => {
   const r = mutate(mutateRepo({ mutants: [CAUGHT] }), ['--only', 'CAUGHT,NOPE']);
   assert.equal(r.stderr, 'mutate: --only: no mutant NOPE in specs/001-a/tdd/mutants.json\n');
   assert.equal(r.status, 2);

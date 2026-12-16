@@ -30,6 +30,13 @@ function stopTree(root) {
   }
 }
 
+const running = new Set();
+
+/** Stop every test run that is still going, for an interrupted tool. */
+export function stopAll() {
+  for (const child of running) stopTree(child.pid);
+}
+
 /** The caller's environment, with everything that tests write kept in the run folder. */
 function testEnv(run) {
   const { FORK_CI_TEMP_ROOT: _root, ...env } = gitFreeEnv();
@@ -49,6 +56,7 @@ function adapter(run, args, { timeoutSec, maxOutput = MAX_OUTPUT } = {}) {
   return new Promise(done => {
     let output = '';
     const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: testEnv(run), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    running.add(child);
     let timedOut = false;
     const timer = timeoutSec && setTimeout(() => {
       timedOut = true;
@@ -58,6 +66,7 @@ function adapter(run, args, { timeoutSec, maxOutput = MAX_OUTPUT } = {}) {
     child.on('error', err => done({ code: 127, output: err.message }));
     child.on('close', code => {
       clearTimeout(timer);
+      running.delete(child);
       done({ code, output, timedOut });
     });
   });

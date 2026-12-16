@@ -64,6 +64,7 @@ function fill(run) {
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   run.base = git(run.copy, ['rev-parse', 'HEAD']).trim();
 }
+
 const ignoredByGit = (tree, file) => {
   try {
     git(tree, ['check-ignore', '-q', '--', file]);
@@ -95,13 +96,13 @@ function countIn(text, find) {
   return count;
 }
 
-/** Files of the copy that git reports as changed, new ones included. */
-const changedInCopy = run => git(run.copy, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'])
+/** Files that git reports as changed in a repository, new ones included. */
+const changedFiles = dir => git(dir, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'])
   .split('\0').filter(Boolean).map(l => l.slice(3));
 
 /** Why the copy does not differ from the unmodified code by exactly `expected` (file → text), or null. */
 export function confirmEdits(run, expected) {
-  const changed = changedInCopy(run);
+  const changed = changedFiles(run.copy);
   const extra = changed.find(f => !expected.has(f));
   const unseen = [...expected.keys()].find(f => !changed.includes(f));
   const wrong = [...expected].find(([f, text]) => readFileSync(join(run.copy, f), 'utf8') !== text)?.[0];
@@ -198,6 +199,12 @@ export function checkSyntax(path, { env = process.env, original } = {}) {
   if (r.error) return 'not available';
   return r.status === 0 ? 'passed' : 'failed';
 }
+/** The worktree's commit, and whether anything but the `except` files is uncommitted. */
+export function worktreeState(tree, { except }) {
+  const changed = changedFiles(tree).filter(f => !except.includes(f));
+  return { commit: git(tree, ['rev-parse', '--short', 'HEAD']).trim(), uncommitted: changed.length > 0 };
+}
+
 /** What each file of the worktree is now: mode and content hash, or a link's target. */
 export function snapshot(tree) {
   return new Map(filesOf(tree).map(f => {
