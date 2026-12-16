@@ -138,7 +138,7 @@ test('S017-U19 a test file is refused; a similar name that is not a test is acce
   const run = makeRun(tree(Object.fromEntries([...tests, ...code].map(f => [f, 'old']))).dir);
   for (const file of tests) assert.deepEqual(applyMutant(run, [edit('old', 'new', file)]), { refused: `${file} is a test file` }, file);
   for (const file of code) {
-    assert.deepEqual(applyMutant(run, [edit('old', 'new', file)]), { files: [file] }, file);
+    assert.deepEqual(applyMutant(makeRun(run.copy), [edit('old', 'new', file)]), { files: [file] }, file); // a fresh copy each
   }
 });
 
