@@ -193,11 +193,11 @@ export function snapshot(tree) {
     return [f, st.isSymbolicLink() ? `-> ${readlinkSync(path)}` : `${st.mode} ${createHash('sha256').update(readFileSync(path)).digest('hex')}`];
   }));
 }
-/** The worktree's differences from an earlier snapshot, as `added|changed|deleted <file>`. */
-export function changesSince(before, tree) {
+/** The worktree's differences from an earlier snapshot, as `added|changed|deleted <file>`; `except` is the run report. */
+export function changesSince(before, tree, { except } = {}) {
   const now = snapshot(tree);
   const out = [];
   for (const [f, v] of now) if (before.get(f) !== v) out.push(`${before.has(f) ? 'changed' : 'added'} ${f}`);
   for (const f of before.keys()) if (!now.has(f)) out.push(`deleted ${f}`);
-  return out.sort();
+  return out.filter(c => c.slice(c.indexOf(' ') + 1) !== except).sort();
 }

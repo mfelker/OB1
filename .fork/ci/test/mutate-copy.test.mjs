@@ -293,3 +293,10 @@ test('S017-U30 the real-worktree check names changed, added and deleted files, s
   chmodSync(join(repo.dir, 'c.txt'), 0o755);
   assert.deepEqual(changesSince(before, repo.dir), ['added new.txt', 'changed a.txt', 'changed c.txt', 'changed link', 'deleted b.txt']);
 });
+
+test('S017-U31 the real-worktree check ignores the run report', () => {
+  const repo = tree({ 'a.txt': 'a', 'specs/1/tdd/mutation-report.json': '{}' });
+  const before = snapshot(repo.dir);
+  writeFiles(repo, { 'specs/1/tdd/mutation-report.json': '{"new":1}', 'a.txt': 'A' });
+  assert.deepEqual(changesSince(before, repo.dir, { except: 'specs/1/tdd/mutation-report.json' }), ['changed a.txt']);
+});
