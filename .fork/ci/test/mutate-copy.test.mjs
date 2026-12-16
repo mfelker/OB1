@@ -1,7 +1,7 @@
 import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
@@ -413,4 +413,18 @@ test('S017-U95 a git filter or a text encoding that .gitattributes names does no
     resetCopy(run);
     assert.deepEqual([read(run, 'a.f'), read(run, 'a.u')], ['filtered', 'encoded']);
   });
+});
+
+test('S017-U105 an ignored file that is only touched is not a change; new content is, even at the same size and time', () => {
+  const repo = tree({ '.gitignore': '.env\nsecret\n', 'a.txt': 'a' });
+  writeFiles(repo, { '.env': 'A=1', secret: 'x' });
+  const [env, secret] = ['.env', 'secret'].map(f => join(repo.dir, f));
+  const past = new Date('2026-01-01T00:00:00Z');
+  utimesSync(secret, past, past);
+  const before = snapshot(repo.dir);
+  utimesSync(env, past, past);
+  assert.deepEqual(changesSince(before, repo.dir), []);
+  writeFileSync(secret, 'y');
+  utimesSync(secret, past, past);
+  assert.deepEqual(changesSince(before, repo.dir), ['changed secret']);
 });

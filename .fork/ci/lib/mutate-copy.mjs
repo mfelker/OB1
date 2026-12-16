@@ -243,7 +243,13 @@ export function snapshot(tree) {
   };
   return new Map([
     ...filesOf(tree).map(f => describe(f, path => hashOf(path, f))),
-    ...ignoredFiles(tree).map(f => describe(f, (_, st) => `${st.size} ${st.mtimeMs}`)), // they may be unreadable or huge
+    ...ignoredFiles(tree).map(f => describe(f, (path, st) => {
+      try {
+        return hashOf(path, f);
+      } catch {
+        return `${st.size} ${st.mtimeMs}`; // not readable, or too big to read: nothing better to go by
+      }
+    })),
   ]);
 }
 
