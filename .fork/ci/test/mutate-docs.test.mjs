@@ -1,0 +1,23 @@
+import './helpers/temp-root.mjs'; // first: every temp folder of this process goes inside one, removed at exit
+// The documents that make an audit use bin/mutate.mjs (specs/017-tdd-mutation-tool/contracts/audit-documents.md).
+// These pin what the documents say; whether an auditor follows them only an audit can show.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseList } from '../lib/mutate-list.mjs';
+import { section } from './helpers/text.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const read = rel => readFileSync(join(ROOT, rel), 'utf8');
+const flat = text => text.replace(/\s+/g, ' ').trim();
+const OVERRIDES = '.specify/templates/overrides';
+const PROFILE = '.specify/memory/tdd-profile.md';
+const TDD = '.specify/extensions/tdd';
+const VERIFY = [`${TDD}/commands/speckit.tdd.verify.md`, `${TDD}/.specify-dev/agent-commands/claude/speckit-tdd-verify/SKILL.md`];
+
+/** The text of every fork block with this name in a file, whitespace collapsed. */
+const forkBlocks = (rel, name) => read(rel).split(`<!-- fork: ${name} -->`).slice(1).map(t => flat(t.split('<!-- /fork -->')[0]));
+const rubric = () => forkBlocks(`${OVERRIDES}/tdd-test-quality-rubric.md`, 'mutation tool (spec 017)')[0] ?? '';
+const says = (text, ...sentences) => { for (const s of sentences) assert.ok(text.includes(s), `missing: ${s}`); };
