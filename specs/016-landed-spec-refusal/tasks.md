@@ -133,9 +133,12 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 The land command does not count open tasks under this heading, so landing is not blocked by them.
 
-- [ ] T033 Owner, in their own terminal: land `016-landed-spec-refusal` (`.fork/README.md`, "Land a finished feature"), then push `main`
-- [ ] T034 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass, and record the run ID in `specs/016-landed-spec-refusal/tasks.md`
-- [ ] T035 Record T033 and T034 in `specs/016-landed-spec-refusal/tasks.md` by one of the two documented routes, without `--no-verify` (quickstart by-hand steps 3 and 4; SC-002 in real use)
+- [X] T033 Owner, in their own terminal: land `016-landed-spec-refusal` (`.fork/README.md`, "Land a finished feature"), then push `main`
+  - Done 2026-12-15: merge `0b6e6e5f`, Status commit `20b2b3ef`, pushed to fork `main`.
+- [X] T034 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass, and record the run ID in `specs/016-landed-spec-refusal/tasks.md`
+  - Result 2026-12-15: run 49718357876 on `20b2b3ef`: `fork-ci-verdict` success, "Spec Status check" success.
+- [X] T035 Record T033 and T034 in `specs/016-landed-spec-refusal/tasks.md` by one of the two documented routes, without `--no-verify` (quickstart by-hand steps 3 and 4; SC-002 in real use)
+  - Done 2026-12-15 by route 2: this commit, made in a worktree that holds no feature, on `fork/spec-016-closeout`, with the commit guard active. Route 1 (by-hand step 4) was not run again; the owner used the same steps for specs 015 and 008 earlier that day.
 - [ ] T036 Comment on fork issue #39 with the result and close it (owner approval before posting)
 
 ## Dependencies & Execution Order
