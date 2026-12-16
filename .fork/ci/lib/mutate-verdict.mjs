@@ -3,7 +3,8 @@
 
 /** The last `tests=N pass=N fail=N` of the adapter's summary line, as numbers; null when there is none to read. */
 export function countsOf(output) {
-  const m = [...output.matchAll(/^\[tdd\] .*tests=(\d+) pass=(\d+) fail=(\d+) → /gm)].at(-1);
+  const summary = output.split('\n').findLast(l => l.startsWith('[tdd] ')) ?? '';
+  const m = /tests=(\d+) pass=(\d+) fail=(\d+) → /.exec(summary);
   return m ? { tests: Number(m[1]), passed: Number(m[2]), failed: Number(m[3]) } : null;
 }
 
@@ -12,6 +13,7 @@ const couldNot = reason => ({ verdict: 'could not run', reason });
 /** One relevant test's verdict on a mutant, from its adapter runs on the unmodified copy and on the mutant. */
 export function judge(base, result) {
   const counts = countsOf(result.output);
+  if (!counts) return couldNot('the test counts could not be read');
   if (counts.failed > 0) return { verdict: 'killed' };
   const before = countsOf(base.output).passed;
   if (counts.passed < before) return couldNot(`only ${counts.passed} of ${before} tests passed, and none failed`);

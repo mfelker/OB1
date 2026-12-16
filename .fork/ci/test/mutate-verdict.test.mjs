@@ -26,3 +26,10 @@ test('S017-U43 a pass with fewer passing tests than on the unmodified copy could
   const fewer = ran(0, 'tests=2 pass=1 fail=0', 'pass');
   assert.deepEqual(judge(PASS_2, fewer), { verdict: COULD_NOT, reason: 'only 1 of 2 tests passed, and none failed' });
 });
+
+test('S017-U44 counts the adapter could not read could not run', () => {
+  const expected = { verdict: COULD_NOT, reason: 'the test counts could not be read' };
+  assert.deepEqual(judge(PASS_2, NO_COUNTS), expected);
+  assert.deepEqual(judge(PASS_2, { code: 1, timedOut: false, output: 'crashed before any summary' }), expected);
+  assert.deepEqual(judge(PASS_2, { ...NO_COUNTS, output: `${FAIL_1.output}${NO_COUNTS.output}` }), expected, 'only the last summary counts');
+});
