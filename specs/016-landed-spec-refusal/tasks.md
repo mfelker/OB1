@@ -182,3 +182,5 @@ From `specs/016-landed-spec-refusal/tdd/verification.md` (verdict FAIL at `e6d62
   - Done 2026-12-15, evidence in `tdd/cycle-log.md`, cycle 7.
 - [X] T047 Finding 8 (LOW, owner decision): either name the fork-`main` checkout in route 1 of the refusal (contract, `guard-text.mjs` and `<DECIDE>` change together, red first), or record here that the README pointer is enough
   - Owner decision 2026-12-15: the README pointer is enough. The refusal text and the contract stay as they are.
+- [X] T048 [US3] Re-audit finding 1 (HIGH, `<DOCS>`, S016-A8): compare each route's whole command list, so that no lost or changed step or argument can pass. Done when S016-A8 fails with `git add` removed from either route, the commit's pathspec removed, or the `where` step removed
+  - Done 2026-12-15, evidence in `tdd/cycle-log.md`, cycle 8. It completes T041, which checked only the arguments the first audit named.

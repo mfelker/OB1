@@ -140,3 +140,14 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
   instead of repeated; U7 uses `linkedWorktree`'s holder argument. Suite unchanged at 551/551
 - commits of the earlier cycles, which their entries did not name: opening `90b01f26`, 1 `30697729`, 2 `4f1c0021`,
   3 `e49d41f4`, 4 `e8c48801`, structural `80bf787a`, 5 `cbae8bbc`, 6 `16ac9748`
+
+## Cycle 8: re-audit remediation T048, A8 compares whole command lists
+
+- evidence: the README was already right, so the stronger A8 passed at once. At `3c2780cd` four mutants survived A8:
+  `git add` removed from route 1 (F1a) or route 2 (F1c), route 1's commit without `-- specs/<landed id>` (F1b), and no
+  `where` step (F1d). All four are killed by the new A8, replayed in a throwaway clone
+- change: A8 compares the full command list of each route, comments stripped, and matches the prose with whitespace
+  collapsed. The earlier README mutants (M16 to M18, R1 to R4, N1 to N4) are still killed
+- U16 is DROPPED: its check, that both routes start in the fork-`main` checkout, is the first line of both lists. N1, its
+  mutant, is killed by A8
+- correction to cycle 7: T041 was not complete there. It asserted the arguments the first audit named, not the commands

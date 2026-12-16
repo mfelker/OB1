@@ -4,7 +4,7 @@ loop: outside-in
 profile: .specify/memory/tdd-profile.md
 spec_criteria: 8
 planned_at: 96e49ec8
-updated_at: a6f2a96a # audit remediation, cycle 7
+updated_at: 3c2780cd # audit remediation, cycles 7 and 8
 suite_baseline: green
 ---
 
@@ -67,7 +67,7 @@ Observed through the CLI: the lookup and its wiring have no unit seam (spec 013,
 | --- | -------- | ------ | ---- | ----- | ---- |
 | U13 | The section title quoted in the landed reason is a real heading in the README | FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U13 the runbook section the landed refusal names is a real heading` |
 | U14 | The section says a session held through `SPECIFY_FEATURE_DIRECTORY` can use neither route | EC-7, FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY can use neither route for a landed spec` |
-| U16 | The commands of both routes start in the fork-`main` checkout (audit finding 7) | FR-010, SC-002 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U16 both routes for a landed spec start in the fork-main checkout` |
+| U16 | The commands of both routes start in the fork-`main` checkout (audit finding 7) | FR-010, SC-002 | example | DROPPED | merged into A8, whose command lists start with that `cd` (cycle 8) |
 | U17 | Route 1 says that `set` takes the id without `specs/`, unlike what `where` prints, and when to skip the last `set` (audit finding 6) | FR-010, SC-002 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U17 route 1 says which id set takes, and when to skip the last set` |
 
 ## How to see each red and prove each baseline

@@ -196,21 +196,43 @@ function landedSpecSection() {
   return section.split('\n### ')[0];
 }
 
+/** The two routes of landedSpecSection(): each one's commands, without comments, and its text, whitespace collapsed. */
+function landedSpecRoutes() {
+  const routes = landedSpecSection().split(/^\*\*Route \d/m).slice(1);
+  assert.equal(routes.length, 2, 'expected a paragraph starting "**Route 1" and one starting "**Route 2"');
+  return routes.map(route => ({
+    commands: (/```bash\n([\s\S]*?)```/.exec(route)?.[1] ?? '').split('\n').map(line => line.replace(/\s*#.*$/, '')).filter(Boolean),
+    text: route.replace(/\s+/g, ' '),
+  }));
+}
+
+// Readers copy these commands, so each list is compared whole: a lost step or argument is a wrong instruction.
 test('S016-A8 the runbook gives both routes for a landed spec: who runs each, the steps in order, and when each fits', () => {
-  const [, route1, route2] = landedSpecSection().split(/^\*\*Route \d/m);
-  assert.ok(route1 && route2, 'expected a paragraph starting "**Route 1" and one starting "**Route 2"');
-  const steps = [...route1.matchAll(/feature\.mjs (release|set <[^>]+>)|git (commit)\b/g)].map(m => m[1] ?? m[2]);
-  assert.deepEqual(steps, ['release', 'set <landed id>', 'commit', 'release', 'set <previous id>']);
-  assert.match(route1, /owner only, in your own terminal/);
-  assert.match(route1, /Fits one small change to one spec\./);
-  const order = [
-    'git worktree add .worktrees/fork-<desc> -b fork/<desc> main\n', 'cd .worktrees/fork-<desc>', 'git commit',
-    'git push -u origin fork/<desc>\n', 'gh pr create -R mfelker/OB1 --base main\n',
-  ].map(step => route2.indexOf(step));
-  assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `route 2 steps missing or out of order: ${order}`);
-  assert.match(route2, /holds no feature/);
-  assert.match(route2, /owner or an agent/);
-  assert.match(route2, /Fits a change to several specs at once, or one that should go through CI\./);
+  const [route1, route2] = landedSpecRoutes();
+  assert.deepEqual(route1.commands, [
+    'cd ~/Projects/ob1',
+    'node .fork/ci/bin/feature.mjs where',
+    'node .fork/ci/bin/feature.mjs release',
+    'node .fork/ci/bin/feature.mjs set <landed id>',
+    'git add specs/<landed id>',
+    'git commit -m "[fork] Spec NNN: <what you recorded>" -- specs/<landed id>',
+    'node .fork/ci/bin/feature.mjs release',
+    'node .fork/ci/bin/feature.mjs set <previous id>',
+  ]);
+  assert.match(route1.text, /owner only, in your own terminal/);
+  assert.match(route1.text, /Fits one small change to one spec\./);
+  assert.deepEqual(route2.commands, [
+    'cd ~/Projects/ob1',
+    'git worktree add .worktrees/fork-<desc> -b fork/<desc> main',
+    'cd .worktrees/fork-<desc>',
+    'git add specs/<landed id>',
+    'git commit -m "[fork] <what you recorded>"',
+    'git push -u origin fork/<desc>',
+    'gh pr create -R mfelker/OB1 --base main',
+  ]);
+  assert.match(route2.text, /holds no feature/);
+  assert.match(route2.text, /owner or an agent/);
+  assert.match(route2.text, /Fits a change to several specs at once, or one that should go through CI\./);
 });
 
 test('S016-U13 the runbook section the landed refusal names is a real heading', () => {
@@ -224,13 +246,8 @@ test('S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY
   assert.match(landedSpecSection().replace(/\s+/g, ' '), /held through `SPECIFY_FEATURE_DIRECTORY` can use neither route/);
 });
 
-test('S016-U16 both routes for a landed spec start in the fork-main checkout', () => {
-  const blocks = [...landedSpecSection().matchAll(/```bash\n(.*)\n/g)].map(m => m[1]);
-  assert.deepEqual(blocks, ['cd ~/Projects/ob1', 'cd ~/Projects/ob1']);
-});
-
 test('S016-U17 route 1 says which id set takes, and when to skip the last set', () => {
-  const route1 = landedSpecSection().split(/^\*\*Route \d/m)[1];
+  const [{ text: route1 }] = landedSpecRoutes();
   assert.match(route1, /`where` prints the holder as `specs\/<id>`, but `set` takes the id without `specs\/`/);
   assert.match(route1, /If it prints `holder: none`, skip the last `set`/);
 });
