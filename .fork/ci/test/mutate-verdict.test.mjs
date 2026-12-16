@@ -113,3 +113,10 @@ test('S017-U53 the score is a sample that leaves out mutants that could not run'
 test('S017-U54 with nothing killed or survived the score is unmeasured', () => {
   assert.equal(score({ killed: 0, survived: 0, couldNotRun: 2 }), 'unmeasured');
 });
+
+test('S017-U55 each overall result has its own exit code', () => {
+  assert.deepEqual(overall({ killed: 2, survived: 0, couldNotRun: 0 }), { result: 'all-killed', exit: 0 });
+  assert.deepEqual(overall({ killed: 2, survived: 1, couldNotRun: 0 }), { result: 'survived', exit: 1 });
+  assert.deepEqual(overall({ killed: 2, survived: 0, couldNotRun: 1 }), { result: 'could-not-run', exit: 3 });
+  assert.deepEqual(overall({ killed: 2, survived: 1, couldNotRun: 1 }), { result: 'survived-and-could-not-run', exit: 4 });
+});

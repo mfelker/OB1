@@ -61,4 +61,9 @@ export function judgeSurvivor({ skip, base, result }) {
 }
 /** `sampled K/N` over the mutants that were killed or survived; `unmeasured` when there are none. */
 export const score = ({ killed, survived }) => (killed + survived === 0 ? 'unmeasured' : `sampled ${killed}/${killed + survived}`);
-export const overall = () => { throw new Error('not implemented: overall'); };
+/** The run's overall result and exit code. */
+export function overall({ survived, couldNotRun }) {
+  if (survived && couldNotRun) return { result: 'survived-and-could-not-run', exit: 4 };
+  if (couldNotRun) return { result: 'could-not-run', exit: 3 };
+  return survived ? { result: 'survived', exit: 1 } : { result: 'all-killed', exit: 0 };
+}
