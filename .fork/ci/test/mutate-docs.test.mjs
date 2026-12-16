@@ -45,3 +45,7 @@ test('S017-U73 the rubric covers choosing mutants, suite-only and crash kills, c
     "**SQL.** The tool can't run SQL mutants. Use the by-hand procedure below on a throwaway copy and a throwaway database, and report them separately.",
   );
 });
+
+test('S017-A16 the rubric has a re-audit run the saved list first and add mutants only for code changed since the last audit', () => {
+  says(rubric(), "**Re-audit.** Run the saved list first. Add mutants only for code that changed since the `verified_at` commit of the last `verification.md`; if nothing changed, add none. When a saved mutant's text is gone, rewrite it for the new code or remove it, and say which in the report.");
+});

@@ -217,6 +217,10 @@ format is in `.fork/ci/README.md`.
 - **`nonAssertion` kills.** Check that the mutant was a fair fault and not just
   broken code.
 - **Could not run.** Never count these as killed. List each with its reason.
+- **Re-audit.** Run the saved list first. Add mutants only for code that changed
+  since the `verified_at` commit of the last `verification.md`; if nothing changed,
+  add none. When a saved mutant's text is gone, rewrite it for the new code or remove
+  it, and say which in the report.
 - **SQL.** The tool can't run SQL mutants. Use the by-hand procedure below on a
   throwaway copy and a throwaway database, and report them separately.
 
