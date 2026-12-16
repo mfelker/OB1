@@ -166,8 +166,11 @@ const CHECK_FOR = { '.js': 'js', '.mjs': 'js', '.cjs': 'js', '.py': 'py', '.sh':
 
 const DENO = new Set(['.ts', '.tsx', '.jsx']);
 
-/** Parse one file with its own language's parser: `passed`, `failed`, or `not available` without one. */
-export function checkSyntax(path, { env = process.env } = {}) {
+/**
+ * Parse one file with its own language's parser: `passed`, `failed`, or `not available` without one.
+ * `skipped` when the `original` file failed too: the check doesn't understand this file. */
+export function checkSyntax(path, { env = process.env, original } = {}) {
+  if (original === 'failed') return 'skipped';
   const ext = extname(path);
   if (DENO.has(ext)) {
     const argv = ['fmt', '--check', '--no-config', '--ext', ext.slice(1), '-'];

@@ -274,3 +274,10 @@ test('S017-U28 with an unknown file type or no checking program the check is not
     assert.equal(checkSyntax(join(dir, file), none), 'not available', file);
   }
 });
+
+test('S017-U29 when the original file fails the same check, the check is skipped', () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'orig-')), 'a.json');
+  writeFileSync(path, '{ /* a comment */ }');
+  assert.equal(checkSyntax(path, { original: 'failed' }), 'skipped');
+  assert.equal(checkSyntax(path, { original: 'passed' }), 'failed');
+});
