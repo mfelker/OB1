@@ -1002,6 +1002,6 @@ No production change. Each test passed on its first run, so each is proven by a 
 ## Correction: the mutant for U99's Python test
 
 - The entry above says M80 proves the Python test. It didn't: the report marks that kill as `suiteOnly`, so the test itself
-  missed the fault. M80 is now another mutant, `'.py': 'py', ` removed (Python files get no syntax check).
+  missed the fault. M80 is now another mutant, `'.py': 'py',` removed (Python files get no syntax check).
 - `mutate.mjs --only M80` -> killed by `S017-U99 Python mutants get correct verdicts through the command`, `suiteOnly: false`, `restored: true`:
   `AssertionError [ERR_ASSERTION]: [mutate] SAME survived: test_p.py; full suite: passed`
