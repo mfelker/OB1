@@ -57,3 +57,18 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
   - U3, the folder check also taken when `landed.has(folder)`, whoever holds: killed, actual `allowed: false`,
     expected `allowed: true`
   - U4, the same check also taken with no holder: killed, actual `allowed: false`, expected `allowed: true`
+
+## Cycle 3: A1, A2, U6, U10 the commit guard looks up landed specs on main, with baselines U7, U8, U9
+
+- tests: `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A1`, `A2`, `U6`, `U10`
+- red: recorded in "Opening" above (commit `90b01f26`), each for the old message where the landed reason is expected
+- green: `landedSpecs()` in `bin/feature-guard.mjs` reads each touched spec's Status from `main`; `stagedCheck()` passes the
+  result to `decide()`. All four flipped from `todo`; A5 still red on the closing line. Suite -> tests=542 pass=541 fail=0
+  todo=1
+- refactor: the folder pattern now appears in `decide()` and `landedSpecs()`; extracted in the next structural commit
+- baselines U7, U8, U9: mutants of `bin/feature-guard.mjs`, each restored from the saved bytes (same checksum):
+  - U7, `main:specs/…` -> `HEAD:specs/…` (the checkout's copy): killed, actual landed reason, expected today's message
+  - U8, `?.kind === 'landed'` -> `!== null` (any recognized Status): killed at `Draft`, actual landed reason
+  - U9, the lookup's `catch` rethrows: killed at `no spec.md on main`, actual `undefined` (a `feature-guard failed:`
+    refusal has no line for the path)
+- note: one lookup turned all four green together. Each had its own red on the untouched guard first.

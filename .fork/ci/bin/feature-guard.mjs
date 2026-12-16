@@ -18,6 +18,22 @@ async function existingFolders(root) {
   return new Set([...onMain, ...local]);
 }
 
+/** Of the spec folders `relPaths` touch, those whose Status on main is Landed (spec 016). The checkout's own copy may
+ *  predate the landing. This only words a refusal, so a Status that can't be read counts as not landed. */
+async function landedSpecs(root, relPaths) {
+  const { git } = await lib('feature-git.mjs');
+  const { parseStatus, statusOf } = await lib('feature-model.mjs');
+  const isLanded = id => {
+    try {
+      return parseStatus(statusOf(git(root, ['show', `main:specs/${id}/spec.md`])) ?? '')?.kind === 'landed';
+    } catch {
+      return false;
+    }
+  };
+  const ids = new Set(relPaths.map(p => /^specs\/([^/]+)\//.exec(p)?.[1]).filter(Boolean));
+  return new Set([...ids].filter(isLanded));
+}
+
 /** The file text a Write, Edit or MultiEdit would leave, from the hook's tool_input and the current file. */
 function contentAfter(toolInput, file) {
   if (typeof toolInput.content === 'string') return toolInput.content;
@@ -121,9 +137,10 @@ async function stagedCheck() {
   }
   const held = holder(root);
   const folders = await existingFolders(root);
+  const landed = await landedSpecs(root, paths);
   for (const relPath of grant ? [] : paths) {
     if (relPath === '.specify/feature.json') continue;
-    const d = decide({ relPath, holder: held, folders });
+    const d = decide({ relPath, holder: held, folders, landed });
     if (!d.allowed) lines.push(`  ${relPath}: ${d.reason}`);
   }
   if (lines.length === 0) return;

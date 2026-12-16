@@ -702,13 +702,13 @@ function linkedWorktree(repo, branchName, held = null) {
   return wt;
 }
 
-test('S016-A1 a commit to a spec landed via a sha is refused with the two routes, not its own worktree', { todo: true }, () => {
+test('S016-A1 a commit to a spec landed via a sha is refused with the two routes, not its own worktree', () => {
   const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED }), '009-f9');
   assertRefusedWith(r, '009-f9', landedReason('009-f9', '011-foo'));
   assert.doesNotMatch(r.stderr, /from its own worktree/);
 });
 
-test('S016-A2 a commit to a spec landed via a fork PR is refused with the two routes', { todo: true }, () => {
+test('S016-A2 a commit to a spec landed via a fork PR is refused with the two routes', () => {
   const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED_BY_PR }), '009-f9');
   assertRefusedWith(r, '009-f9', landedReason('009-f9', '011-foo'));
 });
@@ -761,7 +761,7 @@ test('S016-A5 a commit whose refused paths are all in landed specs does not sugg
   assert.doesNotMatch(r.stderr, /--no-verify/);
 });
 
-test('S016-U6 a spec landed on main counts as landed though the held worktree still has it as Draft', { todo: true }, () => {
+test('S016-U6 a spec landed on main counts as landed though the held worktree still has it as Draft', () => {
   const repo = heldRepo(null);
   commitStatus(repo, '009-f9', 'Draft');
   const wt = linkedWorktree(repo, 'fork/spec-011-foo', 'specs/011-foo');
@@ -802,7 +802,7 @@ test('S016-U9 a commit to a spec whose Status cannot be read from main is still 
   }
 });
 
-test('S016-U10 a commit to a landed and a not-landed spec gives each its own message and keeps the --no-verify line', { todo: true }, () => {
+test('S016-U10 a commit to a landed and a not-landed spec gives each its own message and keeps the --no-verify line', () => {
   const r = stageBookkeeping(repoWithStatuses({ '009-f9': LANDED, '012-bar': 'Draft' }), '009-f9', '012-bar');
   assertRefusedWith(r, '009-f9', landedReason('009-f9', '011-foo'));
   assertRefusedWith(r, '012-bar', todaysMessage('012-bar', '011-foo'));
