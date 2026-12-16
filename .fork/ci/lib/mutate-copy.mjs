@@ -3,7 +3,7 @@
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, isAbsolute, join, normalize, sep } from 'node:path';
 import { SQL_VERIFY, TEST_PATTERNS } from './runtimes.mjs';
@@ -39,7 +39,7 @@ export function makeRun(tree) {
   const temp = realpathSync(tmpdir());
   if (temp === real || temp.startsWith(`${real}${sep}`)) throw new CopyError(`the temporary folder is inside the worktree: ${temp}`);
   const dir = mkdtempSync(join(temp, 'fork-mutate-'));
-  const run = { dir, tree: real, copy: join(dir, 'copy'), tmp: join(dir, 'tmp'), target: join(dir, 'target'), skippedLinks: [] };
+  const run = { dir, tree: real, copy: join(dir, 'copy'), tmp: join(dir, 'tmp'), cache: join(dir, 'cache'), target: join(dir, 'target'), gitState: join(dir, 'git-state'), skippedLinks: [] };
   try {
     fill(run);
   } catch (err) {
@@ -51,7 +51,7 @@ export function makeRun(tree) {
 
 /** Copy the feature's tree into the run folder and commit it there. */
 function fill(run) {
-  for (const path of [run.copy, run.tmp]) mkdirSync(path);
+  for (const path of [run.copy, run.tmp, run.cache]) mkdirSync(path);
   for (const file of filesOf(run.tree)) {
     mkdirSync(dirname(join(run.copy, file)), { recursive: true });
     const from = join(run.tree, file);
@@ -63,6 +63,7 @@ function fill(run) {
   git(run.copy, ['add', '--all', '--force']);
   git(run.copy, ['commit', '-q', '--allow-empty', '-m', 'the code under test']);
   run.base = git(run.copy, ['rev-parse', 'HEAD']).trim();
+  cpSync(join(run.copy, '.git'), run.gitState, { recursive: true, filter: path => basename(path) !== OBJECTS });
 }
 
 const ignoredByGit = (tree, file) => {
@@ -150,14 +151,24 @@ function removeTree(path) {
   }
 }
 
+const OBJECTS = 'objects';
+/** The adapter's Python environments: kept, because making one for every mutant would mean a pip install each time. */
+const ADAPTER_CACHE = 'fork-tdd';
+
+/** Make everything in `gitDir` but its objects what it was in `saved`: refs, index, settings, hooks. */
+function replaceGitState(saved, gitDir) {
+  for (const name of readdirSync(gitDir)) if (name !== OBJECTS) removeTree(join(gitDir, name));
+  cpSync(saved, gitDir, { recursive: true, preserveTimestamps: true });
+}
+
 /** Put the copy back to the unmodified code and confirm it. Throws CopyError when that fails. */
 export function resetCopy(run) {
   try {
-    rmSync(join(run.copy, '.git', 'index'), { force: true }); // rebuilt below, without any flags or lock a test left
-    rmSync(join(run.copy, '.git', 'index.lock'), { force: true }); // left by a git command the time limit killed
+    replaceGitState(run.gitState, join(run.copy, '.git')); // also drops a lock left by a git command that was killed
     git(run.copy, ['reset', '-q', '--hard', run.base]);
     git(run.copy, ['clean', '-ffdxq']);
     for (const name of readdirSync(run.tmp)) removeTree(join(run.tmp, name));
+    for (const name of readdirSync(run.cache)) if (name !== ADAPTER_CACHE) removeTree(join(run.cache, name));
   } catch (err) {
     throw new CopyError(`could not reset the copy: ${lastLine(err)}`);
   }

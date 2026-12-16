@@ -44,7 +44,7 @@ function testEnv(run) {
     ...env,
     SPECIFY_FEATURE_DIRECTORY: run.target,
     TMPDIR: run.tmp,
-    XDG_CACHE_HOME: join(run.dir, 'cache'), // the adapter's Python environments
+    XDG_CACHE_HOME: run.cache, // the adapter's Python environments
     PYTHONDONTWRITEBYTECODE: '1', // old bytecode would hide a same-size edit (research R3)
   };
 }

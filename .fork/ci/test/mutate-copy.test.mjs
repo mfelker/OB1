@@ -227,11 +227,10 @@ test('S017-U24 a reset that cannot be confirmed is an error', () => {
   const noGit = codeRun();
   rmSync(join(noGit.copy, '.git'), { recursive: true });
   assert.throws(() => resetCopy(noGit), failed);
-  const filtered = codeRun(); // git settings a test left that change the file on every checkout
-  git({ dir: filtered.copy }, ['config', 'filter.x.smudge', 'cat; echo added']);
-  writeFileSync(join(filtered.copy, '.git/info/attributes'), 'src/m.mjs filter=x\n');
-  writeFileSync(join(filtered.copy, 'src/m.mjs'), 'changed');
-  assert.throws(() => resetCopy(filtered), err => failed(err) && err.message.endsWith('still changed: M src/m.mjs'));
+  const uncleaned = codeRun();
+  writeFileSync(join(uncleaned.copy, 'left.txt'), 'x');
+  const PATH = `${gitShim('case "$*" in *" clean "*) exit 0 ;; esac')}:${process.env.PATH}`; // a git clean that quietly does nothing
+  assert.throws(() => withEnv({ PATH }, () => resetCopy(uncleaned)), err => failed(err) && err.message.endsWith('still changed: ?? left.txt'));
 });
 
 test('S017-U25 removal deletes the run folder, and gives its path when it cannot', () => {
@@ -324,4 +323,20 @@ test('S017-U86 when copying fails part-way the run folder is removed and the err
     chmodSync(join(repo.dir, 'b.txt'), 0o600);
   }
   assert.equal(runs(), before);
+});
+
+test('S017-U89 a reset restores the copy\'s git state and empties the cache, apart from the adapter\'s environments', () => {
+  const run = codeRun();
+  const copy = { dir: run.copy };
+  const state = () => ['for-each-ref', 'symbolic-ref HEAD', 'config --local --list', 'stash list'].map(c => git(copy, c.split(' ')));
+  const clean = state();
+  writeFiles(copy, { 'src/m.mjs': 'changed' });
+  for (const c of ['stash', 'tag left', 'checkout -q -b other', 'config user.left x']) git(copy, c.split(' '));
+  writeFiles(copy, { '.git/hooks/pre-commit': 'exit 1', '.git/info/attributes': '* filter=left' });
+  writeFiles({ dir: run.cache }, { 'left/x': 'x', 'fork-tdd/venv-1/x': 'kept' });
+  resetCopy(run);
+  assert.deepEqual(state(), clean);
+  assert.equal(existsSync(join(run.copy, '.git/hooks/pre-commit')), false);
+  assert.equal(read(run, 'src/m.mjs'), CODE);
+  assert.deepEqual(readdirSync(run.cache), ['fork-tdd']);
 });
