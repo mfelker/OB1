@@ -42,7 +42,10 @@ function testEnv(run) {
   };
 }
 
-function adapter(run, args, timeoutSec) {
+/** A mutant that prints forever must not exhaust memory; the summary line the verdict needs comes last. */
+const MAX_OUTPUT = 50_000_000;
+
+function adapter(run, args, { timeoutSec, maxOutput = MAX_OUTPUT } = {}) {
   return new Promise(done => {
     let output = '';
     const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: testEnv(run), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -51,7 +54,7 @@ function adapter(run, args, timeoutSec) {
       timedOut = true;
       stopTree(child.pid);
     }, timeoutSec * 1000);
-    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', d => { output += d; });
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', d => { output = (output + d).slice(-maxOutput); });
     child.on('error', err => done({ code: 127, output: err.message }));
     child.on('close', code => {
       clearTimeout(timer);
@@ -74,11 +77,11 @@ export async function pointAt(run, folder, { expected = run.copy } = {}) {
   if (!folderExists) throw new RunError(`folder not found in tree: ${folder}`);
 }
 /** Run one relevant test: { file, name }, { file } or { suite: true }. */
-export async function runTests(run, test, { timeoutSec }) {
+export async function runTests(run, test, { timeoutSec, maxOutput }) {
   const path = test.file && join(run.copy, test.file);
   const args = test.suite ? ['suite'] : test.name ? ['single', path, test.name] : ['file', path];
   const start = Date.now();
-  const r = await adapter(run, args, timeoutSec);
+  const r = await adapter(run, args, { timeoutSec, maxOutput });
   return { ...r, timeoutSec, durationMs: Date.now() - start };
 }
 const MIN_LIMIT_SEC = 20;

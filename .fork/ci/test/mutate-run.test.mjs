@@ -110,3 +110,12 @@ test('S017-U40 without the adapter\'s result file the failure is the adapter\'s 
     assert.equal(suiteFailure(run, 'adapter output'), 'adapter output', text);
   }
 });
+
+test('S017-U85 output beyond the limit keeps its end', async () => {
+  const run = await testRun("test('noisy', () => { for (let i = 0; i < 3000; i++) console.log('line ' + i); });");
+  const MAX = 10_000;
+  const { output } = await runTests(run, FILE, { timeoutSec: 60, maxOutput: MAX });
+  assert.ok(output.length <= MAX, String(output.length));
+  assert.ok(!output.includes('line 0\n'));
+  assert.match(output, /tests=1 pass=1 fail=0 → pass\n$/);
+});
