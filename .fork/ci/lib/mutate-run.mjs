@@ -2,7 +2,7 @@
 // (specs/017-tdd-mutation-tool/research.md R2, R6, R7).
 
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitFreeEnv } from './mutate-copy.mjs';
@@ -85,4 +85,12 @@ const MIN_LIMIT_SEC = 20;
 
 /** Seconds a mutant's tests may take, from what the same tests took on the unmodified copy; `override` wins. */
 export const timeLimit = (baseMs, override) => override ?? Math.max(MIN_LIMIT_SEC, Math.ceil((baseMs * 4) / 1000));
-export const suiteFailure = () => { throw new Error('not implemented: suiteFailure'); };
+/**
+ * The failing tests' output of the last suite run. The adapter leaves it only in the result file that run-folder
+ * writes to the temporary folder; it is evidence for the report and never decides a verdict.
+ */
+export function suiteFailure(run, output) {
+  const folder = readdirSync(run.tmp).find(name => name.startsWith('fork-tdd-suite-'));
+  const { runtimes } = JSON.parse(readFileSync(join(run.tmp, folder, 'result.json'), 'utf8'));
+  return runtimes.filter(r => r.outcome === 'fail').map(r => r.outputExcerpt).join('\n');
+}

@@ -90,3 +90,10 @@ test('S017-U37 the time limit is four times the unmodified run, never below 20 s
 test('S017-U38 --timeout-sec replaces the calculated limit, below the minimum too', () => {
   assert.deepEqual([timeLimit(40_000, 3), timeLimit(0, 300)], [3, 300]);
 });
+
+test('S017-U39 a failing suite gives the failing test\'s own output', async () => {
+  const run = await testRun("test('breaks', () => assert.equal(1, 2, 'decisive failure marker'));");
+  const { output } = await runTests(run, { suite: true }, { timeoutSec: 60 });
+  assert.ok(!output.includes('decisive failure marker'), 'the adapter itself does not show it');
+  assert.match(suiteFailure(run, output), /decisive failure marker/);
+});
