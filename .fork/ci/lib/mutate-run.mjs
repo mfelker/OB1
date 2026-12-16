@@ -1,0 +1,39 @@
+// Run the TDD adapter on the throwaway copy, with a time limit
+// (specs/017-tdd-mutation-tool/research.md R2, R6, R7).
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** The adapter can't be pointed at the copy: the run stops. */
+export class RunError extends Error {}
+
+const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'tdd.mjs');
+
+function adapter(run, args) {
+  return new Promise(done => {
+    let output = '';
+    const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: { ...process.env, SPECIFY_FEATURE_DIRECTORY: run.target }, stdio: ['ignore', 'pipe', 'pipe'] });
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', d => { output += d; });
+    child.on('error', err => done({ code: 127, output: err.message }));
+    child.on('close', code => done({ code, output }));
+  });
+}
+
+/**
+ * Point this checkout's adapter at the copy, through a generated plan, and confirm it with `where`.
+ * Throws RunError when the adapter would test anything else.
+ */
+export async function pointAt(run, folder, { expected = run.copy } = {}) {
+  mkdirSync(run.target, { recursive: true });
+  writeFileSync(join(run.target, 'plan.md'), `**Lane**: fork feature\n**Contribution folder**: \`${folder}\`\n**Worktree**: \`${run.copy}\`\n`);
+  const { code, output } = await adapter({ ...run, copy: run.dir }, ['where']);
+  if (code !== 0) throw new RunError(output.trim().replace(/^tdd: /, ''));
+  const { tree, folderExists } = JSON.parse(output);
+  if (tree !== expected) throw new RunError(`the adapter would test ${tree}, not the copy`);
+  if (!folderExists) throw new RunError(`folder not found in tree: ${folder}`);
+}
+export const runTests = () => { throw new Error('not implemented: runTests'); };
+export const timeLimit = () => { throw new Error('not implemented: timeLimit'); };
+export const suiteFailure = () => { throw new Error('not implemented: suiteFailure'); };

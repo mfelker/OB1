@@ -36,7 +36,7 @@ export function makeRun(tree) {
   const temp = realpathSync(tmpdir());
   if (temp === real || temp.startsWith(`${real}${sep}`)) throw new CopyError(`the temporary folder is inside the worktree: ${temp}`);
   const dir = mkdtempSync(join(temp, 'fork-mutate-'));
-  const run = { dir, tree: real, copy: join(dir, 'copy'), tmp: join(dir, 'tmp'), skippedLinks: [] };
+  const run = { dir, tree: real, copy: join(dir, 'copy'), tmp: join(dir, 'tmp'), target: join(dir, 'target'), skippedLinks: [] };
   for (const path of [run.copy, run.tmp]) mkdirSync(path);
   for (const file of filesOf(run.tree)) {
     mkdirSync(dirname(join(run.copy, file)), { recursive: true });
