@@ -221,3 +221,21 @@ test('S017-U24 a reset that cannot be confirmed is an error', () => {
   }
   assert.equal(read(hidden, 'src/m.mjs'), CODE, 'no error, so the file must be back');
 });
+
+test('S017-U25 removal deletes the run folder, and gives its path when it cannot', () => {
+  const run = codeRun();
+  mkdirSync(join(run.copy, 'locked'));
+  writeFileSync(join(run.copy, 'locked/x'), '');
+  chmodSync(join(run.copy, 'locked'), 0o500);
+  removeRun(run);
+  assert.equal(existsSync(run.dir), false);
+  const parent = mkdtempSync(join(tmpdir(), 'stuck-'));
+  const stuck = { dir: join(parent, 'run') };
+  mkdirSync(stuck.dir);
+  chmodSync(parent, 0o500);
+  try {
+    assert.throws(() => removeRun(stuck), err => err instanceof CopyError && err.message === `could not remove ${stuck.dir}; it is safe to delete`);
+  } finally {
+    chmodSync(parent, 0o700);
+  }
+});

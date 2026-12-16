@@ -148,7 +148,14 @@ export function resetCopy(run) {
   const left = git(run.copy, ['status', '--porcelain', '--ignored', '--untracked-files=all']).trim();
   if (left) throw new CopyError(`could not reset the copy: still changed: ${left.split('\n')[0]}`);
 }
-export const removeRun = () => { throw new Error('not implemented: removeRun'); };
+/** Delete the run folder. Throws CopyError, naming it, when that fails. */
+export function removeRun(run) {
+  try {
+    removeTree(run.dir);
+  } catch {
+    throw new CopyError(`could not remove ${run.dir}; it is safe to delete`);
+  }
+}
 export const checkSyntax = () => { throw new Error('not implemented: checkSyntax'); };
 export const snapshot = () => { throw new Error('not implemented: snapshot'); };
 export const changesSince = () => { throw new Error('not implemented: changesSince'); };
