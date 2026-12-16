@@ -161,3 +161,16 @@ Task: "T026 Update the --hook and --staged rows in .fork/ci/README.md"
 3. **US3** adds the README section. Land it together with US1, because the message points to it.
 
 One session is enough: the code change is small and the stories share files.
+
+## Phase 8: TDD remediation
+
+From `specs/016-landed-spec-refusal/tdd/verification.md` (verdict FAIL at `e6d62a35`). **The feature is not done until T040 to T042 are cleared** and T032's re-audit reads PASS or PASS_WITH_GAPS. `<DOCS>` = `<ROOT>/.fork/ci/test/feature-docs.test.mjs`. Each "fails with" mutant is applied, observed and restored exactly.
+
+- [ ] T040 [US3] Finding 1 (HIGH, `<DOCS>:203`, `:208`): S016-A8 asserts what each route fits, as the contract gives it: route 1 one small change to one spec; route 2 several specs at once, or a change that should go through CI. Done when `node .fork/ci/bin/tdd.mjs file .fork/ci/test/feature-docs.test.mjs` passes and S016-A8 fails with route 1's "Fits" sentence reworded (R1)
+- [ ] T041 [US3] Finding 2 (HIGH, `<DOCS>:200`, `:204`): S016-A8 asserts the arguments too: route 1 sets the landed spec first and the previous feature last; route 2 cuts a `fork/` branch from `main` and opens the PR with `-R mfelker/OB1 --base main`. Done when the same file passes and S016-A8 fails with each of R2, R3, R4 and M18
+- [ ] T042 Finding 3 (HIGH, `<ROOT>/.fork/ci/test/feature-model.test.mjs:178`): S016-U5 gains a spec text that quotes a Status mid-line before its real Status line, and expects the real one. Done when `node .fork/ci/bin/tdd.mjs file .fork/ci/test/feature-model.test.mjs` passes and S016-U5 fails with `^` removed from `statusOf` (M14)
+- [ ] T043 [US2] Finding 4 (MED, `<GUARD>` `hook()`): add an acceptance test that an agent edit of a landed spec's file in an unheld worktree is allowed while the session's directory is a checkout held by X, in `<ACC>`. Done when it passes and fails with the holder taken from `input.cwd` (R5)
+- [ ] T044 [US2] Finding 5 (MED, `<ACC>:829`): add the landed refusal to the list in U80 in `<UNIT>`, so one rule covers every refusal, and keep S016-A7 as the end-to-end check for US2-AS2 with a comment saying so. Done when `node .fork/ci/bin/tdd.mjs file .fork/ci/test/feature-guard.test.mjs` passes
+- [ ] T045 [US3] Findings 6 and 7 (LOW): in `<ROOT>/.fork/README.md`, say that `set` takes the id without `specs/`, that the last `set` is skipped when nothing held the checkout, and start route 2 with a `cd` to the fork-`main` checkout. Done when the docs tests and markdownlint pass
+- [ ] T046 Findings 9 to 11 (LOW): `assertRefusedWith` reports stderr on failure; U8 compares the whole output; U7, U11 and `landedSpecSection()` reuse the existing helpers; the test list's `updated_at` is current. Done when `node .fork/ci/bin/tdd.mjs suite` passes
+- [ ] T047 Finding 8 (LOW, owner decision): either name the fork-`main` checkout in route 1 of the refusal (contract, `guard-text.mjs` and `<DECIDE>` change together, red first), or record here that the README pointer is enough
