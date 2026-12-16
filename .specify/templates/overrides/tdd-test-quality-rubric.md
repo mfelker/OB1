@@ -195,6 +195,15 @@ what catches tautologies and vacuous assertions that read fine.
 5. Report the score with its scope and the tool's version, so it is comparable
    next time. An unscoped score is not comparable to anything.
 
+<!-- fork: mutation tool (spec 017) -->
+**Fork rule: the mutation tool.** `node .fork/ci/bin/mutate.mjs` runs mutants that
+the auditor writes; it never invents them. Write them in
+`FEATURE_DIR/tdd/mutants.json`, run the tool, and grade from
+`FEATURE_DIR/tdd/mutation-report.json`. Never edit the code by hand for this. The
+format is in `.fork/ci/README.md`.
+
+<!-- /fork -->
+
 **Without a mutation tool**, use deliberate mutants on a sample. For each of the
 highest-risk behaviors (the ones an acceptance criterion depends on, the ones with
 money, auth, or data loss in the path):
