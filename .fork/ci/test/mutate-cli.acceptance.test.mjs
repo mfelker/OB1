@@ -293,7 +293,7 @@ test('S017-U67 the report has every field of the data model and hides the run fo
 
 test("S017-U68 --report is refused inside the worktree unless it is a JSON file in a feature's tdd folder", () => {
   const repo = mutateRepo({ mutants: [CAUGHT] });
-  for (const path of ['recipes/x/report.json', `${FEATURE}/report.json`, `${FEATURE}/tdd/cycle-log.md`, LIST]) {
+  for (const path of ['recipes/x/report.json', `${FEATURE}/report.json`, `${FEATURE}/tdd/cycle-log.md`, LIST]) { // LIST also as --report
     const r = mutate(repo, ['--report', path]);
     assert.match(r.stderr, /^mutate: --report [^\n]*\n$/, path);
     assert.equal(r.status, 2, path);
@@ -394,4 +394,20 @@ test('S017-U87 a suite with more failing output than the adapter keeps still kil
     assert.deepEqual(r.verdicts, { SUITE: 'killed', DIRECT: 'killed' }, r.all);
     assert.equal(r.records.SUITE.suiteOnly, true);
   }
+});
+
+test('S017-U88 --report cannot reach a worktree file through a link or other letter case, and is never the list', () => {
+  const repo = mutateRepo({ mutants: [CAUGHT] });
+  const outside = makeRepo().dir;
+  symlinkSync(join(repo.dir, M), join(outside, 'file-link.json'));
+  symlinkSync(join(repo.dir, 'recipes/x'), join(outside, 'folder-link'));
+  const before = repoState(repo);
+  const refused = (args, message) => { const r = mutate(repo, args); assert.match(r.stderr, message, args.join(' ')); assert.equal(r.status, 2); };
+  const paths = [join(outside, 'file-link.json'), join(outside, 'folder-link/new.json'), join(outside, 'folder-link/m.mjs')];
+  if (existsSync(repo.dir.toUpperCase())) paths.push(join(repo.dir.toUpperCase(), M)); // a file system that ignores case
+  for (const path of paths) refused(['--report', path], /^mutate: --report must be /);
+  writeFiles(repo, { [REPORT]: readFileSync(join(repo.dir, LIST), 'utf8') });
+  refused(['--list', REPORT], /^mutate: the list and the report are the same file: /);
+  assert.deepEqual(repoState(repo, { except: [REPORT] }), before);
+  assert.equal(readFileSync(join(repo.dir, REPORT), 'utf8'), readFileSync(join(repo.dir, LIST), 'utf8'));
 });

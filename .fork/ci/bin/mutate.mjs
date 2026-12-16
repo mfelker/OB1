@@ -62,12 +62,21 @@ function readMutants(path, only) {
   return only ? mutants.filter(m => only.includes(m.id)) : mutants;
 }
 
+/** `path` without links and in its true letter case, also when its last parts don't exist yet. */
+function realPath(path) {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return dirname(path) === path ? path : join(realPath(dirname(path)), basename(path));
+  }
+}
+
 /** The absolute path for --report: outside the worktrees, or a JSON file in a feature's tdd folder that isn't the list. */
 function reportPath(option, { featureDir, tree }, list) {
-  const path = resolve(option);
-  const root = [REPO_ROOT, tree].find(r => path.startsWith(`${r}${sep}`));
-  const inTdd = dirname(path) === join(featureDir, 'tdd') || /^specs\/[^/]+\/tdd\/[^/]+$/.test(root ? relative(root, path) : '');
-  if (root && !(inTdd && path.endsWith('.json') && path !== list)) {
+  const path = realPath(resolve(option));
+  const root = [REPO_ROOT, tree].map(realPath).find(r => path.startsWith(`${r}${sep}`));
+  const inTdd = dirname(path) === realPath(join(featureDir, 'tdd')) || /^specs\/[^/]+\/tdd\/[^/]+$/.test(root ? relative(root, path) : '');
+  if (root && !(inTdd && path.endsWith('.json') && path !== realPath(list))) {
     throw new UsageError(`--report must be outside the worktree, or a .json file in a feature's tdd/ folder other than the list: ${option}`);
   }
   return path;
@@ -220,6 +229,7 @@ async function main(argv) {
   const tree = realpathSync(target.tree);
   const list = options.list ? resolve(options.list) : join(target.featureDir, 'tdd', 'mutants.json');
   const report = options.report ? reportPath(options.report, target, list) : join(target.featureDir, 'tdd', 'mutation-report.json');
+  if (realPath(report) === realPath(list)) throw new UsageError(`the list and the report are the same file: ${shown(list)}`);
   const mutants = readMutants(list, options.only);
   const print = text => (options.only ? process.stderr : process.stdout).write(text);
 
