@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURE_COMMANDS } from '../lib/args.mjs';
+import { decide } from '../lib/feature-guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
@@ -181,4 +182,39 @@ test('U195 .claude/settings.json registers the file hook with both guards, Bash 
   assert.deepEqual(entry('PreToolUse', 'Bash').map(h => h.command), [cmd('--bash-pre')]);
   assert.deepEqual(entry('PostToolUse', 'Bash').map(h => h.command), [cmd('--bash-post')]);
   for (const h of [...file, ...entry('PreToolUse', 'Bash'), ...entry('PostToolUse', 'Bash')]) assert.equal(h.timeout, 30, h.command);
+});
+
+// ---- Spec 016: the two routes for a landed spec's folder ----
+
+/** The runbook's "Change a landed spec's folder" section, inside Parallel sessions, with its line breaks. */
+function landedSpecSection() {
+  const sessions = read('.fork', 'README.md').split('\n## Parallel sessions\n')[1].split('\n## ')[0];
+  const section = sessions.split("\n### Change a landed spec's folder\n")[1];
+  assert.ok(section, 'no "### Change a landed spec\'s folder" section under Parallel sessions');
+  return section.split('\n### ')[0];
+}
+
+test('S016-A8 the runbook gives both routes for a landed spec: who runs each, the steps in order, and when each fits', () => {
+  const [, route1, route2] = landedSpecSection().split(/^\*\*Route \d/m);
+  assert.ok(route1 && route2, 'expected a paragraph starting "**Route 1" and one starting "**Route 2"');
+  const steps = [...route1.matchAll(/feature\.mjs (release|set)\b|git (commit)\b/g)].map(m => m[1] ?? m[2]);
+  assert.deepEqual(steps, ['release', 'set', 'commit', 'release', 'set']);
+  assert.match(route1, /owner only, in your own terminal/);
+  assert.match(route1, /Fits /);
+  const order = ['git worktree add', '-b fork/', 'git commit', 'git push', 'gh pr create'].map(step => route2.indexOf(step));
+  assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `route 2 steps missing or out of order: ${order}`);
+  assert.match(route2, /holds no feature/);
+  assert.match(route2, /owner or an agent/);
+  assert.match(route2, /Fits /);
+});
+
+test('S016-U13 the runbook section the landed refusal names is a real heading', () => {
+  const { reason } = decide({ relPath: 'specs/009-f9/x.md', holder: 'specs/011-foo', folders: new Set(['009-f9']), landed: new Set(['009-f9']) });
+  const title = /Steps: \.fork\/README\.md, "([^"]+)"$/.exec(reason)?.[1];
+  assert.ok(title, `the refusal names no runbook section: ${reason}`);
+  assert.ok(read('.fork', 'README.md').split('\n').includes(`### ${title}`), `no "### ${title}" heading in .fork/README.md`);
+});
+
+test('S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY can use neither route for a landed spec', () => {
+  assert.match(landedSpecSection().replace(/\s+/g, ' '), /held through `SPECIFY_FEATURE_DIRECTORY` can use neither route/);
 });

@@ -104,3 +104,16 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
 - baseline U12: passed before `hook()` was wired. Mutant, the lookup tests `/landed/i` on the Status text instead of
   `parseStatus`: killed, actual landed reason for `Spec landed — awaiting fork PR`. Files restored from the saved bytes
 - note: one wiring change turned A6 and A7 green together; each had its own red first
+
+## Cycle 6: A8, U13, U14 the README documents both routes
+
+- tests: `.fork/ci/test/feature-docs.test.mjs::S016-A8`, `S016-U13`, `S016-U14` (new)
+- red: `node --test --test-name-pattern="^S016-<id> " .fork/ci/test/feature-docs.test.mjs`
+  - A8, U14 -> `AssertionError [ERR_ASSERTION]: no "### Change a landed spec's folder" section under Parallel sessions`
+  - U13 -> `AssertionError [ERR_ASSERTION]: no "### Change a landed spec's folder" heading in .fork/README.md`
+- green: added the section to `.fork/README.md` after "Abandon a feature". Suite -> tests=548 pass=548 fail=0
+- refactor: none
+- A8 and U14 went red on the missing section, not on their own detail, so each was also checked with a mutant of the
+  README (restored, same checksum): route 1 without its last `set` -> A8 killed; "can use neither route" reworded -> U14
+  killed. Renaming the heading kills U13.
+- note: one section turned all three green together; each had its own red first

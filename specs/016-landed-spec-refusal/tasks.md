@@ -102,15 +102,15 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
 
 ### Tests for User Story 3 (mandatory; write first, confirm red)
 
-- [ ] T023 [US3] [A8] [U14] Docs test: `.fork/README.md` has a section "Change a landed spec's folder" inside "Parallel sessions" that gives route 1 (owner only; release, set, commit, release, set, in that order), route 2 (a worktree on a `fork/` branch that holds no feature, then a fork PR), when each fits, and the `SPECIFY_FEATURE_DIRECTORY` limit, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
-- [ ] T024 [US3] [U13] Docs test: the README section named in the landed reason exists as a heading in `.fork/README.md`, so the two can't drift apart, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
+- [X] T023 [US3] [A8] [U14] Docs test: `.fork/README.md` has a section "Change a landed spec's folder" inside "Parallel sessions" that gives route 1 (owner only; release, set, commit, release, set, in that order), route 2 (a worktree on a `fork/` branch that holds no feature, then a fork PR), when each fits, and the `SPECIFY_FEATURE_DIRECTORY` limit, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
+- [X] T024 [US3] [U13] Docs test: the README section named in the landed reason exists as a heading in `.fork/README.md`, so the two can't drift apart, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] [A8] [U13] [U14] Add the section after "Abandon a feature", with each route's commands in order (contract "README", research R4, R5), in `<ROOT>/.fork/README.md`
+- [X] T025 [US3] [A8] [U13] [U14] Add the section after "Abandon a feature", with each route's commands in order (contract "README", research R4, R5), in `<ROOT>/.fork/README.md`
 - [ ] T026 [P] [US3] Update the `--hook` and `--staged` rows to describe the landed message and the closing line, in `<ROOT>/.fork/ci/README.md`
 
-- [ ] T039 [US3] [A8] Outer loop green for US3: these pass as plain tests, with no `todo` left, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
+- [X] T039 [US3] [A8] Outer loop green for US3: these pass as plain tests, with no `todo` left, in `<ROOT>/.fork/ci/test/feature-docs.test.mjs`
 
 **Checkpoint**: T023 and T024 green; U190 and U191 still accept every command the READMEs name.
 

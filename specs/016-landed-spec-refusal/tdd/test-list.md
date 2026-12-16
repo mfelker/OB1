@@ -27,7 +27,7 @@ A1 to A7 run the real guard, `node .fork/ci/bin/feature-guard.mjs --staged|--hoo
 | A5  | A commit whose refused paths are all in landed specs (two different ones) is refused without `--no-verify` in the output | US1-AS5, FR-011 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A5 a commit whose refused paths are all in landed specs does not suggest --no-verify` |
 | A6  | An agent Write under landed Y's folder in a checkout held by X is denied with the landed reason, identical to the text `--staged` prints for that path | US2-AS1, FR-006, SC-001 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A6 an agent write to a landed spec is denied with the same text the commit guard prints` |
 | A7  | That denial gives route 1 to "the owner, in their own terminal", and never names the release subcommand as a command to run | US2-AS2, FR-005 | example | DONE | `.fork/ci/test/feature-guard.acceptance.test.mjs::S016-A7 the denial of an agent write to a landed spec gives the release to the owner, not the agent` |
-| A8  | `.fork/README.md`, inside "Parallel sessions", has a section "Change a landed spec's folder" that gives both routes with who may run each, the steps in order, and when each fits | US3-AS1, FR-010 | example | PENDING | |
+| A8  | `.fork/README.md`, inside "Parallel sessions", has a section "Change a landed spec's folder" that gives both routes with who may run each, the steps in order, and when each fits | US3-AS1, FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-A8 the runbook gives both routes for a landed spec: who runs each, the steps in order, and when each fits` |
 
 ## Inner loop: unit behaviors
 
@@ -64,8 +64,8 @@ Observed through the CLI: the lookup and its wiring have no unit seam (spec 013,
 
 | id  | behavior | traces | kind | state | test |
 | --- | -------- | ------ | ---- | ----- | ---- |
-| U13 | The section title quoted in the landed reason is a real heading in the README | FR-010 | example | PENDING | |
-| U14 | The section says a session held through `SPECIFY_FEATURE_DIRECTORY` can use neither route | EC-7, FR-010 | example | PENDING | |
+| U13 | The section title quoted in the landed reason is a real heading in the README | FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U13 the runbook section the landed refusal names is a real heading` |
+| U14 | The section says a session held through `SPECIFY_FEATURE_DIRECTORY` can use neither route | EC-7, FR-010 | example | DONE | `.fork/ci/test/feature-docs.test.mjs::S016-U14 the runbook says a session held through SPECIFY_FEATURE_DIRECTORY can use neither route for a landed spec` |
 
 ## How to see each red and prove each baseline
 
