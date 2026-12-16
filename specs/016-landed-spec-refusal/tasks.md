@@ -126,7 +126,8 @@ No setup: the guard, its fixtures and its test files exist (spec 010). Baseline 
   - Result 2026-12-15: 0 issues.
 - [X] T031 Scope check: `git diff --stat main...HEAD` lists only `.fork/` and `specs/016-landed-spec-refusal/`
   - Result 2026-12-15: only those two paths.
-- [ ] T032 TDD audit: `/speckit-tdd-verify` writes `<ROOT>/specs/016-landed-spec-refusal/tdd/verification.md` with verdict PASS or PASS_WITH_GAPS
+- [X] T032 TDD audit: `/speckit-tdd-verify` writes `<ROOT>/specs/016-landed-spec-refusal/tdd/verification.md` with verdict PASS or PASS_WITH_GAPS
+  - Result 2026-12-15: PASS_WITH_GAPS at `e389295c`, after FAIL at `e6d62a35` and `3c2780cd` (remediation T040 to T048).
 
 ## Phase 7: Post-merge
 
