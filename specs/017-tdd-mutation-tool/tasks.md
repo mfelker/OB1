@@ -180,8 +180,10 @@ No project setup: the runner, the adapter and the git fixtures exist. Baseline o
 
 The land command does not count open tasks under this heading, so landing is not blocked by them.
 
-- [ ] T064 Owner, in their own terminal: land `017-tdd-mutation-tool` (`.fork/README.md`, "Land a finished feature"), then push `main`
-- [ ] T065 Confirm that the push run's `fork-ci-verdict` and "Spec Status check" pass, and record the run ID in `specs/017-tdd-mutation-tool/tasks.md` by one of the two routes in `.fork/README.md`, "Change a landed spec's folder"
+- [X] T064 Owner, in their own terminal: land `017-tdd-mutation-tool` (`.fork/README.md`, "Land a finished feature"), then push `main`
+  - Result 2026-12-16: landed via `2ece1400`, Status commit `8d8334ab`, pushed to fork `main`.
+- [X] T065 Confirm that the push run's `fork-ci-verdict` and "Spec Status check" pass, and record the run ID in `specs/017-tdd-mutation-tool/tasks.md` by one of the two routes in `.fork/README.md`, "Change a landed spec's folder"
+  - Result 2026-12-16: run 49862392129 on `8d8334ab`: `fork-ci-verdict` success, "Spec Status check" success.
 
 ## Dependencies & Execution Order
 
