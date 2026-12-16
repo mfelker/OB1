@@ -400,6 +400,8 @@ test("U19 changing one message changes the import key", { skip }, async () => {
 test("U20 a dry-run writes no session state", { skip }, async () => {
   seedSession();
   await runAdapter(sandbox, { args: ["--dry-run"], stdin: hookPayload("on_session_finalize") });
+  // Positive control: the run got as far as the payload, so "no state" is not an early stop.
+  assert.match(dispositions(sandbox).join("\n"), /^dry_run:chars_\d+$/);
   assert.deepEqual(stateFiles(sandbox), []);
 });
 
