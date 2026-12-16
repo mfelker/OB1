@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { commit, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import { alive, testFile, until } from './helpers/mutate-fixture.mjs';
 import { makeRun } from '../lib/mutate-copy.mjs';
-import { pointAt, RunError, runTests, suiteFailure, timeLimit } from '../lib/mutate-run.mjs';
+import { pointAt, RunError, runTests, showsFailedTests, suiteFailure, timeLimit } from '../lib/mutate-run.mjs';
 
 const DECOY = "console.log('DECOY'); console.log('[tdd] file node-test: tests=1 pass=1 fail=0 → pass');\n";
 /** A run folder for a small repository whose recipes/x holds `body` as its only test file. */
@@ -122,4 +122,24 @@ test('S017-U85 output beyond the limit keeps its end', async () => {
   assert.ok(output.length <= MAX, String(output.length));
   assert.ok(!output.includes('line 0\n'));
   assert.match(output, /tests=1 pass=1 fail=0 → pass\n$/);
+});
+
+test('S017-U101 a failed suite shows failed tests only when its output was cut short or names them', () => {
+  const lines = n => Array.from({ length: n }, (_, i) => `line ${i}`).join('\n');
+  const failing = (kind, outputExcerpt) => [{ kind, outcome: 'fail', outputExcerpt }];
+  const yes = {
+    'node, cut short': failing('node-plain', lines(60)),
+    'node, cut short by length': failing('node-plain', 'x'.repeat(20_000)),
+    vitest: failing('node-script', ' Tests  1 failed | 3 passed (4)'),
+    'node --test through npm': failing('node-script', 'ℹ pass 1\nℹ fail 2'),
+  };
+  const no = {
+    'node, complete and without counts': failing('node-plain', lines(59)),
+    'deno type error, however long': failing('deno', `${lines(80)}\nerror: Type checking failed.`),
+    'npm script that never ran': failing('node-script', 'ℹ fail 0\nnpm error Missing script'),
+    'a passing runtime': [{ kind: 'node-plain', outcome: 'pass', outputExcerpt: lines(60) }],
+    'a timeout': [{ kind: 'node-plain', outcome: 'timeout', outputExcerpt: lines(60) }],
+  };
+  for (const [what, runtimes] of Object.entries(yes)) assert.equal(showsFailedTests(runtimes), true, what);
+  for (const [what, runtimes] of Object.entries(no)) assert.equal(showsFailedTests(runtimes), false, what);
 });

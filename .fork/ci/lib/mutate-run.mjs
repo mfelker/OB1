@@ -100,16 +100,31 @@ const MIN_LIMIT_SEC = 20;
 /** Seconds a mutant's tests may take, from what the same tests took on the unmodified copy; `override` wins. */
 export const timeLimit = (baseMs, override) => override ?? Math.max(MIN_LIMIT_SEC, Math.ceil((baseMs * 4) / 1000));
 
+/** run-folder keeps the last 60 lines and 20,000 characters of each runtime's output. */
+const KEPT = { lines: 60, chars: 20_000 };
+const NAMES_FAILURES = /\b[1-9]\d* failed\b|^ℹ fail [1-9]/m;
+
 /**
- * The failing tests' output of the last suite run. The adapter leaves it only in the result file that run-folder
- * writes to the temporary folder; it is evidence for the report and never decides a verdict.
+ * Whether a suite run without readable counts still shows that tests failed. Node prints its counts before the
+ * failures, so many failures push them out of what run-folder keeps. Deno and pytest print them last: without them,
+ * no test ran.
  */
-export function suiteFailure(run, output) {
+export const showsFailedTests = runtimes => runtimes.some(({ kind, outcome, outputExcerpt: text = '' }) => outcome === 'fail'
+  && (NAMES_FAILURES.test(text) || (kind === 'node-plain' && (text.split('\n').length >= KEPT.lines || text.length >= KEPT.chars))));
+
+/** The runtimes of the last suite run, from the result file run-folder writes to the temporary folder; [] without one. */
+function suiteRuntimes(run) {
   try {
     const folder = readdirSync(run.tmp).find(name => name.startsWith('fork-tdd-suite-'));
-    const { runtimes } = JSON.parse(readFileSync(join(run.tmp, folder, 'result.json'), 'utf8'));
-    return runtimes.filter(r => r.outcome === 'fail').map(r => r.outputExcerpt).join('\n') || output;
+    return JSON.parse(readFileSync(join(run.tmp, folder, 'result.json'), 'utf8')).runtimes ?? [];
   } catch {
-    return output;
+    return [];
   }
+}
+
+/**
+ * The failing tests' output of the last suite run. The adapter itself doesn't show it.
+ */
+export function suiteFailure(run, output) {
+  return suiteRuntimes(run).filter(r => r.outcome === 'fail').map(r => r.outputExcerpt).join('\n') || output;
 }
