@@ -8,16 +8,13 @@ export function countsOf(output) {
   return m ? { tests: Number(m[1]), passed: Number(m[2]), failed: Number(m[3]) } : null;
 }
 
-/** The adapter keeps only the end of a suite's output, so many failures push the counts out; it still says that tests failed. */
-const SUITE_FAILED = /^\[tdd\] suite .*tests=\? .* → fail: tests failed/m;
-
 const couldNot = reason => ({ verdict: 'could not run', reason });
 
 /** One relevant test's verdict on a mutant, from its adapter runs on the unmodified copy and on the mutant. */
 export function judge(base, result) {
   if (result.timedOut) return couldNot(`timed out after ${result.timeoutSec} s`);
   const counts = countsOf(result.output);
-  if (!counts && SUITE_FAILED.test(result.output)) return { verdict: 'killed' };
+  if (!counts && result.showsFailedTests) return { verdict: 'killed' };
   if (!counts) return couldNot('the test counts could not be read');
   if (counts.failed > 0) return { verdict: 'killed' };
   if (result.code !== 0) return couldNot(`the test run failed (exit ${result.code}) but reported no failed test`);

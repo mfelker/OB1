@@ -212,3 +212,17 @@ test('last', () => { if (m.twice(2) !== 4) { writeFileSync(${JSON.stringify(last
   assert.equal(readFileSync(join(repo.dir, REPORT), 'utf8'), '{"earlier":true}\n');
   assertNoLeftovers(repo);
 });
+
+test('S017-U101 a TypeScript type error in a suite run could not run, as it does with the test file', { skip: spawnSync('deno', ['--version']).error && 'deno is not installed' }, () => {
+  const deno = {
+    'recipes/x/deno.json': '{}\n', 'recipes/x/d.ts': 'export const below = (n: number): boolean => n < 5;\n',
+    'recipes/x/d_test.ts': "import { below } from './d.ts';\nDeno.test('below', () => { if (below(5)) throw new Error('below'); });\n",
+  };
+  const TYPE_ERROR = { edits: edit('n < 5', "'text'", 'recipes/x/d.ts') };
+  const repo = mutateRepo({
+    files: { ...deno, 'recipes/x/m.test.mjs': null, 'recipes/x/other.test.mjs': null, 'recipes/x/m.mjs': null },
+    mutants: [{ id: 'FILE', ...TYPE_ERROR, tests: [{ file: 'recipes/x/d_test.ts' }] }, { id: 'SUITE', ...TYPE_ERROR, tests: 'suite' }],
+  });
+  const r = mutate(repo);
+  assert.deepEqual(r.verdicts, { FILE: COULD_NOT, SUITE: COULD_NOT }, r.all);
+});

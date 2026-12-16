@@ -92,7 +92,7 @@ export async function runTests(run, test, { timeoutSec, maxOutput }) {
   const args = test.suite ? ['suite'] : test.name ? ['single', path, test.name] : ['file', path];
   const start = Date.now();
   const r = await adapter(run, args, { timeoutSec, maxOutput });
-  return { ...r, timeoutSec, durationMs: Date.now() - start };
+  return { ...r, timeoutSec, durationMs: Date.now() - start, ...(test.suite && { showsFailedTests: showsFailedTests(suiteRuntimes(run)) }) };
 }
 
 const MIN_LIMIT_SEC = 20;
