@@ -164,10 +164,18 @@ const CHECKS = {
 };
 const CHECK_FOR = { '.js': 'js', '.mjs': 'js', '.cjs': 'js', '.py': 'py', '.sh': 'sh', '.json': 'json' };
 
+const DENO = new Set(['.ts', '.tsx', '.jsx']);
+
 /** Parse one file with its own language's parser: `passed` or `failed`. */
-export function checkSyntax(path) {
-  const [cmd, ...args] = CHECKS[CHECK_FOR[extname(path)]](path);
-  return spawnSync(cmd, args, { stdio: 'ignore' }).status === 0 ? 'passed' : 'failed';
+export function checkSyntax(path, { env = process.env } = {}) {
+  const ext = extname(path);
+  if (DENO.has(ext)) {
+    const argv = ['fmt', '--check', '--no-config', '--ext', ext.slice(1), '-'];
+    const r = spawnSync('deno', argv, { env, input: readFileSync(path), encoding: 'utf8' });
+    return r.stderr.includes('SyntaxError') ? 'failed' : 'passed'; // exit 1 also means "not formatted"
+  }
+  const [cmd, ...args] = CHECKS[CHECK_FOR[ext]](path);
+  return spawnSync(cmd, args, { env, stdio: 'ignore' }).status === 0 ? 'passed' : 'failed';
 }
 export const snapshot = () => { throw new Error('not implemented: snapshot'); };
 export const changesSince = () => { throw new Error('not implemented: changesSince'); };

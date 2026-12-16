@@ -254,3 +254,14 @@ test('S017-U26 the syntax check fails broken .mjs, .py, .sh and .json files and 
   }
   assert.deepEqual(readdirSync(dir).sort(), Object.keys(cases).sort(), 'the check leaves nothing behind');
 });
+
+test('S017-U27 for TypeScript only a SyntaxError from Deno fails the check', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'deno-'));
+  // Stands in for `deno fmt --check`, which exits 1 for a formatting complaint as well as for broken code.
+  writeFileSync(join(dir, 'deno'), '#!/bin/sh\nif grep -q BROKEN; then echo "error: SyntaxError: Expression expected" >&2; else echo "Not formatted stdin" >&2; fi\nexit 1\n', { mode: 0o755 });
+  const env = { PATH: `${dir}:${process.env.PATH}` };
+  for (const ext of ['ts', 'tsx', 'jsx']) {
+    const path = join(dir, `a.${ext}`);
+    assert.deepEqual(['enum E { A }', 'BROKEN'].map(text => { writeFileSync(path, text); return checkSyntax(path, { env }); }), ['passed', 'failed'], ext);
+  }
+});
