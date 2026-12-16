@@ -33,3 +33,8 @@ test('S017-U44 counts the adapter could not read could not run', () => {
   assert.deepEqual(judge(PASS_2, { code: 1, timedOut: false, output: 'crashed before any summary' }), expected);
   assert.deepEqual(judge(PASS_2, { ...NO_COUNTS, output: `${FAIL_1.output}${NO_COUNTS.output}` }), expected, 'only the last summary counts');
 });
+
+test('S017-U45 a non-zero exit with no reported failure could not run', () => {
+  const exit7 = ran(1, 'tests=2 pass=2 fail=0', 'fail (exit 7)');
+  assert.deepEqual(judge(PASS_2, exit7), { verdict: COULD_NOT, reason: 'the test run failed (exit 1) but reported no failed test' });
+});

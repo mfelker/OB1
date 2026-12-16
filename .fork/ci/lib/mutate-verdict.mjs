@@ -15,6 +15,7 @@ export function judge(base, result) {
   const counts = countsOf(result.output);
   if (!counts) return couldNot('the test counts could not be read');
   if (counts.failed > 0) return { verdict: 'killed' };
+  if (result.code !== 0) return couldNot(`the test run failed (exit ${result.code}) but reported no failed test`);
   const before = countsOf(base.output).passed;
   if (counts.passed < before) return couldNot(`only ${counts.passed} of ${before} tests passed, and none failed`);
   return { verdict: 'survived' };
