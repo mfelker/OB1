@@ -20,15 +20,15 @@ Formats, verdict rules and exit codes are in [data-model.md](../data-model.md).
 One line per mutant as it finishes, then a summary. Progress goes to standard error when `--only` prints JSON.
 
 ```text
-[mutate] M1 killed        U12 the limit is exclusive
-[mutate] M2 killed        (full suite only) U31 rejects an empty name
-[mutate] M3 survived      example.test.mjs; full suite passed
+[mutate] M1 killed: U12 the limit is exclusive
+[mutate] M2 killed: full suite only
+[mutate] M3 survived: example.test.mjs; full suite: passed
 [mutate] M4 could not run: text found 2 times in .fork/ci/lib/example.mjs
 [mutate] feature=specs/017-tdd-mutation-tool commit=78707bc4 (with uncommitted changes)
 [mutate] sampled 2/3: killed=2 survived=1 could-not-run=1 → survived-and-could-not-run
 ```
 
-A kill whose output has no assertion failure shows `(not an assertion)`.
+A kill whose output has no assertion failure ends with `(not an assertion)`.
 
 ## Guarantees
 

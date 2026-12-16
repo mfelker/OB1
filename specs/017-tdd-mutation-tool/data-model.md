@@ -86,7 +86,7 @@ Each mutant record has:
 | `failure` | when killed: the decisive output |
 | `nonAssertion` | true when no assertion failure was found in the output of a kill |
 | `suiteOnly`, `suiteCheck` | see the verdict rules |
-| `syntaxCheck` | passed, failed or not available |
+| `syntaxCheck` | passed, failed, not available, or skipped (the original file fails the check too) |
 | `restored` | true when the copy was confirmed clean afterwards |
 
 ## Overall result
