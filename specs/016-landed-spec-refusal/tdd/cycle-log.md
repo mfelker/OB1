@@ -123,7 +123,8 @@ stays green (spec 010 precedent); each is flipped to a plain test in the cycle t
 - red, new behaviors (README, finding 6 and 7): `node --test .fork/ci/test/feature-docs.test.mjs`
   - U16 -> `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal`, actual `git worktree add …`,
     expected `cd ~/Projects/ob1`
-  - U17 -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /`where` prints the holder …/`
+  - U17 -> `AssertionError [ERR_ASSERTION]: The input did not match the regular expression`, the one for the `where`
+    and `set` sentence
 - green: `.fork/README.md` route 2 starts in the fork-`main` checkout, and route 1 says which id `set` takes and when to
   skip the last one. Suite -> tests=551 pass=551 fail=0
 - strengthened tests, where the code was already right, so each passed at once. The evidence is the audit's surviving
