@@ -2,12 +2,12 @@ import './helpers/temp-root.mjs'; // first: every temp folder of this process go
 // Written first as `todo` against a stub command; the reds are in specs/017-tdd-mutation-tool/tdd/cycle-log.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
 import {
-  alive, BELOW, CAUGHT, CODE, FEATURE, FILES, LIST, MISSED, mutate, mutateRepo, NO_TEXT, planText, REPORT, repoState,
+  alive, BELOW, CAUGHT, CODE, FEATURE, FILES, gitShim, LIST, MISSED, mutate, mutateRepo, NO_TEXT, REPORT, repoState,
   startMutate, SUITE_ONLY, testFile, until,
 } from './helpers/mutate-fixture.mjs';
 

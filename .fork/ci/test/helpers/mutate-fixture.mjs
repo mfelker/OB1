@@ -2,7 +2,7 @@
 // for running bin/mutate.mjs end to end (spec 017).
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,5 +121,30 @@ export async function until(check, what, ms = 30_000) {
     if (v) return v;
     if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
     await new Promise(r => setTimeout(r, 25));
+  }
+}
+
+/**
+ * A folder with a `git` that runs `script` (sh, with the arguments in "$*") before the real one, for PATH.
+ * `exit` in the script replaces the real command.
+ */
+export function gitShim(script) {
+  const dir = mkdtempSync(join(tmpdir(), 'git-shim-'));
+  const real = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim();
+  writeFileSync(join(dir, 'git'), `#!/bin/sh\n${script}\nexec ${real} "$@"\n`, { mode: 0o755 });
+  return dir;
+}
+
+/** Run `body` with these environment variables set, then put the old ones back. */
+export function withEnv(vars, body) {
+  const old = Object.fromEntries(Object.keys(vars).map(k => [k, process.env[k]]));
+  Object.assign(process.env, vars);
+  try {
+    return body();
+  } finally {
+    for (const [k, v] of Object.entries(old)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
   }
 }

@@ -5,6 +5,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { commit, git, makeRepo, writeFiles } from './helpers/git-fixture.mjs';
+import { gitShim, withEnv } from './helpers/mutate-fixture.mjs';
 import {
   applyMutant, changesSince, checkSyntax, confirmEdits, CopyError, makeRun, removeRun, resetCopy, snapshot,
 } from '../lib/mutate-copy.mjs';
