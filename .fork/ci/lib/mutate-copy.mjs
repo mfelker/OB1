@@ -60,6 +60,7 @@ function countIn(text, find) {
  */
 export function applyMutant(run, edits) {
   for (const { file, find, replace } of edits) {
+    if (find === replace) return { refused: `the edit changes nothing in ${file}` };
     const path = join(run.copy, file);
     const text = readFileSync(path, 'utf8');
     const at = text.indexOf(find);

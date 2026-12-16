@@ -87,3 +87,7 @@ test('S017-U14 text that occurs zero times or twice is refused with the count', 
   assert.deepEqual(applyMutant(run, [edit('aa', 'b', 'src/aaa.txt')]), { refused: 'text found 2 times in src/aaa.txt' }, 'overlapping matches count');
   assert.equal(read(run, 'src/m.mjs'), CODE);
 });
+
+test('S017-U15 an edit whose replacement is the same as its text is refused', () => {
+  assert.deepEqual(applyMutant(codeRun(), [edit('a = 1', 'a = 1')]), { refused: 'the edit changes nothing in src/m.mjs' });
+});
