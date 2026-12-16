@@ -24,13 +24,21 @@ function testEnv(run) {
   };
 }
 
-function adapter(run, args) {
+function adapter(run, args, timeoutSec) {
   return new Promise(done => {
     let output = '';
-    const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: testEnv(run), stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [ADAPTER, ...args], { cwd: run.copy, env: testEnv(run), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    let timedOut = false;
+    const timer = timeoutSec && setTimeout(() => {
+      timedOut = true;
+      process.kill(-child.pid, 'SIGKILL');
+    }, timeoutSec * 1000);
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', d => { output += d; });
     child.on('error', err => done({ code: 127, output: err.message }));
-    child.on('close', code => done({ code, output }));
+    child.on('close', code => {
+      clearTimeout(timer);
+      done({ code, output, timedOut });
+    });
   });
 }
 
@@ -52,8 +60,8 @@ export async function runTests(run, test, { timeoutSec }) {
   const path = test.file && join(run.copy, test.file);
   const args = test.suite ? ['suite'] : test.name ? ['single', path, test.name] : ['file', path];
   const start = Date.now();
-  const r = await adapter(run, args);
-  return { ...r, timedOut: false, timeoutSec, durationMs: Date.now() - start };
+  const r = await adapter(run, args, timeoutSec);
+  return { ...r, timeoutSec, durationMs: Date.now() - start };
 }
 export const timeLimit = () => { throw new Error('not implemented: timeLimit'); };
 export const suiteFailure = () => { throw new Error('not implemented: suiteFailure'); };

@@ -74,3 +74,7 @@ test('S017-U34 tests run with Python bytecode off and their temporary files and 
   assert.deepEqual([env.PYTHONDONTWRITEBYTECODE, env.TMPDIR, env.XDG_CACHE_HOME], ['1', run.tmp, join(run.dir, 'cache')]);
   assert.deepEqual([env.GIT_INDEX_FILE, env.FORK_CI_TEMP_ROOT], [undefined, undefined], 'nothing points tests at the real repository or temp root');
 });
+
+test('S017-U35 a hung single test is stopped at the time limit, leaving no process', async () => {
+  assert.deepEqual(await stopped({ ...FILE, name: 'hangs' }), { timedOut: true, timeoutSec: 3, gone: true });
+});
