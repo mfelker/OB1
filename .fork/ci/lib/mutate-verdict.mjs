@@ -12,6 +12,7 @@ const couldNot = reason => ({ verdict: 'could not run', reason });
 
 /** One relevant test's verdict on a mutant, from its adapter runs on the unmodified copy and on the mutant. */
 export function judge(base, result) {
+  if (result.timedOut) return couldNot(`timed out after ${result.timeoutSec} s`);
   const counts = countsOf(result.output);
   if (!counts) return couldNot('the test counts could not be read');
   if (counts.failed > 0) return { verdict: 'killed' };

@@ -51,3 +51,8 @@ test('S017-U46 a test that fails or matches nothing on the unmodified copy is a 
   assert.equal(baselineProblem(LABEL, unsupported), 'tdd: single unsupported for sql: no named tests');
   assert.equal(baselineProblem(LABEL, { ...unsupported, code: 2, output: 'tdd: file not found: a.test.mjs\n' }), 'tdd: file not found: a.test.mjs');
 });
+
+test('S017-U47 a run stopped at the time limit could not run', () => {
+  assert.deepEqual(judge(PASS_2, TIMED_OUT), { verdict: COULD_NOT, reason: 'timed out after 20 s' });
+  assert.deepEqual(judge(PASS_2, { ...FAIL_1, timedOut: true, timeoutSec: 20 }).verdict, COULD_NOT, 'even with a failure printed before the limit');
+});
