@@ -178,3 +178,15 @@ Deno.test("U227 when several reasons apply, the first in contract order is given
     { state: "misconfigured", reason: shorter },
   );
 });
+
+Deno.test("U310 with a valid public key, an original key under 32 characters is misconfigured", () => {
+  assertEquals(publicAccessState(envWith({ MCP_ACCESS_KEY: "o".repeat(31) })), {
+    state: "misconfigured",
+    reason: "MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.",
+  });
+  assertEquals(publicAccessState(envWith({ MCP_ACCESS_KEY: "o".repeat(32) })), { state: "on" });
+  assertEquals(publicAccessState(envWith({ MCP_ACCESS_KEY: undefined })), {
+    state: "misconfigured",
+    reason: "MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.",
+  });
+});

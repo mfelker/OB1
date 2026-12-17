@@ -59,6 +59,12 @@ export function publicAccessState(getEnv: GetEnv): PublicAccessState {
       reason: "MCP_PUBLIC_ACCESS_KEY contains a space or a character that can't be sent in a header.",
     };
   }
+  if ((getEnv("MCP_ACCESS_KEY") ?? "").length < MIN_KEY_LENGTH) {
+    return {
+      state: "misconfigured",
+      reason: "MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.",
+    };
+  }
   return { state: "on" };
 }
 
