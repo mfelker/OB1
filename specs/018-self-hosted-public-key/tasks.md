@@ -116,7 +116,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 - [x] T004 Write the seams in `F/lib/types.ts` and the throwing stubs in `F/lib/access.ts`, `F/lib/body_limit.ts` and `F/lib/public_log.ts`. Add the `options` parameter and an empty `PUBLIC_TOOLS` to `F/lib/tools.ts`, and `log`/`now` to `productionDeps()` in `F/lib/app.ts`, with no change in behavior. `deno check` and `deno task test` pass (253, U195 included). Commit `[integrations] Public key seams`.
 - [x] T005 Write `F/tests/helpers/keys.ts`, `F/tests/helpers/requests.ts` and `F/tests/helpers/log.ts` as listed under **Seams**, with the self-check in `F/tests/helpers/helpers_test.ts`. Run the self-check and record its red (the helpers missing) and green. In the same commit, change the fixture `KEY = "test-key"` in `F/tests/app_test.ts` and `F/tests/acceptance_test.ts` to a 64-character placeholder, with no assertion changed, so FR-022's warning never appears in tests that expect no warnings (A19; test list "Existing tests that change on purpose"). The suite stays at 253 passed. Commit `[integrations] Test helpers for the public address`.
-- [ ] T006 [A25] [A26] [A27] [A28] [A29] [A30] [A31] [A32] [A33] [A34] [A35] [A36] [A37] [A38] Outer loop first: write `F/tests/public_acceptance_test.ts` with one `todo(...)` test per row A25–A38 of the test list (US1 1–3, US2 1–6, US3 1–4, SC-005). Each drives `createApp(deps).fetch` with `FakeStore`, `FakeFetch`, `captureLog()` and the request helpers. Run `RUN_TODO=1 deno test --node-modules-dir=none --no-prompt --allow-env --allow-read tests/public_acceptance_test.ts` and record each red. A "not implemented" from a stub counts only if it is the stub that scenario needs. Commit with the todos ignored. The suite stays green.
+- [x] T006 [A25] [A26] [A27] [A28] [A29] [A30] [A31] [A32] [A33] [A34] [A35] [A36] [A37] [A38] Outer loop first: write `F/tests/public_acceptance_test.ts` with one `todo(...)` test per row A25–A38 of the test list (US1 1–3, US2 1–6, US3 1–4, SC-005). Each drives `createApp(deps).fetch` with `FakeStore`, `FakeFetch`, `captureLog()` and the request helpers. Run `RUN_TODO=1 deno test --node-modules-dir=none --no-prompt --allow-env --allow-read tests/public_acceptance_test.ts` and record each red. A "not implemented" from a stub counts only if it is the stub that scenario needs. Commit with the todos ignored. The suite stays green.
 - [x] T007 Fork-ci proof: from `W`'s root, `node S/.fork/ci/bin/run-folder.mjs --path integrations/self-hosted-llm-mcp --mode strict --origin fork --out "$TMPDIR/spk-r.json"`. The deno runtime is detected and passes with the todos ignored. If the runner can't reach `S/.fork`, use `/Users/mfelker/Projects/ob1/.fork/ci/bin/run-folder.mjs`.
 - [x] T008 Cut the wave 1 stream worktrees from `contrib/mfelker/self-hosted-public-key` (after T004–T007 are committed): `spk-access`, `spk-bodylog`, `spk-tools`, `spk-docs`.
 
@@ -144,9 +144,9 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream R: routing (`spk-routing`, wave 2)
 
-- [ ] T015 [US1] [U283] [U284] [U285] Public route in `F/lib/app.ts`, tests in `F/tests/app_test.ts` (FR-001, FR-002, FR-007, FR-015).
-- [ ] T016 [US1] [U300] [U319] Compatibility in `F/tests/app_test.ts` (FR-019, SC-004): OPTIONS unchanged and no log line at the original address; `productionDeps()` wires `log` and `now`; U186 and U187's with-key halves stay green unchanged.
-- [ ] T017 [US1] [A25] [A26] [A27] Flip the US1 todos in `F/tests/public_acceptance_test.ts` to `Deno.test` in the commits that turn them green. Story 1 isn't complete until all three are green.
+- [x] T015 [US1] [U283] [U284] [U285] Public route in `F/lib/app.ts`, tests in `F/tests/app_test.ts` (FR-001, FR-002, FR-007, FR-015).
+- [x] T016 [US1] [U300] [U319] Compatibility in `F/tests/app_test.ts` (FR-019, SC-004): OPTIONS unchanged and no log line at the original address; `productionDeps()` wires `log` and `now`; U186 and U187's with-key halves stay green unchanged.
+- [x] T017 [US1] [A25] [A26] [A27] Flip the US1 todos in `F/tests/public_acceptance_test.ts` to `Deno.test` in the commits that turn them green. Story 1 isn't complete until all three are green.
 
 **Checkpoint**: Story 1 works through the public address, but isn't safe to ship without Story 2 (spec US2 "Why this priority").
 
@@ -170,14 +170,14 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream R: routing (`spk-routing`, wave 2)
 
-- [ ] T022 [US2] [U286] [U287] [U288] [U294] The 401 at the public address in `F/lib/app.ts` (FR-008, FR-009, FR-010, FR-016, research R5).
-- [ ] T023 [US2] [U290] [U291] Look-alikes in `F/lib/app.ts` (FR-014, FR-023).
-- [ ] T024 [US2] [U289] [U292] [U293] Method and size at the public address in `F/lib/app.ts` (FR-012, FR-013, edge cases).
-- [ ] T025 [US2] [U295] [U296] [U297] [U298] [U299] The original address in `F/lib/app.ts` (FR-005, FR-020, FR-021, edge case 8). In U295's cycle, change the spec 004 tests the test list names (U181–U185, U187–U189, U202–U204 in `F/tests/app_test.ts`; A22 in `F/tests/acceptance_test.ts`) exactly as its table says, naming FR-020 in the cycle log. `extractJsonRpcId` and `readBodyText` are removed (plan Design Notes).
-- [ ] T026 [US2] [U302] Every request on its own (FR-024), in `F/tests/app_test.ts`.
-- [ ] T027 [US2] [U307] Model server down during a public call (edge case 10), in `F/tests/app_test.ts`.
-- [ ] T058 [US2] [U312] [U313] [U315] Batches in `F/lib/app.ts` (FR-026, spec Q5): a JSON array at the public address gets 400 after the key, path, method and size checks, with nothing run; the original address still serves batches; a `tools/call` sent as a notification stores nothing.
-- [ ] T028 [US2] [A28] [A29] [A30] [A31] [A32] [A33] Flip the US2 todos in `F/tests/public_acceptance_test.ts`. Story 2 isn't complete until all six are green.
+- [x] T022 [US2] [U286] [U287] [U288] [U294] The 401 at the public address in `F/lib/app.ts` (FR-008, FR-009, FR-010, FR-016, research R5).
+- [x] T023 [US2] [U290] [U291] Look-alikes in `F/lib/app.ts` (FR-014, FR-023).
+- [x] T024 [US2] [U289] [U292] [U293] Method and size at the public address in `F/lib/app.ts` (FR-012, FR-013, edge cases).
+- [x] T025 [US2] [U295] [U296] [U297] [U298] [U299] The original address in `F/lib/app.ts` (FR-005, FR-020, FR-021, edge case 8). In U295's cycle, change the spec 004 tests the test list names (U181–U185, U187–U189, U202–U204 in `F/tests/app_test.ts`; A22 in `F/tests/acceptance_test.ts`) exactly as its table says, naming FR-020 in the cycle log. `extractJsonRpcId` and `readBodyText` are removed (plan Design Notes).
+- [x] T026 [US2] [U302] Every request on its own (FR-024), in `F/tests/app_test.ts`.
+- [x] T027 [US2] [U307] Model server down during a public call (edge case 10), in `F/tests/app_test.ts`.
+- [x] T058 [US2] [U312] [U313] [U315] Batches in `F/lib/app.ts` (FR-026, spec Q5): a JSON array at the public address gets 400 after the key, path, method and size checks, with nothing run; the original address still serves batches; a `tools/call` sent as a notification stores nothing.
+- [x] T028 [US2] [A28] [A29] [A30] [A31] [A32] [A33] Flip the US2 todos in `F/tests/public_acceptance_test.ts`. Story 2 isn't complete until all six are green.
 
 **Checkpoint**: Stories 1 and 2 together are the shippable MVP.
 
@@ -203,10 +203,10 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream R: routing (`spk-routing`, wave 2)
 
-- [ ] T035 [US3] [U301] [U303] Settings read on every request, and the 503 setup check for a misconfigured key, in `F/lib/app.ts` (FR-003, FR-006, FR-017, FR-024, SC-003).
-- [ ] T036 [US3] [U304] [U305] [U306] [U314] The two log lines in `F/lib/app.ts` (FR-025, research R7, plan Risks, spec Q5): `public_thought_saved` from `onSaved` at the moment of storing, `public_tool_call` once the reply is complete or has failed, read by the server itself so a client that never reads it can't suppress the line.
-- [ ] T037 [US3] [A38] SC-005 sweep: flip A38 in `F/tests/public_acceptance_test.ts`.
-- [ ] T038 [US3] [A34] [A35] [A36] [A37] Flip the US3 todos in `F/tests/public_acceptance_test.ts`. Story 3 isn't complete until all four are green.
+- [x] T035 [US3] [U301] [U303] Settings read on every request, and the 503 setup check for a misconfigured key, in `F/lib/app.ts` (FR-003, FR-006, FR-017, FR-024, SC-003).
+- [x] T036 [US3] [U304] [U305] [U306] [U314] The two log lines in `F/lib/app.ts` (FR-025, research R7, plan Risks, spec Q5): `public_thought_saved` from `onSaved` at the moment of storing, `public_tool_call` once the reply is complete or has failed, read by the server itself so a client that never reads it can't suppress the line.
+- [x] T037 [US3] [A38] SC-005 sweep: flip A38 in `F/tests/public_acceptance_test.ts`.
+- [x] T038 [US3] [A34] [A35] [A36] [A37] Flip the US3 todos in `F/tests/public_acceptance_test.ts`. Story 3 isn't complete until all four are green.
 
 ### Stream D: docs (`spk-docs`, wave 1)
 
@@ -216,8 +216,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 ### Integration (integrator)
 
 - [x] T041 Merge each wave 1 stream into `W` only after verifying it (the [fork-feature-pipeline] recipe): each commit passes `deno task test` in a throwaway detached worktree; `git diff --name-only` touches only its owned files; every commit has its trailers; one red per task replayed (the test from its commit, the code from the parent); one recorded mutant re-applied on a copy, confirmed by grep, and killed. Merge `--no-ff`, then fold its `cycle-log.d/<stream>.md` into `tdd/cycle-log.md` and set its rows `DONE`.
-- [ ] T042 Cut `spk-routing` from `W` after K, B and S are merged, and run stream R (T015–T017, T022–T028, T058, T035–T038). Verify and merge it the same way.
-- [ ] T043 With every todo flipped, `RUN_TODO` unset: `deno task test` in `W` passes with no ignored test, and fork-ci's runner (T007's command) passes. Tick every task whose markers are all `DONE`.
+- [x] T042 Cut `spk-routing` from `W` after K, B and S are merged, and run stream R (T015–T017, T022–T028, T058, T035–T038). Verify and merge it the same way.
+- [x] T043 With every todo flipped, `RUN_TODO` unset: `deno task test` in `W` passes with no ignored test, and fork-ci's runner (T007's command) passes. Tick every task whose markers are all `DONE`.
 
 **Checkpoint**: all three stories work against the fakes.
 

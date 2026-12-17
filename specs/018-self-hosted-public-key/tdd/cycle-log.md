@@ -758,3 +758,437 @@ Single-run command: `deno test --node-modules-dir=none --no-prompt --allow-env -
 - green: 1 passed; suite 339 passed
 - commit: see git log (last commit)
 - first-run pass: no
+
+## Stream R (routing), merged `c6b1e22d`
+
+Integrator check: 13 commits, each green alone (340 → 379, ignored 14 → 0); only `lib/app.ts`, `tests/app_test.ts`, A22 in `tests/acceptance_test.ts`, and `todo(` → `Deno.test(` in `tests/public_acceptance_test.ts` (no todo body changed); trailers on every commit.
+
+- Reds replayed: U286 `Values are not equal: missing key at /public`, U290 `… POST /Public`, U283 `Cannot read properties of undefined (reading 'tools')`, U295 `… POST`, U312 `… []`, U314 `Values are not equal`.
+- Mutants re-applied and killed: look-alike before the key check (U290), no batch refusal (U312), no `WWW-Authenticate` at the original address (U295), reply returned unlogged (U304), `onSaved` that logs nothing (A37), body read without a limit at the original address (U299), CORS on public refusals (U285), log computed without reading the reply (U304, A37). One equivalent mutant: appending text after the SSE `data:` line changes neither the parse nor the client's message.
+- Spec 004 tests changed by FR-020: U181–U184 and U204 removed, superseded by U286 and U295; U202, U203, U185, U187–U189 (through `isRefused`) and A22 now require status 401 with the exact contract body, stricter than the old 200 checks. `extractJsonRpcId`, `readBodyText` and `unauthorizedResponse` removed.
+- Departures, accepted: several behaviors share a commit (U290+U291, U292+U293+U289, U283–U285, U295–U299, U312+U302+U307+U313+U315+U301, U304–U306+U314+U303), so per-behavior test-first evidence is weaker there; the TDD audit (T049) will judge it. The original address's 413 branch landed in U283's commit, before its test U299. The tool-call log buffers the whole reply instead of teeing it; an unreadable reply is logged `ok:false` and the client gets an empty 500 (the contract doesn't specify this). Extra test U293b (at-limit side of U293) added to the list.
+- Transport check: the transport sends nothing before the response in an SSE reply, so `toolCallEvents`' first-message rule holds.
+- After the merge the integrator fixed two lint errors in `tests/helpers/helpers_test.ts` (H19 `require-await`, from spec 004; H23 `no-control-regex`, from T005): `6ecf5b10`.
+
+## T043
+
+`deno task test` in W: 379 passed, 0 failed, 0 ignored. `deno lint` clean (34 files). Fork-ci `run-folder.mjs --mode strict --origin fork`: pass. Every behavior on the list is DONE or DROPPED.
+
+### Stream R entries
+
+#### U286 401 identical at the public address and look-alikes
+
+- test: tests/app_test.ts "U286 ..."
+- red: `deno test ... --filter "/^U286 /" tests/` -> assertEquals snapshot: status 200 vs 401 (1 failed)
+- green: same command -> 1 passed; full suite 340 passed, 0 failed, 14 ignored
+- commit: 53b9977f
+- first-run pass: no
+- notes: minimal: every public/look-alike request is refused (no open route yet)
+
+#### U287 401 for every method, HEAD without a body
+
+- test: tests/app_test.ts "U287 ..."
+- red: `deno test ... --filter "/^U287 /" tests/` -> AssertionError: Values are not equal: HEAD (1 failed)
+- green: same command -> 1 passed; full suite 342 passed, 0 failed, 14 ignored
+- commit: 4ffc459f
+- first-run pass: no
+- notes: -
+- notes (U287): U287 and U288 were written in one commit (4ffc459f); U288 passed on first run.
+
+#### U288 tripwire body unread and no calls on every 401
+
+- test: tests/app_test.ts "U288 ..."
+- red: n/a, passed on first run (1 passed)
+- green: `deno test ... --filter "/^U288 /" tests/` -> 1 passed; full suite 342 passed, 0 failed, 14 ignored
+- commit: 4ffc459f
+- first-run pass: yes; mutant: in lib/app.ts the public branch did `await request.text().catch(...)` before refusing, `AssertionError: Values are not equal: POST /public` (bodyWasRead true), restored with git checkout, tree clean
+- notes: -
+
+#### U294 one public_refused line per refusal (401 cases)
+
+- test: tests/app_test.ts "U294 ..."
+- red: `deno test ... --filter "/^U294 /" tests/` -> AssertionError: lines [] vs [public_refused 401] (1 failed)
+- green: same command -> 1 passed; full suite 343 passed, 0 failed, 14 ignored
+- commit: a397e92f
+- first-run pass: no
+- notes: 404/405/413/400 log lines are asserted inside U290, U292, U293 and U312
+
+#### U290 look-alikes get 401 without the key and 404 with it
+
+- test: tests/app_test.ts "U290 ..."
+- red: `deno test ... --filter "/^U290 /" tests/` -> AssertionError status 401 vs 404 (U290), same for U291 (1 failed)
+- green: same command -> 1 passed; full suite 345 passed, 0 failed, 14 ignored
+- commit: 4bd5c900
+- first-run pass: no
+- notes: the public path with a right key still answers 401 until the 405/413/serve cycles
+
+#### U291 look-alikes get 401 without the key and 404 with it
+
+- test: tests/app_test.ts "U291 ..."
+- red: `deno test ... --filter "/^U291 /" tests/` -> AssertionError status 401 vs 404 (U290), same for U291 (1 failed)
+- green: same command -> 1 passed; full suite 345 passed, 0 failed, 14 ignored
+- commit: 4bd5c900
+- first-run pass: no
+- notes: the public path with a right key still answers 401 until the 405/413/serve cycles
+
+#### U292 405, 413 and the unread body on a bad key
+
+- test: tests/app_test.ts "U292 ..."
+- red: `deno test ... --filter "/^U292 /" tests/` -> AssertionError: status 401 vs 405 (U292) / 413 (U293) (1 failed)
+- green: same command -> 1 passed; full suite 348 passed, 0 failed, 14 ignored
+- commit: 1384549d
+- first-run pass: U289: yes, passed on first run (mutant below)
+- notes: U289 was already green when written; mutant recorded under U289
+
+#### U293 405, 413 and the unread body on a bad key
+
+- test: tests/app_test.ts "U293 ..."
+- red: `deno test ... --filter "/^U293 /" tests/` -> AssertionError: status 401 vs 405 (U292) / 413 (U293) (1 failed)
+- green: same command -> 1 passed; full suite 348 passed, 0 failed, 14 ignored
+- commit: 1384549d
+- first-run pass: U289: yes, passed on first run (mutant below)
+- notes: U289 was already green when written; mutant recorded under U289
+
+#### U289 405, 413 and the unread body on a bad key
+
+- test: tests/app_test.ts "U289 ..."
+- red: `deno test ... --filter "/^U289 /" tests/` -> AssertionError: status 401 vs 405 (U292) / 413 (U293) (1 failed)
+- green: same command -> 1 passed; full suite 348 passed, 0 failed, 14 ignored
+- commit: 1384549d
+- first-run pass: U289: yes, passed on first run (mutant below)
+- notes: U289 was already green when written; mutant recorded under U289
+- U289 correction: the first mutant (an extra `await readBounded(request)` before the 401 in lib/app.ts) PASSED, because with a stated length over the limit readBounded cancels without pulling, so the test was too weak. Fixed in the next commit by adding bodies with no stated length; the same mutant then fails ("Values are not equal" on pulledBytes), restored, tree clean.
+
+#### U283 serve the MCP tools at the public address with the injected tool list
+
+- test: tests/app_test.ts "U283 ..."
+- red: `deno test ... --filter "/^U283 /" tests/` -> AssertionError: status 401 vs 200 / tools list (U283, U284); U285 and U293b passed on first run (vacuous while the route answered 401) (1 failed)
+- green: same command -> 1 passed; full suite 352 passed, 0 failed, 14 ignored
+- commit: e49b52a9
+- first-run pass: U285 and U293b passed first run; mutants below
+- notes: also moved the transport to read the body through readBounded; the original address's 413 branch was added here ahead of its test U299
+
+#### U284 serve the MCP tools at the public address with the injected tool list
+
+- test: tests/app_test.ts "U284 ..."
+- red: `deno test ... --filter "/^U284 /" tests/` -> AssertionError: status 401 vs 200 / tools list (U283, U284); U285 and U293b passed on first run (vacuous while the route answered 401) (1 failed)
+- green: same command -> 1 passed; full suite 352 passed, 0 failed, 14 ignored
+- commit: e49b52a9
+- first-run pass: U285 and U293b passed first run; mutants below
+- notes: also moved the transport to read the body through readBounded; the original address's 413 branch was added here ahead of its test U299
+
+#### U285 serve the MCP tools at the public address with the injected tool list
+
+- test: tests/app_test.ts "U285 ..."
+- red: `deno test ... --filter "/^U285 /" tests/` -> AssertionError: status 401 vs 200 / tools list (U283, U284); U285 and U293b passed on first run (vacuous while the route answered 401) (1 failed)
+- green: same command -> 1 passed; full suite 352 passed, 0 failed, 14 ignored
+- commit: e49b52a9
+- first-run pass: U285 and U293b passed first run; mutants below
+- notes: also moved the transport to read the body through readBounded; the original address's 413 branch was added here ahead of its test U299
+
+#### U293b serve the MCP tools at the public address with the injected tool list
+
+- test: tests/app_test.ts "U293b ..."
+- red: `deno test ... --filter "/^U293b /" tests/` -> AssertionError: status 401 vs 200 / tools list (U283, U284); U285 and U293b passed on first run (vacuous while the route answered 401) (1 failed)
+- green: same command -> 1 passed; full suite 352 passed, 0 failed, 14 ignored
+- commit: e49b52a9
+- first-run pass: U285 and U293b passed first run; mutants below
+- notes: also moved the transport to read the body through readBounded; the original address's 413 branch was added here ahead of its test U299
+- mutants for the cycle above (all restored, tree clean): U293b: `readBounded(request, 262143)` -> `AssertionError: status 413`. U285: set `Access-Control-Allow-Origin` on the served public reply -> test fails (an access-control header found). U293b is an extra test (id "U293b") for the at-limit side of the 262,144 boundary at the public address, since U293 has only the over-limit side.
+
+#### A25 flip acceptance test (tests/public_acceptance_test.ts): public Bearer access lists six tools, captures and searches
+
+- test: tests/app_test.ts "A25 ..."
+- red: `deno test ... --filter "/^A25 /" tests/` -> RUN_TODO earlier red: public route answered 401 (see U283 cycle); no separate red run at flip (1 failed)
+- green: same command -> 1 passed; full suite 353 passed, 0 failed, 13 ignored
+- commit: f4c19da4
+- first-run pass: n/a (acceptance flip)
+- notes: flip only; acceptance test is in tests/public_acceptance_test.ts
+
+#### U300 OPTIONS and no logging at the original address; productionDeps log and now (A26, A27 flipped in the same commit)
+
+- test: tests/app_test.ts "U300 ..."
+- red: `deno test ... --filter "/^U300 /" tests/` -> n/a: both passed on first run (U319's first run failed only on a missing SUPABASE_URL fixture, fixed in the test) (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: fd9939b7
+- first-run pass: yes (U300, U319); mutants below
+- notes: A26 and A27 were flipped from todo to Deno.test in this commit; they passed with routing from U283
+
+#### U319 OPTIONS and no logging at the original address; productionDeps log and now (A26, A27 flipped in the same commit)
+
+- test: tests/app_test.ts "U319 ..."
+- red: `deno test ... --filter "/^U319 /" tests/` -> n/a: both passed on first run (U319's first run failed only on a missing SUPABASE_URL fixture, fixed in the test) (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: fd9939b7
+- first-run pass: yes (U300, U319); mutants below
+- notes: A26 and A27 were flipped from todo to Deno.test in this commit; they passed with routing from U283
+- mutants for U300 and U319 (restored, tree clean): U319: `log: (line) => console.error(line)` -> `AssertionError: Values are not equal` (written is []). U300: `deps.log("x")` on OPTIONS at the original address -> `AssertionError: Values are not equal` (log lines ["x"]).
+
+#### A26 and A27 acceptance flips
+
+- test: tests/public_acceptance_test.ts "A26 ..." and "A27 ..." (todo -> Deno.test, bodies unchanged)
+- red: recorded earlier as ignored todos (RUN_TODO red before routing existed); not re-run red here
+- green: `deno test ... --filter "/^A26 /" tests/` and `"/^A27 /"` -> 1 passed each; full suite 357 passed, 0 failed, 11 ignored
+- commit: fd9939b7 (with U300, U319); A25 flipped in f4c19da4
+- first-run pass: n/a
+- notes: A27 expects every log line from its run to be a public_refused line; that holds.
+
+#### U295 original address answers 401 (FR-020), reads no body, caps at 413; spec 004 tests changed
+
+- test: tests/app_test.ts "U295 ..."
+- red: `deno test ... --filter "/^U295 /" tests/` -> AssertionError: status 200 vs 401 (U295), tripwire read (U296), 200 vs 401 (U297); U298 and U299 passed first run (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: 3006c899
+- first-run pass: U298, U299: yes; mutants below
+- notes: see the FR-020 change list in the entry below
+
+#### U296 original address answers 401 (FR-020), reads no body, caps at 413; spec 004 tests changed
+
+- test: tests/app_test.ts "U296 ..."
+- red: `deno test ... --filter "/^U296 /" tests/` -> AssertionError: status 200 vs 401 (U295), tripwire read (U296), 200 vs 401 (U297); U298 and U299 passed first run (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: 3006c899
+- first-run pass: U298, U299: yes; mutants below
+- notes: see the FR-020 change list in the entry below
+
+#### U297 original address answers 401 (FR-020), reads no body, caps at 413; spec 004 tests changed
+
+- test: tests/app_test.ts "U297 ..."
+- red: `deno test ... --filter "/^U297 /" tests/` -> AssertionError: status 200 vs 401 (U295), tripwire read (U296), 200 vs 401 (U297); U298 and U299 passed first run (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: 3006c899
+- first-run pass: U298, U299: yes; mutants below
+- notes: see the FR-020 change list in the entry below
+
+#### U298 original address answers 401 (FR-020), reads no body, caps at 413; spec 004 tests changed
+
+- test: tests/app_test.ts "U298 ..."
+- red: `deno test ... --filter "/^U298 /" tests/` -> AssertionError: status 200 vs 401 (U295), tripwire read (U296), 200 vs 401 (U297); U298 and U299 passed first run (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: 3006c899
+- first-run pass: U298, U299: yes; mutants below
+- notes: see the FR-020 change list in the entry below
+
+#### U299 original address answers 401 (FR-020), reads no body, caps at 413; spec 004 tests changed
+
+- test: tests/app_test.ts "U299 ..."
+- red: `deno test ... --filter "/^U299 /" tests/` -> AssertionError: status 200 vs 401 (U295), tripwire read (U296), 200 vs 401 (U297); U298 and U299 passed first run (1 failed)
+- green: same command -> 1 passed; full suite 357 passed, 0 failed, 11 ignored
+- commit: 3006c899
+- first-run pass: U298, U299: yes; mutants below
+- notes: see the FR-020 change list in the entry below
+
+### FR-020 changes to spec 004 tests (cycle U295)
+
+Each changed test names FR-020 (the original address now refuses with 401 instead of HTTP 200 and a JSON-RPC error). No changed test accepts anything the old one refused: every refusal check is now stricter (a 401 and the contract body, where the old check was a 200 and an error code).
+- U181 (POST with no key gets the 200 envelope): removed, superseded by U295.
+- U182 (envelope echoes the id): removed; no envelope exists any more (plan Design Notes). `extractJsonRpcId`, `readBodyText` and `unauthorizedResponse` were removed from lib/app.ts.
+- U183 (GET wrong key gets the envelope): removed, superseded by U295 (GET is in its matrix).
+- U184 (golden 200 response): removed, superseded by U286 and U295.
+- U204 (wrong key on a non-setup-check path gets 200): removed, superseded by U295 (same paths and methods, plus the contract headers).
+- U202: the no-key half now asserts 401 and the contract body; the with-key half is unchanged.
+- U203: now asserts 401 and the contract body for POST setup-check with no key; the with-key half is unchanged.
+- U185: asserts 401 and the parsed body equals `{"error":"Unauthorized: missing or invalid authentication."}` (was 200 and code -32001).
+- U187, U188, U189: their shared `isRefused` helper now means "401 with the contract body" (was 200 with code -32001); the cases are unchanged.
+- A22 (tests/acceptance_test.ts): asserts 401, `WWW-Authenticate: Bearer` and the body `{"error":...}`.
+- mutants for U298 and U299 (restored, tree clean): U298: the original address also accepts a valid public key (`&& !await publicKeyAccepted(...)`) -> `AssertionError: Values are not equal` (status 200/503 instead of 401). U299: the original address serves an oversized body as an empty one instead of refusing it -> `AssertionError: Values are not equal` (413 expected).
+
+#### U312 refuse batches at the public address; other behaviors already covered
+
+- test: tests/app_test.ts "U312 ..."
+- red: `deno test ... --filter "/^U312 /" tests/` -> AssertionError: status 200 vs 400 (U312 only; the others passed on first run) (1 failed)
+- green: same command -> 1 passed; full suite 363 passed, 0 failed, 11 ignored
+- commit: d9d5eb91
+- first-run pass: U302, U307, U313, U315, U301: yes; mutants below
+- notes: one commit; only U312 needed a code change
+
+#### U302 refuse batches at the public address; other behaviors already covered
+
+- test: tests/app_test.ts "U302 ..."
+- red: `deno test ... --filter "/^U302 /" tests/` -> AssertionError: status 200 vs 400 (U312 only; the others passed on first run) (1 failed)
+- green: same command -> 1 passed; full suite 363 passed, 0 failed, 11 ignored
+- commit: d9d5eb91
+- first-run pass: U302, U307, U313, U315, U301: yes; mutants below
+- notes: one commit; only U312 needed a code change
+
+#### U307 refuse batches at the public address; other behaviors already covered
+
+- test: tests/app_test.ts "U307 ..."
+- red: `deno test ... --filter "/^U307 /" tests/` -> AssertionError: status 200 vs 400 (U312 only; the others passed on first run) (1 failed)
+- green: same command -> 1 passed; full suite 363 passed, 0 failed, 11 ignored
+- commit: d9d5eb91
+- first-run pass: U302, U307, U313, U315, U301: yes; mutants below
+- notes: one commit; only U312 needed a code change
+
+#### U313 refuse batches at the public address; other behaviors already covered
+
+- test: tests/app_test.ts "U313 ..."
+- red: `deno test ... --filter "/^U313 /" tests/` -> AssertionError: status 200 vs 400 (U312 only; the others passed on first run) (1 failed)
+- green: same command -> 1 passed; full suite 363 passed, 0 failed, 11 ignored
+- commit: d9d5eb91
+- first-run pass: U302, U307, U313, U315, U301: yes; mutants below
+- notes: one commit; only U312 needed a code change
+
+#### U315 refuse batches at the public address; other behaviors already covered
+
+- test: tests/app_test.ts "U315 ..."
+- red: `deno test ... --filter "/^U315 /" tests/` -> AssertionError: status 200 vs 400 (U312 only; the others passed on first run) (1 failed)
+- green: same command -> 1 passed; full suite 363 passed, 0 failed, 11 ignored
+- commit: d9d5eb91
+- first-run pass: U302, U307, U313, U315, U301: yes; mutants below
+- notes: one commit; only U312 needed a code change
+
+#### U301 refuse batches at the public address; other behaviors already covered
+
+- test: tests/app_test.ts "U301 ..."
+- red: `deno test ... --filter "/^U301 /" tests/` -> AssertionError: status 200 vs 400 (U312 only; the others passed on first run) (1 failed)
+- green: same command -> 1 passed; full suite 363 passed, 0 failed, 11 ignored
+- commit: d9d5eb91
+- first-run pass: U302, U307, U313, U315, U301: yes; mutants below
+- notes: one commit; only U312 needed a code change
+- mutants for the cycle d9d5eb91 (all restored, tree clean; each failed with `AssertionError: Values are not equal.`): U302: a module-level `seenOk ||=` that remembers an accepted key across requests. U307: `hideModelAddress: false` at the public address. U313: JSON arrays refused at the original address too. U315: the public body rewritten to give a notification an id (the call is then stored). U301: the setup check reply's `public_access` replaced by `{state:"off"}`.
+
+#### A28 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A28 ..."
+- red: `deno test ... --filter "/^A28 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A29 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A29 ..."
+- red: `deno test ... --filter "/^A29 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A30 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A30 ..."
+- red: `deno test ... --filter "/^A30 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A31 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A31 ..."
+- red: `deno test ... --filter "/^A31 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A32 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A32 ..."
+- red: `deno test ... --filter "/^A32 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A33 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A33 ..."
+- red: `deno test ... --filter "/^A33 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A34 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A34 ..."
+- red: `deno test ... --filter "/^A34 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A35 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A35 ..."
+- red: `deno test ... --filter "/^A35 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A36 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A36 ..."
+- red: `deno test ... --filter "/^A36 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### A38 flip ten acceptance tests green (tests/public_acceptance_test.ts)
+
+- test: tests/app_test.ts "A38 ..."
+- red: `deno test ... --filter "/^A38 /" tests/` -> n/a: recorded as ignored todos before routing existed; flipped now that routing is in place (1 failed)
+- green: same command -> 1 passed; full suite 373 passed, 0 failed, 1 ignored
+- commit: 4a26f4fb
+- first-run pass: n/a (acceptance flips)
+- notes: A37 stays a todo until logging exists; A38 must be re-run after logging lands (it also checks log lines)
+
+#### U304 log public saves and tool calls from the server side; flip A37; drop the todo import
+
+- test: tests/app_test.ts "U304 ..."
+- red: `deno test ... --filter "/^U304 /" tests/` -> AssertionError: Values are not equal (log lines [] vs expected) for U304, U305, U306, U314; U303 passed first run (1 failed)
+- green: same command -> 1 passed; full suite ok | 379 passed | 0 failed (2s)
+- commit: 6f50771b
+- first-run pass: U303: yes; mutant below. A37: flipped, passes
+- notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
+
+#### U305 log public saves and tool calls from the server side; flip A37; drop the todo import
+
+- test: tests/app_test.ts "U305 ..."
+- red: `deno test ... --filter "/^U305 /" tests/` -> AssertionError: Values are not equal (log lines [] vs expected) for U304, U305, U306, U314; U303 passed first run (1 failed)
+- green: same command -> 1 passed; full suite ok | 379 passed | 0 failed (2s)
+- commit: 6f50771b
+- first-run pass: U303: yes; mutant below. A37: flipped, passes
+- notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
+
+#### U306 log public saves and tool calls from the server side; flip A37; drop the todo import
+
+- test: tests/app_test.ts "U306 ..."
+- red: `deno test ... --filter "/^U306 /" tests/` -> AssertionError: Values are not equal (log lines [] vs expected) for U304, U305, U306, U314; U303 passed first run (1 failed)
+- green: same command -> 1 passed; full suite ok | 379 passed | 0 failed (2s)
+- commit: 6f50771b
+- first-run pass: U303: yes; mutant below. A37: flipped, passes
+- notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
+
+#### U314 log public saves and tool calls from the server side; flip A37; drop the todo import
+
+- test: tests/app_test.ts "U314 ..."
+- red: `deno test ... --filter "/^U314 /" tests/` -> AssertionError: Values are not equal (log lines [] vs expected) for U304, U305, U306, U314; U303 passed first run (1 failed)
+- green: same command -> 1 passed; full suite ok | 379 passed | 0 failed (2s)
+- commit: 6f50771b
+- first-run pass: U303: yes; mutant below. A37: flipped, passes
+- notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
+
+#### U303 log public saves and tool calls from the server side; flip A37; drop the todo import
+
+- test: tests/app_test.ts "U303 ..."
+- red: `deno test ... --filter "/^U303 /" tests/` -> AssertionError: Values are not equal (log lines [] vs expected) for U304, U305, U306, U314; U303 passed first run (1 failed)
+- green: same command -> 1 passed; full suite ok | 379 passed | 0 failed (2s)
+- commit: 6f50771b
+- first-run pass: U303: yes; mutant below. A37: flipped, passes
+- notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
+
+#### A37 log public saves and tool calls from the server side; flip A37; drop the todo import
+
+- test: tests/app_test.ts "A37 ..."
+- red: `deno test ... --filter "/^A37 /" tests/` -> AssertionError: Values are not equal (log lines [] vs expected) for U304, U305, U306, U314; U303 passed first run (1 failed)
+- green: same command -> 1 passed; full suite ok | 379 passed | 0 failed (2s)
+- commit: 6f50771b
+- first-run pass: U303: yes; mutant below. A37: flipped, passes
+- notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
+- mutant for U303 (restored, tree clean): a module-level `cachedOk ??=` remembering the first key decision -> `AssertionError: Values are not equal.`

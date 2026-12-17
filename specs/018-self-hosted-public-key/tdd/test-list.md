@@ -38,20 +38,20 @@ Entry point: `createApp(deps).fetch(request)`, the same function `index.ts` serv
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| A25 | With a public key set, a client using only `Authorization: Bearer <public key>` at `F/public` lists the same six tools, with the same schemas and annotations, as the original address, and a capture and a search through it both succeed | US1.1, FR-001, FR-002, FR-007, SC-001 | example | PENDING | |
-| A26 | A thought captured through `F/public` is found by `search_thoughts` at the original address with the original key | US1.2, FR-018, SC-001 | example | PENDING | |
-| A27 | With only today's settings (no `MCP_PUBLIC_ACCESS_KEY`), a right `x-brain-key` and a right `?key=` work as before, the setup check answers, and every request to `F/public` gets 401 | US1.3, FR-019, SC-004 | example | PENDING | |
-| A28 | At `F/public`, no key, a wrong key and a key of another length each get 401 with `WWW-Authenticate: Bearer`, the request body is never read, and no store or model call happens | US2.1, FR-008, FR-009, SC-002 | example | PENDING | |
-| A29 | At `F/public`, the original key as Bearer, as `x-brain-key` and as `?key=` each get 401 | US2.2, FR-004 | example | PENDING | |
-| A30 | At `F/public`, the right public key sent as `?key=` or as `x-brain-key` gets 401 | US2.3, FR-004 | example | PENDING | |
-| A31 | At `F/public` with the right key, a body over 256 KiB gets 413 with a stated length and without one, and no more than the limit plus one chunk is read | US2.4, FR-012 | example | PENDING | |
-| A32 | `F/public/setup-check` gets 401 without the public key and 404 with it, and neither reply holds any configuration detail | US2.5, FR-014, FR-023 | example | PENDING | |
-| A33 | At the original address, a caller without the original key gets 401 with the body unread and no store or model call, and with the right key a body over the limit gets 413 | US2.6, FR-020, FR-021 | example | PENDING | |
-| A34 | After the public key is replaced between two requests, the old key gets 401, the new key works, and the original key is unaffected | US3.1, FR-003, FR-024, SC-003 | example | PENDING | |
-| A35 | With the public key unset, empty, or blank, every request to `F/public` gets 401 | US3.2, FR-003 | example | PENDING | |
-| A36 | With the public key equal to the original key, 31 characters long, or set while the original key is 31 characters, every request to `F/public` gets 401 (even one carrying that value), and the setup check at the original address answers 503 with the contract's reason and neither key | US3.3, FR-006, FR-017, Q8 | example | PENDING | |
-| A37 | After a public capture and a public search, the captured log equals exactly, with the fixed clock: one `public_thought_saved` line with the capture's ID, then one `public_tool_call` line each for the capture and the search, and nothing else | US3.4, FR-025, Q5 | example | PENDING | |
-| A38 | Across every request kind of contracts/public-address.md, with both keys set, neither key nor its first 8 characters appears in any reply status, header or body, or in any log line, and nothing is written to `console.*` during public requests except through `deps.log` | SC-005, R8 | example | PENDING | |
+| A25 | With a public key set, a client using only `Authorization: Bearer <public key>` at `F/public` lists the same six tools, with the same schemas and annotations, as the original address, and a capture and a search through it both succeed | US1.1, FR-001, FR-002, FR-007, SC-001 | example | DONE | `tests/public_acceptance_test.ts` "A25 …" |
+| A26 | A thought captured through `F/public` is found by `search_thoughts` at the original address with the original key | US1.2, FR-018, SC-001 | example | DONE | `tests/public_acceptance_test.ts` "A26 …" |
+| A27 | With only today's settings (no `MCP_PUBLIC_ACCESS_KEY`), a right `x-brain-key` and a right `?key=` work as before, the setup check answers, and every request to `F/public` gets 401 | US1.3, FR-019, SC-004 | example | DONE | `tests/public_acceptance_test.ts` "A27 …" |
+| A28 | At `F/public`, no key, a wrong key and a key of another length each get 401 with `WWW-Authenticate: Bearer`, the request body is never read, and no store or model call happens | US2.1, FR-008, FR-009, SC-002 | example | DONE | `tests/public_acceptance_test.ts` "A28 …" |
+| A29 | At `F/public`, the original key as Bearer, as `x-brain-key` and as `?key=` each get 401 | US2.2, FR-004 | example | DONE | `tests/public_acceptance_test.ts` "A29 …" |
+| A30 | At `F/public`, the right public key sent as `?key=` or as `x-brain-key` gets 401 | US2.3, FR-004 | example | DONE | `tests/public_acceptance_test.ts` "A30 …" |
+| A31 | At `F/public` with the right key, a body over 256 KiB gets 413 with a stated length and without one, and no more than the limit plus one chunk is read | US2.4, FR-012 | example | DONE | `tests/public_acceptance_test.ts` "A31 …" |
+| A32 | `F/public/setup-check` gets 401 without the public key and 404 with it, and neither reply holds any configuration detail | US2.5, FR-014, FR-023 | example | DONE | `tests/public_acceptance_test.ts` "A32 …" |
+| A33 | At the original address, a caller without the original key gets 401 with the body unread and no store or model call, and with the right key a body over the limit gets 413 | US2.6, FR-020, FR-021 | example | DONE | `tests/public_acceptance_test.ts` "A33 …" |
+| A34 | After the public key is replaced between two requests, the old key gets 401, the new key works, and the original key is unaffected | US3.1, FR-003, FR-024, SC-003 | example | DONE | `tests/public_acceptance_test.ts` "A34 …" |
+| A35 | With the public key unset, empty, or blank, every request to `F/public` gets 401 | US3.2, FR-003 | example | DONE | `tests/public_acceptance_test.ts` "A35 …" |
+| A36 | With the public key equal to the original key, 31 characters long, or set while the original key is 31 characters, every request to `F/public` gets 401 (even one carrying that value), and the setup check at the original address answers 503 with the contract's reason and neither key | US3.3, FR-006, FR-017, Q8 | example | DONE | `tests/public_acceptance_test.ts` "A36 …" |
+| A37 | After a public capture and a public search, the captured log equals exactly, with the fixed clock: one `public_thought_saved` line with the capture's ID, then one `public_tool_call` line each for the capture and the search, and nothing else | US3.4, FR-025, Q5 | example | DONE | `tests/public_acceptance_test.ts` "A37 …" |
+| A38 | Across every request kind of contracts/public-address.md, with both keys set, neither key nor its first 8 characters appears in any reply status, header or body, or in any log line, and nothing is written to `console.*` during public requests except through `deps.log` | SC-005, R8 | example | DONE | `tests/public_acceptance_test.ts` "A38 …" |
 
 ## Inner loop: unit behaviors
 
@@ -199,46 +199,47 @@ Public address. Refusals come first, so the first green can't be an open route.
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U286 | The 401 is byte for byte the same, comparing every header and the body, for a missing key, a wrong key, public access off, misconfigured, a key in the URL, an `x-brain-key`, another scheme, and each of those at a look-alike path | FR-010, R5 | example | PENDING | |
-| U287 | POST, GET, DELETE, PUT, PATCH, OPTIONS and HEAD without the key all get that 401 (HEAD with no body) | FR-008, EC-4 | example | PENDING | |
-| U288 | On every 401, the tripwire body is never read and `FakeStore` and `FakeFetch` record no call | FR-009, SC-002 | example | PENDING | |
-| U289 | A bad key with an oversized body gets 401, not 413, and the body is never read | EC-3, FR-009 | example | PENDING | |
-| U290 | Each look-alike path gets 401 without the public key and exactly `404 {"error":"Not found."}` with it, for every method including OPTIONS and HEAD | FR-023, EC-7 | example | PENDING | |
-| U291 | `/<fn>/public/setup-check` with the key gets the 404, never a setup report | FR-014 | example | PENDING | |
-| U292 | GET, DELETE, PUT, PATCH, OPTIONS and HEAD with the key get exactly `405`, `Allow: POST`, `{"error":"Method not allowed."}` (no body for HEAD) and no CORS headers | FR-013, EC-4 | example | PENDING | |
-| U293 | With the key, a body over the limit gets exactly `413 {"error":"Request body too large."}` with a stated length, without one, and with a false one, and no store or model call | FR-012 | example | PENDING | |
-| U294 | Each refused request at the public address or a look-alike writes exactly one `public_refused` line with its status, and nothing else is logged for it | FR-016 | example | PENDING | |
-| U312 | With the key, a body that is a JSON array (empty, one call, or a capture plus its cancellation) gets exactly `400 {"error":"Batch requests are not accepted."}`, nothing is stored, no model call happens, and one `public_refused` 400 line is logged | FR-026, Q5 | example | PENDING | |
-| U315 | A `tools/call` sent as a notification (no id) at the public address stores nothing and writes no `public_thought_saved` line | FR-025, Q5 | example | PENDING | |
-| U283 | With an injected two-tool public list, a POST to `/<fn>/public` with the right Bearer lists exactly those two and `initialize` advertises only tools, while the original address lists six; by default the public list is `PUBLIC_TOOLS` | FR-001, FR-007 | example | PENDING | |
-| U284 | `/<fn>/public/` behaves the same as `/<fn>/public` | EC-6 | example | PENDING | |
-| U285 | No reply from the public address or a look-alike (accepted, 401, 404, 405, 413) carries an `Access-Control-*` header | FR-015 | example | PENDING | |
+| U286 | The 401 is byte for byte the same, comparing every header and the body, for a missing key, a wrong key, public access off, misconfigured, a key in the URL, an `x-brain-key`, another scheme, and each of those at a look-alike path | FR-010, R5 | example | DONE | `tests/app_test.ts` "U286 …" |
+| U287 | POST, GET, DELETE, PUT, PATCH, OPTIONS and HEAD without the key all get that 401 (HEAD with no body) | FR-008, EC-4 | example | DONE | `tests/app_test.ts` "U287 …" |
+| U288 | On every 401, the tripwire body is never read and `FakeStore` and `FakeFetch` record no call | FR-009, SC-002 | example | DONE | `tests/app_test.ts` "U288 …" |
+| U289 | A bad key with an oversized body gets 401, not 413, and the body is never read | EC-3, FR-009 | example | DONE | `tests/app_test.ts` "U289 …" |
+| U290 | Each look-alike path gets 401 without the public key and exactly `404 {"error":"Not found."}` with it, for every method including OPTIONS and HEAD | FR-023, EC-7 | example | DONE | `tests/app_test.ts` "U290 …" |
+| U291 | `/<fn>/public/setup-check` with the key gets the 404, never a setup report | FR-014 | example | DONE | `tests/app_test.ts` "U291 …" |
+| U292 | GET, DELETE, PUT, PATCH, OPTIONS and HEAD with the key get exactly `405`, `Allow: POST`, `{"error":"Method not allowed."}` (no body for HEAD) and no CORS headers | FR-013, EC-4 | example | DONE | `tests/app_test.ts` "U292 …" |
+| U293 | With the key, a body over the limit gets exactly `413 {"error":"Request body too large."}` with a stated length, without one, and with a false one, and no store or model call | FR-012 | example | DONE | `tests/app_test.ts` "U293 …" |
+| U293b | With the key, a body of exactly 262,144 bytes is served (the at-limit side of U293), added by stream R | FR-012 | example | DONE | `tests/app_test.ts` "U293b …" |
+| U294 | Each refused request at the public address or a look-alike writes exactly one `public_refused` line with its status, and nothing else is logged for it | FR-016 | example | DONE | `tests/app_test.ts` "U294 …" |
+| U312 | With the key, a body that is a JSON array (empty, one call, or a capture plus its cancellation) gets exactly `400 {"error":"Batch requests are not accepted."}`, nothing is stored, no model call happens, and one `public_refused` 400 line is logged | FR-026, Q5 | example | DONE | `tests/app_test.ts` "U312 …" |
+| U315 | A `tools/call` sent as a notification (no id) at the public address stores nothing and writes no `public_thought_saved` line | FR-025, Q5 | example | DONE | `tests/app_test.ts` "U315 …" |
+| U283 | With an injected two-tool public list, a POST to `/<fn>/public` with the right Bearer lists exactly those two and `initialize` advertises only tools, while the original address lists six; by default the public list is `PUBLIC_TOOLS` | FR-001, FR-007 | example | DONE | `tests/app_test.ts` "U283 …" |
+| U284 | `/<fn>/public/` behaves the same as `/<fn>/public` | EC-6 | example | DONE | `tests/app_test.ts` "U284 …" |
+| U285 | No reply from the public address or a look-alike (accepted, 401, 404, 405, 413) carries an `Access-Control-*` header | FR-015 | example | DONE | `tests/app_test.ts` "U285 …" |
 
 Original address.
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U295 | No key or a wrong key gets 401 with `WWW-Authenticate: Bearer`, today's CORS headers and the contract body, for POST, GET and DELETE on `""`, `/`, `/fn`, `/fn/tools`, `/setup-check/fn` and `/fn/setup-check` | FR-020 | example | PENDING | |
-| U296 | That 401 leaves the tripwire body unread and causes no store or model call | FR-020, FR-009 | example | PENDING | |
-| U297 | The public key in any form (Bearer, `x-brain-key`, `?key=`) gets 401 | FR-005, EC-5 | example | PENDING | |
-| U298 | A request arriving as `/<fn>/setup-check` (what `/public/../setup-check` becomes behind the gateway) with only the public key gets 401 | EC-8, R2 | example | PENDING | |
-| U299 | With the right key, a body over the limit gets 413 with CORS headers, and a body at the limit is served | FR-021 | example | PENDING | |
-| U313 | With the right key, a batch at the original address is still served as before | FR-019, FR-026 | example | PENDING | |
-| U300 | `OPTIONS` still gets 200 `ok` with CORS headers, and no request at the original address writes a log line | FR-019, contracts/log-lines.md | example | PENDING | |
-| U301 | With a misconfigured public key, the setup check with the original key answers 503 and its whole `public_access` block equals the contract's | FR-017 | example | PENDING | |
+| U295 | No key or a wrong key gets 401 with `WWW-Authenticate: Bearer`, today's CORS headers and the contract body, for POST, GET and DELETE on `""`, `/`, `/fn`, `/fn/tools`, `/setup-check/fn` and `/fn/setup-check` | FR-020 | example | DONE | `tests/app_test.ts` "U295 …" |
+| U296 | That 401 leaves the tripwire body unread and causes no store or model call | FR-020, FR-009 | example | DONE | `tests/app_test.ts` "U296 …" |
+| U297 | The public key in any form (Bearer, `x-brain-key`, `?key=`) gets 401 | FR-005, EC-5 | example | DONE | `tests/app_test.ts` "U297 …" |
+| U298 | A request arriving as `/<fn>/setup-check` (what `/public/../setup-check` becomes behind the gateway) with only the public key gets 401 | EC-8, R2 | example | DONE | `tests/app_test.ts` "U298 …" |
+| U299 | With the right key, a body over the limit gets 413 with CORS headers, and a body at the limit is served | FR-021 | example | DONE | `tests/app_test.ts` "U299 …" |
+| U313 | With the right key, a batch at the original address is still served as before | FR-019, FR-026 | example | DONE | `tests/app_test.ts` "U313 …" |
+| U300 | `OPTIONS` still gets 200 `ok` with CORS headers, and no request at the original address writes a log line | FR-019, contracts/log-lines.md | example | DONE | `tests/app_test.ts` "U300 …" |
+| U301 | With a misconfigured public key, the setup check with the original key answers 503 and its whole `public_access` block equals the contract's | FR-017 | example | DONE | `tests/app_test.ts` "U301 …" |
 
 Every request, settings and the tool-call log.
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U302 | A right request followed by a keyless one: the second gets 401, at both addresses | FR-024 | example | PENDING | |
-| U303 | A `getEnv` changed between two requests takes effect on the second, for both the public key's value and its state | FR-003, FR-024, SC-003 | example | PENDING | |
-| U304 | An accepted public `capture_thought` logs, in order, one `public_thought_saved` line and one `public_tool_call` line; a search logs one `public_tool_call` line; `tools/list` logs none; and the client's reply equals the reply without logging | FR-025, Q5 | example | PENDING | |
-| U305 | Through the real server, an unknown tool and a call with bad arguments are each logged as one `public_tool_call` line with `ok:false`, the unknown one as `"unknown"` | FR-025, R7, plan Risks | example | PENDING | |
-| U306 | A public capture whose embedding fails after storing, with the row not removed, logs the `public_thought_saved` line and a `public_tool_call` line with `ok:false` | FR-025, R7 | example | PENDING | |
-| U314 | A public capture whose reply the client cancels unread still logs its `public_thought_saved` line and its `public_tool_call` line | FR-025, Q5 | example | PENDING | |
-| U319 | `productionDeps()` passes a `log` that writes to `console.log` and a `now` that returns the current time | FR-016, FR-025 | example | PENDING | |
-| U307 | With the model server failing, a public tool call's error equals the original address's error with the model server's address replaced by `[model server]`, and holds neither key | EC-10, FR-027, Q6 | example | PENDING | |
+| U302 | A right request followed by a keyless one: the second gets 401, at both addresses | FR-024 | example | DONE | `tests/app_test.ts` "U302 …" |
+| U303 | A `getEnv` changed between two requests takes effect on the second, for both the public key's value and its state | FR-003, FR-024, SC-003 | example | DONE | `tests/app_test.ts` "U303 …" |
+| U304 | An accepted public `capture_thought` logs, in order, one `public_thought_saved` line and one `public_tool_call` line; a search logs one `public_tool_call` line; `tools/list` logs none; and the client's reply equals the reply without logging | FR-025, Q5 | example | DONE | `tests/app_test.ts` "U304 …" |
+| U305 | Through the real server, an unknown tool and a call with bad arguments are each logged as one `public_tool_call` line with `ok:false`, the unknown one as `"unknown"` | FR-025, R7, plan Risks | example | DONE | `tests/app_test.ts` "U305 …" |
+| U306 | A public capture whose embedding fails after storing, with the row not removed, logs the `public_thought_saved` line and a `public_tool_call` line with `ok:false` | FR-025, R7 | example | DONE | `tests/app_test.ts` "U306 …" |
+| U314 | A public capture whose reply the client cancels unread still logs its `public_thought_saved` line and its `public_tool_call` line | FR-025, Q5 | example | DONE | `tests/app_test.ts` "U314 …" |
+| U319 | `productionDeps()` passes a `log` that writes to `console.log` and a `now` that returns the current time | FR-016, FR-025 | example | DONE | `tests/app_test.ts` "U319 …" |
+| U307 | With the model server failing, a public tool call's error equals the original address's error with the model server's address replaced by `[model server]`, and holds neither key | EC-10, FR-027, Q6 | example | DONE | `tests/app_test.ts` "U307 …" |
 
 ## Existing tests that change on purpose
 
