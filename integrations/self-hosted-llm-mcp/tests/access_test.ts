@@ -253,3 +253,7 @@ Deno.test("U236 the right Bearer with an x-brain-key header is refused", async (
     assertEquals(await publicKeyAccepted(request, envWith()), false, JSON.stringify(value));
   }
 });
+
+Deno.test("U237 the original key as Bearer is refused", async () => {
+  assertEquals(await publicKeyAccepted(publicRequest({ bearer: ORIGINAL_KEY }), envWith()), false);
+});
