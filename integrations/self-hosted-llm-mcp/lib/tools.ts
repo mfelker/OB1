@@ -19,7 +19,7 @@ function thoughtTitle(content: string, createdAt?: string): string {
 
 
 /** The tools the public address offers (spec 018 FR-007). Stream S fills this test-first. */
-export const PUBLIC_TOOLS: readonly ToolName[] = [];
+export const PUBLIC_TOOLS: readonly ToolName[] = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
 
 /** Options for the public address (spec 018). With none, the server behaves as before. */
 export interface BuildServerOptions {

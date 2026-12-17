@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
-import { buildServer } from "../lib/tools.ts";
+import { buildServer, type BuildServerOptions, PUBLIC_TOOLS } from "../lib/tools.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { inMemoryClient } from "./helpers/mcp.ts";
@@ -23,7 +23,7 @@ interface Rig {
 /** A server over the real config, client and metadata modules; only the model server and database are fake. */
 async function rig(
   env: Record<string, string | undefined> = GOOD_ENV,
-  opts: { embedding?: Handler; chat?: Handler | Handler[] } = {},
+  opts: { embedding?: Handler; chat?: Handler | Handler[]; options?: BuildServerOptions } = {},
 ): Promise<Rig> {
   const e = { ...env };
   const fake = new FakeFetch();
@@ -31,7 +31,7 @@ async function rig(
   const chat = opts.chat ?? chatReply('{"topics":["alpha"],"type":"idea"}');
   fake.on("POST", `${BASE}/chat/completions`, ...(Array.isArray(chat) ? chat : [chat]));
   const store = new FakeStore();
-  const client = await inMemoryClient(buildServer({ getEnv: (n) => e[n], modelFetch: fake.fetch, store, ...quietClock }));
+  const client = await inMemoryClient(buildServer({ getEnv: (n) => e[n], modelFetch: fake.fetch, store, ...quietClock }, opts.options));
   return { env: e, fake, store, client };
 }
 
@@ -766,4 +766,10 @@ Deno.test("U145 no tool reply contains any of the four secrets, even when the fa
     assertEquals(t, p.expected, p.label);
     for (const secret of secrets) assert(!t.includes(secret), `${p.label}: reply contains a secret: ${t}`);
   }
+});
+
+const SIX_TOOLS = ["capture_thought", "fetch", "list_thoughts", "search", "search_thoughts", "thought_stats"];
+
+Deno.test("U265 PUBLIC_TOOLS is exactly the six names", () => {
+  assertEquals([...PUBLIC_TOOLS].sort(), SIX_TOOLS);
 });
