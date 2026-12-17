@@ -653,3 +653,12 @@ Deno.test("U282 with both keys set, in each state, the whole report equals the e
     assert(!text.includes(ORIGINAL_KEY) && !text.includes(PUBLIC_KEY), "a key is in the report");
   }
 });
+
+const WEAK = { id: "weak_access_key", message: "MCP_ACCESS_KEY is shorter than 32 characters; use a longer random key." };
+
+Deno.test("U280 a 31-character MCP_ACCESS_KEY adds exactly the weak_access_key warning, and ok is unchanged", async () => {
+  assertEquals(SHORT_KEY.length, 31);
+  const report = await runSetupCheck(setup({ ...BASE_ENV, MCP_ACCESS_KEY: SHORT_KEY }).deps);
+  assertEquals(report.warnings, [WEAK]);
+  assertEquals(report.ok, true);
+});

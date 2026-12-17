@@ -2,7 +2,7 @@ import { publicAccessState } from "./access.ts";
 import { keyOverHttpWarnings, resolveConfig } from "./config.ts";
 import { parseUsableMetadata } from "./metadata.ts";
 import { createModelClient } from "./model_client.ts";
-import type { CheckResult, Deps, ModelResult, OkConfig, Role, SetupConfigBlock, SetupReport } from "./types.ts";
+import type { CheckResult, Deps, ModelResult, OkConfig, Role, SetupConfigBlock, SetupReport, Warning } from "./types.ts";
 
 const CHECK_IDS: [CheckResult["id"], Role][] = [
   ["embedding_reachable", "embedding"],
@@ -50,6 +50,14 @@ function configBlock(c: OkConfig): SetupConfigBlock {
   };
 }
 
+/** A warning when the original access key is set but short (spec 018 FR-022). */
+function weakKeyWarnings(getEnv: Deps["getEnv"]): Warning[] {
+  const key = getEnv("MCP_ACCESS_KEY");
+  return key !== undefined && key.length > 0 && key.length < 32
+    ? [{ id: "weak_access_key", message: "MCP_ACCESS_KEY is shorter than 32 characters; use a longer random key." }]
+    : [];
+}
+
 export async function runSetupCheck(deps: Deps): Promise<SetupReport> {
   const config = resolveConfig(deps.getEnv);
   if (!config.ok) {
@@ -80,7 +88,7 @@ export async function runSetupCheck(deps: Deps): Promise<SetupReport> {
     deps.store.countAll(),
     deps.store.countWithModel(config.embedding.model),
   ]);
-  const warnings = keyOverHttpWarnings(config);
+  const warnings = [...keyOverHttpWarnings(config), ...weakKeyWarnings(deps.getEnv)];
   let otherModel: number | null = null;
   if ("data" in all && "data" in matching) {
     otherModel = all.data - matching.data;
