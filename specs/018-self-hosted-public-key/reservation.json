@@ -1,0 +1,8 @@
+{
+  "number": "018",
+  "name": "self-hosted-public-key",
+  "lane": "upstream",
+  "specBranch": "fork/spec-018-self-hosted-public-key",
+  "codeBranch": "contrib/mfelker/self-hosted-public-key",
+  "reserved": "2026-12-16"
+}
