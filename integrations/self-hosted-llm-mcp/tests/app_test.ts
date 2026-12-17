@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
 import { createApp, productionDeps } from "../lib/app.ts";
+import { PUBLIC_TOOLS } from "../lib/tools.ts";
 import type { Deps, GetEnv } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
@@ -7,7 +8,7 @@ import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
 import { FIXED_NOW, quietClock } from "./helpers/clock.ts";
 import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY } from "./helpers/keys.ts";
 import { captureLog } from "./helpers/log.ts";
-import { publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
+import { originalRequest, publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
 
 const KEY = ORIGINAL_KEY;
 
@@ -556,4 +557,65 @@ Deno.test("U289 a bad key with an oversized body gets 401, not 413, and the body
     assertEquals(big.pulledBytes(), 0);
     assertEquals(cap.lines, [refusedLog(401)]);
   }
+});
+
+const FOUR_TOOLS_REQUEST = () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") });
+
+async function listedNames(app: { fetch: (r: Request) => Response | Promise<Response> }, request: Request): Promise<string[]> {
+  const message = await parseMessage(await app.fetch(request));
+  return toolNames(message);
+}
+
+Deno.test("U283 an injected public tool list is applied at the public address only; the default is PUBLIC_TOOLS", async () => {
+  const w = world();
+  const twoApp = createApp(w.deps, { publicTools: ["search", "thought_stats"] });
+  assertEquals(await listedNames(twoApp, FOUR_TOOLS_REQUEST()), ["search", "thought_stats"]);
+  const init = await parseMessage(await twoApp.fetch(publicRequest({
+    bearer: PUBLIC_KEY,
+    json: rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } }),
+  })));
+  assertEquals(Object.keys((init as { result: { capabilities: object } }).result.capabilities), ["tools"]);
+  assertEquals((await listedNames(twoApp, originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }))).length, 6);
+  assertEquals(await listedNames(w.app, FOUR_TOOLS_REQUEST()), [...PUBLIC_TOOLS]);
+});
+
+Deno.test("U284 /public/ behaves the same as /public", async () => {
+  const { app } = world();
+  const bare = await app.fetch(publicRequest({ path: "/public", bearer: PUBLIC_KEY, json: rpc("tools/list") }));
+  const slashed = await app.fetch(publicRequest({ path: "/public/", bearer: PUBLIC_KEY, json: rpc("tools/list") }));
+  assertEquals(slashed.status, 200);
+  assertEquals(await parseMessage(slashed), await parseMessage(bare));
+  assertEquals((await app.fetch(publicRequest({ path: "/public/", json: rpc("tools/list") }))).status, 401);
+  assertEquals((await app.fetch(publicRequest({ path: "/public/", method: "GET", bearer: PUBLIC_KEY }))).status, 405);
+});
+
+Deno.test("U285 no reply from the public address or a look-alike carries an Access-Control header", async () => {
+  const big = () => sizedBody(300_000);
+  const requests: [string, () => Request][] = [
+    ["accepted", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["401", () => publicRequest({ json: rpc("tools/list") })],
+    ["401 look-alike", () => publicRequest({ path: "/Public", json: rpc("tools/list") })],
+    ["404", () => publicRequest({ path: "/Public", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["405", () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
+    ["405 OPTIONS", () => publicRequest({ method: "OPTIONS", bearer: PUBLIC_KEY })],
+    ["413", () => {
+      const b = big();
+      return publicRequest({ bearer: PUBLIC_KEY, body: b.stream, headers: b.headers });
+    }],
+  ];
+  for (const [label, make] of requests) {
+    const { app } = world();
+    const res = await app.fetch(make());
+    await res.text();
+    assertEquals([...res.headers.keys()].filter((k) => k.startsWith("access-control-")), [], label);
+  }
+});
+
+Deno.test("U293b a body of exactly 262,144 bytes at the public address is not refused as too large", async () => {
+  const { app, cap } = world();
+  const exact = sizedBody(262_144);
+  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: exact.stream, headers: exact.headers }));
+  await res.text();
+  assert(res.status !== 413, `status ${res.status}`);
+  assertEquals(cap.lines.filter((l) => l.includes('"status":413')), []);
 });

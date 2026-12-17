@@ -1,4 +1,5 @@
 import { StreamableHTTPTransport } from "npm:@hono/mcp@0.1.1";
+import { McpServer } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
 import { Hono } from "npm:hono@4.9.2";
 import { classifyPath, publicKeyAccepted } from "./access.ts";
 import { readBounded } from "./body_limit.ts";
@@ -60,37 +61,27 @@ const refuseUnauthorized = (deps: Deps, request: Request) =>
   refuse(deps, request, 401, UNAUTHORIZED_MESSAGE, { "WWW-Authenticate": "Bearer" });
 
 /** The public address and its look-alikes, in the order of data-model.md "Order of checks". */
-async function handlePublic(deps: Deps, request: Request, kind: "public" | "lookalike"): Promise<Response> {
+async function handlePublic(deps: Deps, request: Request, kind: "public" | "lookalike", publicTools: readonly ToolName[]): Promise<Response> {
   if (!await publicKeyAccepted(request, deps.getEnv)) return refuseUnauthorized(deps, request);
   if (kind === "lookalike") return refuse(deps, request, 404, "Not found.");
   if (request.method !== "POST") return refuse(deps, request, 405, "Method not allowed.", { Allow: "POST" });
   const body = await readBounded(request);
   if (!body.ok) return refuse(deps, request, 413, "Request body too large.");
-  return refuseUnauthorized(deps, request);
+  return await serveMcp(buildServer(deps, { tools: publicTools, hideModelAddress: true }), request, body.text);
 }
 
-/** One fresh server and transport per request, as in core. */
-async function serveMcp(deps: Deps, request: Request): Promise<Response> {
-  const server = buildServer(deps);
+/** One fresh server and transport per request, as in core; the body has already been read, so it is passed as text. */
+async function serveMcp(server: McpServer, request: Request, bodyText: string): Promise<Response> {
   const transport = new StreamableHTTPTransport();
   await server.connect(transport);
+  const headers = new Headers(request.headers);
   // Claude Desktop connectors omit the Accept header the transport requires (issue #33).
-  if (!request.headers.get("accept")?.includes("text/event-stream")) {
-    const headers = new Headers(request.headers);
-    headers.set("Accept", "application/json, text/event-stream");
-    request = new Request(request.url, {
-      method: request.method,
-      headers,
-      body: request.body,
-      // @ts-ignore -- duplex is required for a streaming body in Deno
-      duplex: "half",
-    });
-  }
+  if (!request.headers.get("accept")?.includes("text/event-stream")) headers.set("Accept", "application/json, text/event-stream");
+  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  const forwarded = new Request(request.url, { method: request.method, headers, body: hasBody ? bodyText : undefined });
   const hono = new Hono();
   hono.all("*", (c) => transport.handleRequest(c));
-  const response = await hono.fetch(request);
-  for (const [k, v] of Object.entries(corsHeaders)) response.headers.set(k, v);
-  return response;
+  return await hono.fetch(forwarded);
 }
 
 /** A GET whose last path segment is `setup-check`, ignoring one trailing slash. */
@@ -110,11 +101,11 @@ export interface AppOptions {
   publicTools?: readonly ToolName[];
 }
 
-export function createApp(deps: Deps, _options: AppOptions = { publicTools: PUBLIC_TOOLS }): FetchApp {
+export function createApp(deps: Deps, options: AppOptions = { publicTools: PUBLIC_TOOLS }): FetchApp {
   return {
     async fetch(request: Request): Promise<Response> {
       const kind = classifyPath(new URL(request.url).pathname);
-      if (kind !== "original") return await handlePublic(deps, request, kind);
+      if (kind !== "original") return await handlePublic(deps, request, kind, options.publicTools ?? PUBLIC_TOOLS);
       if (request.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
       const provided = request.headers.get("x-brain-key") || new URL(request.url).searchParams.get("key");
       const accessKey = deps.getEnv("MCP_ACCESS_KEY");
@@ -134,7 +125,11 @@ export function createApp(deps: Deps, _options: AppOptions = { publicTools: PUBL
           return jsonResponse(500, { error: "Setup check failed unexpectedly." });
         }
       }
-      return await serveMcp(deps, request);
+      const body = await readBounded(request);
+      if (!body.ok) return jsonResponse(413, { error: "Request body too large." });
+      const response = await serveMcp(buildServer(deps), request, body.text);
+      for (const [k, v] of Object.entries(corsHeaders)) response.headers.set(k, v);
+      return response;
     },
   };
 }
