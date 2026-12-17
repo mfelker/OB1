@@ -268,6 +268,7 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
           }
           return text(`${prefix} The thought was not kept; capture it again.`, true);
         }
+        options.onSaved?.(id);
         return text(
           `${prefix} This text was already in your brain; its metadata was updated but its embedding was not. Capture it again to repair.`,
           true,

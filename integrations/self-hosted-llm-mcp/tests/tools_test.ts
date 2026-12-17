@@ -915,3 +915,15 @@ Deno.test("U272 when the embedding fails and the read-back fails, onSaved is cal
   assertEquals(store.rows.length, 1);
   assertEquals(saved, [store.rows[0].id]);
 });
+
+Deno.test("U273 when the text was already in the brain and the embedding fails, onSaved is called with the existing id", async () => {
+  for (const embedding of [axisVector(5), null]) {
+    const { client, store, saved } = await savedRig();
+    store.seed({ id: "old-1", content: "An idea", embedding, metadata: { type: "idea" } });
+    store.fail.setEmbedding = EMB_FAIL;
+    const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(result.isError, true);
+    assertStringIncludes(textOf(result), "This text was already in your brain");
+    assertEquals(saved, ["old-1"]);
+  }
+});
