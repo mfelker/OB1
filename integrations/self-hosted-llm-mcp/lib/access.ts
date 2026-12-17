@@ -48,8 +48,8 @@ export function publicAccessState(_getEnv: GetEnv): PublicAccessState {
 }
 
 /** Compares a given key with the expected one. */
-export function keysMatch(_given: string | null, _expected: string | undefined): Promise<boolean> {
-  throw new Error("not implemented");
+export async function keysMatch(given: string | null, expected: string | undefined): Promise<boolean> {
+  return given === expected;
 }
 
 /** Whether a request carries the public key the way the public address accepts it. */

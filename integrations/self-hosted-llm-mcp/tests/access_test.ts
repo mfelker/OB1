@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { classifyPath } from "../lib/access.ts";
+import { classifyPath, keysMatch } from "../lib/access.ts";
+import { DIGEST_PAIR, ORIGINAL_KEY, PUBLIC_KEY } from "./helpers/keys.ts";
 
 Deno.test("U208 /<fn>/public and /<fn>/public/ are public", () => {
   assertEquals(classifyPath("/brain/public"), "public");
@@ -77,4 +78,9 @@ Deno.test("U309 a decoded slash or backslash inside a segment is split on", () =
     assertEquals(classifyPath(path), "lookalike", path);
   }
   assertEquals(classifyPath("/brain/x%2Fy"), "original");
+});
+
+Deno.test("U217 equal keys match", async () => {
+  assertEquals(await keysMatch(ORIGINAL_KEY, ORIGINAL_KEY), true);
+  assertEquals(await keysMatch(PUBLIC_KEY, PUBLIC_KEY), true);
 });
