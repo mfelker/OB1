@@ -1,5 +1,6 @@
 import { StreamableHTTPTransport } from "npm:@hono/mcp@0.1.1";
 import { Hono } from "npm:hono@4.9.2";
+import { classifyPath } from "./access.ts";
 import { runSetupCheck } from "./setup_check.ts";
 import { createSupabaseThoughtStore } from "./thought_store.ts";
 import { buildServer, PUBLIC_TOOLS } from "./tools.ts";
@@ -43,6 +44,14 @@ function unauthorizedResponse(id: string | number | null): Response {
   return new Response(JSON.stringify(body), {
     status: 200,
     headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+}
+
+/** The 401 every refused request at the public address or a look-alike gets, the same in every case. */
+function publicRefusal(): Response {
+  return new Response(JSON.stringify({ error: UNAUTHORIZED_MESSAGE }), {
+    status: 401,
+    headers: { "Content-Type": "application/json", "WWW-Authenticate": "Bearer" },
   });
 }
 
@@ -90,6 +99,7 @@ export interface AppOptions {
 export function createApp(deps: Deps, _options: AppOptions = { publicTools: PUBLIC_TOOLS }): FetchApp {
   return {
     async fetch(request: Request): Promise<Response> {
+      if (classifyPath(new URL(request.url).pathname) !== "original") return publicRefusal();
       if (request.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
       const provided = request.headers.get("x-brain-key") || new URL(request.url).searchParams.get("key");
       const accessKey = deps.getEnv("MCP_ACCESS_KEY");

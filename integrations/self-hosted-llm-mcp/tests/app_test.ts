@@ -1,11 +1,13 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
 import { createApp, productionDeps } from "../lib/app.ts";
-import type { Deps } from "../lib/types.ts";
+import type { Deps, GetEnv } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
 import { quietClock } from "./helpers/clock.ts";
-import { ORIGINAL_KEY } from "./helpers/keys.ts";
+import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY } from "./helpers/keys.ts";
+import { captureLog } from "./helpers/log.ts";
+import { publicRequest, rpc } from "./helpers/requests.ts";
 
 const KEY = ORIGINAL_KEY;
 
@@ -398,4 +400,46 @@ Deno.test("U205 a crashing setup check answers 500 with the fixed error body and
   assertEquals(res.headers.get("content-type"), "application/json");
   assertCors(res);
   assertEquals(text.includes(KEY) || text.includes("boom") || text.includes("at "), false);
+});
+
+// ---- Spec 018: the public address and the original address -------------------------------------------------
+
+const PUBLIC_UNAUTHORIZED = '{"error":"Unauthorized: missing or invalid authentication."}';
+const LOOKALIKES = ["/Public", "/PUBLIC", "/public/setup-check", "/public/x", "/public%2f", "/%70ublic", "/publicity"];
+
+function world(getEnv: GetEnv = envWith()) {
+  const store = new FakeStore();
+  const fake = healthyFake();
+  const cap = captureLog();
+  const deps: Deps = { getEnv, modelFetch: fake.fetch, store, log: cap.log, now: cap.now };
+  return { app: createApp(deps), store, fake, cap, deps };
+}
+
+/** Status, every header and the body of a reply, for whole-reply comparison. */
+async function snapshot(res: Response): Promise<{ status: number; headers: [string, string][]; body: string }> {
+  return { status: res.status, headers: [...res.headers].sort(), body: await res.text() };
+}
+
+const UNAUTHORIZED_SNAPSHOT = {
+  status: 401,
+  headers: [["content-type", "application/json"], ["www-authenticate", "Bearer"]],
+  body: PUBLIC_UNAUTHORIZED,
+};
+
+Deno.test("U286 the 401 at the public address is byte for byte the same in every refused case, at every look-alike too", async () => {
+  const cases: [string, GetEnv, () => Request][] = [];
+  for (const path of ["/public", ...LOOKALIKES]) {
+    const at = (label: string) => `${label} at ${path}`;
+    cases.push([at("missing key"), envWith(), () => publicRequest({ path, json: rpc("tools/list") })]);
+    cases.push([at("wrong key"), envWith(), () => publicRequest({ path, bearer: "1".repeat(64), json: rpc("tools/list") })]);
+    cases.push([at("off"), envWith({ MCP_PUBLIC_ACCESS_KEY: undefined }), () => publicRequest({ path, bearer: PUBLIC_KEY, json: rpc("tools/list") })]);
+    cases.push([at("misconfigured"), envWith({ MCP_PUBLIC_ACCESS_KEY: SHORT_KEY }), () => publicRequest({ path, bearer: SHORT_KEY, json: rpc("tools/list") })]);
+    cases.push([at("key in the URL"), envWith(), () => publicRequest({ path, bearer: PUBLIC_KEY, query: { key: PUBLIC_KEY }, json: rpc("tools/list") })]);
+    cases.push([at("x-brain-key"), envWith(), () => publicRequest({ path, bearer: PUBLIC_KEY, headers: { "x-brain-key": PUBLIC_KEY }, json: rpc("tools/list") })]);
+    cases.push([at("another scheme"), envWith(), () => publicRequest({ path, headers: { authorization: `Basic ${PUBLIC_KEY}` }, json: rpc("tools/list") })]);
+  }
+  for (const [label, env, make] of cases) {
+    const { app } = world(env);
+    assertEquals(await snapshot(await app.fetch(make())), UNAUTHORIZED_SNAPSHOT, label);
+  }
 });
