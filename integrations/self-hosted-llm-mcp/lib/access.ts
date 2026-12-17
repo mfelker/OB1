@@ -3,8 +3,12 @@
 import type { AddressKind, GetEnv, PublicAccessState } from "./types.ts";
 
 /** Whether a path is the public address, a look-alike of it, or the original address. */
-export function classifyPath(_pathname: string): AddressKind {
-  throw new Error("not implemented");
+export function classifyPath(pathname: string): AddressKind {
+  const parts = pathname.split("/");
+  if (parts[2] === "public" && (parts.length === 3 || (parts.length === 4 && parts[3] === ""))) {
+    return "public";
+  }
+  return "original";
 }
 
 /** Public access state from the settings, read on every call. */
