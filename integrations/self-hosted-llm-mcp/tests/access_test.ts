@@ -209,3 +209,11 @@ Deno.test("U230 more than one space between the scheme and the key is accepted",
     assertEquals(await publicKeyAccepted(request, envWith()), true, JSON.stringify(spaces));
   }
 });
+
+Deno.test("U231 a missing, empty, bare or space-only Authorization header is refused", async () => {
+  assertEquals(await publicKeyAccepted(publicRequest(), envWith()), false);
+  for (const value of ["", "Bearer", "Bearer ", "Bearer    "]) {
+    const request = publicRequest({ headers: { authorization: value } });
+    assertEquals(await publicKeyAccepted(request, envWith()), false, JSON.stringify(value));
+  }
+});
