@@ -798,3 +798,21 @@ Deno.test("U267 a subset lists only that subset, [] lists nothing, and a call ou
     assertEquals(fake.requests, []);
   }
 });
+
+Deno.test("U268 a capture through a server built with the public options stores the same row as one without", async () => {
+  const content = "Call Ada about the draft";
+  const stored = async (options?: BuildServerOptions) => {
+    const { client, store } = await rig(GOOD_ENV, {
+      embedding: embeddingReply(axisVector(3)),
+      chat: chatReply('{"topics":["alpha"],"type":"task","people":["Ada"]}'),
+      options,
+    });
+    const result = await client.callTool({ name: "capture_thought", arguments: { content } });
+    return { reply: textOf(result), rows: store.rows };
+  };
+  const plain = await stored();
+  const pub = await stored({ tools: PUBLIC_TOOLS, onSaved: () => {}, hideModelAddress: true });
+  assertEquals(plain.rows.length, 1);
+  assertEquals(plain.rows[0].embedding, axisVector(3));
+  assertEquals(pub, plain);
+});
