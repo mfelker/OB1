@@ -35,3 +35,10 @@ Append only. Newest last. Every entry's `red` block is the evidence that the tes
 - T007 fork-ci `run-folder.mjs --mode strict --origin fork`: `pass (all tests passed)`.
 - T008 stream worktrees `spk-access`, `spk-bodylog`, `spk-tools`, `spk-docs` on `contrib/mfelker/self-hosted-public-key-<stream>`, all at `76d542bc`.
 - Known, not ours: `deno lint` flags `require-await` on H19 in `tests/helpers/helpers_test.ts` (spec 004).
+
+## Stream D (docs), merged `00715f42`
+
+- T039 `04cbed12` README: public address, key, setup check, logs, accepted risks, troubleshooting. markdownlint 0 issues. Relative links resolve except `../kubernetes-deployment/`, which was already there and is absent on this stacked branch (#533).
+- T040 `95de701a` metadata 1.0.0 → 1.1.0, updated 2026-12-17; valid against `.github/metadata.schema.json` (ajv 2020), a bad version fails.
+- Integrator check: only `README.md` and `metadata.json` touched, trailers present, lint 0 issues, no key-like strings. The README's `delete from thoughts where id = …` is one row by ID, and the gate's SQL rule scans `.sql` files only.
+- Open for the recheck after stream R (tasks.md "D … is checked again after R merges"): the README's curl adds an `Accept` header the app would add itself; `OPTIONS` with the key (405, U292) isn't mentioned; log location for Supabase Cloud is only "the dashboard".
