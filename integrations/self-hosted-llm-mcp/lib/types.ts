@@ -159,8 +159,8 @@ export interface SetupReport {
   ok: boolean;
   checks: CheckResult[];
   warnings: Warning[];
-  /** Public access state (spec 018 contracts/setup-check.md); always set by runSetupCheck. Optional only so the seam compiles before stream S fills it. */
-  public_access?: PublicAccessState;
+  /** Public access state (spec 018 contracts/setup-check.md). */
+  public_access: PublicAccessState;
   thoughts: { other_model: number | null };
   /** Null when the configuration could not be resolved. */
   config: SetupConfigBlock | null;
