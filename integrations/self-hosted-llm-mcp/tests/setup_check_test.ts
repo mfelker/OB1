@@ -596,7 +596,19 @@ Deno.test("U278 each misconfigured reason appears as a misconfigured state and m
     assertEquals(report.public_access, { state: "misconfigured", reason }, label);
     assertEquals(report.ok, false, label);
     // The model checks themselves all pass: only the misconfiguration fails the report.
-    assert(report.checks.every((c) => c.ok), label);
+    assertEquals(
+      report.checks.map((c) => [c.id, c.ok]),
+      [
+        ["config", true],
+        ["embedding_reachable", true],
+        ["embedding_model", true],
+        ["embedding_dimension", true],
+        ["chat_reachable", true],
+        ["chat_model", true],
+        ["chat_metadata", true],
+      ],
+      label,
+    );
   }
 });
 
@@ -645,7 +657,7 @@ Deno.test("U282 with both keys set, in each state, the whole report equals the e
       config: {
         embedding: { base: BASE, model: "emb-m", key_set: false },
         chat: { base: BASE, model: "chat-m", key_set: false, inherits: ["base"] },
-        timeout_ms: report.config!.timeout_ms,
+        timeout_ms: 60000,
       },
       public_access,
     });
