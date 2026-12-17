@@ -36,6 +36,15 @@ This spec adds a second address for the internet, called the **public address**.
 - Q3 (after an independent review of this spec): Should the original address be strengthened, or declared private? → A: Strengthened (FR-021, FR-022). It can't be declared private, because on Supabase Cloud that address is already on the internet. The reasoning is kept in [upstream-pr-notes.md](upstream-pr-notes.md).
 - Q4: Should accepted public calls be logged? → A: Yes, without their content (FR-025). The thoughts themselves stay unlabelled (Q2).
 
+### Session 2026-12-17 (independent security review of the test list)
+
+- Q5: A key holder could save without a log line: a save and its cancellation in one batch, two calls with the same id in a batch, or a reply never read. Should the public address refuse batches, and should a saved thought's ID be logged when it is stored rather than read from the reply? → A: Yes to both. A JSON array body at the public address is refused, and the saved ID is logged at the moment of storing. Claude doesn't batch. (Requirement text to follow with the other review decisions.)
+- Q6: Model errors name the model server's internal address, and at the public address that reaches every key holder and Anthropic. Should it be blanked out there? → A: Yes, at the public address only. The original address keeps the full message for troubleshooting.
+- Q7: Near-miss paths (`/publicx`, `/public;a=b`, `/public%20`, an encoded slash) fell under the original address's rules, which a proxy that forwards by prefix would expose. Should they be look-alikes? → A: Yes. Any segment that starts with `public` after decoding and ignoring case, or that contains a decoded `/` or `\` followed by such a part, is a look-alike. Decoding stops after 5 rounds, and a segment still changing then is a look-alike, so a crafted path can't burn CPU before the key check.
+- Q8: The gateway turns `/public/../?key=…` into the original address, so once public access is on the original key can be guessed from the internet. Should a short original key then block public access? → A: Yes. With a public key set, an original key under 32 characters makes public access misconfigured. Without a public key, a short original key still only gets FR-022's warning.
+
+The requirement changes from Q5–Q8 are in FR-006, FR-016, FR-023, FR-025, FR-026 and FR-027, and the reasoning is in [upstream-pr-notes.md](upstream-pr-notes.md), decision 5.
+
 ## Verified Premises
 
 Checked on 2026-12-16 and 2026-12-17 UTC.
@@ -127,7 +136,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 - **FR-003**: The public key MUST be its own setting. With it unset or blank, the public address refuses every request. Public access is therefore off by default.
 - **FR-004**: The public address MUST refuse the original key in every form, and any request with a `key` value in its URL or an `x-brain-key` header, even alongside the right public key.
 - **FR-005**: The original address MUST NOT accept the public key.
-- **FR-006**: The public key MUST be refused for every caller when it is the same as the original key, is shorter than 32 characters, or contains a space or a character that can't be sent in a header.
+- **FR-006**: The public key MUST be refused for every caller when it is the same as the original key, is shorter than 32 characters, or contains a space or a character that can't be sent in a header, and also when the original key is shorter than 32 characters (Session 2026-12-17, Q8).
 - **FR-007**: The public address MUST offer exactly these tools: `search`, `fetch`, `search_thoughts`, `list_thoughts`, `thought_stats` and `capture_thought`. A tool added to the server later MUST NOT appear there unless it is deliberately added to this list.
 
 **Refusing bad requests**
@@ -143,7 +152,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 
 **Owner visibility**
 
-- **FR-016**: The server MUST write one log line for each refused public request, with the time and the kind of refusal (401, 404, 405 or 413). The line MUST NOT contain anything the caller sent, so its length is fixed. Limiting how many lines are kept belongs to the deployment.
+- **FR-016**: The server MUST write one log line for each refused public request, with the time and the kind of refusal (400, 401, 404, 405 or 413). The line MUST NOT contain anything the caller sent, so its length is fixed. Limiting how many lines are kept belongs to the deployment.
 - **FR-017**: The setup check at the original address MUST report whether public access is off, on, or misconfigured, and why, without showing a key. Public access being off is not a failure.
 - **FR-018**: A thought saved through the public address MUST be stored exactly as one saved through the original address, with nothing added to mark where it came from (Session 2026-12-16, Q2).
 
@@ -156,12 +165,14 @@ The owner suspects the public key leaked, or just wants public access off. They 
 
 - **FR-021**: The 256 KiB limit of FR-012 MUST also apply at the original address, after the key is checked.
 - **FR-022**: The setup check MUST warn when the original key is shorter than 32 characters. It is a warning, not a refusal, so an existing deployment keeps working.
-- **FR-023**: Every path MUST fall under exactly one set of rules. The public address is the function's URL plus one fixed path segment, in exact spelling, with at most one trailing slash. If any segment of a path equals that segment after decoding and ignoring letter case, but the path isn't the public address, the public rules apply: 401 without the public key, 404 with it. Every other path follows the original address's rules.
+- **FR-023**: Every path MUST fall under exactly one set of rules. The public address is the function's URL plus one fixed path segment, in exact spelling, with at most one trailing slash. A path that isn't the public address is a look-alike when, after the function's own segment, any segment starts with that fixed segment after decoding and ignoring letter case, or contains a decoded `/` or `\` followed by such a part. Decoding stops after 5 rounds, and a segment still changing then is a look-alike. A look-alike follows the public rules: 401 without the public key, 404 with it. Every other path follows the original address's rules (Session 2026-12-17, Q7).
 
 **Every request**
 
 - **FR-024**: Each request MUST be checked for its own key. No session or earlier request stands in for one.
-- **FR-025**: The server MUST write one log line for each tool call accepted at the public address, with the time, the tool's name, whether it succeeded, and the ID of any thought it saved. The line MUST NOT contain a key, search text, thought text, results or any other argument (Session 2026-12-16, Q4). A call to a tool that doesn't exist is logged as unknown, without the name the caller sent.
+- **FR-025**: The server MUST write one log line for each tool call accepted at the public address, with the time, the tool's name, whether it succeeded, and the ID of any thought it saved. The line MUST NOT contain a key, search text, thought text, results or any other argument (Session 2026-12-16, Q4). A call to a tool that doesn't exist is logged as unknown, without the name the caller sent. The ID of a saved thought MUST be logged when the thought is stored, so it is logged even when the reply is never produced or never read (Session 2026-12-17, Q5). A call whose reply can't be read is logged as failed.
+- **FR-026**: A request body at the public address that is a JSON array (a batch) MUST get HTTP 400, after the checks of FR-008 to FR-013 and before anything runs. The original address keeps accepting batches (Session 2026-12-17, Q5).
+- **FR-027**: A reply at the public address MUST NOT contain the address of a model server. The original address keeps the full message (Session 2026-12-17, Q6).
 
 ### Key Entities
 
@@ -192,7 +203,7 @@ The folder exists; its README gains:
 ### Testing Requirements *(mandatory)*
 
 - **Runner**: `deno test`, with the folder's existing fakes for the database and model server. No live credentials.
-- **Behaviors that MUST have tests**: every acceptance scenario and edge case above, and FR-001 to FR-025. In particular: the body is untouched on a 401; no database or model call happens on any refusal; the 413 holds for a body with no stated length; no key appears in any reply or log line; and spec 004's existing tests for the original address still pass, except those that assert the HTTP 200 refusal, which FR-020 replaces.
+- **Behaviors that MUST have tests**: every acceptance scenario and edge case above, and FR-001 to FR-027. In particular: the body is untouched on a 401; no database or model call happens on any refusal; the 413 holds for a body with no stated length; no key appears in any reply or log line; and spec 004's existing tests for the original address still pass, except those that assert the HTTP 200 refusal, which FR-020 replaces.
 - **Live check before landing**: the real function behind the pinned self-hosted gateway, locally and with nothing public: right key, no key, wrong key, original key, an oversized body with the key, and an oversized body without it. The last one shows how much of it the gateway itself takes in.
 - **Proof of the use case**: a real Claude connector, on the iOS app, saving and finding a thought through a tunnel. That needs the recipe, so the recipe's spec MUST include it, and the upstream PR for this spec is not opened until it has passed.
 

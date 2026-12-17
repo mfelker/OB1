@@ -61,3 +61,12 @@ One line per accepted tool call at the public address: time, tool, success, and 
 | #243 | Where the HTTP 200 reply came from |
 | #216, #551, #552, #553 | Constant-time key checks in other servers |
 | #340 | Claude connector failures around sign-in discovery |
+
+## Decision 5: what an independent security review of the test list changed
+
+**Decided by the owner**: 2026-12-17 (spec Q5–Q8), after a security review of the test list before any code
+
+- **Batches are refused at the public address (FR-026), and a saved thought's ID is logged when it is stored (FR-025).** The review found that a key holder could save without a log line: a save and its cancellation in one batch (the server library then sends no reply), two calls with the same id, or a reply the caller never reads. Claude doesn't batch, and refusing batches also stops one request from carrying thousands of calls.
+- **Model server addresses are blanked out of public replies (FR-027).** Every model error named the internal address, which would reach every key holder and Anthropic.
+- **Near-miss paths are look-alikes (FR-023).** `/publicx`, `/public;a=b` and an encoded slash fell under the original address's rules, which a proxy that forwards by prefix would expose. Decoding stops after 5 rounds, so a crafted path can't burn CPU before the key check.
+- **A short original key blocks public access (FR-006).** The gateway turns `/public/../?key=…` into the original address, so once public access is on, the original key can be guessed from the internet. Without a public key, nothing changes for existing deployments.
