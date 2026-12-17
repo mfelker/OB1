@@ -185,7 +185,7 @@ Single-run command pattern: `deno test --node-modules-dir=none --no-prompt --all
 
 #### U260 unrecognised tool names become unknown
 
-- test: tests/public_log_test.ts "U260 ..." (nope, constructor, __proto__ as a name and in raw JSON text, toString, "", 7, null, array, object, missing; plus the six names pass through)
+- test: tests/public_log_test.ts "U260 ..." (nope, constructor, `__proto__` as a name and in raw JSON text, toString, "", 7, null, array, object, missing; plus the six names pass through)
 - red: none (passed first run: lookup is `Array.includes`, not an object key)
 - green: 1 passed; full suite 276 passed, 0 failed, 14 ignored
 - commit: d370e418
@@ -1234,4 +1234,4 @@ This log is append only, so these correct the entries above instead of editing t
 - **F9: the original address's 413 branch landed in `e49b52a9` (U283), before U299 (`3006c899`).** U299 is graded on that basis. The re-applied mutant at merge (body read without a limit) is killed by U299.
 - **F15: U267 pins the SDK's unknown-tool text; U283 pins its capability keys.** These are the observable replies of the pinned SDK 1.24.3. A changed SDK version should make them fail.
 - **F17: eager tests (U267, U304, U271, U275).** Each holds one row of the test list, whose row lists several cases on purpose. Splitting them would renumber DONE rows.
-- **F18: U319 and A38 patch `console` and `Deno.env`.** Deno runs the tests in one file one after another (the folder doesn't use `--parallel`), and both restore in `finally`.
+- F18, global patching in U319 and A38: Both patch `console` and `Deno.env`. Deno runs the tests in one file one after another (the folder doesn't use `--parallel`), and both restore in `finally`.
