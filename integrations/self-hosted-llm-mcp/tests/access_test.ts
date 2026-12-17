@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { classifyPath, keysMatch, publicAccessState, publicKeyAccepted } from "../lib/access.ts";
-import { publicRequest } from "./helpers/requests.ts";
+import { classifyPath, keysMatch, originalKeyAccepted, publicAccessState, publicKeyAccepted } from "../lib/access.ts";
+import { originalRequest, publicRequest } from "./helpers/requests.ts";
 import { DIGEST_PAIR, envWith, ORIGINAL_KEY, PUBLIC_KEY } from "./helpers/keys.ts";
 
 Deno.test("U208 /<fn>/public and /<fn>/public/ are public", () => {
@@ -285,4 +285,9 @@ Deno.test("U320 the public key sent only in another header or the body is refuse
   }
   const body = publicRequest({ json: { key: PUBLIC_KEY, api_key: PUBLIC_KEY, token: PUBLIC_KEY } });
   assertEquals(await publicKeyAccepted(body, envWith()), false, "body");
+});
+
+Deno.test("U239 a right x-brain-key, and a right ?key= alone, are accepted", async () => {
+  assertEquals(await originalKeyAccepted(originalRequest({ key: ORIGINAL_KEY }), envWith()), true);
+  assertEquals(await originalKeyAccepted(originalRequest({ key: ORIGINAL_KEY, via: "query" }), envWith()), true);
 });

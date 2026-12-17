@@ -94,6 +94,7 @@ export async function publicKeyAccepted(request: Request, getEnv: GetEnv): Promi
 }
 
 /** Whether a request carries the original key the way the original address accepts it. */
-export function originalKeyAccepted(_request: Request, _getEnv: GetEnv): Promise<boolean> {
-  throw new Error("not implemented");
+export function originalKeyAccepted(request: Request, getEnv: GetEnv): Promise<boolean> {
+  const given = request.headers.get("x-brain-key") || new URL(request.url).searchParams.get("key");
+  return keysMatch(given, getEnv("MCP_ACCESS_KEY"));
 }
