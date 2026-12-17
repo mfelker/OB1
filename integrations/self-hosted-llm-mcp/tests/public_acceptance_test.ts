@@ -96,7 +96,7 @@ Deno.test("A25 with a public key set, Bearer-only access to F/public lists the s
   assertStringIncludes(search.result.content[0].text, "Phone note about the garden");
 });
 
-todo("A26 a thought captured through F/public is found at the original address with the original key", async () => {
+Deno.test("A26 a thought captured through F/public is found at the original address with the original key", async () => {
   const { app, store } = world();
   await publicTool(app, "capture_thought", { content: "Captured from the phone" });
   assertEquals(store.rows.length, 1);
@@ -105,7 +105,7 @@ todo("A26 a thought captured through F/public is found at the original address w
   assertStringIncludes(found.result.content[0].text, "Captured from the phone");
 });
 
-todo("A27 with only today's settings the original address works as before and F/public always gets 401", async () => {
+Deno.test("A27 with only today's settings the original address works as before and F/public always gets 401", async () => {
   const { app, cap } = world(envWith({ MCP_PUBLIC_ACCESS_KEY: undefined }));
   const viaHeader = await listTools(app, originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
   assertEquals(viaHeader.tools.map((t) => t.name), SIX_TOOLS);

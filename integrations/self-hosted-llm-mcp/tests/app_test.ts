@@ -619,3 +619,47 @@ Deno.test("U293b a body of exactly 262,144 bytes at the public address is not re
   assert(res.status !== 413, `status ${res.status}`);
   assertEquals(cap.lines.filter((l) => l.includes('"status":413')), []);
 });
+
+Deno.test("U300 OPTIONS still gets 200 ok with CORS headers, and no request at the original address writes a log line", async () => {
+  const { app, cap } = world();
+  for (const path of ["", "/setup-check", "/anything/else", "/public"]) {
+    const res = await app.fetch(originalRequest({ method: "OPTIONS", path: path === "/public" ? "/other" : path }));
+    assertEquals(res.status, 200, path);
+    assertEquals(await res.text(), "ok", path);
+    assertCors(res);
+  }
+  const bad = [
+    originalRequest({ json: rpc("tools/list") }),
+    originalRequest({ key: "wrong", json: rpc("tools/list") }),
+    originalRequest({ key: PUBLIC_KEY, json: rpc("tools/list") }),
+    originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }),
+    originalRequest({ key: ORIGINAL_KEY, path: "/setup-check", method: "GET" }),
+    originalRequest({ key: ORIGINAL_KEY, body: sizedBody(300_000).stream }),
+    originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/call", { name: "capture_thought", arguments: { content: "no log line" } }) }),
+  ];
+  for (const request of bad) await (await app.fetch(request)).text();
+  assertEquals(cap.lines, []);
+});
+
+Deno.test("U319 productionDeps passes a log that writes to console.log and a now that returns the current time", () => {
+  const saved = { log: console.log, url: Deno.env.get("SUPABASE_URL"), key: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") };
+  const written: unknown[][] = [];
+  try {
+    Deno.env.set("SUPABASE_URL", "http://db.test");
+    Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-secret");
+    const deps = productionDeps();
+    console.log = (...args: unknown[]) => void written.push(args);
+    deps.log("a line");
+    assertEquals(written, [["a line"]]);
+    const before = Date.now();
+    const now = deps.now();
+    assert(now instanceof Date);
+    assert(now.getTime() >= before && now.getTime() <= Date.now());
+  } finally {
+    console.log = saved.log;
+    for (const [name, v] of [["SUPABASE_URL", saved.url], ["SUPABASE_SERVICE_ROLE_KEY", saved.key]] as const) {
+      if (v === undefined) Deno.env.delete(name);
+      else Deno.env.set(name, v);
+    }
+  }
+});
