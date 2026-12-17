@@ -257,3 +257,21 @@ Deno.test("U236 the right Bearer with an x-brain-key header is refused", async (
 Deno.test("U237 the original key as Bearer is refused", async () => {
   assertEquals(await publicKeyAccepted(publicRequest({ bearer: ORIGINAL_KEY }), envWith()), false);
 });
+
+Deno.test("U238 with the state off or misconfigured, a Bearer equal to the configured value is refused", async () => {
+  const cases: Record<string, string | undefined>[] = [
+    { MCP_PUBLIC_ACCESS_KEY: undefined },
+    { MCP_PUBLIC_ACCESS_KEY: "" },
+    { MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }, // same as the original key
+    { MCP_PUBLIC_ACCESS_KEY: "k".repeat(31) }, // too short
+    { MCP_PUBLIC_ACCESS_KEY: "k".repeat(20) + "\u00e9".repeat(20) }, // non-ASCII
+    { MCP_ACCESS_KEY: "o".repeat(31) }, // short original key
+  ];
+  for (const overrides of cases) {
+    const getEnv = envWith(overrides);
+    const configured = getEnv("MCP_PUBLIC_ACCESS_KEY") ?? "";
+    // A header can't hold non-ASCII text, so the Bearer is the nearest sendable value.
+    const request = publicRequest({ bearer: /^[\x21-\x7e]*$/.test(configured) ? configured : "k".repeat(40) });
+    assertEquals(await publicKeyAccepted(request, getEnv), false, JSON.stringify(overrides));
+  }
+});
