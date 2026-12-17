@@ -773,3 +773,13 @@ const SIX_TOOLS = ["capture_thought", "fetch", "list_thoughts", "search", "searc
 Deno.test("U265 PUBLIC_TOOLS is exactly the six names", () => {
   assertEquals([...PUBLIC_TOOLS].sort(), SIX_TOOLS);
 });
+
+Deno.test("U266 a server built with the public tools lists the six, schemas and annotations equal to one built without options", async () => {
+  const plain = await rig();
+  const pub = await rig(GOOD_ENV, { options: { tools: PUBLIC_TOOLS } });
+  const { tools: want } = await plain.client.listTools();
+  const { tools: got } = await pub.client.listTools();
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+  assertEquals(got.map((t: { name: string }) => t.name).sort(), SIX_TOOLS);
+  assertEquals([...got].sort(byName), [...want].sort(byName));
+});
