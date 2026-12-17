@@ -8,6 +8,7 @@ export function classifyPath(pathname: string): AddressKind {
   if (parts[2] === "public" && (parts.length === 3 || (parts.length === 4 && parts[3] === ""))) {
     return "public";
   }
+  if (parts.slice(2).some((segment) => segment.toLowerCase().startsWith("public"))) return "lookalike";
   return "original";
 }
 
