@@ -84,3 +84,14 @@ Deno.test("U217 equal keys match", async () => {
   assertEquals(await keysMatch(ORIGINAL_KEY, ORIGINAL_KEY), true);
   assertEquals(await keysMatch(PUBLIC_KEY, PUBLIC_KEY), true);
 });
+
+Deno.test("U218 a different, re-cased, prefix, longer or empty given key does not match", async () => {
+  const key = ORIGINAL_KEY;
+  const flipped = key.slice(0, -1) + (key.endsWith("9") ? "8" : "9");
+  assertEquals(await keysMatch(flipped, key), false);
+  assertEquals(await keysMatch(key.toUpperCase(), key), false);
+  assertEquals(await keysMatch(key.slice(0, 32), key), false);
+  assertEquals(await keysMatch(key + "0", key), false);
+  assertEquals(await keysMatch("", key), false);
+  assertEquals(await keysMatch(null, key), false);
+});
