@@ -46,7 +46,9 @@ Checked on 2026-12-16 and 2026-12-17 UTC.
 - **VP-004**: The self-hosted stack's gateway (pinned `self-hosted/v0.8.5`) passes `Authorization: Bearer <key>` to the function unchanged and returns the function's 401 and `WWW-Authenticate` intact, as long as `FUNCTIONS_VERIFY_JWT` is `false`. That setting covers every function in the stack, so each one has to check its own callers. When it is `true`, the gateway stack refuses every key this server uses, including today's `x-brain-key`.
 - **VP-005**: Today the server accepts only `x-brain-key` or `?key=`, compares with `===`, reads the whole request body before refusing a caller, and answers a bad key with HTTP 200 and a JSON-RPC error (`integrations/self-hosted-llm-mcp/lib/app.ts`).
 - **VP-006**: Upstream issue #512 reports clients retrying without end when a bad key gets HTTP 200. Upstream PR #513 moves the core server to 401; it is open and covers only the core server. No upstream PR or issue covers this integration except #533.
-- **VP-007**: The six tools can search, read and save. None edits or deletes a thought.
+- **VP-007**: The six tools can search, read and save. None edits or deletes a thought. Saving text that is already in the brain, word for word, refreshes that thought's metadata instead of adding a copy.
+- **VP-008**: The pinned gateway tidies a path before the function sees it. `<function>/public/../setup-check`, also with the dots encoded, arrives as `<function>/setup-check` (plan research R2).
+- **VP-009**: Behind the pinned stack, a refusal goes out once about 64 KB of a large body has arrived, and the rest is never taken in. A caller that sends less than that and then stalls gets no reply until it finishes or is timed out. When a large upload of unstated length is cut off, the platform now and then (about 1 in 25) answers with its own 503 instead of the function's 401 or 413 (research R3).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -110,7 +112,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 - The public key is sent to the original address: it doesn't work there. Each key works at one address only.
 - The public address is reached with one trailing slash: it behaves the same.
 - A path resembles the public address without being it: another letter case, percent-encoding, a doubled slash, or anything below it. FR-023 decides.
-- Something in front of the server rewrites `<public address>/../` into the original address before the server sees it: the server can't tell, so the original address's own rules are what protect it. The recipe's outside-in check looks for this.
+- Something in front of the server rewrites `<public address>/../` into the original address before the server sees it, as the pinned gateway does (VP-008): the server can't tell, so the original address's own rules are what protect it. The recipe's outside-in check looks for this.
 - A request carries more than one `Authorization` value: 401.
 - The model server is down during a public call: the caller gets the same tool error as at the original address, and the error contains no key and no internal address.
 
@@ -134,7 +136,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 - **FR-009**: That refusal MUST be decided before the request body is read and before any database or model server is contacted.
 - **FR-010**: The refusal MUST be the same for a missing, wrong or misconfigured key, and MUST NOT say which applied, name a setting, or repeat anything the caller sent.
 - **FR-011**: Keys MUST be compared so that response time doesn't reveal how much of a guess was right, or the key's length. This applies to both keys. It is checked by review of the comparison, not by timing it.
-- **FR-012**: A request body above 256 KiB at the public address MUST get HTTP 413. The limit MUST hold when the stated length is missing or false, by stopping at the limit while reading.
+- **FR-012**: A request body above 256 KiB at the public address MUST get HTTP 413. The limit MUST hold when the stated length is missing or false, by stopping at the limit while reading. If the platform replaces the 413, or the 401 of FR-008, with its own 5xx because the upload was cut off, the request still counts as refused, provided nothing was run or stored.
 - **FR-013**: With the right key, a method other than POST at the public address MUST get HTTP 405 with `Allow: POST`.
 - **FR-014**: The setup check MUST NOT be available through the public address.
 - **FR-015**: The public address MUST NOT send headers that let web pages on other sites read its replies. Claude connects from a server, so it doesn't need them.

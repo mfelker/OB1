@@ -38,6 +38,8 @@ Thoughts are stored the same way whichever address they came through, so the sto
 
 **Why**: the first draft treated the original address as private. It isn't on Supabase Cloud, where the function's URL is already on the internet, and a tunnel could expose it by mistake anywhere else.
 
+**Measured**: the stack's own gateway rewrites `<function>/public/../setup-check` to `<function>/setup-check` before the function sees it (research R2), so a tunnel that forwards such a path unchanged reaches the original address.
+
 **Alternative rejected**: declaring the original address private. The server can't check that, and it would be false for Cloud users.
 
 ## Decision 4: accepted public calls are logged, without content
