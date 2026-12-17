@@ -275,3 +275,14 @@ Deno.test("U238 with the state off or misconfigured, a Bearer equal to the confi
     assertEquals(await publicKeyAccepted(request, getEnv), false, JSON.stringify(overrides));
   }
 });
+
+Deno.test("U320 the public key sent only in another header or the body is refused", async () => {
+  for (const name of ["x-api-key", "x-auth-token", "proxy-authorization"]) {
+    const request = publicRequest({ headers: { [name]: PUBLIC_KEY } });
+    assertEquals(await publicKeyAccepted(request, envWith()), false, name);
+    const bearer = publicRequest({ headers: { [name]: `Bearer ${PUBLIC_KEY}` } });
+    assertEquals(await publicKeyAccepted(bearer, envWith()), false, `${name} Bearer`);
+  }
+  const body = publicRequest({ json: { key: PUBLIC_KEY, api_key: PUBLIC_KEY, token: PUBLIC_KEY } });
+  assertEquals(await publicKeyAccepted(body, envWith()), false, "body");
+});
