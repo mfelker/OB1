@@ -74,3 +74,14 @@ Deno.test("U259 a JSON-RPC error reply (bad arguments) gives ok false", () => {
   assertEquals(toolCallEvents(call("search"), reply, "application/json"), [{ tool: "search", ok: false }]);
   assertEquals(toolCallEvents(call("search"), sse(JSON.parse(reply)), "text/event-stream"), [{ tool: "search", ok: false }]);
 });
+
+Deno.test("U260 a tool name that isn't one of the six, isn't a string, or is constructor or __proto__ becomes unknown", () => {
+  for (const name of ["nope", "constructor", "__proto__", "toString", "", 7, null, ["search"], { a: 1 }, undefined]) {
+    assertEquals(toolCallEvents(call(name), okReply(), "application/json"), [{ tool: "unknown", ok: true }]);
+  }
+  const raw = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"__proto__","arguments":{}}}';
+  assertEquals(toolCallEvents(raw, okReply(), "application/json"), [{ tool: "unknown", ok: true }]);
+  for (const name of ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"]) {
+    assertEquals(toolCallEvents(call(name), okReply(), "application/json"), [{ tool: name as "search", ok: true }]);
+  }
+});
