@@ -129,14 +129,14 @@ Entry point: `createApp(deps).fetch(request)`, the same function `index.ts` serv
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U244 | A body of exactly 262,144 bytes with no stated length is accepted and returned whole | FR-012 | example | PENDING | |
-| U245 | A body of 262,145 bytes with no stated length gets 413 | FR-012 | example | PENDING | |
-| U246 | A stated length of exactly 262,144, with that body, is accepted | FR-012 | example | PENDING | |
-| U247 | A stated length of 262,145 gets 413 before a single byte is pulled | FR-012, R3 | example | PENDING | |
-| U248 | A 1 MB body with no stated length, in 16 KiB chunks, gets 413 having pulled at most the limit plus one chunk, and the stream is cancelled | FR-012, R3 | example | PENDING | |
-| U249 | A false stated length (says 10, sends 300 KB) gets 413, with the same bound on bytes pulled | FR-012 | example | PENDING | |
-| U250 | The limit counts bytes, not characters: 131,073 two-byte characters (262,146 bytes) get 413 | FR-012 | example | PENDING | |
-| U251 | An empty body, and a request with no body, are accepted as `""` | FR-012 | example | PENDING | |
+| U244 | A body of exactly 262,144 bytes with no stated length is accepted and returned whole | FR-012 | example | DONE | `tests/body_limit_test.ts` "U244 …" |
+| U245 | A body of 262,145 bytes with no stated length gets 413 | FR-012 | example | DONE | `tests/body_limit_test.ts` "U245 …" |
+| U246 | A stated length of exactly 262,144, with that body, is accepted | FR-012 | example | DONE | `tests/body_limit_test.ts` "U246 …" |
+| U247 | A stated length of 262,145 gets 413 before a single byte is pulled | FR-012, R3 | example | DONE | `tests/body_limit_test.ts` "U247 …" |
+| U248 | A 1 MB body with no stated length, in 16 KiB chunks, gets 413 having pulled at most the limit plus one chunk, and the stream is cancelled | FR-012, R3 | example | DONE | `tests/body_limit_test.ts` "U248 …" |
+| U249 | A false stated length (says 10, sends 300 KB) gets 413, with the same bound on bytes pulled | FR-012 | example | DONE | `tests/body_limit_test.ts` "U249 …" |
+| U250 | The limit counts bytes, not characters: 131,073 two-byte characters (262,146 bytes) get 413 | FR-012 | example | DONE | `tests/body_limit_test.ts` "U250 …" |
+| U251 | An empty body, and a request with no body, are accepted as `""` | FR-012 | example | DONE | `tests/body_limit_test.ts` "U251 …" |
 
 ### `lib/public_log.ts` (stream B)
 
@@ -144,41 +144,41 @@ Line shapes (contracts/log-lines.md).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U252 | `refusedLine` gives exactly `{"event":"public_refused","time":"<ISO UTC>","status":<n>}` for 400, 401, 404, 405 and 413 | FR-016, FR-026 | example | PENDING | |
-| U253 | Every refused line has the same length, whatever the status | FR-016 | example | PENDING | |
-| U254 | `toolCallLine` gives exactly `{"event":"public_tool_call","time":…,"tool":"capture_thought","ok":true}`, and the same with `ok:false`; no other field is ever added | FR-025 | example | PENDING | |
-| U255 | `savedLine` gives exactly `{"event":"public_thought_saved","time":…,"thought_id":"…"}` | FR-025, Q5 | example | PENDING | |
+| U252 | `refusedLine` gives exactly `{"event":"public_refused","time":"<ISO UTC>","status":<n>}` for 400, 401, 404, 405 and 413 | FR-016, FR-026 | example | DONE | `tests/public_log_test.ts` "U252 …" |
+| U253 | Every refused line has the same length, whatever the status | FR-016 | example | DONE | `tests/public_log_test.ts` "U253 …" |
+| U254 | `toolCallLine` gives exactly `{"event":"public_tool_call","time":…,"tool":"capture_thought","ok":true}`, and the same with `ok:false`; no other field is ever added | FR-025 | example | DONE | `tests/public_log_test.ts` "U254 …" |
+| U255 | `savedLine` gives exactly `{"event":"public_thought_saved","time":…,"thought_id":"…"}` | FR-025, Q5 | example | DONE | `tests/public_log_test.ts` "U255 …" |
 
 `toolCallEvents` (research R7).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U256 | One `tools/call` with a successful JSON reply gives one event, `ok: true`, with its tool name | FR-025 | example | PENDING | |
-| U257 | The same call answered as an SSE stream gives the same event | FR-025, R7 | example | PENDING | |
-| U258 | A reply with `isError: true` gives `ok: false` | FR-025 | example | PENDING | |
-| U259 | A JSON-RPC error reply (bad arguments) gives `ok: false` | FR-025, R7 | example | PENDING | |
-| U260 | A tool name that isn't one of the six, isn't a string, or is `constructor` or `__proto__`, becomes `"unknown"`, never the name the caller sent | FR-025 | example | PENDING | |
+| U256 | One `tools/call` with a successful JSON reply gives one event, `ok: true`, with its tool name | FR-025 | example | DONE | `tests/public_log_test.ts` "U256 …" |
+| U257 | The same call answered as an SSE stream gives the same event | FR-025, R7 | example | DONE | `tests/public_log_test.ts` "U257 …" |
+| U258 | A reply with `isError: true` gives `ok: false` | FR-025 | example | DONE | `tests/public_log_test.ts` "U258 …" |
+| U259 | A JSON-RPC error reply (bad arguments) gives `ok: false` | FR-025, R7 | example | DONE | `tests/public_log_test.ts` "U259 …" |
+| U260 | A tool name that isn't one of the six, isn't a string, or is `constructor` or `__proto__`, becomes `"unknown"`, never the name the caller sent | FR-025 | example | DONE | `tests/public_log_test.ts` "U260 …" |
 | U261 | A batch of two calls gives two events, matched to their replies by id | FR-025, R7 | example | DROPPED (batches refused at the public address, Q5, FR-026) | |
-| U262 | `tools/list`, `initialize` and notifications give no event | contracts/log-lines.md | example | PENDING | |
+| U262 | `tools/list`, `initialize` and notifications give no event | contracts/log-lines.md | example | DONE | `tests/public_log_test.ts` "U262 …" |
 | U263 | The saved thought ID is taken from the map by the call's request id | FR-025, R7 | example | DROPPED (the ID is logged when stored, Q5) | |
-| U264 | A parseable `tools/call` request whose reply is missing, empty or unparseable gives one event with `ok: false`, and nothing throws; an unparseable request gives no events | FR-025, Q5 | example | PENDING | |
+| U264 | A parseable `tools/call` request whose reply is missing, empty or unparseable gives one event with `ok: false`, and nothing throws; an unparseable request gives no events | FR-025, Q5 | example | DONE | `tests/public_log_test.ts` "U264 …" |
 
 ### `lib/tools.ts` (stream S)
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U265 | `PUBLIC_TOOLS` is exactly the six names | FR-007 | example | PENDING | |
-| U266 | A server built with `{ tools: PUBLIC_TOOLS }` lists exactly those six, with schemas and annotations equal to a server built without options | FR-007 | example | PENDING | |
-| U267 | A server built with a subset lists only that subset, one built with `[]` lists nothing, and calling a tool outside its list gets the unknown-tool error with no store or model call | FR-007 | example | PENDING | |
-| U268 | A capture through a server built with the public options stores the same row (content, metadata, embedding) as one without | FR-018 | example | PENDING | |
-| U269 | An error that echoes `MCP_PUBLIC_ACCESS_KEY` reaches the tool reply as `[redacted]` | R8, SC-005 | example | PENDING | |
-| U317 | With the public option, a model error's text has the values of `EMBEDDING_API_BASE` and `CHAT_API_BASE` replaced by `[model server]`; without it, the text is unchanged | FR-027, Q6 | example | PENDING | |
-| U270 | A successful capture calls `onSaved` once with the thought ID, before the reply is returned; search and the other tools never call it | FR-025, R7, Q5 | example | PENDING | |
-| U271 | When the embedding fails and the row couldn't be removed, `onSaved` is called (the thought may be in the brain) | R7 | example | PENDING | |
-| U272 | When the embedding fails and the read-back fails, `onSaved` is called | R7 | example | PENDING | |
-| U273 | When the text was already in the brain (metadata updated) and the embedding fails, `onSaved` is called | R7 | example | PENDING | |
-| U274 | When the row was removed again, `onSaved` is not called | R7 | example | PENDING | |
-| U275 | When nothing was stored (the embedding failed first, or the upsert failed), `onSaved` is not called | R7 | example | PENDING | |
+| U265 | `PUBLIC_TOOLS` is exactly the six names | FR-007 | example | DONE | `tests/tools_test.ts` "U265 …" |
+| U266 | A server built with `{ tools: PUBLIC_TOOLS }` lists exactly those six, with schemas and annotations equal to a server built without options | FR-007 | example | DONE | `tests/tools_test.ts` "U266 …" |
+| U267 | A server built with a subset lists only that subset, one built with `[]` lists nothing, and calling a tool outside its list gets the unknown-tool error with no store or model call | FR-007 | example | DONE | `tests/tools_test.ts` "U267 …" |
+| U268 | A capture through a server built with the public options stores the same row (content, metadata, embedding) as one without | FR-018 | example | DONE | `tests/tools_test.ts` "U268 …" |
+| U269 | An error that echoes `MCP_PUBLIC_ACCESS_KEY` reaches the tool reply as `[redacted]` | R8, SC-005 | example | DONE | `tests/tools_test.ts` "U269 …" |
+| U317 | With the public option, a model error's text has the values of `EMBEDDING_API_BASE` and `CHAT_API_BASE` replaced by `[model server]`; without it, the text is unchanged | FR-027, Q6 | example | DONE | `tests/tools_test.ts` "U317 …" |
+| U270 | A successful capture calls `onSaved` once with the thought ID, before the reply is returned; search and the other tools never call it | FR-025, R7, Q5 | example | DONE | `tests/tools_test.ts` "U270 …" |
+| U271 | When the embedding fails and the row couldn't be removed, `onSaved` is called (the thought may be in the brain) | R7 | example | DONE | `tests/tools_test.ts` "U271 …" |
+| U272 | When the embedding fails and the read-back fails, `onSaved` is called | R7 | example | DONE | `tests/tools_test.ts` "U272 …" |
+| U273 | When the text was already in the brain (metadata updated) and the embedding fails, `onSaved` is called | R7 | example | DONE | `tests/tools_test.ts` "U273 …" |
+| U274 | When the row was removed again, `onSaved` is not called | R7 | example | DONE | `tests/tools_test.ts` "U274 …" |
+| U275 | When nothing was stored (the embedding failed first, or the upsert failed), `onSaved` is not called | R7 | example | DONE | `tests/tools_test.ts` "U275 …" |
 
 ### `lib/setup_check.ts` (stream S)
 

@@ -139,8 +139,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream S: tools (`spk-tools`, wave 1)
 
-- [ ] T013 [P] [US1] [U265] [U266] [U267] `PUBLIC_TOOLS` and the `tools` option in `F/lib/tools.ts`, tests in `F/tests/tools_test.ts` (FR-007).
-- [ ] T014 [P] [US1] [U268] FR-018 in `F/tests/tools_test.ts`: a public-options capture stores the same row as one without options.
+- [x] T013 [P] [US1] [U265] [U266] [U267] `PUBLIC_TOOLS` and the `tools` option in `F/lib/tools.ts`, tests in `F/tests/tools_test.ts` (FR-007).
+- [x] T014 [P] [US1] [U268] FR-018 in `F/tests/tools_test.ts`: a public-options capture stores the same row as one without options.
 
 ### Stream R: routing (`spk-routing`, wave 2)
 
@@ -165,8 +165,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream B: body limit and log lines (`spk-bodylog`, wave 1)
 
-- [ ] T020 [P] [US2] [U244] [U245] [U246] [U247] [U248] [U249] [U250] [U251] `readBounded` in `F/lib/body_limit.ts`, tests in `F/tests/body_limit_test.ts` (FR-012, FR-021, research R3).
-- [ ] T021 [P] [US2] [U252] [U253] `refusedLine` in `F/lib/public_log.ts`, tests in `F/tests/public_log_test.ts` (FR-016, contracts/log-lines.md).
+- [x] T020 [P] [US2] [U244] [U245] [U246] [U247] [U248] [U249] [U250] [U251] `readBounded` in `F/lib/body_limit.ts`, tests in `F/tests/body_limit_test.ts` (FR-012, FR-021, research R3).
+- [x] T021 [P] [US2] [U252] [U253] `refusedLine` in `F/lib/public_log.ts`, tests in `F/tests/public_log_test.ts` (FR-016, contracts/log-lines.md).
 
 ### Stream R: routing (`spk-routing`, wave 2)
 
@@ -193,13 +193,13 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 - [ ] T029 [P] [US3] [U276] [U277] [U278] [U279] [U282] `public_access` in the setup report, `F/lib/setup_check.ts`, tests in `F/tests/setup_check_test.ts` (FR-017, contracts/setup-check.md).
 - [ ] T030 [P] [US3] [U280] [U281] [U311] `weak_access_key` warning in `F/lib/setup_check.ts` (FR-022), also when the model settings are incomplete (contracts/setup-check.md).
-- [ ] T031 [P] [US3] [U269] [U317] The public key is blanked out of tool replies, and with `hideModelAddress` the model server addresses too, in `F/lib/tools.ts` (research R8, SC-005, FR-027, spec Q6). No change to `lib/model_client.ts`.
-- [ ] T032 [P] [US3] [U270] [U271] [U272] [U273] [U274] [U275] `onSaved` in `F/lib/tools.ts` (FR-025, research R7 "Saved ID rule", spec Q5: called when the thought is stored, before the reply).
+- [x] T031 [P] [US3] [U269] [U317] The public key is blanked out of tool replies, and with `hideModelAddress` the model server addresses too, in `F/lib/tools.ts` (research R8, SC-005, FR-027, spec Q6). No change to `lib/model_client.ts`.
+- [x] T032 [P] [US3] [U270] [U271] [U272] [U273] [U274] [U275] `onSaved` in `F/lib/tools.ts` (FR-025, research R7 "Saved ID rule", spec Q5: called when the thought is stored, before the reply).
 
 ### Stream B: log lines (`spk-bodylog`, wave 1)
 
-- [ ] T033 [P] [US3] [U254] [U255] `toolCallLine` and `savedLine` in `F/lib/public_log.ts` (FR-025, contracts/log-lines.md).
-- [ ] T034 [P] [US3] [U256] [U257] [U258] [U259] [U260] [U262] [U264] `toolCallEvents` in `F/lib/public_log.ts` (FR-025, research R7). U261 and U263 are DROPPED (spec Q5).
+- [x] T033 [P] [US3] [U254] [U255] `toolCallLine` and `savedLine` in `F/lib/public_log.ts` (FR-025, contracts/log-lines.md).
+- [x] T034 [P] [US3] [U256] [U257] [U258] [U259] [U260] [U262] [U264] `toolCallEvents` in `F/lib/public_log.ts` (FR-025, research R7). U261 and U263 are DROPPED (spec Q5).
 
 ### Stream R: routing (`spk-routing`, wave 2)
 
