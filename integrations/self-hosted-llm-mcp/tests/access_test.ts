@@ -5,3 +5,9 @@ Deno.test("U208 /<fn>/public and /<fn>/public/ are public", () => {
   assertEquals(classifyPath("/brain/public"), "public");
   assertEquals(classifyPath("/brain/public/"), "public");
 });
+
+Deno.test("U209 /<fn>, /<fn>/, /<fn>/setup-check and /<fn>/other are original", () => {
+  for (const path of ["/brain", "/brain/", "/brain/setup-check", "/brain/other"]) {
+    assertEquals(classifyPath(path), "original", path);
+  }
+});
