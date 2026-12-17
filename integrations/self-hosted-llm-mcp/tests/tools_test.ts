@@ -3,6 +3,7 @@ import { buildServer } from "../lib/tools.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { inMemoryClient } from "./helpers/mcp.ts";
+import { quietClock } from "./helpers/clock.ts";
 
 const BASE = "http://model.test/v1";
 const GOOD_ENV: Record<string, string> = {
@@ -30,7 +31,7 @@ async function rig(
   const chat = opts.chat ?? chatReply('{"topics":["alpha"],"type":"idea"}');
   fake.on("POST", `${BASE}/chat/completions`, ...(Array.isArray(chat) ? chat : [chat]));
   const store = new FakeStore();
-  const client = await inMemoryClient(buildServer({ getEnv: (n) => e[n], modelFetch: fake.fetch, store }));
+  const client = await inMemoryClient(buildServer({ getEnv: (n) => e[n], modelFetch: fake.fetch, store, ...quietClock }));
   return { env: e, fake, store, client };
 }
 

@@ -10,6 +10,7 @@ import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from ".
 import type { RecordedRequest } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall } from "./helpers/mcp.ts";
+import { quietClock } from "./helpers/clock.ts";
 
 const KEY = "test-key";
 const BASE = "http://model.test/v1";
@@ -29,7 +30,7 @@ function baseEnv(extra: Record<string, string> = {}): Record<string, string> {
 }
 
 function makeDeps(env: Record<string, string>, fake: FakeFetch, store = new FakeStore()): Deps {
-  return { getEnv: (n) => env[n], modelFetch: fake.fetch, store };
+  return { getEnv: (n) => env[n], modelFetch: fake.fetch, store, ...quietClock };
 }
 
 /** Routes a healthy model server at `base`: every text embeds on axis 0, chat returns good metadata. */

@@ -122,6 +122,10 @@ export interface Deps {
   /** Transport for model-server requests only. */
   modelFetch: typeof fetch;
   store: ThoughtStore;
+  /** Writes one log line (console.log in production). */
+  log: (line: string) => void;
+  /** The current time (new Date() in production). */
+  now: () => Date;
 }
 
 /** Setup-check report (contracts/setup-check.md, data-model.md §4). */
@@ -164,3 +168,24 @@ export interface SetupReport {
 export interface FetchApp {
   fetch(request: Request): Response | Promise<Response>;
 }
+
+/** The six tools the server registers. */
+export type ToolName = "search" | "fetch" | "search_thoughts" | "list_thoughts" | "thought_stats" | "capture_thought";
+
+/** What a request path is (spec 018 data-model.md "Address kinds"). */
+export type AddressKind = "public" | "lookalike" | "original";
+
+/** Public access, from MCP_PUBLIC_ACCESS_KEY and MCP_ACCESS_KEY (spec 018 data-model.md "Public access state"). */
+export type PublicAccessState =
+  | { state: "off" }
+  | { state: "on" }
+  | { state: "misconfigured"; reason: string };
+
+/** One tool call answered at the public address (spec 018 contracts/log-lines.md). */
+export interface ToolCallEvent {
+  tool: ToolName | "unknown";
+  ok: boolean;
+}
+
+/** A request body read up to a limit (spec 018 research R3). */
+export type BodyResult = { ok: true; text: string } | { ok: false; status: 413 };

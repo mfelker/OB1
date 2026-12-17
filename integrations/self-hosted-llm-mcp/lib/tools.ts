@@ -3,7 +3,7 @@ import { z } from "npm:zod@4.1.13";
 import { resolveConfig } from "./config.ts";
 import { buildCaptureMetadata, parseUsableMetadata } from "./metadata.ts";
 import { createModelClient } from "./model_client.ts";
-import type { Deps, ModelClient, OkConfig } from "./types.ts";
+import type { Deps, ModelClient, OkConfig, ToolName } from "./types.ts";
 
 type ToolReply = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -18,7 +18,20 @@ function thoughtTitle(content: string, createdAt?: string): string {
 }
 
 
-export function buildServer(deps: Deps): McpServer {
+/** The tools the public address offers (spec 018 FR-007). Stream S fills this test-first. */
+export const PUBLIC_TOOLS: readonly ToolName[] = [];
+
+/** Options for the public address (spec 018). With none, the server behaves as before. */
+export interface BuildServerOptions {
+  /** Register only these tools. */
+  tools?: readonly ToolName[];
+  /** Called with a thought's ID once capture_thought has stored it. */
+  onSaved?: (thoughtId: string) => void;
+  /** Blank the model servers' addresses out of replies. */
+  hideModelAddress?: boolean;
+}
+
+export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpServer {
   const { store } = deps;
   /** Replaces every secret value (longest first) so no reply can carry one, whatever a server or the database echoed. */
   const redactSecrets = (input: string): string =>

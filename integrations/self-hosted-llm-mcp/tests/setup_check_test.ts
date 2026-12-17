@@ -3,6 +3,7 @@ import { runSetupCheck } from "../lib/setup_check.ts";
 import type { CheckResult, Deps } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
+import { quietClock } from "./helpers/clock.ts";
 
 const BASE = "http://model.test/v1";
 const BASE_ENV: Record<string, string> = {
@@ -20,7 +21,7 @@ function healthyFake(base = BASE): FakeFetch {
 }
 
 function setup(env: Record<string, string> = BASE_ENV, fake: FakeFetch = healthyFake(), store = new FakeStore()) {
-  const deps: Deps = { getEnv: (n) => env[n], modelFetch: fake.fetch, store };
+  const deps: Deps = { getEnv: (n) => env[n], modelFetch: fake.fetch, store, ...quietClock };
   return { deps, fake, store };
 }
 

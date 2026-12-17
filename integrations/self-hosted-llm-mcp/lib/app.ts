@@ -2,8 +2,8 @@ import { StreamableHTTPTransport } from "npm:@hono/mcp@0.1.1";
 import { Hono } from "npm:hono@4.9.2";
 import { runSetupCheck } from "./setup_check.ts";
 import { createSupabaseThoughtStore } from "./thought_store.ts";
-import { buildServer } from "./tools.ts";
-import type { Deps, FetchApp } from "./types.ts";
+import { buildServer, PUBLIC_TOOLS } from "./tools.ts";
+import type { Deps, FetchApp, ToolName } from "./types.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -82,7 +82,12 @@ function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...corsHeaders } });
 }
 
-export function createApp(deps: Deps): FetchApp {
+/** Options for the app (spec 018): the public tool list, replaceable so a test can prove it is applied. */
+export interface AppOptions {
+  publicTools?: readonly ToolName[];
+}
+
+export function createApp(deps: Deps, _options: AppOptions = { publicTools: PUBLIC_TOOLS }): FetchApp {
   return {
     async fetch(request: Request): Promise<Response> {
       if (request.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
@@ -115,5 +120,7 @@ export function productionDeps(): Deps {
     getEnv,
     modelFetch: globalThis.fetch,
     store: createSupabaseThoughtStore(getEnv("SUPABASE_URL") ?? "", getEnv("SUPABASE_SERVICE_ROLE_KEY") ?? "", globalThis.fetch),
+    log: (line) => console.log(line),
+    now: () => new Date(),
   };
 }

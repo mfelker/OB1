@@ -4,6 +4,7 @@ import type { Deps } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
+import { quietClock } from "./helpers/clock.ts";
 
 const KEY = "test-key";
 
@@ -16,7 +17,7 @@ const CORE_CORS: Record<string, string> = {
 };
 
 function makeDeps(env: Record<string, string> = { MCP_ACCESS_KEY: KEY }, fake = new FakeFetch()): Deps {
-  return { getEnv: (n) => env[n], modelFetch: fake.fetch, store: new FakeStore() };
+  return { getEnv: (n) => env[n], modelFetch: fake.fetch, store: new FakeStore(), ...quietClock };
 }
 
 function assertCors(res: Response) {
