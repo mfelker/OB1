@@ -3,6 +3,7 @@
 import type { AddressKind, GetEnv, PublicAccessState } from "./types.ts";
 
 const MAX_DECODE_ROUNDS = 5;
+const MIN_KEY_LENGTH = 32;
 
 /** One round of decoding; a segment that can't be decoded stays as it is. */
 function decodeOnce(segment: string): string {
@@ -46,6 +47,9 @@ export function classifyPath(pathname: string): AddressKind {
 export function publicAccessState(getEnv: GetEnv): PublicAccessState {
   const publicKey = getEnv("MCP_PUBLIC_ACCESS_KEY");
   if (publicKey === undefined || publicKey.trim() === "") return { state: "off" };
+  if (publicKey.length < MIN_KEY_LENGTH) {
+    return { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters." };
+  }
   return { state: "on" };
 }
 

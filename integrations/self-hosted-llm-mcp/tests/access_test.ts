@@ -123,3 +123,10 @@ Deno.test("U222 a 32-character key gives on, and so does a 64-character one", ()
   assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "k".repeat(32) })), { state: "on" });
   assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY })), { state: "on" });
 });
+
+Deno.test("U223 a 31-character key gives misconfigured, shorter than 32", () => {
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "k".repeat(31) })), {
+    state: "misconfigured",
+    reason: "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters.",
+  });
+});
