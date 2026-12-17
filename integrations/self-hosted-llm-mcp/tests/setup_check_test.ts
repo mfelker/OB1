@@ -1,8 +1,10 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
 import { runSetupCheck } from "../lib/setup_check.ts";
-import type { CheckResult, Deps } from "../lib/types.ts";
+import type { CheckResult, Deps, PublicAccessState } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
+import { quietClock } from "./helpers/clock.ts";
+import { ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY, SPACED_KEY } from "./helpers/keys.ts";
 
 const BASE = "http://model.test/v1";
 const BASE_ENV: Record<string, string> = {
@@ -20,7 +22,7 @@ function healthyFake(base = BASE): FakeFetch {
 }
 
 function setup(env: Record<string, string> = BASE_ENV, fake: FakeFetch = healthyFake(), store = new FakeStore()) {
-  const deps: Deps = { getEnv: (n) => env[n], modelFetch: fake.fetch, store };
+  const deps: Deps = { getEnv: (n) => env[n], modelFetch: fake.fetch, store, ...quietClock };
   return { deps, fake, store };
 }
 
@@ -556,4 +558,137 @@ Deno.test("U179 with a failing count, the model checks still run and decide ok",
   assertEquals(r2.ok, false);
   assertEquals(check(r2.checks, "embedding_dimension").ok, false);
   assertEquals(r2.warnings.some((w) => w.id === "thoughts_count"), true);
+});
+
+Deno.test("U276 public_access is off when the setting is unset or blank, and ok is unchanged", async () => {
+  for (const value of [undefined, "", "   "]) {
+    const env: Record<string, string> = { ...BASE_ENV, MCP_ACCESS_KEY: ORIGINAL_KEY };
+    if (value !== undefined) env.MCP_PUBLIC_ACCESS_KEY = value;
+    const report = await runSetupCheck(setup(env).deps);
+    assertEquals(report.public_access, { state: "off" }, JSON.stringify(value));
+    assertEquals(report.ok, true, JSON.stringify(value));
+  }
+});
+
+Deno.test("U277 public_access is on for a valid key, and ok is unchanged", async () => {
+  const report = await runSetupCheck(setup({ ...BASE_ENV, MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY }).deps);
+  assertEquals(report.public_access, { state: "on" });
+  assertEquals(report.ok, true);
+});
+
+Deno.test("U278 each misconfigured reason appears as a misconfigured state and makes ok false", async () => {
+  const cases: [string, Record<string, string>, string][] = [
+    ["equal keys", { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }, "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY."],
+    ["short public key", { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: SHORT_KEY }, "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters."],
+    [
+      "unusable characters",
+      { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: SPACED_KEY },
+      "MCP_PUBLIC_ACCESS_KEY contains a space or a character that can't be sent in a header.",
+    ],
+    [
+      "short original key",
+      { MCP_ACCESS_KEY: SHORT_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY },
+      "MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.",
+    ],
+  ];
+  for (const [label, keys, reason] of cases) {
+    const report = await runSetupCheck(setup({ ...BASE_ENV, ...keys }).deps);
+    assertEquals(report.public_access, { state: "misconfigured", reason }, label);
+    assertEquals(report.ok, false, label);
+    // The model checks themselves all pass: only the misconfiguration fails the report.
+    assertEquals(
+      report.checks.map((c) => [c.id, c.ok]),
+      [
+        ["config", true],
+        ["embedding_reachable", true],
+        ["embedding_model", true],
+        ["embedding_dimension", true],
+        ["chat_reachable", true],
+        ["chat_model", true],
+        ["chat_metadata", true],
+      ],
+      label,
+    );
+  }
+});
+
+Deno.test("U279 public_access is reported even when the model settings are incomplete", async () => {
+  const expected: [Record<string, string>, unknown][] = [
+    [{}, { state: "off" }],
+    [{ MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY }, { state: "on" }],
+    [
+      { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY },
+      { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." },
+    ],
+  ];
+  for (const [env, want] of expected) {
+    const report = await runSetupCheck(setup(env).deps);
+    assertEquals(report.config, null);
+    assertEquals(report.public_access, want, JSON.stringify(env));
+    assertEquals(report.ok, false);
+  }
+});
+
+Deno.test("U282 with both keys set, in each state, the whole report equals the expected report", async () => {
+  const states: [Record<string, string>, PublicAccessState, boolean][] = [
+    [{ MCP_ACCESS_KEY: ORIGINAL_KEY }, { state: "off" }, true],
+    [{ MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY }, { state: "on" }, true],
+    [
+      { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY },
+      { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." },
+      false,
+    ],
+  ];
+  for (const [keys, public_access, ok] of states) {
+    const report = await runSetupCheck(setup({ ...BASE_ENV, ...keys }).deps);
+    assertEquals(report, {
+      ok,
+      checks: [
+        { id: "config", ok: true },
+        { id: "embedding_reachable", role: "embedding", ok: true },
+        { id: "embedding_model", role: "embedding", ok: true },
+        { id: "embedding_dimension", role: "embedding", ok: true },
+        { id: "chat_reachable", role: "chat", ok: true },
+        { id: "chat_model", role: "chat", ok: true },
+        { id: "chat_metadata", role: "chat", ok: true },
+      ],
+      warnings: [],
+      thoughts: { other_model: 0 },
+      config: {
+        embedding: { base: BASE, model: "emb-m", key_set: false },
+        chat: { base: BASE, model: "chat-m", key_set: false, inherits: ["base"] },
+        timeout_ms: 60000,
+      },
+      public_access,
+    });
+    const text = JSON.stringify(report);
+    assert(!text.includes(ORIGINAL_KEY) && !text.includes(PUBLIC_KEY), "a key is in the report");
+  }
+});
+
+const WEAK = { id: "weak_access_key", message: "MCP_ACCESS_KEY is shorter than 32 characters; use a longer random key." };
+
+Deno.test("U280 a 31-character MCP_ACCESS_KEY adds exactly the weak_access_key warning, and ok is unchanged", async () => {
+  assertEquals(SHORT_KEY.length, 31);
+  const report = await runSetupCheck(setup({ ...BASE_ENV, MCP_ACCESS_KEY: SHORT_KEY }).deps);
+  assertEquals(report.warnings, [WEAK]);
+  assertEquals(report.ok, true);
+});
+
+Deno.test("U281 a 32-character MCP_ACCESS_KEY adds no weak_access_key warning, and neither does an unset one", async () => {
+  const key32 = "a".repeat(32);
+  for (const keys of [{ MCP_ACCESS_KEY: key32 }, { MCP_ACCESS_KEY: ORIGINAL_KEY }, {}] as Record<string, string>[]) {
+    const report = await runSetupCheck(setup({ ...BASE_ENV, ...keys }).deps);
+    assertEquals(report.warnings, [], JSON.stringify(keys));
+    assertEquals(report.ok, true);
+  }
+});
+
+Deno.test("U311 with the model settings incomplete, the report still holds public_access and the weak_access_key warning", async () => {
+  const report = await runSetupCheck(setup({ MCP_ACCESS_KEY: SHORT_KEY }).deps);
+  assertEquals(report.config, null);
+  assertEquals(report.public_access, { state: "off" });
+  assertEquals(report.warnings, [WEAK]);
+  const strong = await runSetupCheck(setup({ MCP_ACCESS_KEY: ORIGINAL_KEY }).deps);
+  assertEquals(strong.warnings, []);
 });

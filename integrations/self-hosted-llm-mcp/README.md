@@ -12,11 +12,14 @@ How it differs from [`../kubernetes-deployment/`](../kubernetes-deployment/): bo
 
 It also adds a `GET .../setup-check` route that tests your configuration, so you can see what is wrong before you capture a thought.
 
+Optionally, it offers a second address, `.../public`, for use from the internet. It takes a separate public key as `Authorization: Bearer`, offers search and save, and refuses everything else. It is off until you set `MCP_PUBLIC_ACCESS_KEY`. See [Public access](#public-access-optional).
+
 ## Prerequisites
 
 - A working Open Brain setup with the `thoughts` table, `match_thoughts` and `upsert_thought` created at **1536 dimensions** ([guide](../../docs/01-getting-started.md))
 - The [Supabase CLI](https://supabase.com/docs/guides/cli) (for Supabase Cloud deploys)
 - An OpenAI-compatible model server with one embedding model and one chat model. See [Choosing an embedding model](#choosing-an-embedding-model).
+- For [public access](#public-access-optional) only: an HTTPS tunnel or proxy that forwards only the public address (`<function URL>/public`). This integration ships none.
 - The model server must be reachable **from where the function runs**. A function on Supabase Cloud cannot reach `localhost` or a private network address on your machine. For Supabase Cloud, the server must be on the public internet over HTTPS behind an access key. See [Supabase Cloud reachability](#supabase-cloud-reachability).
 
 ## Credential Tracker
@@ -41,13 +44,14 @@ MODEL SERVER
 
 GENERATED DURING SETUP
   MCP access key:          ____________
+  MCP public key:          ____________   (optional; only for public access)
   Function URL:            ____________
   MCP connection URL:      ____________   (function URL + ?key=your-access-key)
 
 -----------------------------------------
 ```
 
-Generate the MCP access key with `openssl rand -hex 32`.
+Generate the MCP access key with `openssl rand -hex 32`. If you turn on public access, make the public key the same way, as a second, different value.
 
 ## Configure
 
@@ -62,7 +66,8 @@ The function reads these settings from its environment on every request. Set the
 | `CHAT_API_KEY` | No | Access key for the chat server. See the key rule below. |
 | `CHAT_MODEL` | Yes | Chat model name, for example `qwen3:4b`. There is no fallback between the two model settings. |
 | `FETCH_TIMEOUT_MS` | No | Milliseconds to wait for each model request. Default `60000`. |
-| `MCP_ACCESS_KEY` | Yes | The key your MCP client sends in the `x-brain-key` header or the `?key=` query parameter. If it is unset, every request is refused. |
+| `MCP_ACCESS_KEY` | Yes | The key your MCP client sends in the `x-brain-key` header or the `?key=` query parameter. If it is unset, every request is refused. Use at least 32 characters; a shorter key gets a `weak_access_key` warning in the setup check. |
+| `MCP_PUBLIC_ACCESS_KEY` | No | The public key, sent as `Authorization: Bearer <public key>` at the public address only. Unset or blank means public access is off. See [Public access](#public-access-optional). |
 
 Rules to know:
 
@@ -250,7 +255,7 @@ The response is JSON. Read the HTTP status and the `checks` list:
 |--------|---------|
 | 200 | `"ok": true`. Every check passed. Warnings do not change this. |
 | 503 | At least one check failed. Read `checks` to see which. |
-| 401 | The access key is missing or wrong. |
+| 401 | The access key is missing or wrong. Since the public-access change, this is a real HTTP 401, not the earlier HTTP 200 with a JSON-RPC error. See [A 401 now replaces the old HTTP 200](#a-401-now-replaces-the-old-http-200). |
 | 500 | The check itself crashed. The body reads `Setup check failed unexpectedly.` |
 | 502 or 504 with no JSON body | The Supabase gateway answered, not the function. The function did not respond. |
 
@@ -266,9 +271,187 @@ Each entry in `checks` has an `id`, a `role` (`embedding` or `chat`) where it ap
 
 Other fields:
 
-- `warnings` lists problems that do not fail the check. `key_over_http` means a key is set for an `http://` endpoint.
+- `warnings` lists problems that do not fail the check. `key_over_http` means a key is set for an `http://` endpoint. `weak_access_key` means `MCP_ACCESS_KEY` is under 32 characters.
+- `public_access` reports `{ "state": "off" }`, `{ "state": "on" }` or `{ "state": "misconfigured", "reason": "..." }`. See [Set up public access](#set-up-public-access).
+- A `weak_access_key` warning means `MCP_ACCESS_KEY` is shorter than 32 characters. It does not fail the check.
 - `thoughts.other_model` is how many stored thoughts were embedded by a different or unknown model. See [Switching an existing brain](#switching-an-existing-brain).
 - `config` shows each role's base, model and whether a key is set. It never shows a key.
+
+## Public access (optional)
+
+Public access gives AI clients that call from the internet, such as a Claude connector, a second address that takes a different key from the one you use at home. It is off by default. Nothing here changes for you if you never set `MCP_PUBLIC_ACCESS_KEY`.
+
+The two addresses, where `F` is your function URL:
+
+| Address | Key | Setup check | Tools |
+|---------|-----|-------------|-------|
+| `F` (the original address) | `MCP_ACCESS_KEY` in `x-brain-key` or `?key=` | Yes, at `F/setup-check` | All six |
+| `F/public` (the public address) | `MCP_PUBLIC_ACCESS_KEY` as `Authorization: Bearer <public key>` | Never | All six, over POST only |
+
+Each key works at one address only. The public address refuses the original key in every form. The original address refuses the public key. The public address also refuses any request with a `key` value in its URL or an `x-brain-key` header, even next to the right public key, so a key never lands in a logged address.
+
+### Set up public access
+
+1. Make a public key with a random generator, and write it in your tracker. It must differ from `MCP_ACCESS_KEY`:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+2. Set it as a function secret, in the same way as the other settings. On Supabase Cloud:
+
+   ```bash
+   supabase secrets set MCP_PUBLIC_ACCESS_KEY=<public key>
+   ```
+
+   On a self-hosted stack, add `MCP_PUBLIC_ACCESS_KEY` to the `functions` service environment and recreate the container, as in [Deploy to an existing self-hosted stack](#deploy-to-an-existing-self-hosted-stack).
+
+3. Check it with the setup check at the original address, using the original key (see [Run the setup check](#run-the-setup-check)). The report must show `"public_access": { "state": "on" }`. If it shows `misconfigured`, the `reason` says why, and the public address refuses every request until you fix it:
+
+   | `reason` | Fix |
+   |----------|-----|
+   | `MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY.` | Make a different public key. |
+   | `MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters.` | Use `openssl rand -hex 32`. |
+   | `MCP_PUBLIC_ACCESS_KEY contains a space or a character that can't be sent in a header.` | Use letters and digits, as `openssl rand -hex 32` makes. |
+   | `MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.` | Make a longer original key. Public access stays blocked while the original key is short. |
+
+   `misconfigured` makes the report's `ok` false and the status 503. `off` and `on` do not affect `ok`. The report never shows either key.
+
+4. Put an HTTPS tunnel or proxy in front of the function, and expose **only** the public address, `<function URL>/public`. Do not expose the original address. This integration does not ship the tunnel. A separate remote-access recipe is planned for it.
+5. Confirm from outside, from a machine that is not on your network, that a request without the key is refused. Use your public HTTPS address, with no key:
+
+   ```bash
+   curl -s -i -X POST "https://<your public host>/functions/v1/self-hosted-llm-mcp/public" \
+     -H "Content-Type: application/json" \
+     -d '{}'
+   ```
+
+   Expected: `HTTP 401`, a `WWW-Authenticate: Bearer` header, and the body `{"error":"Unauthorized: missing or invalid authentication."}`. Then confirm the key works, listing the tools:
+
+   ```bash
+   curl -s -X POST "https://<your public host>/functions/v1/self-hosted-llm-mcp/public" \
+     -H "Authorization: Bearer <public key>" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+   ```
+
+   Expected: the six tools. Also try the original address through the tunnel (without a key), and `<public address>/../setup-check`. See [Expose only the public address](#expose-only-the-public-address).
+6. Give your AI client the public address and the public key. Where the client takes a key, it sends it as `Authorization: Bearer`.
+
+### What the public address does
+
+- **Tools.** Exactly these six: `search`, `fetch`, `search_thoughts`, `list_thoughts`, `thought_stats` and `capture_thought`. A tool added later does not appear there unless it is added to that list on purpose. The schemas and annotations match the original address.
+- **Refusals.** A request without the right key gets HTTP 401 with `WWW-Authenticate: Bearer` and the body `{"error":"Unauthorized: missing or invalid authentication."}`. The reply is the same for a missing, wrong or misconfigured key, for any method, and it never says which applied. It is decided before the body is read, and no database or model server is contacted.
+- **With the right key:**
+
+  | Request | Status | Body |
+  |---------|--------|------|
+  | A method other than POST | 405, with `Allow: POST` | `{"error":"Method not allowed."}` |
+  | A body above 256 KiB (262,144 bytes), whether or not it states its length | 413 | `{"error":"Request body too large."}` |
+  | A look-alike path (see below) | 404 | `{"error":"Not found."}` |
+  | A JSON array body, a batch | 400 | `{"error":"Batch requests are not accepted."}` |
+
+  Claude does not send batches.
+- **Setup check.** `<public address>/setup-check` gives 401 without the public key and 404 with it. It shows no configuration.
+- **Look-alike paths.** A path below the function whose segment starts with `public` after decoding, in any letter case (`/PUBLIC`, `/publicx`, `/public;a=b`, `/%70ublic`), or that hides a `/` or `\` before such a part, follows the public rules: 401 without the public key, 404 with it. The public address itself is `/public`, in that exact spelling, with at most one trailing slash.
+- **No cross-site headers.** The public address sends no `Access-Control-*` headers. Claude connects from a server and does not need them.
+- **Model server address.** A tool error at the public address shows `[model server]` where the original address names the model server's address. The original address keeps the full message for troubleshooting.
+- **Saved thoughts.** A thought saved at the public address is stored exactly as one saved at the original address. Nothing marks where it came from. Both addresses use one brain.
+- **Every request.** Each request is checked for its own key. No session or earlier request stands in for one.
+
+### Expose only the public address
+
+Point your tunnel or proxy at `<function URL>/public` and nothing else. The server cannot tell which address a tunnel forwards, so what you expose is your decision.
+
+- **Do not rely on the original address staying hidden.** Some gateways tidy a path before the function sees it. With the pinned self-hosted gateway, `<function>/public/../setup-check`, also with the dots encoded, arrives at the function as `<function>/setup-check`, the original address. A tunnel that forwards `/public/../` unchanged gives a stranger a way to the original address.
+- **What protects the original address then.** A request without the original key gets 401 before its body is read. A body above 256 KiB gets 413. A short original key (under 32 characters) is a setup-check warning, and it blocks public access altogether. The `?key=` form still works there, which is a known weakness kept for clients that cannot send a header, because a key in an address can end up in logs. Use `x-brain-key` where your client can, and a long random `MCP_ACCESS_KEY` always.
+- **Test it from outside.** Try `<public address>/../setup-check` and `<public address>/../?key=<original key>` against your tunnel, and expect them to fail. If one reaches the function, fix the tunnel rule. Do the test with a key you can change afterwards.
+- **Do not deploy the function under the name `public`.** Every path would then count as public or a look-alike. It fails closed, so nothing leaks, but nothing works either.
+- **Claude's sign-in lookups.** After a 401, Claude asks the tunnel's host for sign-in details at `/.well-known/` addresses. Those never reach this function. Make sure your tunnel answers them with a 404.
+
+### Read the log of public calls
+
+The function writes one JSON line per event on its normal log output. For a self-hosted stack:
+
+```bash
+docker compose logs functions | grep '"event":"public_'
+```
+
+The runtime puts its own prefix before each line, for example `[Info]`, and Compose adds the service name; the JSON follows.
+
+On Supabase Cloud, read the function's logs in the Supabase dashboard. These are the three line shapes, with the time in UTC:
+
+```json
+{"event":"public_refused","time":"2026-12-17T05:00:00.000Z","status":401}
+{"event":"public_thought_saved","time":"2026-12-17T05:00:01.000Z","thought_id":"6f0c0c5e-0000-4000-8000-000000000000"}
+{"event":"public_tool_call","time":"2026-12-17T05:00:01.000Z","tool":"capture_thought","ok":true}
+```
+
+- `public_refused`: one per refused request at the public address or a look-alike. `status` is 400, 401, 404, 405 or 413.
+- `public_thought_saved`: written at the moment a thought is stored, or may have been stored, before any reply is sent. So it is logged even when the caller never reads the reply.
+- `public_tool_call`: one per accepted tool call, with `tool` (one of the six names, or `unknown`) and `ok`. `ok` is false when the tool reports an error, the arguments are invalid, the tool is unknown, or the reply cannot be read.
+
+No line holds a key, a path, a query, a header, a search text, a thought text or a result. Requests that are not tool calls, such as `tools/list`, and anything at the original address write no line.
+
+Two limits apply:
+
+- **Keep the logs.** Strangers can flood the public address with refused requests, and a deployment that rotates logs quickly can lose your evidence. Limit the size of Docker's log files and set them to keep enough history for your needs, for example with the `logging` options of the `functions` service. Limiting how many lines are kept belongs to your deployment.
+- **A logged ID may be an old thought.** Saving text that is already in your brain, word for word, refreshes that thought's metadata instead of adding a copy. So a `thought_id` may name a thought you wrote yourself. Check `created_at` before you remove anything.
+
+### Change or clear the public key
+
+- **Change it.** Make a new key with `openssl rand -hex 32`, set `MCP_PUBLIC_ACCESS_KEY` to it, and apply the setting (recreate the functions container on a self-hosted stack). From then on the old key gets 401, the new one works, and the original key is not affected.
+- **Clear it.** Unset `MCP_PUBLIC_ACCESS_KEY` or set it to a blank value. The public address then gets 401 for every request. Tools that use the original key carry on.
+- **A Claude connector must be removed and re-added.** A key saved in a Claude connector cannot be edited, so after a change you remove the connector and add it again with the new key.
+- **If you think the key leaked,** change or clear it at once, then read the log (above) for saves.
+
+### Remove planted thoughts
+
+No tool deletes a thought. After a leak, find the saved IDs in the log and check each one in the Supabase SQL editor before you remove it:
+
+```sql
+select id, created_at, content
+from thoughts
+where id = '<thought id from the log>';
+```
+
+If `created_at` is older than the leak, it is a thought you wrote, refreshed by a repeat save. Leave it. If it was planted, remove that one row by its ID:
+
+```sql
+delete from thoughts
+where id = '<thought id from the log>';
+```
+
+### Keep Claude's approval prompt on for saves
+
+Claude can ask you to approve a tool call. Keep that on for `capture_thought`. It guards saves only, not reads: a search or fetch runs without a prompt, and what it returns goes to Claude.
+
+### Accepted risks
+
+You accept these by turning public access on.
+
+- **The public key opens the whole brain.** It reads everything the original key can and saves new thoughts. It is a separate key, not a weaker one. It cannot edit or delete.
+- **Harm from a leak outlasts the key.** Changing the key stops new access. Anything already read stays read. False thoughts stay in the brain, reach later AI sessions, and cannot be deleted with these tools.
+- **Spotting misuse depends on the logs.** They show that a call was made, not who made it or what it returned, and only for as long as your deployment keeps them.
+- **A key holder can save without limit,** which loads the model server and fills the disk.
+- **Anthropic holds the key and sees results.** Claude stores the key and receives everything it searches or saves.
+- **Some tunnels can read the traffic.** A tunnel that ends the encryption at its operator lets that operator see the key and your thoughts. The server cannot tell which kind you use.
+- **Claude can be steered.** Text in a conversation, or in a saved thought, can lead Claude to search or save in ways you did not ask for. The server cannot tell the difference.
+- **No limit on guesses.** The server keeps no state between requests, so it does not limit guesses or request rates. A random 64-character key makes guessing unrealistic. Rate limits belong in front of the server, with the tunnel.
+
+### A 401 now replaces the old HTTP 200
+
+Before this change, a missing or wrong key at the original address got HTTP 200 with a JSON-RPC error. It now gets HTTP 401 with `WWW-Authenticate: Bearer`, decided before the body is read, and the same body as at the public address. A client that retries without end on a 200 stops on a 401. The challenge names Bearer although the original address does not take it, because a 401 must name a scheme and clients look for this one. A right `x-brain-key` or `?key=`, the setup check and the tools work as before, with one new limit: a body above 256 KiB at the original address gets 413.
+
+### What has been measured
+
+The path and body behavior above was measured on the official Docker Compose stack pinned at `self-hosted/v0.8.5` (`envoyproxy/envoy:v1.39.6` gateway, `supabase/edge-runtime:v1.79.2`), on loopback with a probe function. That stack passes `Authorization: Bearer` to the function unchanged and returns the function's 401 and `WWW-Authenticate` intact, as long as `FUNCTIONS_VERIFY_JWT=false`. That setting covers every function in the stack, so each must check its own callers. With `FUNCTIONS_VERIFY_JWT=true`, the stack refuses every key this server uses.
+
+- **Supabase Cloud's path handling is not measured.** Whether it tidies `/public/../` the way the pinned gateway does is unknown. Test it from outside, as above.
+- **A gateway upgrade needs the check again.**
+- **The finished function was checked live behind the pinned gateway** on 2026-12-17, on loopback with Ollama: every status in the tables above, a batch, look-alikes, a capture whose client disconnected (both log lines written, the thought stored), and a key change and clear. Neither key appeared in the function's log.
+- **A real Claude connector test is pending.** In one earlier trial with a throwaway server, a fixed Bearer key worked from the Claude iOS app. One trial is not a guarantee.
 
 ## Expected Outcome
 
@@ -276,6 +459,7 @@ Other fields:
 - Your AI client lists the six tools: `capture_thought`, `search_thoughts`, `list_thoughts`, `thought_stats`, `search` and `fetch`.
 - Capturing a thought returns `Captured as <type> ...`. The stored thought carries `metadata.embedding_model` with your embedding model's name, and `metadata.enrichment_status` of `complete`.
 - Searching for the thought's exact text returns it as the top result, and a paraphrase of it also returns it.
+- If you turned on public access: the setup check shows `"public_access": { "state": "on" }`, `<public address>` answers the public key and refuses everything else with the statuses above, and clients with the original key are unaffected.
 - Your model server's log shows `/v1/embeddings` and `/v1/chat/completions` requests, and no cloud AI account is involved.
 
 ## Troubleshooting
@@ -318,6 +502,18 @@ Solution: The model did not answer within `FETCH_TIMEOUT_MS` (60000 ms by defaul
 
 **Issue: "Metadata extraction skipped: ..." appears after a capture, or `chat_metadata` fails**
 Solution: The chat model returned something other than a JSON object, or failed. The thought was saved with its embedding and default metadata (`topics: ["uncategorized"]`, `type: "observation"`, `enrichment_status: "fallback"`). Search still works. Try a stronger chat model, or one that follows JSON instructions better. Capturing the same text again with chat working replaces the default metadata and sets the status back to `complete`.
+
+**Issue: The public address returns 401 with the right key**
+Solution: The reply is the same for every cause, on purpose. Check, in order: the setup check shows `public_access.state` `on` (and not `off` or `misconfigured`); the key is sent as `Authorization: Bearer <public key>` and nowhere else (`x-api-key`, `x-auth-token`, `x-brain-key` and `?key=` are refused); the request has one `Authorization` header; and you applied the setting after a change (recreate the functions container on a self-hosted stack).
+
+**Issue: The public address returns 404 with the right key**
+Solution: The path is a look-alike, such as `/Public`, `/public/setup-check` or `/publicx`. The public address is exactly `<function URL>/public`, with at most one trailing slash.
+
+**Issue: A large upload to the public address sometimes gets a platform 503 instead of 401 or 413**
+Solution: This is expected now and then. When the function refuses a large body and the platform cuts the upload off, the platform now and then (about 1 in 25 in the pinned-stack measurements) answers with its own 503. The request was still refused: nothing was run or stored. Retry with a smaller body, or ignore it.
+
+**Issue: The public address returns 413**
+Solution: The body is above 256 KiB (262,144 bytes). No thought or tool request needs that much. The same limit applies at the original address after the key is checked.
 
 **Issue: The setup check warns `key_over_http`**
 Solution: A key is set for an endpoint that starts with `http://`, so the key travels unencrypted. Serve the endpoint over HTTPS, or remove the key if the server is on a trusted private network.
