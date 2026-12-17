@@ -85,3 +85,12 @@ Deno.test("U260 a tool name that isn't one of the six, isn't a string, or is con
     assertEquals(toolCallEvents(call(name), okReply(), "application/json"), [{ tool: name as "search", ok: true }]);
   }
 });
+
+Deno.test("U262 tools/list, initialize and notifications give no event", () => {
+  const msg = (m: Record<string, unknown>) => JSON.stringify({ jsonrpc: "2.0", ...m });
+  const reply = okReply();
+  assertEquals(toolCallEvents(msg({ id: 1, method: "tools/list" }), reply, "application/json"), []);
+  assertEquals(toolCallEvents(msg({ id: 1, method: "initialize", params: {} }), reply, "application/json"), []);
+  assertEquals(toolCallEvents(msg({ method: "notifications/initialized" }), null, null), []);
+  assertEquals(toolCallEvents(msg({ method: "tools/call", params: { name: "search" } }), null, null), []);
+});

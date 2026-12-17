@@ -33,6 +33,7 @@ function replyMessages(replyText: string | null, contentType: string | null): un
 /** The tool calls in a request and whether each succeeded, from the request and its reply. */
 export function toolCallEvents(requestText: string, replyText: string | null, replyContentType: string | null): ToolCallEvent[] {
   const request = JSON.parse(requestText);
+  if (request.method !== "tools/call" || request.id === undefined) return [];
   const name = request.params?.name;
   const tool = TOOL_NAMES.includes(name) ? name as ToolCallEvent["tool"] : "unknown";
   const reply = replyMessages(replyText, replyContentType)[0] as { result?: { isError?: boolean }; error?: unknown };
