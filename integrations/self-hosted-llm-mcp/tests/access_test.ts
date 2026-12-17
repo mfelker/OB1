@@ -307,3 +307,10 @@ Deno.test("U240 a non-empty header wins over the query; an empty header falls th
   const rightHeader = originalRequest({ key: ORIGINAL_KEY, query: { key: "wrong" } });
   assertEquals(await originalKeyAccepted(rightHeader, envWith()), true);
 });
+
+Deno.test("U241 the public key as x-brain-key, as ?key= and as Bearer is refused", async () => {
+  assertEquals(await originalKeyAccepted(originalRequest({ key: PUBLIC_KEY }), envWith()), false);
+  assertEquals(await originalKeyAccepted(originalRequest({ key: PUBLIC_KEY, via: "query" }), envWith()), false);
+  const bearer = originalRequest({ headers: { authorization: `Bearer ${PUBLIC_KEY}` } });
+  assertEquals(await originalKeyAccepted(bearer, envWith()), false);
+});
