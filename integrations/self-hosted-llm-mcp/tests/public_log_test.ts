@@ -1,6 +1,6 @@
 // Spec 018 stream B: the public address's log lines (contracts/log-lines.md).
 import { assertEquals } from "jsr:@std/assert@1";
-import { refusedLine, savedLine, toolCallLine } from "../lib/public_log.ts";
+import { refusedLine, savedLine, toolCallEvents, toolCallLine } from "../lib/public_log.ts";
 
 const NOW = new Date("2026-12-17T05:00:00.000Z");
 
@@ -39,4 +39,15 @@ Deno.test("U255 savedLine gives exactly the public_thought_saved shape", () => {
     savedLine("6f0c0c5e-0000-4000-8000-000000000000", NOW),
     '{"event":"public_thought_saved","time":"2026-12-17T05:00:00.000Z","thought_id":"6f0c0c5e-0000-4000-8000-000000000000"}',
   );
+});
+
+const call = (name: unknown, id: number | string = 1) =>
+  JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: {} } });
+const okReply = (id: number | string = 1) =>
+  JSON.stringify({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: "done" }] } });
+
+Deno.test("U256 one tools/call with a successful JSON reply gives one event, ok true, with its tool name", () => {
+  assertEquals(toolCallEvents(call("search_thoughts"), okReply(), "application/json"), [
+    { tool: "search_thoughts", ok: true },
+  ]);
 });

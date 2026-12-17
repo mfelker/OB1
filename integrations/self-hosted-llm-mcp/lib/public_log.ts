@@ -17,7 +17,13 @@ export function toolCallLine(event: ToolCallEvent, now: Date): string {
   return JSON.stringify({ event: "public_tool_call", time: now.toISOString(), tool: event.tool, ok: event.ok });
 }
 
+const TOOL_NAMES: readonly string[] = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
+
 /** The tool calls in a request and whether each succeeded, from the request and its reply. */
-export function toolCallEvents(_requestText: string, _replyText: string | null, _replyContentType: string | null): ToolCallEvent[] {
-  throw new Error("not implemented");
+export function toolCallEvents(requestText: string, replyText: string | null, _replyContentType: string | null): ToolCallEvent[] {
+  const request = JSON.parse(requestText);
+  const name = request.params?.name;
+  const tool = TOOL_NAMES.includes(name) ? name as ToolCallEvent["tool"] : "unknown";
+  const reply = JSON.parse(replyText ?? "");
+  return [{ tool, ok: reply.result?.isError !== true }];
 }
