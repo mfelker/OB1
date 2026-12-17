@@ -291,3 +291,10 @@ Deno.test("U239 a right x-brain-key, and a right ?key= alone, are accepted", asy
   assertEquals(await originalKeyAccepted(originalRequest({ key: ORIGINAL_KEY }), envWith()), true);
   assertEquals(await originalKeyAccepted(originalRequest({ key: ORIGINAL_KEY, via: "query" }), envWith()), true);
 });
+
+Deno.test("U318 an 8-character original key still authenticates", async () => {
+  const getEnv = envWith({ MCP_ACCESS_KEY: "short-k8" });
+  assertEquals(await originalKeyAccepted(originalRequest({ key: "short-k8" }), getEnv), true);
+  assertEquals(await originalKeyAccepted(originalRequest({ key: "short-k8", via: "query" }), getEnv), true);
+  assertEquals(await originalKeyAccepted(originalRequest({ key: "short-k9" }), getEnv), false);
+});
