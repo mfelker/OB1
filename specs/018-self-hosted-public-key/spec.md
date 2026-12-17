@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Spec landed — awaiting fork PR
+**Status**: Landed 2026-12-17 via fork PR #47
 
 **Input**: User description: "Spec 1, the server change: Open Brain's self-hosted MCP server accepts a separate public key as `Authorization: Bearer`, for search and save only. Bad keys get a real 401, and oversized requests are refused. This is what the Claude iOS app needs to reach a self-hosted brain through a tunnel that can be swapped at any time. The tunnel recipe is a separate spec."
 
