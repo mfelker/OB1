@@ -314,3 +314,14 @@ Deno.test("U241 the public key as x-brain-key, as ?key= and as Bearer is refused
   const bearer = originalRequest({ headers: { authorization: `Bearer ${PUBLIC_KEY}` } });
   assertEquals(await originalKeyAccepted(bearer, envWith()), false);
 });
+
+Deno.test("U242 with MCP_ACCESS_KEY unset or blank, every given key is refused", async () => {
+  for (const value of [undefined, "", "   "]) {
+    const getEnv = envWith({ MCP_ACCESS_KEY: value });
+    const label = JSON.stringify(value);
+    assertEquals(await originalKeyAccepted(originalRequest({ key: ORIGINAL_KEY }), getEnv), false, label);
+    assertEquals(await originalKeyAccepted(originalRequest({ key: "", via: "query" }), getEnv), false, label);
+    assertEquals(await originalKeyAccepted(originalRequest({ key: " ", via: "query" }), getEnv), false, label);
+    assertEquals(await originalKeyAccepted(originalRequest(), getEnv), false, label);
+  }
+});
