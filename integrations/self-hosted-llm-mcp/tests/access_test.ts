@@ -325,3 +325,8 @@ Deno.test("U242 with MCP_ACCESS_KEY unset or blank, every given key is refused",
     assertEquals(await originalKeyAccepted(originalRequest(), getEnv), false, label);
   }
 });
+
+Deno.test("U243 the original key sent only as Authorization: Bearer is refused", async () => {
+  const request = originalRequest({ headers: { authorization: `Bearer ${ORIGINAL_KEY}` } });
+  assertEquals(await originalKeyAccepted(request, envWith()), false);
+});
