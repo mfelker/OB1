@@ -3,7 +3,7 @@ import { McpServer } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
 import { Hono } from "npm:hono@4.9.2";
 import { classifyPath, originalKeyAccepted, publicKeyAccepted } from "./access.ts";
 import { readBounded } from "./body_limit.ts";
-import { refusedLine } from "./public_log.ts";
+import { refusedLine, savedLine, toolCallEvents, toolCallLine } from "./public_log.ts";
 import { runSetupCheck } from "./setup_check.ts";
 import { createSupabaseThoughtStore } from "./thought_store.ts";
 import { buildServer, PUBLIC_TOOLS } from "./tools.ts";
@@ -37,6 +37,24 @@ function isJsonArray(text: string): boolean {
   }
 }
 
+/**
+ * Reads the whole reply here, so the line is written whether or not the client ever reads it,
+ * logs one line per tool call answered, and passes the same reply on.
+ */
+async function logToolCalls(deps: Deps, requestText: string, reply: Response): Promise<Response> {
+  let replyText: string | null = null;
+  try {
+    replyText = await reply.text();
+  } catch {
+    // An unreadable reply is logged as a failed call.
+  }
+  for (const event of toolCallEvents(requestText, replyText, reply.headers.get("content-type"))) {
+    deps.log(toolCallLine(event, deps.now()));
+  }
+  if (replyText === null) return new Response(null, { status: 500 });
+  return new Response(replyText, { status: reply.status, headers: reply.headers });
+}
+
 /** The public address and its look-alikes, in the order of data-model.md "Order of checks". */
 async function handlePublic(deps: Deps, request: Request, kind: "public" | "lookalike", publicTools: readonly ToolName[]): Promise<Response> {
   if (!await publicKeyAccepted(request, deps.getEnv)) return refuseUnauthorized(deps, request);
@@ -45,7 +63,9 @@ async function handlePublic(deps: Deps, request: Request, kind: "public" | "look
   const body = await readBounded(request);
   if (!body.ok) return refuse(deps, request, 413, "Request body too large.");
   if (isJsonArray(body.text)) return refuse(deps, request, 400, "Batch requests are not accepted.");
-  return await serveMcp(buildServer(deps, { tools: publicTools, hideModelAddress: true }), request, body.text);
+  const onSaved = (thoughtId: string) => deps.log(savedLine(thoughtId, deps.now()));
+  const reply = await serveMcp(buildServer(deps, { tools: publicTools, onSaved, hideModelAddress: true }), request, body.text);
+  return await logToolCalls(deps, body.text, reply);
 }
 
 /** One fresh server and transport per request, as in core; the body has already been read, so it is passed as text. */

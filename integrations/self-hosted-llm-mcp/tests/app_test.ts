@@ -751,3 +751,77 @@ Deno.test("U301 with a misconfigured public key the setup check with the origina
   assertEquals(res.status, 503);
   assertEquals((await res.json()).public_access, { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." });
 });
+
+function toolCallLog(tool: string, ok: boolean): string {
+  return `{"event":"public_tool_call","time":"${FIXED_NOW.toISOString()}","tool":"${tool}","ok":${ok}}`;
+}
+function savedLog(id: string): string {
+  return `{"event":"public_thought_saved","time":"${FIXED_NOW.toISOString()}","thought_id":"${id}"}`;
+}
+const publicCall = (name: string, args: Record<string, unknown>) =>
+  publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/call", { name, arguments: args }) });
+
+Deno.test("U303 a getEnv changed between two requests takes effect on the second, for the public key's value and its state", async () => {
+  let current = envWith();
+  const { app } = world((name) => current(name));
+  const status = async (bearer: string) => (await app.fetch(publicRequest({ bearer, json: rpc("tools/list") }))).status;
+  assertEquals(await status(PUBLIC_KEY), 200);
+  current = envWith({ MCP_PUBLIC_ACCESS_KEY: "3d".repeat(32) });
+  assertEquals(await status(PUBLIC_KEY), 401);
+  assertEquals(await status("3d".repeat(32)), 200);
+  current = envWith({ MCP_PUBLIC_ACCESS_KEY: SHORT_KEY });
+  assertEquals(await status(SHORT_KEY), 401);
+  current = envWith({ MCP_PUBLIC_ACCESS_KEY: undefined });
+  assertEquals(await status(PUBLIC_KEY), 401);
+  current = envWith();
+  assertEquals(await status(PUBLIC_KEY), 200);
+});
+
+Deno.test("U304 a public capture logs a saved line then a tool-call line, a search one tool-call line, tools/list none, and the reply is unchanged", async () => {
+  const { app, store, cap } = world();
+  const captured = await app.fetch(publicCall("capture_thought", { content: "A thought for the log" }));
+  const capturedText = messageText(await parseMessage(captured));
+  assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", true)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicCall("search_thoughts", { query: "A thought for the log" }))).text();
+  assertEquals(cap.lines, [toolCallLog("search_thoughts", true)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).text();
+  assertEquals(cap.lines, []);
+  // The same capture on a world whose log is silent gives the same reply.
+  const quiet = world();
+  quiet.deps.log = () => {};
+  const quietApp = createApp(quiet.deps);
+  assertEquals(messageText(await parseMessage(await quietApp.fetch(publicCall("capture_thought", { content: "A thought for the log" })))), capturedText);
+});
+
+Deno.test("U305 an unknown tool and a call with bad arguments are each logged as one tool-call line with ok:false", async () => {
+  const { app, cap } = world();
+  await (await app.fetch(publicCall("no_such_tool", {}))).text();
+  assertEquals(cap.lines, [toolCallLog("unknown", false)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicCall("search_thoughts", { query: 5 }))).text();
+  assertEquals(cap.lines, [toolCallLog("search_thoughts", false)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicCall("capture_thought", {}))).text();
+  assertEquals(cap.lines, [toolCallLog("capture_thought", false)]);
+});
+
+Deno.test("U306 a public capture whose embedding fails after storing, with the row kept, logs the saved line and an ok:false call line", async () => {
+  const { app, store, cap } = world();
+  store.fail.setEmbedding = "embedding write failed";
+  store.fail.deleteIfInsertedByCall = "delete exploded";
+  const res = await app.fetch(publicCall("capture_thought", { content: "Stored without an embedding" }));
+  assertStringIncludes(messageText(await parseMessage(res)), "may be saved");
+  assertEquals(store.rows.length, 1);
+  assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", false)]);
+});
+
+Deno.test("U314 a public capture whose reply the client cancels unread still logs its saved line and its tool-call line", async () => {
+  const { app, store, cap } = world();
+  const res = await app.fetch(publicCall("capture_thought", { content: "Reply never read" }));
+  await res.body?.cancel();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assertEquals(store.rows.length, 1);
+  assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", true)]);
+});

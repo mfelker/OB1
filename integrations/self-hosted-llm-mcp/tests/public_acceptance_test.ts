@@ -23,7 +23,6 @@ import {
 import { captureLog } from "./helpers/log.ts";
 import { parseMessage } from "./helpers/mcp.ts";
 import { originalRequest, publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
-import { todo } from "./helpers/todo.ts";
 
 const LIMIT = 262_144;
 const CHUNK = 16_384;
@@ -232,7 +231,7 @@ Deno.test("A36 a misconfigured public key refuses every public request and the s
   }
 });
 
-todo("A37 a public capture and a public search log exactly one saved line and two tool-call lines", async () => {
+Deno.test("A37 a public capture and a public search log exactly one saved line and two tool-call lines", async () => {
   const { app, store, cap } = world();
   await publicTool(app, "capture_thought", { content: "Logged from the phone" });
   await publicTool(app, "search_thoughts", { query: "Logged from the phone" });
