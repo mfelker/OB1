@@ -118,3 +118,8 @@ Deno.test("U221 an unset, empty or whitespace-only public key gives off", () => 
     assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: value })), { state: "off" });
   }
 });
+
+Deno.test("U222 a 32-character key gives on, and so does a 64-character one", () => {
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "k".repeat(32) })), { state: "on" });
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY })), { state: "on" });
+});
