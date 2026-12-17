@@ -20,17 +20,17 @@ Needs Docker and an OpenAI-compatible model server on this machine.
 3. Start the stack and run the setup check with the original key. Expected: `public_access.state` is `on`.
 4. Send each request below to `F/public`:
 
-| Request | Expected |
-|---------|----------|
-| `tools/list` with the public key | 200, six tools |
-| `capture_thought`, then `search_thoughts` for it | saved, then found; also found at `F` with the original key |
-| no key; a wrong key; the original key in each form | 401 |
-| the public key as `?key=` or `x-brain-key` | 401 |
-| the public key and a 300 KB body, with and without a stated length | 413 |
-| a 50 MB body with no key | 401, or now and then a platform 503; only a small part is taken in |
-| `GET` with the key | 405 |
-| `F/public/setup-check` with the key | 404 |
-| `F/public/../setup-check` with the public key | 401, because it arrives at the original address |
+   | Request | Expected |
+   |---------|----------|
+   | `tools/list` with the public key | 200, six tools |
+   | `capture_thought`, then `search_thoughts` for it | saved, then found; also found at `F` with the original key |
+   | no key; a wrong key; the original key in each form | 401 |
+   | the public key as `?key=` or `x-brain-key` | 401 |
+   | the public key and a 300 KB body, with and without a stated length | 413 |
+   | a 50 MB body with no key | 401, or now and then a platform 503; only a small part is taken in |
+   | `GET` with the key | 405 |
+   | `F/public/setup-check` with the key | 404 |
+   | `F/public/../setup-check` with the public key | 401, because it arrives at the original address |
 
 5. Read the function's log. Expected: one line per refusal and per tool call, as in [contracts/log-lines.md](contracts/log-lines.md), and neither key anywhere in the log.
 6. Change the public key and recreate the functions container. Expected: the old key gets 401, the new one works, and the original key still works. Then clear it. Expected: 401 for everyone at `F/public`.
