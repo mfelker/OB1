@@ -1235,3 +1235,68 @@ This log is append only, so these correct the entries above instead of editing t
 - **F15: U267 pins the SDK's unknown-tool text; U283 pins its capability keys.** These are the observable replies of the pinned SDK 1.24.3. A changed SDK version should make them fail.
 - **F17: eager tests (U267, U304, U271, U275).** Each holds one row of the test list, whose row lists several cases on purpose. Splitting them would renumber DONE rows.
 - F18, global patching in U319 and A38: Both patch `console` and `Deno.env`. Deno runs the tests in one file one after another (the folder doesn't use `--parallel`), and both restore in `finally`.
+
+## TDD remediation stream (T059–T064, T066), merged
+
+Integrator check: 10 commits, tests only (5 test files, no `lib/` change), each 379 passed alone; trailers on every commit. Mutants re-applied by the integrator and killed by the named test: `BODY_LIMIT_BYTES = 262143` (U293b, U299), M25 log only 401 (U294), M11 `bearer *` (U232), `publicKeyAccepted` without the state check (U238), `refuse()` without `deps.log` (A27, A38). `deno fmt --check` reports 20 of 22 test files unformatted both before and after (the folder doesn't use `deno fmt`); not a finding. As expected for strengthening after an audit, these grade TEST_AFTER.
+
+### Stream remed: test strengthening (T059-T066), tests only, no lib/ change
+
+Every fix passed against the current code first (no real bug found). Each mutant was applied on a clean tree, confirmed in the diff, run alone (1 failed), then restored; `git status --short` empty after each. Full suite after each commit: 379 passed, 0 failed.
+
+#### F1 U293b, U299 (T059) - commit 12e731af
+
+- change: the at-limit body is a real tools/list message with a `pad` param, exactly 262,144 bytes (length checked with TextEncoder), content-type application/json; assert 200, id 1 and a tool list. (A top-level `pad` field gave 400, since the SDK schema is strict; so the padding is in params.)
+- mutant: lib/body_limit.ts `BODY_LIMIT_BYTES = 262144` -> `262143`
+- failure: U293b and U299 both `Values are not equal: at the limit` (1 failed each)
+
+#### F2 U294 (T060) - commit b439135b
+
+- change: no `continue`; a table of cases each asserts its status, then `cap.lines` equal to the literal line for 400, 401, 404, 405 or 413; ends by asserting all five statuses were seen.
+- mutant M25: lib/app.ts `refuse()` logs only when `status === 401`
+- failure: `Values are not equal: POST /public right key` (1 failed)
+
+#### F3 U238 (T061) - commit f619c604
+
+- change: every case sends exactly the configured value: same as original key, 31 characters, a space inside, short original key. Asserts the state is misconfigured and the Authorization header carries the value, and a positive control (right key accepted when on). Unset, empty and non-ASCII values cannot be sent; stated in a comment.
+- mutant: `publicKeyAccepted` skips the state check when the value is `^[\x21-\x7e]+$`
+- failure: `Values are not equal: same as the original key` (1 failed)
+
+#### F6 U232 (T064) - commit d4759c1e
+
+- change: adds `Bearer${PUBLIC_KEY}` (no separator).
+- mutant M11: `/^bearer +(.*)$/i` -> `/^bearer *(.*)$/i`
+- failure: `Values are not equal: Bearerf9e8...` (1 failed)
+
+#### F4 U315, A27 (T062) - commit 2c3390b1
+
+- change: U315 asserts status 202 and `cap.lines` equal to `[]`; A27 adds `cap.lines` equal to the three literal 401 lines (the old `every` check stays).
+- mutant: `refuse()` drops `deps.log`: A27 `Values are not equal.` (1 failed). U315 shown failing with a wrong expected status (401 for 202): `Values are not equal.`
+- restored.
+
+#### F5 U307 (T063) - commit 04731d45
+
+- change: expects the literal "Error: The embedding model server at [model server] answered HTTP 500: boom".
+- mutant: lib/tools.ts `.join("[model server]")` -> `.join("[model]")`
+- failure: `Values are not equal.` (1 failed)
+
+#### F11 U285 (T066) - commit 7edab93d
+
+- change: each case carries its status (200, 401, 401, 404, 405, 405, 413), asserted before the header check.
+- proof (wrong expected value): `405 OPTIONS` expected 200 -> `Values are not equal: 405 OPTIONS` (1 failed)
+
+#### F11 A38 (T066) - commit 42382df0
+
+- change: each request carries its status (200 x3, 401 x5, 404 x2, 405, 413, 400); asserts the exact 13 log lines (saved line with the stored id, two tool-call lines, ten refusals). The old `length > 0` and sweeps stay.
+- mutant: `refuse()` drops `deps.log`: `Values are not equal.` (1 failed). Wrong status (GET expected 200): `Values are not equal: GET`.
+
+#### F12, F13 U278, U282 (T066) - commit 5f03c109
+
+- change: U278 asserts the seven check ids with `ok: true`, replacing `every`; U282 expects `timeout_ms: 60000`.
+- mutants: lib/setup_check.ts drops the `config` check: U278 `Values are not equal: equal keys`; lib/config.ts default timeout 60000 -> 30000: U282 `Values are not equal.`
+
+#### F14, F16, F19 U314, U300, H23, H24 (T066) - commit 8feac92d
+
+- change: U314 polls up to 2 s for two log lines instead of sleeping 50 ms; U300's loop sends `/other` and is labelled `/other`; H23 pins SPACED_KEY and NON_ASCII_KEY lengths to 40; H24 pins the three model settings to their literals.
+- proof: U314 mutant (`onSaved` does not log): `Values are not equal.` after the 2 s bound (1 failed); U300 wrong status 204, H23 wrong length 41, H24 wrong chat model: each `Values are not equal.` (1 failed).
+- notes: `deno fmt --check` reports two unformatted test files; not changed by this stream (lint is clean).
