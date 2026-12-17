@@ -487,3 +487,31 @@ Deno.test("U294 each refused request at the public address or a look-alike write
     }
   }
 });
+
+const NOT_FOUND = '{"error":"Not found."}';
+
+Deno.test("U290 each look-alike path gets 401 without the public key and 404 with it, for every method including OPTIONS and HEAD", async () => {
+  for (const path of LOOKALIKES) {
+    for (const method of METHODS) {
+      const noKey = world();
+      assertEquals((await noKey.app.fetch(publicRequest({ method, path }))).status, 401, `${method} ${path} no key`);
+      const { app, cap, store, fake } = world();
+      const res = await app.fetch(publicRequest({ method, path, bearer: PUBLIC_KEY }));
+      assertEquals(res.status, 404, `${method} ${path}`);
+      assertEquals(res.headers.get("content-type"), "application/json", `${method} ${path}`);
+      assertEquals(await res.text(), method === "HEAD" ? "" : NOT_FOUND, `${method} ${path}`);
+      assertEquals(cap.lines, [refusedLog(404)], `${method} ${path}`);
+      assertEquals(store.calls, []);
+      assertEquals(fake.requests, []);
+    }
+  }
+});
+
+Deno.test("U291 /public/setup-check with the key gets the 404, never a setup report", async () => {
+  const { app, store, fake } = world();
+  const res = await app.fetch(publicRequest({ path: "/public/setup-check", method: "GET", bearer: PUBLIC_KEY }));
+  assertEquals(res.status, 404);
+  assertEquals(await res.text(), NOT_FOUND);
+  assertEquals(store.calls, []);
+  assertEquals(fake.requests, []);
+});

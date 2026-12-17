@@ -1,6 +1,6 @@
 import { StreamableHTTPTransport } from "npm:@hono/mcp@0.1.1";
 import { Hono } from "npm:hono@4.9.2";
-import { classifyPath } from "./access.ts";
+import { classifyPath, publicKeyAccepted } from "./access.ts";
 import { refusedLine } from "./public_log.ts";
 import { runSetupCheck } from "./setup_check.ts";
 import { createSupabaseThoughtStore } from "./thought_store.ts";
@@ -48,13 +48,21 @@ function unauthorizedResponse(id: string | number | null): Response {
   });
 }
 
-/** The 401 every refused request at the public address or a look-alike gets, the same in every case. */
-function publicRefusal(deps: Deps, method: string): Response {
-  deps.log(refusedLine(401, deps.now()));
-  return new Response(method === "HEAD" ? null : JSON.stringify({ error: UNAUTHORIZED_MESSAGE }), {
-    status: 401,
-    headers: { "Content-Type": "application/json", "WWW-Authenticate": "Bearer" },
-  });
+/** A refusal at the public address or a look-alike: logged once, with no CORS headers and no detail. */
+function refuse(deps: Deps, request: Request, status: 401 | 404, error: string): Response {
+  deps.log(refusedLine(status, deps.now()));
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (status === 401) headers["WWW-Authenticate"] = "Bearer";
+  return new Response(request.method === "HEAD" ? null : JSON.stringify({ error }), { status, headers });
+}
+
+const refuseUnauthorized = (deps: Deps, request: Request) => refuse(deps, request, 401, UNAUTHORIZED_MESSAGE);
+
+/** The public address and its look-alikes, in the order of data-model.md "Order of checks". */
+async function handlePublic(deps: Deps, request: Request, kind: "public" | "lookalike"): Promise<Response> {
+  if (!await publicKeyAccepted(request, deps.getEnv)) return refuseUnauthorized(deps, request);
+  if (kind === "lookalike") return refuse(deps, request, 404, "Not found.");
+  return refuseUnauthorized(deps, request);
 }
 
 /** One fresh server and transport per request, as in core. */
@@ -101,7 +109,8 @@ export interface AppOptions {
 export function createApp(deps: Deps, _options: AppOptions = { publicTools: PUBLIC_TOOLS }): FetchApp {
   return {
     async fetch(request: Request): Promise<Response> {
-      if (classifyPath(new URL(request.url).pathname) !== "original") return publicRefusal(deps, request.method);
+      const kind = classifyPath(new URL(request.url).pathname);
+      if (kind !== "original") return await handlePublic(deps, request, kind);
       if (request.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
       const provided = request.headers.get("x-brain-key") || new URL(request.url).searchParams.get("key");
       const accessKey = deps.getEnv("MCP_ACCESS_KEY");
