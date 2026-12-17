@@ -4,7 +4,7 @@ import type { Deps, GetEnv } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
-import { quietClock } from "./helpers/clock.ts";
+import { FIXED_NOW, quietClock } from "./helpers/clock.ts";
 import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY } from "./helpers/keys.ts";
 import { captureLog } from "./helpers/log.ts";
 import { publicRequest, rpc, tripwireBody } from "./helpers/requests.ts";
@@ -466,6 +466,23 @@ Deno.test("U288 on every 401 the tripwire body is never read and no store or mod
         assertEquals(trip.bodyWasRead(), false, `${method} ${path}`);
         assertEquals(store.calls, [], `${method} ${path}`);
         assertEquals(fake.requests, [], `${method} ${path}`);
+      }
+    }
+  }
+});
+
+function refusedLog(status: number): string {
+  return `{"event":"public_refused","time":"${FIXED_NOW.toISOString()}","status":${status}}`;
+}
+
+Deno.test("U294 each refused request at the public address or a look-alike writes exactly one public_refused line with its status", async () => {
+  for (const path of ["/public", "/public/", ...LOOKALIKES]) {
+    for (const bearer of [undefined, "1".repeat(64), PUBLIC_KEY]) {
+      for (const method of METHODS) {
+        const { app, cap } = world();
+        const res = await app.fetch(publicRequest({ method, path, bearer }));
+        if (res.status !== 401) continue; // the other statuses are logged in their own tests (U290, U292, U293, U312)
+        assertEquals(cap.lines, [refusedLog(401)], `${method} ${path} ${bearer?.length}`);
       }
     }
   }
