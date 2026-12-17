@@ -417,17 +417,42 @@ function refusedLog(status: number): string {
   return `{"event":"public_refused","time":"${FIXED_NOW.toISOString()}","status":${status}}`;
 }
 
+// Written out, not built by refusedLog, so a wrong shape cannot hide in the expectation.
+const REFUSED_LINES: Record<number, string> = {
+  400: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":400}',
+  401: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+  404: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":404}',
+  405: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":405}',
+  413: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":413}',
+};
+
 Deno.test("U294 each refused request at the public address or a look-alike writes exactly one public_refused line with its status", async () => {
+  const seen = new Set<number>();
+  const check = async (label: string, status: number, request: Request) => {
+    const { app, cap } = world();
+    const res = await app.fetch(request);
+    await res.text();
+    assertEquals(res.status, status, label);
+    assertEquals(cap.lines, [REFUSED_LINES[status]], label);
+    seen.add(status);
+  };
   for (const path of ["/public", "/public/", ...LOOKALIKES]) {
-    for (const bearer of [undefined, "1".repeat(64), PUBLIC_KEY]) {
-      for (const method of METHODS) {
-        const { app, cap } = world();
-        const res = await app.fetch(publicRequest({ method, path, bearer }));
-        if (res.status !== 401) continue; // the other statuses are logged in their own tests (U290, U292, U293, U312)
-        assertEquals(cap.lines, [refusedLog(401)], `${method} ${path} ${bearer?.length}`);
+    const lookalike = LOOKALIKES.includes(path);
+    for (const method of METHODS) {
+      for (const bearer of [undefined, "1".repeat(64)]) {
+        await check(`${method} ${path} bearer ${bearer?.length}`, 401, publicRequest({ method, path, bearer }));
       }
+      await check(`${method} ${path} right key`, lookalike ? 404 : method === "POST" ? 400 : 405, publicRequest({
+        method,
+        path,
+        bearer: PUBLIC_KEY,
+        ...(method === "POST" ? { json: [rpc("tools/list")] } : {}),
+      }));
     }
   }
+  const big = sizedBody(300_000);
+  await check("oversize body", 413, publicRequest({ bearer: PUBLIC_KEY, body: big.stream, headers: big.headers }));
+  assertEquals([...seen].sort(), [400, 401, 404, 405, 413]);
 });
 
 const NOT_FOUND = '{"error":"Not found."}';
