@@ -71,3 +71,10 @@ Deno.test("U308 a segment still changing after 5 rounds is a lookalike", () => {
   // A 40 KB segment that changes in every round is classified and ends as a lookalike.
   assertEquals(classifyPath("/brain/%" + "25".repeat(20_000)), "lookalike");
 });
+
+Deno.test("U309 a decoded slash or backslash inside a segment is split on", () => {
+  for (const path of ["/brain/public%2Fsetup-check", "/brain/x%2Fpublic", "/brain/x%5Cpublic"]) {
+    assertEquals(classifyPath(path), "lookalike", path);
+  }
+  assertEquals(classifyPath("/brain/x%2Fy"), "original");
+});

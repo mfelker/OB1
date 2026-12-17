@@ -36,7 +36,7 @@ export function classifyPath(pathname: string): AddressKind {
   }
   const lookalike = parts.slice(2).some((segment) => {
     const { value, stable } = decode(segment);
-    return !stable || value.toLowerCase().startsWith("public");
+    return !stable || value.split(/[/\\]/).some((part) => part.toLowerCase().startsWith("public"));
   });
   if (lookalike) return "lookalike";
   return "original";
