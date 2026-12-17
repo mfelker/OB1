@@ -73,7 +73,7 @@ export async function runSetupCheck(deps: Deps): Promise<SetupReport> {
     return {
       ok: false,
       checks,
-      warnings: [],
+      warnings: weakKeyWarnings(deps.getEnv),
       thoughts: { other_model: null },
       config: null,
       public_access: publicAccessState(deps.getEnv),

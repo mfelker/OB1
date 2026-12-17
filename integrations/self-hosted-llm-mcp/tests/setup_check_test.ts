@@ -671,3 +671,12 @@ Deno.test("U281 a 32-character MCP_ACCESS_KEY adds no weak_access_key warning, a
     assertEquals(report.ok, true);
   }
 });
+
+Deno.test("U311 with the model settings incomplete, the report still holds public_access and the weak_access_key warning", async () => {
+  const report = await runSetupCheck(setup({ MCP_ACCESS_KEY: SHORT_KEY }).deps);
+  assertEquals(report.config, null);
+  assertEquals(report.public_access, { state: "off" });
+  assertEquals(report.warnings, [WEAK]);
+  const strong = await runSetupCheck(setup({ MCP_ACCESS_KEY: ORIGINAL_KEY }).deps);
+  assertEquals(strong.warnings, []);
+});
