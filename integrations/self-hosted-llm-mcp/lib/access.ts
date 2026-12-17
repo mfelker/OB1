@@ -86,6 +86,7 @@ export async function keysMatch(given: string | null, expected: string | undefin
 export async function publicKeyAccepted(request: Request, getEnv: GetEnv): Promise<boolean> {
   if (publicAccessState(getEnv).state !== "on") return false;
   if (new URL(request.url).searchParams.has("key")) return false;
+  if (request.headers.has("x-brain-key")) return false;
   const authorization = request.headers.get("authorization") ?? "";
   const match = /^bearer +(.*)$/i.exec(authorization);
   if (match === null) return false;
