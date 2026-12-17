@@ -828,3 +828,34 @@ Deno.test("U269 an error that echoes MCP_PUBLIC_ACCESS_KEY reaches the tool repl
   const reply = await pub.client.callTool({ name: "search", arguments: { query: "q" } });
   assertEquals(textOf(reply), "Search error: rejected [redacted]");
 });
+
+Deno.test("U317 with hideModelAddress the model servers' addresses in a reply become [model server]; without it the reply is unchanged", async () => {
+  const EMB = "http://embed.test/v1", CHAT = "http://chat.test/v1";
+  // The embedding base is set with a trailing slash; replies show it without (the configuration strips it).
+  const env = { ...GOOD_ENV, EMBEDDING_API_BASE: `${EMB}/`, CHAT_API_BASE: CHAT };
+  const run = async (options: BuildServerOptions | undefined, embedding: Handler, chat: Handler, call: { name: string; arguments: Record<string, unknown> }) => {
+    const fake = new FakeFetch();
+    fake.on("POST", `${EMB}/embeddings`, embedding);
+    fake.on("POST", `${CHAT}/chat/completions`, chat);
+    const store = new FakeStore();
+    const client = await inMemoryClient(buildServer({ getEnv: (n) => env[n as keyof typeof env], modelFetch: fake.fetch, store, ...quietClock }, options));
+    return textOf(await client.callTool(call));
+  };
+  const ok = embeddingReply(axisVector(0));
+  const boom: Handler = { status: 500, body: "boom" };
+  const search = { name: "search", arguments: { query: "q" } };
+  const capture = { name: "capture_thought", arguments: { content: "An idea" } };
+  const hide = { hideModelAddress: true };
+  // The embedding server's address, in an error reply.
+  assertEquals(await run(hide, boom, boom, search), "Error: The embedding model server at [model server] answered HTTP 500: boom");
+  assertEquals(await run(undefined, boom, boom, search), `Error: The embedding model server at ${EMB} answered HTTP 500: boom`);
+  // The chat server's address, in the skip line of a capture.
+  assertEquals(
+    await run(hide, ok, boom, capture),
+    "Captured as observation — uncategorized\nMetadata extraction skipped: The chat model server at [model server] answered HTTP 500: boom. Saved with default metadata.",
+  );
+  assertEquals(
+    await run({ tools: PUBLIC_TOOLS }, ok, boom, capture),
+    `Captured as observation — uncategorized\nMetadata extraction skipped: The chat model server at ${CHAT} answered HTTP 500: boom. Saved with default metadata.`,
+  );
+});

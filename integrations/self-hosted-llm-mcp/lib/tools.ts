@@ -34,12 +34,23 @@ export interface BuildServerOptions {
 export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpServer {
   const { store } = deps;
   /** Replaces every secret value (longest first) so no reply can carry one, whatever a server or the database echoed. */
-  const redactSecrets = (input: string): string =>
-    ["EMBEDDING_API_KEY", "CHAT_API_KEY", "MCP_ACCESS_KEY", "MCP_PUBLIC_ACCESS_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
+  const redactSecrets = (input: string): string => {
+    const redacted = ["EMBEDDING_API_KEY", "CHAT_API_KEY", "MCP_ACCESS_KEY", "MCP_PUBLIC_ACCESS_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
       .map((name) => deps.getEnv(name))
       .filter((v): v is string => !!v && v.trim() !== "")
       .sort((a, b) => b.length - a.length)
       .reduce((out, secret) => out.split(secret).join("[redacted]"), input);
+    if (!options.hideModelAddress) return redacted;
+    // Replies name a base without its trailing slashes (the configuration strips them), so both forms go.
+    return ["EMBEDDING_API_BASE", "CHAT_API_BASE"]
+      .flatMap((name) => {
+        const v = deps.getEnv(name)?.trim();
+        return v ? [v, v.replace(/\/+$/, "")] : [];
+      })
+      .filter((v) => v !== "")
+      .sort((a, b) => b.length - a.length)
+      .reduce((out, address) => out.split(address).join("[model server]"), redacted);
+  };
   /** The configuration gate: every tool resolves the configuration on each call and refuses under a bad one. */
   const gate = <A>(run: (args: A, ctx: { config: OkConfig; client: ModelClient }) => Promise<ToolReply>) =>
   async (args: A): Promise<ToolReply> => {
