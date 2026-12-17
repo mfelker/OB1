@@ -3,7 +3,7 @@ import { z } from "npm:zod@4.1.13";
 import { resolveConfig } from "./config.ts";
 import { buildCaptureMetadata, parseUsableMetadata } from "./metadata.ts";
 import { createModelClient } from "./model_client.ts";
-import type { Deps, ModelClient, OkConfig, ToolName } from "./types.ts";
+import type { Deps, ModelClient, ModelResult, OkConfig, ToolName } from "./types.ts";
 
 type ToolReply = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -51,6 +51,37 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
       .sort((a, b) => b.length - a.length)
       .reduce((out, address) => out.split(address).join("[model server]"), redacted);
   };
+  /**
+   * At the public address a model error must not name the server in any form (FR-027): Deno and the server
+   * may write the address differently from the setting (host lowercased, cut at 200 characters). So, in a model
+   * failure's message only, every URL and each server's host name, in any case, become [model server].
+   */
+  const hideAddresses = (message: string): string => {
+    const hosts = ["EMBEDDING_API_BASE", "CHAT_API_BASE"]
+      .flatMap((name) => {
+        try {
+          return [new URL(deps.getEnv(name)?.trim() ?? "").hostname];
+        } catch {
+          return [];
+        }
+      })
+      .filter((h) => h !== "")
+      .sort((a, b) => b.length - a.length);
+    const escaped = (h: string) => h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return hosts.reduce(
+      (out, host) => out.replace(new RegExp(escaped(host), "gi"), "[model server]"),
+      message.replace(/https?:\/\/[^\s)"'<>]*/gi, "[model server]"),
+    );
+  };
+  const modelClient = (config: OkConfig): ModelClient => {
+    const client = createModelClient(config, deps.modelFetch);
+    if (!options.hideModelAddress) return client;
+    const hide = async <T>(result: Promise<ModelResult<T>>): Promise<ModelResult<T>> => {
+      const r = await result;
+      return r.ok ? r : { ...r, message: hideAddresses(r.message) };
+    };
+    return { embed: (t) => hide(client.embed(t)), chat: (t) => hide(client.chat(t)), listModels: (role) => hide(client.listModels(role)) };
+  };
   /** The configuration gate: every tool resolves the configuration on each call and refuses under a bad one. */
   const gate = <A>(run: (args: A, ctx: { config: OkConfig; client: ModelClient }) => Promise<ToolReply>) =>
   async (args: A): Promise<ToolReply> => {
@@ -64,7 +95,7 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
         true,
       );
     }
-    const reply = await run(args, { config, client: createModelClient(config, deps.modelFetch) });
+    const reply = await run(args, { config, client: modelClient(config) });
     return { ...reply, content: reply.content.map((c) => ({ ...c, text: redactSecrets(c.text) })) };
   };
   const thoughtUrl = (id: string): string =>

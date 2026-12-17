@@ -860,6 +860,41 @@ Deno.test("U317 with hideModelAddress the model servers' addresses in a reply be
   );
 });
 
+Deno.test("U321 with hideModelAddress a model error shows no part of the server's address in any form; a thought's own URL is untouched", async () => {
+  const BASE_MIXED = "http://MacBook-Pro.local:11434/v1";
+  const env = { ...GOOD_ENV, EMBEDDING_API_BASE: BASE_MIXED };
+  const run = async (options: BuildServerOptions | undefined, embedding: Handler, call: { name: string; arguments: Record<string, unknown> }, store = new FakeStore()) => {
+    // Requests go out with the URL normalized (host lowercased), so the fake routes that form.
+    const sent = "http://macbook-pro.local:11434/v1";
+    const fake = new FakeFetch().on("POST", `${sent}/embeddings`, embedding).on("POST", `${sent}/chat/completions`, chatReply("{}"));
+    const client = await inMemoryClient(buildServer({ getEnv: (n) => env[n as keyof typeof env], modelFetch: fake.fetch, store, ...quietClock }, options));
+    return textOf(await client.callTool(call));
+  };
+  const hide = { hideModelAddress: true };
+  const search = { name: "search_thoughts", arguments: { query: "q" } };
+  // Deno names the URL in normalized form: the host lowercased.
+  const refused: Handler = { networkError: "error sending request for url (http://macbook-pro.local:11434/v1/embeddings): client error (Connect)" };
+  assertEquals(
+    await run(hide, refused, search),
+    "Error: The embedding model server at [model server] could not be reached: error sending request for url ([model server]): client error (Connect)",
+  );
+  assertEquals(
+    await run(undefined, refused, search),
+    `Error: The embedding model server at ${BASE_MIXED} could not be reached: error sending request for url (http://macbook-pro.local:11434/v1/embeddings): client error (Connect)`,
+  );
+  // A server reply that names the address, cut at 200 characters inside it; and the bare host name in another case.
+  const pad = "x".repeat(170);
+  const cut: Handler = { status: 500, body: `${pad} upstream http://MacBook-Pro.local:11434/v1/internal failed` };
+  assertEquals(await run(hide, cut, search), `Error: The embedding model server at [model server] answered HTTP 500: ${pad} upstream [model server]`);
+  const bare: Handler = { status: 500, body: "connect to MACBOOK-PRO.LOCAL refused" };
+  assertEquals(await run(hide, bare, search), "Error: The embedding model server at [model server] answered HTTP 500: connect to [model server] refused");
+  // A stored thought's own URL is content, not a model error: it comes back as stored.
+  const store = new FakeStore();
+  store.seed({ content: "Read https://example.org/heron-notes later", metadata: {} });
+  store.override.matchThoughts = () => Promise.resolve({ data: [{ id: "seed-1", content: "Read https://example.org/heron-notes later", metadata: {}, similarity: 0.9, created_at: "2026-01-01T00:00:00.000Z" }] });
+  assertStringIncludes(await run(hide, embeddingReply(axisVector(0)), search, store), "Read https://example.org/heron-notes later");
+});
+
 /** A rig whose onSaved records each thought id it is given, and how many rows the store held at that moment. */
 async function savedRig(env: Record<string, string | undefined> = GOOD_ENV, opts: { embedding?: Handler; chat?: Handler } = {}) {
   const saved: string[] = [];
