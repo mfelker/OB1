@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
-import { buildServer } from "../lib/tools.ts";
+import { buildServer, type BuildServerOptions, PUBLIC_TOOLS } from "../lib/tools.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { inMemoryClient } from "./helpers/mcp.ts";
@@ -23,7 +23,7 @@ interface Rig {
 /** A server over the real config, client and metadata modules; only the model server and database are fake. */
 async function rig(
   env: Record<string, string | undefined> = GOOD_ENV,
-  opts: { embedding?: Handler; chat?: Handler | Handler[] } = {},
+  opts: { embedding?: Handler; chat?: Handler | Handler[]; options?: BuildServerOptions } = {},
 ): Promise<Rig> {
   const e = { ...env };
   const fake = new FakeFetch();
@@ -31,7 +31,7 @@ async function rig(
   const chat = opts.chat ?? chatReply('{"topics":["alpha"],"type":"idea"}');
   fake.on("POST", `${BASE}/chat/completions`, ...(Array.isArray(chat) ? chat : [chat]));
   const store = new FakeStore();
-  const client = await inMemoryClient(buildServer({ getEnv: (n) => e[n], modelFetch: fake.fetch, store, ...quietClock }));
+  const client = await inMemoryClient(buildServer({ getEnv: (n) => e[n], modelFetch: fake.fetch, store, ...quietClock }, opts.options));
   return { env: e, fake, store, client };
 }
 
@@ -766,4 +766,188 @@ Deno.test("U145 no tool reply contains any of the four secrets, even when the fa
     assertEquals(t, p.expected, p.label);
     for (const secret of secrets) assert(!t.includes(secret), `${p.label}: reply contains a secret: ${t}`);
   }
+});
+
+const SIX_TOOLS = ["capture_thought", "fetch", "list_thoughts", "search", "search_thoughts", "thought_stats"];
+
+Deno.test("U265 PUBLIC_TOOLS is exactly the six names", () => {
+  assertEquals([...PUBLIC_TOOLS].sort(), SIX_TOOLS);
+});
+
+Deno.test("U266 a server built with the public tools lists the six, schemas and annotations equal to one built without options", async () => {
+  const plain = await rig();
+  const pub = await rig(GOOD_ENV, { options: { tools: PUBLIC_TOOLS } });
+  const { tools: want } = await plain.client.listTools();
+  const { tools: got } = await pub.client.listTools();
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+  assertEquals(got.map((t: { name: string }) => t.name).sort(), SIX_TOOLS);
+  assertEquals([...got].sort(byName), [...want].sort(byName));
+});
+
+Deno.test("U267 a subset lists only that subset, [] lists nothing, and a call outside the list gets the unknown-tool error with no store or model call", async () => {
+  const names = async (client: { listTools(): Promise<{ tools: { name: string }[] }> }) => (await client.listTools()).tools.map((t) => t.name).sort();
+  const subset = await rig(GOOD_ENV, { options: { tools: ["search", "fetch"] } });
+  assertEquals(await names(subset.client), ["fetch", "search"]);
+  const none = await rig(GOOD_ENV, { options: { tools: [] } });
+  assertEquals(await names(none.client), []);
+  for (const { client, store, fake } of [subset, none]) {
+    const reply = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(reply.isError, true);
+    assertEquals(textOf(reply), "MCP error -32602: Tool capture_thought not found");
+    assertEquals(store.calls, []);
+    assertEquals(fake.requests, []);
+  }
+});
+
+Deno.test("U268 a capture through a server built with the public options stores the same row as one without", async () => {
+  const content = "Call Ada about the draft";
+  const stored = async (options?: BuildServerOptions) => {
+    const { client, store } = await rig(GOOD_ENV, {
+      embedding: embeddingReply(axisVector(3)),
+      chat: chatReply('{"topics":["alpha"],"type":"task","people":["Ada"]}'),
+      options,
+    });
+    const result = await client.callTool({ name: "capture_thought", arguments: { content } });
+    return { reply: textOf(result), rows: store.rows };
+  };
+  const plain = await stored();
+  const pub = await stored({ tools: PUBLIC_TOOLS, onSaved: () => {}, hideModelAddress: true });
+  assertEquals(plain.rows.length, 1);
+  assertEquals(plain.rows[0].embedding, axisVector(3));
+  assertEquals(pub, plain);
+});
+
+Deno.test("U269 an error that echoes MCP_PUBLIC_ACCESS_KEY reaches the tool reply as [redacted]", async () => {
+  const PK = "public-secret-EEEE5555";
+  const { client, store } = await rig({ ...GOOD_ENV, MCP_PUBLIC_ACCESS_KEY: PK });
+  store.fail.matchThoughts = `rejected ${PK}`;
+  const plain = await client.callTool({ name: "search", arguments: { query: "q" } });
+  assertEquals(textOf(plain), "Search error: rejected [redacted]");
+  const pub = await rig({ ...GOOD_ENV, MCP_PUBLIC_ACCESS_KEY: PK }, { options: { tools: PUBLIC_TOOLS } });
+  pub.store.fail.matchThoughts = `rejected ${PK}`;
+  const reply = await pub.client.callTool({ name: "search", arguments: { query: "q" } });
+  assertEquals(textOf(reply), "Search error: rejected [redacted]");
+});
+
+Deno.test("U317 with hideModelAddress the model servers' addresses in a reply become [model server]; without it the reply is unchanged", async () => {
+  const EMB = "http://embed.test/v1", CHAT = "http://chat.test/v1";
+  // The embedding base is set with a trailing slash; replies show it without (the configuration strips it).
+  const env = { ...GOOD_ENV, EMBEDDING_API_BASE: `${EMB}/`, CHAT_API_BASE: CHAT };
+  const run = async (options: BuildServerOptions | undefined, embedding: Handler, chat: Handler, call: { name: string; arguments: Record<string, unknown> }) => {
+    const fake = new FakeFetch();
+    fake.on("POST", `${EMB}/embeddings`, embedding);
+    fake.on("POST", `${CHAT}/chat/completions`, chat);
+    const store = new FakeStore();
+    const client = await inMemoryClient(buildServer({ getEnv: (n) => env[n as keyof typeof env], modelFetch: fake.fetch, store, ...quietClock }, options));
+    return textOf(await client.callTool(call));
+  };
+  const ok = embeddingReply(axisVector(0));
+  const boom: Handler = { status: 500, body: "boom" };
+  const search = { name: "search", arguments: { query: "q" } };
+  const capture = { name: "capture_thought", arguments: { content: "An idea" } };
+  const hide = { hideModelAddress: true };
+  // The embedding server's address, in an error reply.
+  assertEquals(await run(hide, boom, boom, search), "Error: The embedding model server at [model server] answered HTTP 500: boom");
+  assertEquals(await run(undefined, boom, boom, search), `Error: The embedding model server at ${EMB} answered HTTP 500: boom`);
+  // The chat server's address, in the skip line of a capture.
+  assertEquals(
+    await run(hide, ok, boom, capture),
+    "Captured as observation — uncategorized\nMetadata extraction skipped: The chat model server at [model server] answered HTTP 500: boom. Saved with default metadata.",
+  );
+  assertEquals(
+    await run({ tools: PUBLIC_TOOLS }, ok, boom, capture),
+    `Captured as observation — uncategorized\nMetadata extraction skipped: The chat model server at ${CHAT} answered HTTP 500: boom. Saved with default metadata.`,
+  );
+});
+
+/** A rig whose onSaved records each thought id it is given, and how many rows the store held at that moment. */
+async function savedRig(env: Record<string, string | undefined> = GOOD_ENV, opts: { embedding?: Handler; chat?: Handler } = {}) {
+  const saved: string[] = [];
+  const rowsAtCall: number[] = [];
+  const holder: { r?: Rig } = {};
+  holder.r = await rig(env, { ...opts, options: { onSaved: (id) => (saved.push(id), rowsAtCall.push(holder.r!.store.rows.length)) } });
+  return { ...holder.r, saved, rowsAtCall };
+}
+
+Deno.test("U270 a successful capture calls onSaved once with the thought id, before the reply is returned; the other tools never call it", async () => {
+  const { client, store, saved, rowsAtCall } = await savedRig();
+  const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assert(!result.isError);
+  assertEquals(store.rows.length, 1);
+  // Already called when the reply arrived, with the row in the store at that moment.
+  assertEquals(saved, [store.rows[0].id]);
+  assertEquals(rowsAtCall, [1]);
+  // Other tools: none calls it.
+  store.seed({ id: "s-1", content: "Seeded", embedding: axisVector(0), metadata: { type: "idea" } });
+  for (
+    const call of [
+      { name: "search", arguments: { query: "q" } },
+      { name: "fetch", arguments: { id: "s-1" } },
+      { name: "search_thoughts", arguments: { query: "q" } },
+      { name: "list_thoughts", arguments: {} },
+      { name: "thought_stats", arguments: {} },
+    ]
+  ) {
+    await client.callTool(call);
+  }
+  assertEquals(saved.length, 1);
+});
+
+Deno.test("U271 when the embedding fails and the row couldn't be removed, onSaved is called with the id", async () => {
+  for (const how of ["delete errors", "delete reports deleted: false"]) {
+    const { client, store, saved } = await savedRig();
+    store.fail.setEmbedding = EMB_FAIL;
+    if (how === "delete errors") store.fail.deleteIfInsertedByCall = "delete exploded";
+    else store.override.deleteIfInsertedByCall = () => Promise.resolve({ data: { deleted: false } });
+    const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(textOf(result), MAY, how);
+    assertEquals(store.rows.length, 1, how);
+    assertEquals(saved, [store.rows[0].id], how);
+  }
+});
+
+Deno.test("U272 when the embedding fails and the read-back fails, onSaved is called with the id", async () => {
+  const { client, store, saved } = await savedRig();
+  store.fail.setEmbedding = EMB_FAIL;
+  store.fail.readBack = "read exploded";
+  const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(textOf(result), MAY);
+  assertEquals(store.rows.length, 1);
+  assertEquals(saved, [store.rows[0].id]);
+});
+
+Deno.test("U273 when the text was already in the brain and the embedding fails, onSaved is called with the existing id", async () => {
+  for (const embedding of [axisVector(5), null]) {
+    const { client, store, saved } = await savedRig();
+    store.seed({ id: "old-1", content: "An idea", embedding, metadata: { type: "idea" } });
+    store.fail.setEmbedding = EMB_FAIL;
+    const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(result.isError, true);
+    assertStringIncludes(textOf(result), "This text was already in your brain");
+    assertEquals(saved, ["old-1"]);
+  }
+});
+
+Deno.test("U274 when the row was removed again, onSaved is not called", async () => {
+  const { client, store, saved } = await savedRig();
+  store.fail.setEmbedding = EMB_FAIL;
+  const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(textOf(result), `Embedding could not be saved: ${EMB_FAIL}. The thought was not kept; capture it again.`);
+  assertEquals(store.rows, []);
+  assertEquals(saved, []);
+});
+
+Deno.test("U275 when nothing was stored, onSaved is not called", async () => {
+  // The embedding failed first.
+  const first = await savedRig(GOOD_ENV, { embedding: { status: 500, body: "boom" } });
+  const a = await first.client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(a.isError, true);
+  assertEquals(first.store.calls.filter((c) => c.method === "upsertThought"), []);
+  assertEquals(first.saved, []);
+  // The upsert failed.
+  const second = await savedRig();
+  second.store.fail.upsertThought = "duplicate key";
+  const b = await second.client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(textOf(b), "Failed to capture: duplicate key");
+  assertEquals(second.saved, []);
 });
