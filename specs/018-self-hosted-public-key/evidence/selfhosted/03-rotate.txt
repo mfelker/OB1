@@ -1,0 +1,15 @@
+## after changing the public key and recreating functions
+PASS | old public key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | new public key | expected 200 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+PASS | original key at F | expected 200 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+
+## after clearing the public key and recreating functions
+PASS | the last public key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | no key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | original key as Bearer | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | original key at F | expected 200 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+  setup check public_access:
+   ok: True | public_access: {"state": "off"}
+  key in the recreated container log: full 0, first 8 0
+  key in the recreated container log: full 0, first 8 0
+  key in the recreated container log: full 0, first 8 0

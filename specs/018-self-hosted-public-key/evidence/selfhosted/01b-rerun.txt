@@ -1,0 +1,8 @@
+## rerun: 300 KB rows (the first run had a path typo in the driver)
+PASS | public key, 300 KB, stated length | expected 413 | got 413 | {"error":"Request body too large."}
+PASS | public key, 300 KB, chunked (no length) | expected 413 | got 413 | {"error":"Request body too large."}
+PASS | original address, right key, 300 KB | expected 413 | got 413 | {"error":"Request body too large."}
+## /%70ublic: the gateway decodes it to /public (research R2, line 16)
+PASS | /%70ublic, no key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | /%70ublic, the original key as x-brain-key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | //public with the key (gateway: /public) | expected 200 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c

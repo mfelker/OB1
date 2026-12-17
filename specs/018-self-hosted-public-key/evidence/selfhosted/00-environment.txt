@@ -1,0 +1,15 @@
+date: 2026-12-17T07:28Z
+machine: Apple M4 Max, macOS 15.7.2
+docker: 29.9.2, compose: 5.6.1
+ollama: ollama version is 0.40.19
+models: embedding qwen3-embedding:4b, chat llama3.1:8b, at http://host.docker.internal:11434/v1
+supabase stack: self-hosted/v0.8.5 (recipe pin self-hosted/v0.8.5)
+recipe: recipes/self-hosted-supabase-mcp from fork main 8d78529b
+function: integrations/self-hosted-llm-mcp from contrib/mfelker/self-hosted-public-key 25f491e5
+  db supabase/postgres:17.6.1.136 5432/tcp
+  functions supabase/edge-runtime:v1.79.2 
+  api-gw envoyproxy/envoy:v1.39.6 127.0.0.1:8000->8000/tcp
+  rest postgrest/postgrest:v14.18 3000/tcp
+  storage supabase/storage-api:v1.98.6 5000/tcp
+gateway published on: 127.0.0.1:8000 
+local override: api-gw ports !override [127.0.0.1:8000:8000/tcp]; functions env_file ./public-key.env (mode 600); .env set to mode 600 after setup.sh

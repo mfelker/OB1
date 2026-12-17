@@ -1,0 +1,48 @@
+## setup check with the original key
+ok: True | public_access: {"state": "on"} | warnings: [] | checks: [('config', True), ('embedding_reachable', True), ('embedding_model', True), ('embedding_dimension', True), ('chat_reachable', True), ('chat_model', True), ('chat_metadata', True)]
+
+## quickstart table, F/public
+PASS | tools/list, public key | expected 200 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+  tools: ['search', 'fetch', 'search_thoughts', 'list_thoughts', 'thought_stats', 'capture_thought']
+  capture via public:
+   isError: False | Captured as observation — bird, nature
+  search via public:
+   found heron: True
+  search at F with the original key:
+   found heron: True
+PASS | no key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | wrong key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | original key as Bearer | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | original key as x-brain-key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | original key as ?key= | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | public key as ?key= | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | public key as x-brain-key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+/private/tmp/claude-501/s/032025328287/scratchpad/live018/step1.sh: line 19: /tmp/../private/tmp/claude-501/s/032025328287/scratchpad/live018/b300k: No such file or directory
+curl: option --data-binary: error encountered when reading a file
+curl: try 'curl --help' or 'curl --manual' for more information
+FAIL | public key, 300 KB, stated length | expected 413 | got  | 
+curl: option --data-binary: error encountered when reading a file
+curl: try 'curl --help' or 'curl --manual' for more information
+FAIL | public key, 300 KB, chunked (no length) | expected 413 | got  | 
+PASS | 50 MB, no key | expected 401,503 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | GET with the key | expected 405 | got 405 | {"error":"Method not allowed."}
+PASS | F/public/setup-check with the key | expected 404 | got 404 | {"error":"Not found."}
+PASS | F/public/../setup-check, public key (path as is) | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+
+## added by T052
+PASS | batch with the key | expected 400 | got 400 | {"error":"Batch requests are not accepted."}
+PASS | look-alike /PUBLIC with the key | expected 404 | got 404 | {"error":"Not found."}
+PASS | look-alike /publicx with the key | expected 404 | got 404 | {"error":"Not found."}
+FAIL | look-alike /%70ublic with the key | expected 404 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+PASS | look-alike /public%2Fsetup-check with the key | expected 400,404 | got 400 | 
+PASS | OPTIONS /public, no key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+PASS | OPTIONS /public, with the key | expected 405 | got 405 | {"error":"Method not allowed."}
+PASS | original address, wrong key | expected 401 | got 401 | {"error":"Unauthorized: missing or invalid authentication."}
+curl: option --data-binary: error encountered when reading a file
+curl: try 'curl --help' or 'curl --manual' for more information
+FAIL | original address, right key, 300 KB | expected 413 | got  | 
+PASS | original address, right key, tools/list | expected 200 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+PASS | F/public/../?key=<original> (path as is) | expected 200,401 | got 200 | event: message data: {"result":{"tools":[{"name":"search","title":"Search Open Brain","description":"Search Open Brain memories by meaning. Use this read-only c
+  capture whose client disconnects at 0.3 s:
+   curl exit after 0.305301s, code 000
+   (curl exit status 28)
