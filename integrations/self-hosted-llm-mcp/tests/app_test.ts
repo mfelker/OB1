@@ -5,8 +5,9 @@ import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from ".
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
 import { quietClock } from "./helpers/clock.ts";
+import { ORIGINAL_KEY } from "./helpers/keys.ts";
 
-const KEY = "test-key";
+const KEY = ORIGINAL_KEY;
 
 /** Core's CORS headers (server/index.ts). */
 const CORE_CORS: Record<string, string> = {

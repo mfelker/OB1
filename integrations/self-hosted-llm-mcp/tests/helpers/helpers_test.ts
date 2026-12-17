@@ -14,6 +14,10 @@ import { FakeFetch, type RecordedRequest } from "./fake_fetch.ts";
 import { FakeStore } from "./fake_store.ts";
 import { inMemoryClient, mcpCall } from "./mcp.ts";
 import { todo } from "./todo.ts";
+import { DIGEST_PAIR, envWith, NON_ASCII_KEY, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY, SPACED_KEY } from "./keys.ts";
+import { originalRequest, publicRequest, rpc, sizedBody, tripwireBody } from "./requests.ts";
+import { captureLog } from "./log.ts";
+import { FIXED_NOW } from "./clock.ts";
 
 function echoServer(): McpServer {
   const server = new McpServer({ name: "harness", version: "0.0.0" });
@@ -257,3 +261,81 @@ Deno.test("H19 todo registers a test ignored unless RUN_TODO is 1", async () => 
   }
   assertEquals(registered.map((d) => [d.name, d.ignore]), [["T-off", true], ["T-on", false], ["T-zero", true]]);
 });
+
+Deno.test("H20 tripwire body records a read when pulled and stays quiet when not", async () => {
+  const quiet = tripwireBody();
+  publicRequest({ body: quiet.stream });
+  await new Promise((r) => setTimeout(r, 0));
+  assertEquals(quiet.bodyWasRead(), false);
+  const read = tripwireBody();
+  await assertRejects(() => publicRequest({ body: read.stream }).text());
+  assertEquals(read.bodyWasRead(), true);
+});
+
+Deno.test("H21 sizedBody streams exactly its bytes, counts what was pulled, and sets or omits content-length", async () => {
+  const stated = sizedBody(40_000, { chunk: 16_384 });
+  const req = publicRequest({ body: stated.stream, headers: stated.headers });
+  assertEquals(req.headers.get("content-length"), "40000");
+  assertEquals((await req.arrayBuffer()).byteLength, 40_000);
+  assertEquals(stated.pulledBytes(), 40_000);
+  const none = sizedBody(10, { statedLength: "none" });
+  assertEquals(publicRequest({ body: none.stream, headers: none.headers }).headers.get("content-length"), null);
+  const lying = sizedBody(300_000, { statedLength: 10 });
+  assertEquals(publicRequest({ body: lying.stream, headers: lying.headers }).headers.get("content-length"), "10");
+  const partial = sizedBody(100_000, { chunk: 16_384 });
+  const reader = partial.stream.getReader();
+  await reader.read();
+  await reader.cancel();
+  assertEquals(partial.pulledBytes() <= 2 * 16_384, true);
+  assertEquals(partial.cancelled(), true);
+});
+
+Deno.test("H22 publicRequest and originalRequest build the stated URL, method and credentials", async () => {
+  const pub = publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") });
+  assertEquals(pub.url, FUNCTION_URL_FOR_TEST + "/public");
+  assertEquals(pub.method, "POST");
+  assertEquals(pub.headers.get("authorization"), `Bearer ${PUBLIC_KEY}`);
+  assertEquals(await pub.json(), { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+  const look = publicRequest({ path: "/PUBLIC", method: "GET", query: { key: "k" } });
+  assertEquals(look.url, FUNCTION_URL_FOR_TEST + "/PUBLIC?key=k");
+  assertEquals(look.headers.get("authorization"), null);
+  const viaHeader = originalRequest({ key: ORIGINAL_KEY });
+  assertEquals(viaHeader.url, FUNCTION_URL_FOR_TEST);
+  assertEquals(viaHeader.headers.get("x-brain-key"), ORIGINAL_KEY);
+  const viaQuery = originalRequest({ key: ORIGINAL_KEY, via: "query", path: "/setup-check", method: "GET" });
+  assertEquals(viaQuery.url, `${FUNCTION_URL_FOR_TEST}/setup-check?key=${ORIGINAL_KEY}`);
+  assertEquals(viaQuery.headers.get("x-brain-key"), null);
+});
+
+Deno.test("H23 the placeholder keys have the stated shapes and the digest pair shares two digest bytes", async () => {
+  assertEquals([ORIGINAL_KEY.length, PUBLIC_KEY.length, SHORT_KEY.length], [64, 64, 31]);
+  assert(ORIGINAL_KEY !== PUBLIC_KEY);
+  assert(SPACED_KEY.length >= 32 && SPACED_KEY.includes(" "));
+  assert(NON_ASCII_KEY.length >= 32 && /[^\x00-\x7f]/.test(NON_ASCII_KEY));
+  const [a, b] = DIGEST_PAIR;
+  assert(a !== b && a.length === b.length);
+  const digest = async (k: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)));
+  const [da, db] = [await digest(a), await digest(b)];
+  assertEquals([da[0], da[1]], [db[0], db[1]]);
+  assert(da.some((v, i) => v !== db[i]));
+});
+
+Deno.test("H24 envWith gives both keys and the model settings, and an override of undefined unsets one", () => {
+  const env = envWith();
+  assertEquals(env("MCP_ACCESS_KEY"), ORIGINAL_KEY);
+  assertEquals(env("MCP_PUBLIC_ACCESS_KEY"), PUBLIC_KEY);
+  assert(!!env("EMBEDDING_API_BASE") && !!env("EMBEDDING_MODEL") && !!env("CHAT_MODEL"));
+  const off = envWith({ MCP_PUBLIC_ACCESS_KEY: undefined, CHAT_MODEL: "other" });
+  assertEquals(off("MCP_PUBLIC_ACCESS_KEY"), undefined);
+  assertEquals(off("CHAT_MODEL"), "other");
+});
+
+Deno.test("H25 captureLog collects lines in order and gives the fixed clock", () => {
+  const cap = captureLog();
+  cap.log("a");
+  cap.log("b");
+  assertEquals(cap.lines, ["a", "b"]);
+  assertEquals(cap.now().toISOString(), FIXED_NOW.toISOString());
+});
+
+const FUNCTION_URL_FOR_TEST = "http://localhost/self-hosted-llm-mcp";

@@ -11,8 +11,9 @@ import type { RecordedRequest } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall } from "./helpers/mcp.ts";
 import { quietClock } from "./helpers/clock.ts";
+import { ORIGINAL_KEY } from "./helpers/keys.ts";
 
-const KEY = "test-key";
+const KEY = ORIGINAL_KEY;
 const BASE = "http://model.test/v1";
 const EMB_MODEL = "embed-1536";
 const CHAT_MODEL = "chat-small";
