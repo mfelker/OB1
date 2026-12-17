@@ -31,3 +31,21 @@ Deno.test("U247 a stated length of 262,145 gets 413 before a single byte is pull
   assertEquals(result, { ok: false, status: 413 });
   assertEquals(sized.pulledBytes(), 0);
 });
+
+Deno.test("U248 a 1 MB body with no stated length gets 413 having pulled at most the limit plus one chunk, and the stream is cancelled", async () => {
+  const chunk = 16_384;
+  const sized = sizedBody(1_048_576, { statedLength: "none", chunk });
+  const result = await readBounded(publicRequest({ body: sized.stream, headers: sized.headers }));
+  assertEquals(result, { ok: false, status: 413 });
+  assertEquals(sized.pulledBytes() <= LIMIT + chunk, true);
+  assertEquals(sized.cancelled(), true);
+});
+
+Deno.test("U249 a false stated length (says 10, sends 300 KB) gets 413, with the same bound on bytes pulled", async () => {
+  const chunk = 16_384;
+  const sized = sizedBody(300_000, { statedLength: 10, chunk });
+  const result = await readBounded(publicRequest({ body: sized.stream, headers: sized.headers }));
+  assertEquals(result, { ok: false, status: 413 });
+  assertEquals(sized.pulledBytes() <= LIMIT + chunk, true);
+  assertEquals(sized.cancelled(), true);
+});
