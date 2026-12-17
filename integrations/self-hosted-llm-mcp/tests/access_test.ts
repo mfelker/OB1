@@ -224,3 +224,10 @@ Deno.test("U232 another scheme, no scheme, or trailing text is refused", async (
     assertEquals(await publicKeyAccepted(request, envWith()), false, value);
   }
 });
+
+Deno.test("U233 a wrong key, one character short or one character long, is refused", async () => {
+  const wrong = PUBLIC_KEY.slice(0, -1) + (PUBLIC_KEY.endsWith("a") ? "b" : "a");
+  for (const key of [wrong, PUBLIC_KEY.slice(0, -1), PUBLIC_KEY + "a"]) {
+    assertEquals(await publicKeyAccepted(publicRequest({ bearer: key }), envWith()), false, key);
+  }
+});
