@@ -941,6 +941,20 @@ Deno.test("U271 when the embedding fails and the row couldn't be removed, onSave
   }
 });
 
+Deno.test("U322 a capture whose store throws after the upsert stored the row still calls onSaved once with the id", async () => {
+  for (const method of ["setEmbedding", "readBack"] as const) {
+    const { client, store, saved } = await savedRig();
+    if (method === "readBack") store.fail.setEmbedding = EMB_FAIL;
+    const thrown = () => Promise.reject(new Error("socket hang up"));
+    if (method === "setEmbedding") store.override.setEmbedding = thrown;
+    else store.override.readBack = thrown;
+    const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(textOf(result), "Error: socket hang up", method);
+    assertEquals(store.rows.length, 1, method);
+    assertEquals(saved, [store.rows[0].id], method);
+  }
+});
+
 Deno.test("U272 when the embedding fails and the read-back fails, onSaved is called with the id", async () => {
   const { client, store, saved } = await savedRig();
   store.fail.setEmbedding = EMB_FAIL;

@@ -275,6 +275,12 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
       ),
     },
   }, gate(async ({ content }: { content: string }, { config, client }) => {
+    // The ID of a stored thought not yet reported to onSaved, so a store that throws after the upsert is still logged (FR-025).
+    let unreported: string | null = null;
+    const reportSaved = (id: string) => {
+      unreported = null;
+      options.onSaved?.(id);
+    };
     try {
       const [embedded, chatted] = await Promise.all([client.embed(content), client.chat(content)]);
       if (!embedded.ok) throw new Error(embedded.message);
@@ -282,30 +288,32 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
       const metadata = buildCaptureMetadata(extracted, config.embedding.model);
       const upserted = await store.upsertThought(content, metadata);
       if ("error" in upserted) return text(`Failed to capture: ${upserted.error}`, true);
+      unreported = upserted.data.id;
       const saved = await store.setEmbedding(upserted.data.id, embedded.value);
       if ("error" in saved) {
         const id = upserted.data.id;
         const prefix = `Embedding could not be saved: ${saved.error}.`;
         const back = await store.readBack(id);
         if ("error" in back) {
-          options.onSaved?.(id);
+          reportSaved(id);
           return text(`${prefix} ${MAY_BE_SAVED}`, true);
         }
         if (back.data.createdAt === back.data.updatedAt && back.data.embeddingIsNull) {
           const removed = await store.deleteIfInsertedByCall(id, back.data.createdAt);
           if ("error" in removed || !removed.data.deleted) {
-            options.onSaved?.(id);
+            reportSaved(id);
             return text(`${prefix} ${MAY_BE_SAVED}`, true);
           }
+          unreported = null;
           return text(`${prefix} The thought was not kept; capture it again.`, true);
         }
-        options.onSaved?.(id);
+        reportSaved(id);
         return text(
           `${prefix} This text was already in your brain; its metadata was updated but its embedding was not. Capture it again to repair.`,
           true,
         );
       }
-      options.onSaved?.(upserted.data.id);
+      reportSaved(upserted.data.id);
       const meta = metadata as Record<string, unknown>;
       let confirmation = `Captured as ${meta.type || "thought"}`;
       if (Array.isArray(meta.topics) && meta.topics.length) confirmation += ` — ${(meta.topics as string[]).join(", ")}`;
@@ -321,6 +329,7 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
       if (skipReason !== null) confirmation += `\nMetadata extraction skipped: ${skipReason}. Saved with default metadata.`;
       return text(confirmation);
     } catch (err) {
+      if (unreported !== null) reportSaved(unreported);
       return errorText(err);
     }
   })));
