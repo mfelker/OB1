@@ -927,3 +927,27 @@ Deno.test("U273 when the text was already in the brain and the embedding fails, 
     assertEquals(saved, ["old-1"]);
   }
 });
+
+Deno.test("U274 when the row was removed again, onSaved is not called", async () => {
+  const { client, store, saved } = await savedRig();
+  store.fail.setEmbedding = EMB_FAIL;
+  const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(textOf(result), `Embedding could not be saved: ${EMB_FAIL}. The thought was not kept; capture it again.`);
+  assertEquals(store.rows, []);
+  assertEquals(saved, []);
+});
+
+Deno.test("U275 when nothing was stored, onSaved is not called", async () => {
+  // The embedding failed first.
+  const first = await savedRig(GOOD_ENV, { embedding: { status: 500, body: "boom" } });
+  const a = await first.client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(a.isError, true);
+  assertEquals(first.store.calls.filter((c) => c.method === "upsertThought"), []);
+  assertEquals(first.saved, []);
+  // The upsert failed.
+  const second = await savedRig();
+  second.store.fail.upsertThought = "duplicate key";
+  const b = await second.client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(textOf(b), "Failed to capture: duplicate key");
+  assertEquals(second.saved, []);
+});
