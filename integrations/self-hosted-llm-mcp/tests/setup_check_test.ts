@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
 import { runSetupCheck } from "../lib/setup_check.ts";
-import type { CheckResult, Deps } from "../lib/types.ts";
+import type { CheckResult, Deps, PublicAccessState } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { quietClock } from "./helpers/clock.ts";
@@ -614,5 +614,42 @@ Deno.test("U279 public_access is reported even when the model settings are incom
     assertEquals(report.config, null);
     assertEquals(report.public_access, want, JSON.stringify(env));
     assertEquals(report.ok, false);
+  }
+});
+
+Deno.test("U282 with both keys set, in each state, the whole report equals the expected report", async () => {
+  const states: [Record<string, string>, PublicAccessState, boolean][] = [
+    [{ MCP_ACCESS_KEY: ORIGINAL_KEY }, { state: "off" }, true],
+    [{ MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY }, { state: "on" }, true],
+    [
+      { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY },
+      { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." },
+      false,
+    ],
+  ];
+  for (const [keys, public_access, ok] of states) {
+    const report = await runSetupCheck(setup({ ...BASE_ENV, ...keys }).deps);
+    assertEquals(report, {
+      ok,
+      checks: [
+        { id: "config", ok: true },
+        { id: "embedding_reachable", role: "embedding", ok: true },
+        { id: "embedding_model", role: "embedding", ok: true },
+        { id: "embedding_dimension", role: "embedding", ok: true },
+        { id: "chat_reachable", role: "chat", ok: true },
+        { id: "chat_model", role: "chat", ok: true },
+        { id: "chat_metadata", role: "chat", ok: true },
+      ],
+      warnings: [],
+      thoughts: { other_model: 0 },
+      config: {
+        embedding: { base: BASE, model: "emb-m", key_set: false },
+        chat: { base: BASE, model: "chat-m", key_set: false, inherits: ["base"] },
+        timeout_ms: report.config!.timeout_ms,
+      },
+      public_access,
+    });
+    const text = JSON.stringify(report);
+    assert(!text.includes(ORIGINAL_KEY) && !text.includes(PUBLIC_KEY), "a key is in the report");
   }
 });
