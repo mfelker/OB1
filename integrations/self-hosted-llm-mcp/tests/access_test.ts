@@ -130,3 +130,10 @@ Deno.test("U223 a 31-character key gives misconfigured, shorter than 32", () => 
     reason: "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters.",
   });
 });
+
+Deno.test("U224 a public key equal to MCP_ACCESS_KEY gives misconfigured, same as", () => {
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY })), {
+    state: "misconfigured",
+    reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY.",
+  });
+});

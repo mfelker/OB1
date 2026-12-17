@@ -47,6 +47,9 @@ export function classifyPath(pathname: string): AddressKind {
 export function publicAccessState(getEnv: GetEnv): PublicAccessState {
   const publicKey = getEnv("MCP_PUBLIC_ACCESS_KEY");
   if (publicKey === undefined || publicKey.trim() === "") return { state: "off" };
+  if (publicKey === getEnv("MCP_ACCESS_KEY")) {
+    return { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." };
+  }
   if (publicKey.length < MIN_KEY_LENGTH) {
     return { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters." };
   }
