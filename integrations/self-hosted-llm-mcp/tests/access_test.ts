@@ -195,3 +195,10 @@ Deno.test("U310 with a valid public key, an original key under 32 characters is 
 Deno.test("U228 Authorization: Bearer <public key> is accepted when the state is on", async () => {
   assertEquals(await publicKeyAccepted(publicRequest({ bearer: PUBLIC_KEY }), envWith()), true);
 });
+
+Deno.test("U229 the Bearer scheme is accepted in any letter case", async () => {
+  for (const scheme of ["bearer", "BEARER", "bEaReR"]) {
+    const request = publicRequest({ headers: { authorization: `${scheme} ${PUBLIC_KEY}` } });
+    assertEquals(await publicKeyAccepted(request, envWith()), true, scheme);
+  }
+});
