@@ -1,0 +1,35 @@
+# Notes for the upstream PR
+
+Reasoning to carry into the upstream PR description. The PR is written from this file, after upstream #533 merges. Re-check the state of every linked PR and issue first.
+
+## Decision 1: a bad key gets HTTP 401 at both addresses
+
+**Decided by the owner**: 2026-12-16 (spec FR-020)
+
+**What changes**: the server in #533 answers a missing or wrong key with HTTP 200 and a JSON-RPC `-32001` error. This PR replaces that with HTTP 401 and a `WWW-Authenticate: Bearer` challenge, at the original address as well as the new public one.
+
+**Why**:
+
+1. **Clients retry without end on a 200.** Issue #512 reports about 1.95 million function calls in about four days after a key change, because clients took the 200 for a passing fault.
+2. **The MCP specification asks for a 401** when a credential is missing or invalid (2025-11-25, Authorization, Error Handling, as cited in #512).
+3. **It behaved well with Claude.** In a one-off test against a throwaway server, Claude met a 401 with two tries, 4 seconds apart, then stopped and told the user to sign in again. It worked again once the key was accepted. This was one trial, and Claude's reaction to the 200 reply was not tested.
+4. **One rule for both addresses** is easier to understand, document and test than two.
+5. **It is cheaper to refuse.** A 401 needs no request id, so the server no longer reads a stranger's whole request body first.
+
+**Say openly in the PR**:
+
+- It changes a reply that was reviewed and approved in #533. That reply copied the core server, which moved from 401 to 200 in #243 to give strict clients a clearer error. #512, by the author of #243, explains why that backfired.
+- Until #513 merges, this integration and the core server answer a bad key differently. The direction is the same as #513.
+- Clients with a right key see no change.
+
+**Alternative rejected**: keep the 200 at the original address until #513 merges. It would have made a smaller PR, but it keeps a known fault in an integration that has no established upstream users to protect.
+
+## Related upstream work to link
+
+| Item | Relation |
+|------|----------|
+| #533 | Adds the integration this PR changes |
+| #512, #513 | The retry problem, and the same 401 change for the core server |
+| #243 | Where the HTTP 200 reply came from |
+| #216, #551, #552, #553 | Constant-time key checks in other servers |
+| #340 | Claude connector failures around sign-in discovery |

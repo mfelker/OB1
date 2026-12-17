@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Open: FR-018 (marking publicly saved thoughts) and FR-020 (bad key at the home address). Both need the owner's answer.
+- Open: FR-018 (marking publicly saved thoughts). FR-020 was answered on 2026-12-16 (401 at both addresses).
 - HTTP statuses and header names appear on purpose: they are the contract with Claude's connector, not an implementation choice.
