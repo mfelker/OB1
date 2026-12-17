@@ -47,3 +47,8 @@ Deno.test("U215 a segment that can't be decoded is compared as it is and doesn't
   assertEquals(classifyPath("/brain/%ZZ"), "original");
   assertEquals(classifyPath("/brain/public%E0%A4%A"), "lookalike");
 });
+
+Deno.test("U216 a function deployed as public fails closed", () => {
+  assertEquals(classifyPath("/public"), "lookalike");
+  assertEquals(classifyPath("/public/setup-check"), "lookalike");
+});

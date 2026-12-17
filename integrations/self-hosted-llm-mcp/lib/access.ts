@@ -23,6 +23,7 @@ function decode(segment: string): string {
 /** Whether a path is the public address, a look-alike of it, or the original address. */
 export function classifyPath(pathname: string): AddressKind {
   const parts = pathname.split("/");
+  if (decode(parts[1] ?? "").toLowerCase() === "public") return "lookalike";
   if (parts[2] === "public" && (parts.length === 3 || (parts.length === 4 && parts[3] === ""))) {
     return "public";
   }
