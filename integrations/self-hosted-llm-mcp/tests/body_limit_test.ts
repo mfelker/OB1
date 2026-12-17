@@ -49,3 +49,16 @@ Deno.test("U249 a false stated length (says 10, sends 300 KB) gets 413, with the
   assertEquals(sized.pulledBytes() <= LIMIT + chunk, true);
   assertEquals(sized.cancelled(), true);
 });
+
+Deno.test("U250 the limit counts bytes, not characters: 131,073 two-byte characters (262,146 bytes) get 413", async () => {
+  const fits = await readBounded(publicRequest({ body: "é".repeat(131_072) }));
+  assertEquals(fits, { ok: true, text: "é".repeat(131_072) });
+  const over = await readBounded(publicRequest({ body: "é".repeat(131_073) }));
+  assertEquals(over, { ok: false, status: 413 });
+});
+
+Deno.test("U251 an empty body, and a request with no body, are accepted as the empty string", async () => {
+  assertEquals(await readBounded(publicRequest({ body: "" })), { ok: true, text: "" });
+  assertEquals(await readBounded(publicRequest({ method: "GET" })), { ok: true, text: "" });
+  assertEquals(await readBounded(publicRequest({ method: "POST" })), { ok: true, text: "" });
+});
