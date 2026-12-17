@@ -557,22 +557,23 @@ Deno.test("U284 /public/ behaves the same as /public", async () => {
 
 Deno.test("U285 no reply from the public address or a look-alike carries an Access-Control header", async () => {
   const big = () => sizedBody(300_000);
-  const requests: [string, () => Request][] = [
-    ["accepted", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
-    ["401", () => publicRequest({ json: rpc("tools/list") })],
-    ["401 look-alike", () => publicRequest({ path: "/Public", json: rpc("tools/list") })],
-    ["404", () => publicRequest({ path: "/Public", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
-    ["405", () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
-    ["405 OPTIONS", () => publicRequest({ method: "OPTIONS", bearer: PUBLIC_KEY })],
-    ["413", () => {
+  const requests: [string, number, () => Request][] = [
+    ["accepted", 200, () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["401", 401, () => publicRequest({ json: rpc("tools/list") })],
+    ["401 look-alike", 401, () => publicRequest({ path: "/Public", json: rpc("tools/list") })],
+    ["404", 404, () => publicRequest({ path: "/Public", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["405", 405, () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
+    ["405 OPTIONS", 405, () => publicRequest({ method: "OPTIONS", bearer: PUBLIC_KEY })],
+    ["413", 413, () => {
       const b = big();
       return publicRequest({ bearer: PUBLIC_KEY, body: b.stream, headers: b.headers });
     }],
   ];
-  for (const [label, make] of requests) {
+  for (const [label, status, make] of requests) {
     const { app } = world();
     const res = await app.fetch(make());
     await res.text();
+    assertEquals(res.status, status, label);
     assertEquals([...res.headers.keys()].filter((k) => k.startsWith("access-control-")), [], label);
   }
 });
