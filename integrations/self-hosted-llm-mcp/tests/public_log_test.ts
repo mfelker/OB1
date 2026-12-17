@@ -51,3 +51,15 @@ Deno.test("U256 one tools/call with a successful JSON reply gives one event, ok 
     { tool: "search_thoughts", ok: true },
   ]);
 });
+
+const sse = (message: unknown) => `event: message\ndata: ${JSON.stringify(message)}\n\n`;
+
+Deno.test("U257 the same call answered as an SSE stream gives the same event", () => {
+  assertEquals(toolCallEvents(call("search_thoughts"), sse(JSON.parse(okReply())), "text/event-stream"), [
+    { tool: "search_thoughts", ok: true },
+  ]);
+  assertEquals(
+    toolCallEvents(call("fetch"), sse({ jsonrpc: "2.0", id: 1, result: { isError: true, content: [] } }), "text/event-stream; charset=utf-8"),
+    [{ tool: "fetch", ok: false }],
+  );
+});

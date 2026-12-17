@@ -19,11 +19,22 @@ export function toolCallLine(event: ToolCallEvent, now: Date): string {
 
 const TOOL_NAMES: readonly string[] = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
 
+/** The JSON-RPC messages in a reply, from a JSON body or the `data:` lines of an event stream. */
+function replyMessages(replyText: string | null, contentType: string | null): unknown[] {
+  if (!replyText) return [];
+  if (contentType?.toLowerCase().includes("text/event-stream")) {
+    return replyText.split(/\r?\n/)
+      .filter((line) => line.startsWith("data:"))
+      .map((line) => JSON.parse(line.slice(5)));
+  }
+  return [JSON.parse(replyText)];
+}
+
 /** The tool calls in a request and whether each succeeded, from the request and its reply. */
-export function toolCallEvents(requestText: string, replyText: string | null, _replyContentType: string | null): ToolCallEvent[] {
+export function toolCallEvents(requestText: string, replyText: string | null, replyContentType: string | null): ToolCallEvent[] {
   const request = JSON.parse(requestText);
   const name = request.params?.name;
   const tool = TOOL_NAMES.includes(name) ? name as ToolCallEvent["tool"] : "unknown";
-  const reply = JSON.parse(replyText ?? "");
+  const reply = replyMessages(replyText, replyContentType)[0] as { result?: { isError?: boolean } };
   return [{ tool, ok: reply.result?.isError !== true }];
 }
