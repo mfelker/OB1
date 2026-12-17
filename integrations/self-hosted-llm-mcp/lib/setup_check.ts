@@ -93,11 +93,12 @@ export async function runSetupCheck(deps: Deps): Promise<SetupReport> {
     modelCheck("chat", config.chat.model, chatModels, chat),
     chatMetadata(chat),
   ];
+  const publicAccess = publicAccessState(deps.getEnv);
   return {
-    ok: checks.every((c) => c.ok),
+    ok: checks.every((c) => c.ok) && publicAccess.state !== "misconfigured",
     checks,
     warnings, thoughts: { other_model: otherModel },
     config: configBlock(config),
-    public_access: publicAccessState(deps.getEnv),
+    public_access: publicAccess,
   };
 }

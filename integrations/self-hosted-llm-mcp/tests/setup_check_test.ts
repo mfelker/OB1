@@ -575,3 +575,27 @@ Deno.test("U277 public_access is on for a valid key, and ok is unchanged", async
   assertEquals(report.public_access, { state: "on" });
   assertEquals(report.ok, true);
 });
+
+Deno.test("U278 each misconfigured reason appears as a misconfigured state and makes ok false", async () => {
+  const cases: [string, Record<string, string>, string][] = [
+    ["equal keys", { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }, "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY."],
+    ["short public key", { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: SHORT_KEY }, "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters."],
+    [
+      "unusable characters",
+      { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: SPACED_KEY },
+      "MCP_PUBLIC_ACCESS_KEY contains a space or a character that can't be sent in a header.",
+    ],
+    [
+      "short original key",
+      { MCP_ACCESS_KEY: SHORT_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY },
+      "MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.",
+    ],
+  ];
+  for (const [label, keys, reason] of cases) {
+    const report = await runSetupCheck(setup({ ...BASE_ENV, ...keys }).deps);
+    assertEquals(report.public_access, { state: "misconfigured", reason }, label);
+    assertEquals(report.ok, false, label);
+    // The model checks themselves all pass: only the misconfiguration fails the report.
+    assert(report.checks.every((c) => c.ok), label);
+  }
+});
