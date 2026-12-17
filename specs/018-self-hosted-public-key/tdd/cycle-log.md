@@ -1203,3 +1203,35 @@ Each changed test names FR-020 (the original address now refuses with 401 instea
 - T048 no credential patterns in the changed files; no `.sql` or binary files changed; U195 (no bare imports) green over the new `lib/` files.
 - T050 OB1 gate `ob1-gate-v2.yml` "Run review checks", run locally: base schema from `upstream/main`, `CHANGED_FILES = git diff --name-only upstream/main...HEAD` (37 files), `CONTRIB_DIRS = integrations/self-hosted-llm-mcp`, `PR_TITLE = "[integrations] Public access key for the self-hosted MCP server"`, `check-jsonschema` in a scratch venv. Result `failed=false`, 15 of 15 passed. (Without a title, only "PR format" fails, as expected.) Fork-ci strict: pass (T043).
 - T051 scope: `git diff --stat 0e2512e7..HEAD` gives 22 files, all under `integrations/self-hosted-llm-mcp/`. The task's command, `contrib/mfelker/self-hosted-llm...HEAD`, also lists `recipes/work-operating-model-activation/*`. Those files come from upstream #453 (`1dd6f718`, already on `upstream/main`), which the base merge `0e2512e7` brought in as its first parent. They are not part of this change and won't be in the upstream PR.
+
+## T049 audit (cold agent): FAIL
+
+`tdd/verification.md` at `281aebee`.
+
+- Counts: 125 behaviors (60 PROVEN, 64 LIKELY, 1 TEST_AFTER, 0 NO_TEST), 13 of 13 criteria covered end to end, 27 of 30 auditor mutants killed (M11 real; M16 and M17 equivalent).
+- The auditor replayed all 88 stream commit and behavior pairs, and each matched the log's claim of a red or a first-run pass.
+- It found 6 HIGH test smells or survivors and 1 TEST_AFTER. Remediation tasks are T059–T068.
+- The integrator confirmed the two runtime claims with a probe: a 262,144-byte `sizedBody` gets 415 at both addresses, and `Bearer<key>` with no space gets 401 today but no test sends it.
+- The mutant list is kept at `tdd/mutants.json`.
+
+## T065: U241's mutant (F7)
+
+U241 passed on its first run; its cycle entry above says "no mutant". The audit's mutant M13 makes the original address also accept the public key, and it is killed by U241 (`tdd/verification.md`, Mutation results). That is U241's recorded mutant from here on.
+
+## T067: corrections and accepted exceptions (F8, F9, F10, F15, F17, F18)
+
+This log is append only, so these correct the entries above instead of editing them.
+
+**Corrections to stream R's entries (F10).**
+
+- The entries for A25 and A28–A36 and A38 say `- test: tests/app_test.ts "A… ..."`. The tests are in `tests/public_acceptance_test.ts`, as their headings say.
+- Several stream R first-run passes end their `red:` line with "(1 failed)". For a first-run pass there was no failing run; the `first-run pass:` line and its mutant are the evidence.
+- U283's red: the entry says "status 401 vs 200". Replayed (test from `e49b52a9`, code from its parent), it fails with `TypeError: Cannot read properties of undefined (reading 'tools')`, because the 401 reply has no `result`. It is a red for the same reason, worded differently.
+
+**Accepted exceptions, with reasons.**
+
+- **F8: generic red lines for 14 stream K behaviors.** The lines for U208, U210, U216, U308, U309, U217, U221, U224, U225, U310, U228, U229, U230 and U236 were written after the fact. The auditor and the integrator both replayed the reds against the parent code, and they are real. The evidence lives in those replays, not in the lines.
+- **F9: the original address's 413 branch landed in `e49b52a9` (U283), before U299 (`3006c899`).** U299 is graded on that basis. The re-applied mutant at merge (body read without a limit) is killed by U299.
+- **F15: U267 pins the SDK's unknown-tool text; U283 pins its capability keys.** These are the observable replies of the pinned SDK 1.24.3. A changed SDK version should make them fail.
+- **F17: eager tests (U267, U304, U271, U275).** Each holds one row of the test list, whose row lists several cases on purpose. Splitting them would renumber DONE rows.
+- **F18: U319 and A38 patch `console` and `Deno.env`.** Deno runs the tests in one file one after another (the folder doesn't use `--parallel`), and both restore in `finally`.
