@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { classifyPath, keysMatch, publicAccessState } from "../lib/access.ts";
+import { classifyPath, keysMatch, publicAccessState, publicKeyAccepted } from "../lib/access.ts";
+import { publicRequest } from "./helpers/requests.ts";
 import { DIGEST_PAIR, envWith, ORIGINAL_KEY, PUBLIC_KEY } from "./helpers/keys.ts";
 
 Deno.test("U208 /<fn>/public and /<fn>/public/ are public", () => {
@@ -189,4 +190,8 @@ Deno.test("U310 with a valid public key, an original key under 32 characters is 
     state: "misconfigured",
     reason: "MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.",
   });
+});
+
+Deno.test("U228 Authorization: Bearer <public key> is accepted when the state is on", async () => {
+  assertEquals(await publicKeyAccepted(publicRequest({ bearer: PUBLIC_KEY }), envWith()), true);
 });

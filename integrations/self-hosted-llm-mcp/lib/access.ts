@@ -83,8 +83,11 @@ export async function keysMatch(given: string | null, expected: string | undefin
 }
 
 /** Whether a request carries the public key the way the public address accepts it. */
-export function publicKeyAccepted(_request: Request, _getEnv: GetEnv): Promise<boolean> {
-  throw new Error("not implemented");
+export async function publicKeyAccepted(request: Request, getEnv: GetEnv): Promise<boolean> {
+  if (publicAccessState(getEnv).state !== "on") return false;
+  const authorization = request.headers.get("authorization") ?? "";
+  if (!authorization.startsWith("Bearer ")) return false;
+  return await keysMatch(authorization.slice("Bearer ".length), getEnv("MCP_PUBLIC_ACCESS_KEY"));
 }
 
 /** Whether a request carries the original key the way the original address accepts it. */
