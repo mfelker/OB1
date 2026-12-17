@@ -1300,3 +1300,18 @@ Every fix passed against the current code first (no real bug found). Each mutant
 - change: U314 polls up to 2 s for two log lines instead of sleeping 50 ms; U300's loop sends `/other` and is labelled `/other`; H23 pins SPACED_KEY and NON_ASCII_KEY lengths to 40; H24 pins the three model settings to their literals.
 - proof: U314 mutant (`onSaved` does not log): `Values are not equal.` after the 2 s bound (1 failed); U300 wrong status 204, H23 wrong length 41, H24 wrong chat model: each `Values are not equal.` (1 failed).
 - notes: `deno fmt --check` reports two unformatted test files; not changed by this stream (lint is clean).
+
+## T068 re-audit: PASS_WITH_GAPS
+
+The re-audit is in `tdd/verification.md` under "Re-audit (T068)".
+
+- Findings 1–7 are all cleared, each by its named test failing alone under its named mutant. M11 is now killed by U232 and M25 by U294 itself.
+- No `lib/` change and no loosened test.
+- The strengthening grades TEST_AFTER, as expected.
+
+Closed by the integrator after the re-audit, so no further audit round is needed ([cap-tdd-audit-rounds]):
+
+- F16, the rest of it, accepted: U253 repeats U252, and U300's `OPTIONS` half repeats spec 004's U180. Each stays because it pins its own row of the test list, and removing either would drop a DONE row's test.
+- `tdd/mutants.json`: M11's test name updated to U232's new name ("… no separator …"), so the committed list runs M11 instead of reporting "could not run".
+- The `tdd/test-list.md` row for U238 now says what the test covers since T061: the misconfigured states. The `off` cases can't carry the configured value, and U231 and U286 cover them.
+- LOW findings 20–22 are unchanged. They are outside the remediation's scope and left as recorded.

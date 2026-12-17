@@ -230,7 +230,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 - [x] T046 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc "integrations/self-hosted-llm-mcp/**/*.md"` in `W`, and over `specs/018-self-hosted-public-key/**` in `S`.
 - [x] T047 [P] README check: Prerequisites, numbered steps, Expected outcome, relative links resolve, the `docs/05-tool-audit.md` link.
 - [x] T048 [P] Secret, binary, profanity and SQL-safety scan of `F`; U195 (no bare imports) covers the three new `lib/` files.
-- [ ] T049 TDD audit: `/speckit-tdd-verify` on a fresh agent with no context writes `tdd/verification.md` with PASS or PASS_WITH_GAPS. Remediate HIGH and MED with tasks that each name the mutant they kill, then one scoped re-audit ([cap-tdd-audit-rounds]).
+- [x] T049 TDD audit: `/speckit-tdd-verify` on a fresh agent with no context writes `tdd/verification.md` with PASS or PASS_WITH_GAPS. Remediate HIGH and MED with tasks that each name the mutant they kill, then one scoped re-audit ([cap-tdd-audit-rounds]).
 
 ### TDD remediation (from the T049 audit, `tdd/verification.md`, verdict FAIL)
 
@@ -245,7 +245,7 @@ Each task is cleared only when its named mutant fails the named test itself. Tes
 - [x] T065 [U241] F7: record M13 (the original address also accepts the public key; killed by U241) as U241's mutant in `tdd/cycle-log.md`. Integrator only.
 - [x] T066 MED, in the test files that own each: U285 and A38 assert each case's status (F11); U278 asserts the seven check ids with `ok: true` (F12); U282 pins `timeout_ms` as a literal (F13); U314 waits on a bounded condition, not 50 ms (F14); U300's `/public` label matches its request (F16); H23 and H24 assert exact values (F19). Each strengthened assertion is shown failing under a mutant or a deliberately wrong expected value.
 - [x] T067 MED, integrator only, in `tdd/cycle-log.md`: correct stream R's templated entries (file names of A25 and A28–A38, the "(1 failed)" on first-run passes, U283's replayed red) (F10); record as accepted exceptions, with reasons: K's 14 generic red lines, whose reds the audit replayed as real (F8); the 413 branch ahead of U299 (F9); the SDK-pinned text in U267 and U283 (F15); the eager tests (F17); the global `console`/`Deno.env` patching in sequential tests (F18).
-- [ ] T068 Scoped re-audit of findings 1–7 and the touched MED rows with `tdd/mutants.json`, on a fresh agent ([cap-tdd-audit-rounds]).
+- [x] T068 Scoped re-audit of findings 1–7 and the touched MED rows with `tdd/mutants.json`, on a fresh agent ([cap-tdd-audit-rounds]).
 
 - [x] T050 OB1 gate run locally (the [fork-feature-pipeline] stage 7 recipe) and `node .fork/ci/bin/run-folder.mjs --mode strict` on the folder.
 - [x] T051 Scope check: `git -C W diff --stat contrib/mfelker/self-hosted-llm...HEAD` lists only `integrations/self-hosted-llm-mcp/`.

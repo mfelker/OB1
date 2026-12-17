@@ -194,7 +194,7 @@
       "tests": [
         {
           "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
-          "name": "U232 another scheme, no scheme, or trailing text is refused"
+          "name": "U232 another scheme, no scheme, no separator, or trailing text is refused"
         },
         {
           "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",

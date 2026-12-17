@@ -109,7 +109,7 @@ Entry point: `createApp(deps).fetch(request)`, the same function `index.ts` serv
 | U235 | The right Bearer with `?key=<anything>`, and with an empty `?key=`, is refused | FR-004, EC-2 | example | DONE | `tests/access_test.ts` "U235 …" |
 | U236 | The right Bearer with an `x-brain-key` header (right, wrong or empty) is refused | FR-004, EC-2 | example | DONE | `tests/access_test.ts` "U236 …" |
 | U237 | The original key as Bearer is refused | FR-004 | example | DONE | `tests/access_test.ts` "U237 …" |
-| U238 | With the state `off` or `misconfigured`, a Bearer equal to the configured value is refused | FR-003, FR-006 | example | DONE | `tests/access_test.ts` "U238 …" |
+| U238 | With the state `misconfigured` (same as the original key, 31 characters, a space inside, a short original key), a Bearer equal to the configured value is refused; the `off` cases can't carry the configured value and are covered by U231 and U286 (narrowed in T061) | FR-003, FR-006 | example | DONE | `tests/access_test.ts` "U238 …" |
 | U320 | The right public key sent only in `x-api-key`, `x-auth-token`, `Proxy-Authorization` or the request body is refused | FR-002, contracts/public-address.md | example | DONE | `tests/access_test.ts` "U320 …" |
 
 `originalKeyAccepted` (FR-005, FR-019).

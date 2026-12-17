@@ -178,3 +178,51 @@ Mutant list used (for the re-audit): `/private/tmp/claude-501/s/032025328287/scr
 - **Coverage**: none (profile `coverage: null`).
 - **Spec 004 tests** that this feature did not change were not graded.
 - **Performance and load**: no criterion, not assessed.
+
+## Re-audit (T068)
+
+Scoped re-audit, from cold context, of the remediation commits `6ecf5b10..25f491e5` (code branch HEAD `25f491e5`). It covers findings 1–7 and the MED rows the remediation changed (11, 12, 13, 14, 16, 19). It does not repeat the full audit.
+
+**Verdict: PASS_WITH_GAPS.** All seven HIGH findings are cleared. Each strengthened test now fails alone under its named mutant, and M11, the one real survivor, is killed by U232. The remaining gaps are the evidence grades (LIKELY, and TEST_AFTER for the strengthening, as expected), the part of F16 that was left open, and a stale test name in `tdd/mutants.json`.
+
+How it was checked:
+
+- Baseline at `25f491e5`: `deno task test` gives 379 passed, 0 failed. Each named test passes when run alone.
+- The hand mutants ran in a throwaway detached worktree under the scratchpad (since removed). Each mutant was applied once. Each named test was run alone with `--filter "/^<id> /"` and gave `0 passed | 1 failed`. The worktree was restored to a clean `git status` after each mutant.
+- `node .fork/ci/bin/mutate.mjs --only M11,M13,M25,M29,M30`, with its report in the scratchpad, gave: M13, M25, M29 and M30 **killed** by their named test alone, none of them `suiteOnly`. M11 **could not run** because U232 was renamed (see "New"). Re-run with a scratch copy of the list carrying U232's current name, M11 was **killed** by U232 (1 of 1 failed). The real worktree did not change (`changedInRealWorktree: []`).
+- No remediation commit changed `lib/`: `git diff 6ecf5b10 25f491e5 -- integrations/self-hosted-llm-mcp/lib` is empty. Only 5 test files changed.
+- No test was loosened. Every changed assertion was either added or made exact. `every`, `>= 32`, `!!` and `!== 413` became exact equalities. A27 keeps its old `every` check, and A38 keeps its old `length > 0` check and sweeps. U238 dropped three cases: unset, empty and non-ASCII. Those were the vacuous ones that F3 named, and the test now states why they cannot be sent. The "off" half of U238's row is still exercised at the routing level by U286 (`off`, with a sendable Bearer, gets the 401).
+- Two old tests were checked against the new mutants. At `6ecf5b10`, the old U315 **passes** under the "notification refused 400" mutant, and the old U285 **passes** under the "405 answered as 404" mutant. The new tests fail under both, so the strengthening is real.
+
+| # | Sev | Result | Evidence (named test run alone, `1 failed` unless stated) |
+| --- | --- | --- | --- |
+| 1 | HIGH | CLEARED | U293b and U299 now send `paddedToolsList(262_144)` with `content-type: application/json`. The helper asserts the byte length is exact. The tests assert 200, id 1 and a non-empty tool list, and U293b also asserts `cap.lines` equals `[]`. Mutant `BODY_LIMIT_BYTES = 262143`: U293b `Values are not equal: at the limit`; U299 the same |
+| 2 | HIGH | CLEARED | U294 has no `continue`. Every path, method and Bearer combination asserts its status and then `cap.lines` equal to a literal line. It ends by asserting that 400, 401, 404, 405 and 413 were all seen. M25 (tool): killed by U294 alone, `POST /public right key`. Hand mutant `refuse()` without `deps.log`: U294 fails, `POST /public bearer undefined` |
+| 3 | HIGH | CLEARED | Each of the 4 cases asserts that the state is `misconfigured` and that the Authorization header is exactly `Bearer <configured>`. A positive control (on, right key, accepted) follows. Mutant: `publicKeyAccepted` skips the state check when the configured value is printable ASCII. U238 fails, `same as the original key` |
+| 4 | HIGH | CLEARED | U315 asserts status 202 and `cap.lines` equal to `[]`. A27 asserts the three literal 401 lines. Mutant `refuse()` without `deps.log`: A27 fails. A real mutant for U315 (a notification at /public refused with 400): U315 fails, while the old U315 passed under it |
+| 5 | HIGH | CLEARED | U307 compares with the literal `"Error: The embedding model server at [model server] answered HTTP 500: boom"`. Mutant `lib/tools.ts` `join("[model server]")` changed to `join("[model]")`: U307 fails. M29 (tool): killed by U307 |
+| 6 | HIGH | CLEARED | U232 adds `` `Bearer${PUBLIC_KEY}` ``. M11 (`/^bearer *(.*)$/i`): killed by U232 alone (tool, with U232's current name) |
+| 7 | HIGH | CLEARED | cycle-log.md "## T065" records M13 as U241's mutant. M13 (tool): killed by U241 alone. U241 now grades LIKELY (first-run pass, recorded mutant killed) |
+| 11 | MED | CLEARED | U285 carries a status per case and asserts it before the header check. A38 carries a status per request and asserts the exact 13 log lines (saved id, two tool calls, ten refusals). Mutant "405 answered as 404": U285 fails (`405`) and A38 fails (`GET`); the old U285 passed under it. Mutant `refuse()` without `deps.log`: A38 fails |
+| 12 | MED | CLEARED | U278 asserts the seven `[id, ok]` pairs exactly. Mutant that drops the passing `config` check from `lib/setup_check.ts`: U278 fails (`equal keys`) |
+| 13 | MED | CLEARED | U282 expects `timeout_ms: 60000`. Mutant `lib/config.ts` default 60000 changed to 30000: U282 fails |
+| 14 | MED | CLEARED | U314 polls in 5 ms steps until `cap.lines.length >= 2`, bounded at 2 s. Passes in about 0.6 s. Mutant: `onSaved` does not log. U314 fails after the bound (3 s run) |
+| 16 | MED | PARTLY CLEARED | U300's loop now sends and labels `/other` (the label mismatch is gone). The redundancy part of the row is **neither fixed nor recorded as an accepted exception in T067**: U253 against U252, and U300's OPTIONS half against U180. This is a MED gap, not a blocker |
+| 19 | MED | CLEARED | H23 pins `SPACED_KEY.length` and `NON_ASCII_KEY.length` to 40. H24 pins the three model settings to literals. Mutants on `tests/helpers/keys.ts` (`SPACED_KEY` at 41 characters; `TEST_CHAT_MODEL` changed to `"chat-big"`): H23 fails and H24 fails |
+
+Accepted exceptions (T067), checked only for a recorded reason. Each is in cycle-log.md "## T067" with a reason:
+
+- F8: the reds were replayed by the auditor and the integrator.
+- F9: U299 is graded on that basis, and the re-applied mutant is killed.
+- F10: corrections to the file names, the "(1 failed)" wording and U283's replayed red.
+- F15: these are the observable replies of SDK 1.24.3.
+- F17: each test holds one multi-case row; splitting would renumber DONE rows.
+- F18: tests within a file run one after another, and both tests restore their globals in `finally`.
+
+Evidence grade: every remediated test was strengthened after the audit, so these changes grade TEST_AFTER under the rubric. This is expected and noted here; it is not a finding.
+
+New, from this re-audit (all LOW):
+
+- **`tdd/mutants.json` holds U232's old name** for M11 (`"U232 another scheme, no scheme, or trailing text is refused"`). With the list as committed, `mutate.mjs` reports M11 as `could not run`. Update the name to `"U232 another scheme, no scheme, no separator, or trailing text is refused"`.
+- **test-list.md row U238** still says "With the state `off` or `misconfigured`". The test now covers `misconfigured` only. The `off` half has no sendable configured value, so it lives in U231 (empty Bearer) and U286 (`off` with a Bearer). Align the row text, or note it.
+- Findings 20–22 (LOW) were out of the remediation's scope and are unchanged.
