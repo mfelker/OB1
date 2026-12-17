@@ -552,13 +552,26 @@ Deno.test("U285 no reply from the public address or a look-alike carries an Acce
   }
 });
 
+/** A tools/list JSON-RPC message padded with a "pad" param to exactly `bytes` UTF-8 bytes. */
+function paddedToolsList(bytes: number): string {
+  const base = JSON.stringify(rpc("tools/list", { pad: "" }));
+  const text = JSON.stringify(rpc("tools/list", { pad: "a".repeat(bytes - new TextEncoder().encode(base).length) }));
+  assertEquals(new TextEncoder().encode(text).length, bytes);
+  return text;
+}
+
+async function assertToolsListReply(res: Response, label: string): Promise<void> {
+  assertEquals(res.status, 200, label);
+  const message = await parseMessage(res);
+  assertEquals((message as { id: unknown }).id, 1, label);
+  assert(toolNames(message).length > 0, label);
+}
+
 Deno.test("U293b a body of exactly 262,144 bytes at the public address is not refused as too large", async () => {
   const { app, cap } = world();
-  const exact = sizedBody(262_144);
-  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: exact.stream, headers: exact.headers }));
-  await res.text();
-  assert(res.status !== 413, `status ${res.status}`);
-  assertEquals(cap.lines.filter((l) => l.includes('"status":413')), []);
+  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: paddedToolsList(262_144), headers: { "content-type": "application/json" } }));
+  await assertToolsListReply(res, "at the limit");
+  assertEquals(cap.lines, []);
 });
 
 Deno.test("U300 OPTIONS still gets 200 ok with CORS headers, and no request at the original address writes a log line", async () => {
@@ -670,10 +683,8 @@ Deno.test("U299 with the right key a body over the limit gets 413 with CORS head
   assertEquals(refused.status, 413);
   assertCors(refused);
   assertEquals(await refused.text(), '{"error":"Request body too large."}');
-  const exact = sizedBody(262_144);
-  const served = await app.fetch(originalRequest({ key: ORIGINAL_KEY, body: exact.stream, headers: exact.headers }));
-  await served.text();
-  assert(served.status !== 413, `status ${served.status}`);
+  const served = await app.fetch(originalRequest({ key: ORIGINAL_KEY, body: paddedToolsList(262_144), headers: { "content-type": "application/json" } }));
+  await assertToolsListReply(served, "at the limit");
   const small = await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
   assertEquals(small.status, 200);
 });
