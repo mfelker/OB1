@@ -662,3 +662,12 @@ Deno.test("U280 a 31-character MCP_ACCESS_KEY adds exactly the weak_access_key w
   assertEquals(report.warnings, [WEAK]);
   assertEquals(report.ok, true);
 });
+
+Deno.test("U281 a 32-character MCP_ACCESS_KEY adds no weak_access_key warning, and neither does an unset one", async () => {
+  const key32 = "a".repeat(32);
+  for (const keys of [{ MCP_ACCESS_KEY: key32 }, { MCP_ACCESS_KEY: ORIGINAL_KEY }, {}] as Record<string, string>[]) {
+    const report = await runSetupCheck(setup({ ...BASE_ENV, ...keys }).deps);
+    assertEquals(report.warnings, [], JSON.stringify(keys));
+    assertEquals(report.ok, true);
+  }
+});
