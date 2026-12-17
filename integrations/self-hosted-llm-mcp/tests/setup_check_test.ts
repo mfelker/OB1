@@ -599,3 +599,20 @@ Deno.test("U278 each misconfigured reason appears as a misconfigured state and m
     assert(report.checks.every((c) => c.ok), label);
   }
 });
+
+Deno.test("U279 public_access is reported even when the model settings are incomplete", async () => {
+  const expected: [Record<string, string>, unknown][] = [
+    [{}, { state: "off" }],
+    [{ MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY }, { state: "on" }],
+    [
+      { MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY },
+      { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." },
+    ],
+  ];
+  for (const [env, want] of expected) {
+    const report = await runSetupCheck(setup(env).deps);
+    assertEquals(report.config, null);
+    assertEquals(report.public_access, want, JSON.stringify(env));
+    assertEquals(report.ok, false);
+  }
+});

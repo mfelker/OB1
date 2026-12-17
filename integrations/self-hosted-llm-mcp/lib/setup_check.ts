@@ -62,7 +62,14 @@ export async function runSetupCheck(deps: Deps): Promise<SetupReport> {
       { id: "config", ok: false, reason },
       ...CHECK_IDS.map(([id, role]) => ({ id, role, ok: false, reason: skipped })),
     ];
-    return { ok: false, checks, warnings: [], thoughts: { other_model: null }, config: null };
+    return {
+      ok: false,
+      checks,
+      warnings: [],
+      thoughts: { other_model: null },
+      config: null,
+      public_access: publicAccessState(deps.getEnv),
+    };
   }
   const client = createModelClient(config, deps.modelFetch);
   const [embedding, chat, embeddingModels, chatModels, all, matching] = await Promise.all([
