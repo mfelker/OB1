@@ -1,6 +1,7 @@
 import { StreamableHTTPTransport } from "npm:@hono/mcp@0.1.1";
 import { Hono } from "npm:hono@4.9.2";
 import { classifyPath, publicKeyAccepted } from "./access.ts";
+import { readBounded } from "./body_limit.ts";
 import { refusedLine } from "./public_log.ts";
 import { runSetupCheck } from "./setup_check.ts";
 import { createSupabaseThoughtStore } from "./thought_store.ts";
@@ -49,19 +50,22 @@ function unauthorizedResponse(id: string | number | null): Response {
 }
 
 /** A refusal at the public address or a look-alike: logged once, with no CORS headers and no detail. */
-function refuse(deps: Deps, request: Request, status: 401 | 404, error: string): Response {
+function refuse(deps: Deps, request: Request, status: 400 | 401 | 404 | 405 | 413, error: string, extra: Record<string, string> = {}): Response {
   deps.log(refusedLine(status, deps.now()));
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (status === 401) headers["WWW-Authenticate"] = "Bearer";
+  const headers = { ...extra, "Content-Type": "application/json" };
   return new Response(request.method === "HEAD" ? null : JSON.stringify({ error }), { status, headers });
 }
 
-const refuseUnauthorized = (deps: Deps, request: Request) => refuse(deps, request, 401, UNAUTHORIZED_MESSAGE);
+const refuseUnauthorized = (deps: Deps, request: Request) =>
+  refuse(deps, request, 401, UNAUTHORIZED_MESSAGE, { "WWW-Authenticate": "Bearer" });
 
 /** The public address and its look-alikes, in the order of data-model.md "Order of checks". */
 async function handlePublic(deps: Deps, request: Request, kind: "public" | "lookalike"): Promise<Response> {
   if (!await publicKeyAccepted(request, deps.getEnv)) return refuseUnauthorized(deps, request);
   if (kind === "lookalike") return refuse(deps, request, 404, "Not found.");
+  if (request.method !== "POST") return refuse(deps, request, 405, "Method not allowed.", { Allow: "POST" });
+  const body = await readBounded(request);
+  if (!body.ok) return refuse(deps, request, 413, "Request body too large.");
   return refuseUnauthorized(deps, request);
 }
 

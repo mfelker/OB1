@@ -7,7 +7,7 @@ import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
 import { FIXED_NOW, quietClock } from "./helpers/clock.ts";
 import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY } from "./helpers/keys.ts";
 import { captureLog } from "./helpers/log.ts";
-import { publicRequest, rpc, tripwireBody } from "./helpers/requests.ts";
+import { publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
 
 const KEY = ORIGINAL_KEY;
 
@@ -514,4 +514,46 @@ Deno.test("U291 /public/setup-check with the key gets the 404, never a setup rep
   assertEquals(await res.text(), NOT_FOUND);
   assertEquals(store.calls, []);
   assertEquals(fake.requests, []);
+});
+
+Deno.test("U292 GET, DELETE, PUT, PATCH, OPTIONS and HEAD with the key get exactly 405 with Allow: POST and no CORS headers", async () => {
+  for (const method of METHODS.filter((m) => m !== "POST")) {
+    const { app, cap, store, fake } = world();
+    const res = await app.fetch(publicRequest({ method, bearer: PUBLIC_KEY }));
+    assertEquals(await snapshot(res), {
+      status: 405,
+      headers: [["allow", "POST"], ["content-type", "application/json"]],
+      body: method === "HEAD" ? "" : '{"error":"Method not allowed."}',
+    }, method);
+    assertEquals(cap.lines, [refusedLog(405)], method);
+    assertEquals(store.calls, []);
+    assertEquals(fake.requests, []);
+  }
+});
+
+Deno.test("U293 with the key a body over the limit gets exactly 413, with a stated length, without one and with a false one", async () => {
+  for (const [label, statedLength] of [["stated", undefined], ["none", "none" as const], ["false", 100]] as const) {
+    const { app, cap, store, fake } = world();
+    const big = sizedBody(300_000, { statedLength });
+    const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: big.stream, headers: big.headers }));
+    assertEquals(await snapshot(res), {
+      status: 413,
+      headers: [["content-type", "application/json"]],
+      body: '{"error":"Request body too large."}',
+    }, label);
+    assertEquals(cap.lines, [refusedLog(413)], label);
+    assertEquals(store.calls, [], label);
+    assertEquals(fake.requests, [], label);
+  }
+});
+
+Deno.test("U289 a bad key with an oversized body gets 401, not 413, and the body is never read", async () => {
+  for (const bearer of [undefined, "1".repeat(64)]) {
+    const { app, cap } = world();
+    const big = sizedBody(1_000_000);
+    const res = await app.fetch(publicRequest({ bearer, body: big.stream, headers: big.headers }));
+    assertEquals(res.status, 401);
+    assertEquals(big.pulledBytes(), 0);
+    assertEquals(cap.lines, [refusedLog(401)]);
+  }
 });
