@@ -1,11 +1,14 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@^1";
 import { createApp, productionDeps } from "../lib/app.ts";
-import type { Deps } from "../lib/types.ts";
+import { PUBLIC_TOOLS } from "../lib/tools.ts";
+import type { Deps, GetEnv } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
-import { quietClock } from "./helpers/clock.ts";
-import { ORIGINAL_KEY } from "./helpers/keys.ts";
+import { FIXED_NOW, quietClock } from "./helpers/clock.ts";
+import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY, TEST_MODEL_BASE } from "./helpers/keys.ts";
+import { captureLog } from "./helpers/log.ts";
+import { originalRequest, publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
 
 const KEY = ORIGINAL_KEY;
 
@@ -35,60 +38,13 @@ Deno.test("U180 OPTIONS on any path, with no key, answers 200 ok with core's COR
   }
 });
 
-const UNAUTHORIZED = "Unauthorized: missing or invalid authentication.";
-
-Deno.test("U181 a POST with no key answers HTTP 200 with the JSON-RPC -32001 unauthorized envelope", async () => {
-  const app = createApp(makeDeps());
-  const { status, message } = await mcpCall(app.fetch, "tools/list");
-  assertEquals(status, 200);
-  const m = message as { jsonrpc: string; error: { code: number; message: string } };
-  assertEquals(m.jsonrpc, "2.0");
-  assertEquals(m.error, { code: -32001, message: UNAUTHORIZED });
-});
-
-function post(body: string | null): Request {
-  return new Request(FUNCTION_URL, { method: "POST", headers: { "content-type": "application/json" }, body });
-}
-
-Deno.test("U182 the envelope echoes a string or number id, and gives null for a null, missing, non-scalar or unparseable id", async () => {
-  const app = createApp(makeDeps());
-  const idOf = async (body: string | null) => (await (await app.fetch(post(body))).json()).id;
-  assertEquals(await idOf('{"jsonrpc":"2.0","id":"abc","method":"x"}'), "abc");
-  assertEquals(await idOf('{"jsonrpc":"2.0","id":42,"method":"x"}'), 42);
-  assertEquals(await idOf('{"jsonrpc":"2.0","id":null,"method":"x"}'), null);
-  assertEquals(await idOf('{"jsonrpc":"2.0","method":"x"}'), null);
-  assertEquals(await idOf('{"jsonrpc":"2.0","id":{"a":1},"method":"x"}'), null);
-  assertEquals(await idOf('{"jsonrpc":"2.0","id":[1],"method":"x"}'), null);
-  assertEquals(await idOf("not json"), null);
-  assertEquals(await idOf(null), null);
-});
-
-Deno.test("U183 a GET with a wrong key gets the envelope with id null", async () => {
-  const app = createApp(makeDeps());
-  const res = await app.fetch(new Request(FUNCTION_URL, { headers: { "x-brain-key": "wrong" } }));
-  assertEquals(res.status, 200);
-  assertEquals(await res.json(), { jsonrpc: "2.0", error: { code: -32001, message: UNAUTHORIZED }, id: null });
-});
-
-/** Core's golden unauthorized response at 238df6c (server/index.ts unauthorizedResponse), with request id 7. */
-const GOLDEN_BODY = '{"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized: missing or invalid authentication."},"id":7}';
-
-Deno.test("U184 the unauthorized response's status, body, Content-Type and CORS headers equal core's golden response", async () => {
-  const app = createApp(makeDeps());
-  const res = await app.fetch(post('{"jsonrpc":"2.0","id":7,"method":"tools/list"}'));
-  assertEquals(res.status, 200);
-  assertEquals(await res.text(), GOLDEN_BODY);
-  assertEquals(res.headers.get("content-type"), "application/json");
-  assertCors(res);
-});
-
 Deno.test("U185 a wrong x-brain-key and a wrong ?key= are each refused", async () => {
   const app = createApp(makeDeps());
   const viaHeader = await mcpCall(app.fetch, "tools/list", {}, { key: "wrong" });
   const viaQuery = await mcpCall(app.fetch, "tools/list", {}, { key: "wrong", via: "query" });
   for (const r of [viaHeader, viaQuery]) {
-    assertEquals(r.status, 200);
-    assertEquals((r.message as { error: { code: number } }).error.code, -32001);
+    assertEquals(r.status, 401);
+    assertEquals(r.message, JSON.parse(PUBLIC_UNAUTHORIZED));
   }
 });
 
@@ -115,8 +71,7 @@ function toolsList(url: string, headers: Record<string, string> = {}): Request {
 }
 
 async function isRefused(res: Response): Promise<boolean> {
-  const m = await res.json().catch(() => null);
-  return res.status === 200 && m?.error?.code === -32001;
+  return res.status === 401 && await res.text() === PUBLIC_UNAUTHORIZED;
 }
 
 Deno.test("U187 a non-empty header wins over the query; an empty header falls through to the query", async () => {
@@ -351,38 +306,27 @@ Deno.test("U201 /fn/setup-check, /setup-check, /other/setup-check, /fn/setup-che
 Deno.test("U202 /fn/setup-check/extra, /fn/setup-checker, /fn/xsetup-check and /setup-check/fn reach the MCP route", async () => {
   const app = createApp(makeDeps(MODEL_ENV, healthyFake()));
   for (const path of ["/fn/setup-check/extra", "/fn/setup-checker", "/fn/xsetup-check", "/setup-check/fn"]) {
-    // No key: the MCP route's 200 envelope, never the setup check's 401.
+    // No key: the contract's 401 (FR-020), the same body the setup check gives.
     const refused = await app.fetch(checkRequest(path, {}));
-    assertEquals(refused.status, 200, path);
-    assertEquals((await refused.json()).error.code, -32001, path);
+    assertEquals(refused.status, 401, path);
+    assertEquals(await refused.text(), PUBLIC_UNAUTHORIZED, path);
     // With the key: the MCP tools list.
     const { message } = await mcpCall(app.fetch, "tools/list", {}, { key: KEY, url: FUNCTION_URL + path });
     assert(toolNames(message).includes("capture_thought"), path);
   }
 });
 
-Deno.test("U203 POST setup-check goes to the MCP route (no key gives the 200 envelope, not 401)", async () => {
+Deno.test("U203 POST setup-check goes to the MCP route (no key gets the contract 401)", async () => {
   const app = createApp(makeDeps(MODEL_ENV, healthyFake()));
   const res = await app.fetch(new Request(FUNCTION_URL + "/setup-check", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: '{"jsonrpc":"2.0","id":5,"method":"tools/list"}',
   }));
-  assertEquals(res.status, 200);
-  assertEquals(await res.json(), { jsonrpc: "2.0", error: { code: -32001, message: UNAUTHORIZED }, id: 5 });
+  assertEquals(res.status, 401);
+  assertEquals(await res.text(), PUBLIC_UNAUTHORIZED);
   const { message } = await mcpCall(app.fetch, "tools/list", {}, { key: KEY, url: FUNCTION_URL + "/setup-check" });
   assert(toolNames(message).includes("capture_thought"));
-});
-
-Deno.test("U204 a wrong key on any non-setup-check path gets the 200 envelope, never 401", async () => {
-  const app = createApp(makeDeps(MODEL_ENV, healthyFake()));
-  for (const path of ["", "/", "/fn", "/fn/tools", "/setup-check/fn"]) {
-    for (const method of ["POST", "GET", "DELETE"]) {
-      const res = await app.fetch(new Request(FUNCTION_URL + path, { method, headers: { "x-brain-key": "wrong" } }));
-      assertEquals(res.status, 200, `${method} ${path}`);
-      assertEquals((await res.json()).error.code, -32001, `${method} ${path}`);
-    }
-  }
 });
 
 Deno.test("U205 a crashing setup check answers 500 with the fixed error body and CORS, with no stack trace or key", async () => {
@@ -398,4 +342,486 @@ Deno.test("U205 a crashing setup check answers 500 with the fixed error body and
   assertEquals(res.headers.get("content-type"), "application/json");
   assertCors(res);
   assertEquals(text.includes(KEY) || text.includes("boom") || text.includes("at "), false);
+});
+
+// ---- Spec 018: the public address and the original address -------------------------------------------------
+
+const PUBLIC_UNAUTHORIZED = '{"error":"Unauthorized: missing or invalid authentication."}';
+const LOOKALIKES = ["/Public", "/PUBLIC", "/public/setup-check", "/public/x", "/public%2f", "/%70ublic", "/publicity"];
+
+function world(getEnv: GetEnv = envWith()) {
+  const store = new FakeStore();
+  const fake = healthyFake();
+  const cap = captureLog();
+  const deps: Deps = { getEnv, modelFetch: fake.fetch, store, log: cap.log, now: cap.now };
+  return { app: createApp(deps), store, fake, cap, deps };
+}
+
+/** Status, every header and the body of a reply, for whole-reply comparison. */
+async function snapshot(res: Response): Promise<{ status: number; headers: [string, string][]; body: string }> {
+  return { status: res.status, headers: [...res.headers].sort(), body: await res.text() };
+}
+
+const UNAUTHORIZED_SNAPSHOT = {
+  status: 401,
+  headers: [["content-type", "application/json"], ["www-authenticate", "Bearer"]],
+  body: PUBLIC_UNAUTHORIZED,
+};
+
+Deno.test("U286 the 401 at the public address is byte for byte the same in every refused case, at every look-alike too", async () => {
+  const cases: [string, GetEnv, () => Request][] = [];
+  for (const path of ["/public", ...LOOKALIKES]) {
+    const at = (label: string) => `${label} at ${path}`;
+    cases.push([at("missing key"), envWith(), () => publicRequest({ path, json: rpc("tools/list") })]);
+    cases.push([at("wrong key"), envWith(), () => publicRequest({ path, bearer: "1".repeat(64), json: rpc("tools/list") })]);
+    cases.push([at("off"), envWith({ MCP_PUBLIC_ACCESS_KEY: undefined }), () => publicRequest({ path, bearer: PUBLIC_KEY, json: rpc("tools/list") })]);
+    cases.push([at("misconfigured"), envWith({ MCP_PUBLIC_ACCESS_KEY: SHORT_KEY }), () => publicRequest({ path, bearer: SHORT_KEY, json: rpc("tools/list") })]);
+    cases.push([at("key in the URL"), envWith(), () => publicRequest({ path, bearer: PUBLIC_KEY, query: { key: PUBLIC_KEY }, json: rpc("tools/list") })]);
+    cases.push([at("x-brain-key"), envWith(), () => publicRequest({ path, bearer: PUBLIC_KEY, headers: { "x-brain-key": PUBLIC_KEY }, json: rpc("tools/list") })]);
+    cases.push([at("another scheme"), envWith(), () => publicRequest({ path, headers: { authorization: `Basic ${PUBLIC_KEY}` }, json: rpc("tools/list") })]);
+  }
+  for (const [label, env, make] of cases) {
+    const { app } = world(env);
+    assertEquals(await snapshot(await app.fetch(make())), UNAUTHORIZED_SNAPSHOT, label);
+  }
+});
+
+const METHODS = ["POST", "GET", "DELETE", "PUT", "PATCH", "OPTIONS", "HEAD"];
+
+Deno.test("U287 POST, GET, DELETE, PUT, PATCH, OPTIONS and HEAD without the key all get the 401, HEAD with no body", async () => {
+  const { app } = world();
+  for (const method of METHODS) {
+    const res = await app.fetch(publicRequest({ method, json: method === "GET" || method === "HEAD" ? undefined : rpc("tools/list") }));
+    assertEquals(await snapshot(res), { ...UNAUTHORIZED_SNAPSHOT, body: method === "HEAD" ? "" : PUBLIC_UNAUTHORIZED }, method);
+  }
+});
+
+Deno.test("U288 on every 401 the tripwire body is never read and no store or model call is made", async () => {
+  for (const path of ["/public", ...LOOKALIKES]) {
+    for (const bearer of [undefined, "1".repeat(64)]) {
+      for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+        const { app, store, fake } = world();
+        const trip = tripwireBody();
+        const res = await app.fetch(publicRequest({ method, path, bearer, body: trip.stream, headers: { "content-type": "application/json" } }));
+        assertEquals(res.status, 401, `${method} ${path}`);
+        await res.text();
+        assertEquals(trip.bodyWasRead(), false, `${method} ${path}`);
+        assertEquals(store.calls, [], `${method} ${path}`);
+        assertEquals(fake.requests, [], `${method} ${path}`);
+      }
+    }
+  }
+});
+
+function refusedLog(status: number): string {
+  return `{"event":"public_refused","time":"${FIXED_NOW.toISOString()}","status":${status}}`;
+}
+
+Deno.test("U294 each refused request at the public address or a look-alike writes exactly one public_refused line with its status", async () => {
+  for (const path of ["/public", "/public/", ...LOOKALIKES]) {
+    for (const bearer of [undefined, "1".repeat(64), PUBLIC_KEY]) {
+      for (const method of METHODS) {
+        const { app, cap } = world();
+        const res = await app.fetch(publicRequest({ method, path, bearer }));
+        if (res.status !== 401) continue; // the other statuses are logged in their own tests (U290, U292, U293, U312)
+        assertEquals(cap.lines, [refusedLog(401)], `${method} ${path} ${bearer?.length}`);
+      }
+    }
+  }
+});
+
+const NOT_FOUND = '{"error":"Not found."}';
+
+Deno.test("U290 each look-alike path gets 401 without the public key and 404 with it, for every method including OPTIONS and HEAD", async () => {
+  for (const path of LOOKALIKES) {
+    for (const method of METHODS) {
+      const noKey = world();
+      assertEquals((await noKey.app.fetch(publicRequest({ method, path }))).status, 401, `${method} ${path} no key`);
+      const { app, cap, store, fake } = world();
+      const res = await app.fetch(publicRequest({ method, path, bearer: PUBLIC_KEY }));
+      assertEquals(res.status, 404, `${method} ${path}`);
+      assertEquals(res.headers.get("content-type"), "application/json", `${method} ${path}`);
+      assertEquals(await res.text(), method === "HEAD" ? "" : NOT_FOUND, `${method} ${path}`);
+      assertEquals(cap.lines, [refusedLog(404)], `${method} ${path}`);
+      assertEquals(store.calls, []);
+      assertEquals(fake.requests, []);
+    }
+  }
+});
+
+Deno.test("U291 /public/setup-check with the key gets the 404, never a setup report", async () => {
+  const { app, store, fake } = world();
+  const res = await app.fetch(publicRequest({ path: "/public/setup-check", method: "GET", bearer: PUBLIC_KEY }));
+  assertEquals(res.status, 404);
+  assertEquals(await res.text(), NOT_FOUND);
+  assertEquals(store.calls, []);
+  assertEquals(fake.requests, []);
+});
+
+Deno.test("U292 GET, DELETE, PUT, PATCH, OPTIONS and HEAD with the key get exactly 405 with Allow: POST and no CORS headers", async () => {
+  for (const method of METHODS.filter((m) => m !== "POST")) {
+    const { app, cap, store, fake } = world();
+    const res = await app.fetch(publicRequest({ method, bearer: PUBLIC_KEY }));
+    assertEquals(await snapshot(res), {
+      status: 405,
+      headers: [["allow", "POST"], ["content-type", "application/json"]],
+      body: method === "HEAD" ? "" : '{"error":"Method not allowed."}',
+    }, method);
+    assertEquals(cap.lines, [refusedLog(405)], method);
+    assertEquals(store.calls, []);
+    assertEquals(fake.requests, []);
+  }
+});
+
+Deno.test("U293 with the key a body over the limit gets exactly 413, with a stated length, without one and with a false one", async () => {
+  for (const [label, statedLength] of [["stated", undefined], ["none", "none" as const], ["false", 100]] as const) {
+    const { app, cap, store, fake } = world();
+    const big = sizedBody(300_000, { statedLength });
+    const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: big.stream, headers: big.headers }));
+    assertEquals(await snapshot(res), {
+      status: 413,
+      headers: [["content-type", "application/json"]],
+      body: '{"error":"Request body too large."}',
+    }, label);
+    assertEquals(cap.lines, [refusedLog(413)], label);
+    assertEquals(store.calls, [], label);
+    assertEquals(fake.requests, [], label);
+  }
+});
+
+Deno.test("U289 a bad key with an oversized body gets 401, not 413, and the body is never read", async () => {
+  for (const [bearer, statedLength] of [[undefined, undefined], ["1".repeat(64), undefined], [undefined, "none"], ["1".repeat(64), "none"]] as const) {
+    const { app, cap } = world();
+    const big = sizedBody(1_000_000, { statedLength });
+    const res = await app.fetch(publicRequest({ bearer, body: big.stream, headers: big.headers }));
+    assertEquals(res.status, 401);
+    assertEquals(big.pulledBytes(), 0);
+    assertEquals(cap.lines, [refusedLog(401)]);
+  }
+});
+
+const FOUR_TOOLS_REQUEST = () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") });
+
+async function listedNames(app: { fetch: (r: Request) => Response | Promise<Response> }, request: Request): Promise<string[]> {
+  const message = await parseMessage(await app.fetch(request));
+  return toolNames(message);
+}
+
+Deno.test("U283 an injected public tool list is applied at the public address only; the default is PUBLIC_TOOLS", async () => {
+  const w = world();
+  const twoApp = createApp(w.deps, { publicTools: ["search", "thought_stats"] });
+  assertEquals(await listedNames(twoApp, FOUR_TOOLS_REQUEST()), ["search", "thought_stats"]);
+  const init = await parseMessage(await twoApp.fetch(publicRequest({
+    bearer: PUBLIC_KEY,
+    json: rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } }),
+  })));
+  assertEquals(Object.keys((init as { result: { capabilities: object } }).result.capabilities), ["tools"]);
+  assertEquals((await listedNames(twoApp, originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }))).length, 6);
+  assertEquals(await listedNames(w.app, FOUR_TOOLS_REQUEST()), [...PUBLIC_TOOLS]);
+});
+
+Deno.test("U284 /public/ behaves the same as /public", async () => {
+  const { app } = world();
+  const bare = await app.fetch(publicRequest({ path: "/public", bearer: PUBLIC_KEY, json: rpc("tools/list") }));
+  const slashed = await app.fetch(publicRequest({ path: "/public/", bearer: PUBLIC_KEY, json: rpc("tools/list") }));
+  assertEquals(slashed.status, 200);
+  assertEquals(await parseMessage(slashed), await parseMessage(bare));
+  assertEquals((await app.fetch(publicRequest({ path: "/public/", json: rpc("tools/list") }))).status, 401);
+  assertEquals((await app.fetch(publicRequest({ path: "/public/", method: "GET", bearer: PUBLIC_KEY }))).status, 405);
+});
+
+Deno.test("U285 no reply from the public address or a look-alike carries an Access-Control header", async () => {
+  const big = () => sizedBody(300_000);
+  const requests: [string, () => Request][] = [
+    ["accepted", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["401", () => publicRequest({ json: rpc("tools/list") })],
+    ["401 look-alike", () => publicRequest({ path: "/Public", json: rpc("tools/list") })],
+    ["404", () => publicRequest({ path: "/Public", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["405", () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
+    ["405 OPTIONS", () => publicRequest({ method: "OPTIONS", bearer: PUBLIC_KEY })],
+    ["413", () => {
+      const b = big();
+      return publicRequest({ bearer: PUBLIC_KEY, body: b.stream, headers: b.headers });
+    }],
+  ];
+  for (const [label, make] of requests) {
+    const { app } = world();
+    const res = await app.fetch(make());
+    await res.text();
+    assertEquals([...res.headers.keys()].filter((k) => k.startsWith("access-control-")), [], label);
+  }
+});
+
+Deno.test("U293b a body of exactly 262,144 bytes at the public address is not refused as too large", async () => {
+  const { app, cap } = world();
+  const exact = sizedBody(262_144);
+  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: exact.stream, headers: exact.headers }));
+  await res.text();
+  assert(res.status !== 413, `status ${res.status}`);
+  assertEquals(cap.lines.filter((l) => l.includes('"status":413')), []);
+});
+
+Deno.test("U300 OPTIONS still gets 200 ok with CORS headers, and no request at the original address writes a log line", async () => {
+  const { app, cap } = world();
+  for (const path of ["", "/setup-check", "/anything/else", "/public"]) {
+    const res = await app.fetch(originalRequest({ method: "OPTIONS", path: path === "/public" ? "/other" : path }));
+    assertEquals(res.status, 200, path);
+    assertEquals(await res.text(), "ok", path);
+    assertCors(res);
+  }
+  const bad = [
+    originalRequest({ json: rpc("tools/list") }),
+    originalRequest({ key: "wrong", json: rpc("tools/list") }),
+    originalRequest({ key: PUBLIC_KEY, json: rpc("tools/list") }),
+    originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }),
+    originalRequest({ key: ORIGINAL_KEY, path: "/setup-check", method: "GET" }),
+    originalRequest({ key: ORIGINAL_KEY, body: sizedBody(300_000).stream }),
+    originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/call", { name: "capture_thought", arguments: { content: "no log line" } }) }),
+  ];
+  for (const request of bad) await (await app.fetch(request)).text();
+  assertEquals(cap.lines, []);
+});
+
+Deno.test("U319 productionDeps passes a log that writes to console.log and a now that returns the current time", () => {
+  const saved = { log: console.log, url: Deno.env.get("SUPABASE_URL"), key: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") };
+  const written: unknown[][] = [];
+  try {
+    Deno.env.set("SUPABASE_URL", "http://db.test");
+    Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-secret");
+    const deps = productionDeps();
+    console.log = (...args: unknown[]) => void written.push(args);
+    deps.log("a line");
+    assertEquals(written, [["a line"]]);
+    const before = Date.now();
+    const now = deps.now();
+    assert(now instanceof Date);
+    assert(now.getTime() >= before && now.getTime() <= Date.now());
+  } finally {
+    console.log = saved.log;
+    for (const [name, v] of [["SUPABASE_URL", saved.url], ["SUPABASE_SERVICE_ROLE_KEY", saved.key]] as const) {
+      if (v === undefined) Deno.env.delete(name);
+      else Deno.env.set(name, v);
+    }
+  }
+});
+
+const ORIGINAL_PATHS = ["", "/", "/fn", "/fn/tools", "/setup-check/fn", "/fn/setup-check"];
+
+Deno.test("U295 no key or a wrong key at the original address gets 401 with Bearer, today's CORS headers and the contract body", async () => {
+  for (const path of ORIGINAL_PATHS) {
+    for (const method of ["POST", "GET", "DELETE"]) {
+      for (const key of [undefined, "wrong", PUBLIC_KEY]) {
+        const { app } = world();
+        const res = await app.fetch(originalRequest({ method, path, key, json: method === "POST" ? rpc("tools/list") : undefined }));
+        assertEquals(res.status, 401, `${method} ${path}`);
+        assertEquals(res.headers.get("www-authenticate"), "Bearer", `${method} ${path}`);
+        assertEquals(res.headers.get("content-type"), "application/json", `${method} ${path}`);
+        assertCors(res);
+        assertEquals(await res.text(), PUBLIC_UNAUTHORIZED, `${method} ${path}`);
+      }
+    }
+  }
+});
+
+Deno.test("U296 the original address's 401 leaves the tripwire body unread and makes no store or model call", async () => {
+  for (const path of ORIGINAL_PATHS) {
+    for (const key of [undefined, "wrong"]) {
+      const { app, store, fake } = world();
+      const trip = tripwireBody();
+      const res = await app.fetch(originalRequest({ path, key, body: trip.stream, headers: { "content-type": "application/json" } }));
+      assertEquals(res.status, 401, path);
+      await res.text();
+      assertEquals(trip.bodyWasRead(), false, path);
+      assertEquals(store.calls, [], path);
+      assertEquals(fake.requests, [], path);
+    }
+  }
+});
+
+Deno.test("U297 the public key in any form at the original address gets 401", async () => {
+  const { app } = world();
+  const forms = [
+    originalRequest({ key: PUBLIC_KEY, json: rpc("tools/list") }),
+    originalRequest({ key: PUBLIC_KEY, via: "query", json: rpc("tools/list") }),
+    originalRequest({ headers: { authorization: `Bearer ${PUBLIC_KEY}` }, json: rpc("tools/list") }),
+    originalRequest({ key: PUBLIC_KEY, path: "/setup-check", method: "GET" }),
+    originalRequest({ headers: { authorization: `Bearer ${PUBLIC_KEY}` }, path: "/setup-check", method: "GET" }),
+  ];
+  for (const request of forms) {
+    const res = await app.fetch(request);
+    assertEquals(res.status, 401, request.url);
+    assertEquals(await res.text(), PUBLIC_UNAUTHORIZED);
+  }
+});
+
+Deno.test("U298 a request arriving as /setup-check (what /public/../setup-check becomes behind the gateway) with only the public key gets 401", async () => {
+  const { app, store, fake } = world();
+  const res = await app.fetch(publicRequest({ path: "/public/../setup-check", method: "GET", bearer: PUBLIC_KEY }));
+  assertEquals(res.status, 401);
+  assertEquals(await res.text(), PUBLIC_UNAUTHORIZED);
+  assertEquals(store.calls, []);
+  assertEquals(fake.requests, []);
+});
+
+Deno.test("U299 with the right key a body over the limit gets 413 with CORS headers, and a body at the limit is served", async () => {
+  const { app } = world();
+  const over = sizedBody(262_145);
+  const refused = await app.fetch(originalRequest({ key: ORIGINAL_KEY, body: over.stream, headers: over.headers }));
+  assertEquals(refused.status, 413);
+  assertCors(refused);
+  assertEquals(await refused.text(), '{"error":"Request body too large."}');
+  const exact = sizedBody(262_144);
+  const served = await app.fetch(originalRequest({ key: ORIGINAL_KEY, body: exact.stream, headers: exact.headers }));
+  await served.text();
+  assert(served.status !== 413, `status ${served.status}`);
+  const small = await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
+  assertEquals(small.status, 200);
+});
+
+Deno.test("U302 a right request followed by a keyless one: the second gets 401, at both addresses", async () => {
+  const { app } = world();
+  assertEquals((await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).status, 200);
+  assertEquals((await app.fetch(publicRequest({ json: rpc("tools/list") }))).status, 401);
+  assertEquals((await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }))).status, 200);
+  assertEquals((await app.fetch(originalRequest({ json: rpc("tools/list") }))).status, 401);
+  assertEquals((await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).status, 200);
+});
+
+const messageText = (message: Record<string, unknown> | null): string =>
+  (message as { result: { content: { text: string }[] } }).result.content[0].text;
+
+Deno.test("U307 with the model server failing, a public tool call's error equals the original's with the address replaced, and holds neither key", async () => {
+  const fake = new FakeFetch()
+    .on("POST", `${TEST_MODEL_BASE}/embeddings`, { status: 500, body: "boom" });
+  const store = new FakeStore();
+  const cap = captureLog();
+  const app = createApp({ getEnv: envWith(), modelFetch: fake.fetch, store, log: cap.log, now: cap.now });
+  const call = rpc("tools/call", { name: "search_thoughts", arguments: { query: "anything" } });
+  const original = messageText(await parseMessage(await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: call }))));
+  const publicReply = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: call }));
+  const pub = messageText(await parseMessage(publicReply));
+  assertStringIncludes(original, TEST_MODEL_BASE);
+  assertEquals(pub, original.split(TEST_MODEL_BASE).join("[model server]"));
+  for (const key of [ORIGINAL_KEY, PUBLIC_KEY]) assert(!pub.includes(key));
+});
+
+Deno.test("U312 with the key a JSON array body gets exactly 400, stores nothing, calls no model and logs one 400 line", async () => {
+  const batches = [
+    [],
+    [rpc("tools/list")],
+    [rpc("tools/call", { name: "capture_thought", arguments: { content: "batched" } }), { jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 1 } }],
+  ];
+  for (const batch of batches) {
+    const { app, store, fake, cap } = world();
+    const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: batch }));
+    assertEquals(await snapshot(res), {
+      status: 400,
+      headers: [["content-type", "application/json"]],
+      body: '{"error":"Batch requests are not accepted."}',
+    }, JSON.stringify(batch).slice(0, 40));
+    assertEquals(store.rows, []);
+    assertEquals(store.calls, []);
+    assertEquals(fake.requests, []);
+    assertEquals(cap.lines, [refusedLog(400)]);
+  }
+});
+
+Deno.test("U313 with the right key a batch at the original address is still served as before", async () => {
+  const { app, cap } = world();
+  const res = await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: [rpc("tools/list", {}, 1), rpc("tools/list", {}, 2)] }));
+  assertEquals(res.status, 200);
+  const replies = (await res.text()).split("\n").filter((l) => l.startsWith("data:")).map((l) => JSON.parse(l.slice(5)));
+  assertEquals(replies.map((r) => r.id).sort(), [1, 2]);
+  assertEquals(replies.map((r) => r.result.tools.length), [6, 6]);
+  assertEquals(cap.lines, []);
+});
+
+Deno.test("U315 a tools/call sent as a notification at the public address stores nothing and logs no saved line", async () => {
+  const { app, store, cap } = world();
+  const notification = { jsonrpc: "2.0", method: "tools/call", params: { name: "capture_thought", arguments: { content: "no id" } } };
+  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: notification }));
+  await res.text();
+  assertEquals(store.rows, []);
+  assertEquals(cap.lines.filter((l) => l.includes("public_thought_saved")), []);
+});
+
+Deno.test("U301 with a misconfigured public key the setup check with the original key answers 503 and its public_access block equals the contract's", async () => {
+  const { app } = world(envWith({ MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }));
+  const res = await app.fetch(originalRequest({ key: ORIGINAL_KEY, path: "/setup-check", method: "GET" }));
+  assertEquals(res.status, 503);
+  assertEquals((await res.json()).public_access, { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." });
+});
+
+function toolCallLog(tool: string, ok: boolean): string {
+  return `{"event":"public_tool_call","time":"${FIXED_NOW.toISOString()}","tool":"${tool}","ok":${ok}}`;
+}
+function savedLog(id: string): string {
+  return `{"event":"public_thought_saved","time":"${FIXED_NOW.toISOString()}","thought_id":"${id}"}`;
+}
+const publicCall = (name: string, args: Record<string, unknown>) =>
+  publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/call", { name, arguments: args }) });
+
+Deno.test("U303 a getEnv changed between two requests takes effect on the second, for the public key's value and its state", async () => {
+  let current = envWith();
+  const { app } = world((name) => current(name));
+  const status = async (bearer: string) => (await app.fetch(publicRequest({ bearer, json: rpc("tools/list") }))).status;
+  assertEquals(await status(PUBLIC_KEY), 200);
+  current = envWith({ MCP_PUBLIC_ACCESS_KEY: "3d".repeat(32) });
+  assertEquals(await status(PUBLIC_KEY), 401);
+  assertEquals(await status("3d".repeat(32)), 200);
+  current = envWith({ MCP_PUBLIC_ACCESS_KEY: SHORT_KEY });
+  assertEquals(await status(SHORT_KEY), 401);
+  current = envWith({ MCP_PUBLIC_ACCESS_KEY: undefined });
+  assertEquals(await status(PUBLIC_KEY), 401);
+  current = envWith();
+  assertEquals(await status(PUBLIC_KEY), 200);
+});
+
+Deno.test("U304 a public capture logs a saved line then a tool-call line, a search one tool-call line, tools/list none, and the reply is unchanged", async () => {
+  const { app, store, cap } = world();
+  const captured = await app.fetch(publicCall("capture_thought", { content: "A thought for the log" }));
+  const capturedText = messageText(await parseMessage(captured));
+  assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", true)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicCall("search_thoughts", { query: "A thought for the log" }))).text();
+  assertEquals(cap.lines, [toolCallLog("search_thoughts", true)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).text();
+  assertEquals(cap.lines, []);
+  // The same capture on a world whose log is silent gives the same reply.
+  const quiet = world();
+  quiet.deps.log = () => {};
+  const quietApp = createApp(quiet.deps);
+  assertEquals(messageText(await parseMessage(await quietApp.fetch(publicCall("capture_thought", { content: "A thought for the log" })))), capturedText);
+});
+
+Deno.test("U305 an unknown tool and a call with bad arguments are each logged as one tool-call line with ok:false", async () => {
+  const { app, cap } = world();
+  await (await app.fetch(publicCall("no_such_tool", {}))).text();
+  assertEquals(cap.lines, [toolCallLog("unknown", false)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicCall("search_thoughts", { query: 5 }))).text();
+  assertEquals(cap.lines, [toolCallLog("search_thoughts", false)]);
+  cap.lines.length = 0;
+  await (await app.fetch(publicCall("capture_thought", {}))).text();
+  assertEquals(cap.lines, [toolCallLog("capture_thought", false)]);
+});
+
+Deno.test("U306 a public capture whose embedding fails after storing, with the row kept, logs the saved line and an ok:false call line", async () => {
+  const { app, store, cap } = world();
+  store.fail.setEmbedding = "embedding write failed";
+  store.fail.deleteIfInsertedByCall = "delete exploded";
+  const res = await app.fetch(publicCall("capture_thought", { content: "Stored without an embedding" }));
+  assertStringIncludes(messageText(await parseMessage(res)), "may be saved");
+  assertEquals(store.rows.length, 1);
+  assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", false)]);
+});
+
+Deno.test("U314 a public capture whose reply the client cancels unread still logs its saved line and its tool-call line", async () => {
+  const { app, store, cap } = world();
+  const res = await app.fetch(publicCall("capture_thought", { content: "Reply never read" }));
+  await res.body?.cancel();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assertEquals(store.rows.length, 1);
+  assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", true)]);
 });

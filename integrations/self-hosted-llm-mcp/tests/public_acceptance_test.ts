@@ -23,7 +23,6 @@ import {
 import { captureLog } from "./helpers/log.ts";
 import { parseMessage } from "./helpers/mcp.ts";
 import { originalRequest, publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
-import { todo } from "./helpers/todo.ts";
 
 const LIMIT = 262_144;
 const CHUNK = 16_384;
@@ -81,7 +80,7 @@ function assertUnauthorized(res: { status: number; response: Response; text: str
   assertEquals(JSON.parse(res.text), UNAUTHORIZED, label);
 }
 
-todo("A25 with a public key set, Bearer-only access to F/public lists the same six tools and captures and searches", async () => {
+Deno.test("A25 with a public key set, Bearer-only access to F/public lists the same six tools and captures and searches", async () => {
   const { app } = world();
   const pub = await listTools(app, publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }));
   const orig = await listTools(app, originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
@@ -96,7 +95,7 @@ todo("A25 with a public key set, Bearer-only access to F/public lists the same s
   assertStringIncludes(search.result.content[0].text, "Phone note about the garden");
 });
 
-todo("A26 a thought captured through F/public is found at the original address with the original key", async () => {
+Deno.test("A26 a thought captured through F/public is found at the original address with the original key", async () => {
   const { app, store } = world();
   await publicTool(app, "capture_thought", { content: "Captured from the phone" });
   assertEquals(store.rows.length, 1);
@@ -105,7 +104,7 @@ todo("A26 a thought captured through F/public is found at the original address w
   assertStringIncludes(found.result.content[0].text, "Captured from the phone");
 });
 
-todo("A27 with only today's settings the original address works as before and F/public always gets 401", async () => {
+Deno.test("A27 with only today's settings the original address works as before and F/public always gets 401", async () => {
   const { app, cap } = world(envWith({ MCP_PUBLIC_ACCESS_KEY: undefined }));
   const viaHeader = await listTools(app, originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
   assertEquals(viaHeader.tools.map((t) => t.name), SIX_TOOLS);
@@ -120,7 +119,7 @@ todo("A27 with only today's settings the original address works as before and F/
   assertEquals(cap.lines.every((l) => JSON.parse(l).event === "public_refused"), true);
 });
 
-todo("A28 at F/public no key, a wrong key and a key of another length get 401 with the body unread and no calls", async () => {
+Deno.test("A28 at F/public no key, a wrong key and a key of another length get 401 with the body unread and no calls", async () => {
   for (const bearer of [undefined, OTHER_64, PUBLIC_KEY + "0"]) {
     const { app, store, fake } = world();
     const trip = tripwireBody();
@@ -132,7 +131,7 @@ todo("A28 at F/public no key, a wrong key and a key of another length get 401 wi
   }
 });
 
-todo("A29 at F/public the original key as Bearer, as x-brain-key and as ?key= each get 401", async () => {
+Deno.test("A29 at F/public the original key as Bearer, as x-brain-key and as ?key= each get 401", async () => {
   const { app } = world();
   const body = rpc("tools/list");
   assertUnauthorized(await send(app, publicRequest({ bearer: ORIGINAL_KEY, json: body })), "bearer");
@@ -140,14 +139,14 @@ todo("A29 at F/public the original key as Bearer, as x-brain-key and as ?key= ea
   assertUnauthorized(await send(app, publicRequest({ query: { key: ORIGINAL_KEY }, json: body })), "?key=");
 });
 
-todo("A30 at F/public the right public key as ?key= or as x-brain-key gets 401", async () => {
+Deno.test("A30 at F/public the right public key as ?key= or as x-brain-key gets 401", async () => {
   const { app } = world();
   const body = rpc("tools/list");
   assertUnauthorized(await send(app, publicRequest({ query: { key: PUBLIC_KEY }, json: body })), "?key=");
   assertUnauthorized(await send(app, publicRequest({ headers: { "x-brain-key": PUBLIC_KEY }, json: body })), "x-brain-key");
 });
 
-todo("A31 at F/public with the right key a body over 256 KiB gets 413, read no further than the limit plus one chunk", async () => {
+Deno.test("A31 at F/public with the right key a body over 256 KiB gets 413, read no further than the limit plus one chunk", async () => {
   for (const statedLength of [undefined, "none" as const]) {
     const { app, store, fake } = world();
     const big = sizedBody(1_000_000, { statedLength, chunk: CHUNK });
@@ -160,7 +159,7 @@ todo("A31 at F/public with the right key a body over 256 KiB gets 413, read no f
   }
 });
 
-todo("A32 F/public/setup-check gets 401 without the public key and 404 with it, with no configuration detail", async () => {
+Deno.test("A32 F/public/setup-check gets 401 without the public key and 404 with it, with no configuration detail", async () => {
   const { app, store, fake } = world();
   assertUnauthorized(await send(app, publicRequest({ path: "/public/setup-check", method: "GET" })), "no key");
   const withKey = await send(app, publicRequest({ path: "/public/setup-check", method: "GET", bearer: PUBLIC_KEY }));
@@ -170,7 +169,7 @@ todo("A32 F/public/setup-check gets 401 without the public key and 404 with it, 
   assertEquals(fake.requests, []);
 });
 
-todo("A33 the original address refuses a missing key with 401 and the body unread, and caps a keyed body with 413", async () => {
+Deno.test("A33 the original address refuses a missing key with 401 and the body unread, and caps a keyed body with 413", async () => {
   const { app, store, fake } = world();
   const trip = tripwireBody();
   const refused = await send(app, originalRequest({ body: trip.stream, headers: { "content-type": "application/json" } }));
@@ -185,7 +184,7 @@ todo("A33 the original address refuses a missing key with 401 and the body unrea
   assertEquals(JSON.parse(tooLarge.text), { error: "Request body too large." });
 });
 
-todo("A34 a public key replaced between two requests: the old key gets 401, the new key works, the original is unaffected", async () => {
+Deno.test("A34 a public key replaced between two requests: the old key gets 401, the new key works, the original is unaffected", async () => {
   let current = envWith();
   const { app } = world((name) => current(name));
   assertEquals((await listTools(app, publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).status, 200);
@@ -197,7 +196,7 @@ todo("A34 a public key replaced between two requests: the old key gets 401, the 
   assertEquals(orig.tools.map((t) => t.name), SIX_TOOLS);
 });
 
-todo("A35 with the public key unset, empty or blank every request to F/public gets 401", async () => {
+Deno.test("A35 with the public key unset, empty or blank every request to F/public gets 401", async () => {
   for (const value of [undefined, "", "   "]) {
     const { app } = world(envWith({ MCP_PUBLIC_ACCESS_KEY: value }));
     for (const bearer of [undefined, PUBLIC_KEY, ORIGINAL_KEY, ""]) {
@@ -211,7 +210,7 @@ todo("A35 with the public key unset, empty or blank every request to F/public ge
   }
 });
 
-todo("A36 a misconfigured public key refuses every public request and the setup check answers 503 with its reason", async () => {
+Deno.test("A36 a misconfigured public key refuses every public request and the setup check answers 503 with its reason", async () => {
   const cases = [
     { env: { MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }, bearer: ORIGINAL_KEY, reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." },
     { env: { MCP_PUBLIC_ACCESS_KEY: SHORT_KEY }, bearer: SHORT_KEY, reason: "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters." },
@@ -232,7 +231,7 @@ todo("A36 a misconfigured public key refuses every public request and the setup 
   }
 });
 
-todo("A37 a public capture and a public search log exactly one saved line and two tool-call lines", async () => {
+Deno.test("A37 a public capture and a public search log exactly one saved line and two tool-call lines", async () => {
   const { app, store, cap } = world();
   await publicTool(app, "capture_thought", { content: "Logged from the phone" });
   await publicTool(app, "search_thoughts", { query: "Logged from the phone" });
@@ -244,7 +243,7 @@ todo("A37 a public capture and a public search log exactly one saved line and tw
   ]);
 });
 
-todo("A38 no key, or its first 8 characters, appears in any reply or log line, and nothing bypasses deps.log", async () => {
+Deno.test("A38 no key, or its first 8 characters, appears in any reply or log line, and nothing bypasses deps.log", async () => {
   const { app, cap } = world();
   const secrets = [ORIGINAL_KEY, PUBLIC_KEY, ORIGINAL_KEY.slice(0, 8), PUBLIC_KEY.slice(0, 8)];
   const big = () => sizedBody(1_000_000, { chunk: CHUNK });
