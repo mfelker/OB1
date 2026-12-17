@@ -179,8 +179,8 @@ Line shapes (contracts/log-lines.md).
 | U273 | When the text was already in the brain (metadata updated) and the embedding fails, `onSaved` is called | R7 | example | DONE | `tests/tools_test.ts` "U273 …" |
 | U274 | When the row was removed again, `onSaved` is not called | R7 | example | DONE | `tests/tools_test.ts` "U274 …" |
 | U275 | When nothing was stored (the embedding failed first, or the upsert failed), `onSaved` is not called | R7 | example | DONE | `tests/tools_test.ts` "U275 …" |
-| U321 | With `hideModelAddress`, a model error that names the server in another form shows no part of its address: Deno's unreachable error with the URL normalized (host lowercased), and a server reply that names the address and is cut at 200 characters inside it; without the option the text is unchanged | FR-027, code review 2026-12-17 | example | PENDING | |
-| U322 | A capture whose store throws after the upsert stored the row (for example `setEmbedding` rejects) still calls `onSaved` once with the thought ID | FR-025, R7, code review 2026-12-17 | example | PENDING | |
+| U321 | With `hideModelAddress`, a model error that names the server in another form shows no part of its address: Deno's unreachable error with the URL normalized (host lowercased), and a server reply that names the address and is cut at 200 characters inside it; without the option the text is unchanged; a stored thought's own URL comes back untouched in search results either way | FR-027, code review 2026-12-17 | example | DONE | `tests/tools_test.ts` "U321 …" |
+| U322 | A capture whose store throws after the upsert stored the row (for example `setEmbedding` rejects) still calls `onSaved` once with the thought ID | FR-025, R7, code review 2026-12-17 | example | DONE | `tests/tools_test.ts` "U322 …" |
 
 ### `lib/setup_check.ts` (stream S)
 

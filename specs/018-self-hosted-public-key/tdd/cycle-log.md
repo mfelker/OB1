@@ -1321,3 +1321,39 @@ Closed by the integrator after the re-audit, so no further audit round is needed
 - T052 passed on the pinned self-hosted stack. Evidence is in `evidence/selfhosted/README.md`.
 - From it, the README gained the measured result and the runtime's `[Info]` log prefix (`17f83445`, code branch). Tests are still 379 passed.
 - T053: build decisions are appended to `upstream-pr-notes.md`.
+
+## Code review fixes (`/code-review high`, 2026-12-17)
+
+The owner ran `/code-review high` on `contrib/mfelker/self-hosted-public-key` at `17f83445`. It found two problems, both checked against the code.
+
+1. **FR-027 leak.** Model errors could name the server in another form. Deno's fetch error has the URL with the host lowercased, and a server's reply is cut at 200 characters.
+2. **FR-025 gap.** A store that throws after the upsert would skip `onSaved`.
+
+The owner chose to fix both before landing.
+
+### U321 hide the model server's address in any form
+
+- test: `tests/tools_test.ts` "U321 …"
+- first red, for the wrong reason (a test bug, not recorded as the red): the fake fetch also lowercases the host, so the route registered with the mixed-case base never matched. The fake's own "no route" message showed the lowercased address leaking. The route was fixed.
+- red: `--filter "/^U321 /"`: `Values are not equal`. Actual `… could not be reached: error sending request for url (http://macbook-pro.local:11434/v1/embeddings): client error (Connect)`, expected `… url ([model server]) …` (1 failed).
+- green: 1 passed; full suite 380 passed.
+- design: the fix wraps the model client when `hideModelAddress` is set. Only a model failure's message has its URLs and the servers' host names blanked, in any case. Redaction runs over every reply, including search results and `fetch`'s citation URL, so blanking URLs there would have wiped links inside saved thoughts. The test pins that a thought's own URL comes back untouched.
+- commit: `c6e490f9`
+- mutants, each killed by U321 alone:
+  - URLs only (no host names): `connect to MACBOOK-PRO.LOCAL refused` leaks;
+  - host names only (no URL blanking);
+  - URLs blanked over the whole reply (over-broad): the thought's URL is lost.
+  - One first attempt at the URLs-only mutant didn't compile and proved nothing. It was redone.
+
+### U322 a store that throws after the upsert still reports the save
+
+- test: `tests/tools_test.ts` "U322 …" (`setEmbedding` rejects; and `setEmbedding` fails, then `readBack` rejects)
+- red: `--filter "/^U322 /"`: `Values are not equal: setEmbedding`. Actual `[]`, expected `["t-1"]` (1 failed).
+- green: 1 passed; full suite 381 passed. One intermediate run, never committed, had 36 failures: a text replacement turned `reportSaved` into a call to itself. It was fixed before the commit.
+- design: an `unreported` ID is set after the upsert stores the row. It is cleared when the save is reported or the row is removed again, and reported from the error handler if still set. So the save is reported at most once.
+- commit: `ec4271b9`
+- mutant: no `reportSaved` in the error handler; killed by U322.
+
+### Gates after the fixes
+
+381 passed, 0 ignored; `deno lint` clean; fork-ci strict pass; OB1 gate `failed=false`, 15 of 15; scope 0e2512e7..HEAD all under `integrations/self-hosted-llm-mcp/`. The live check isn't repeated: both fixes are in error paths it didn't exercise, and the README's description (model addresses blanked at the public address) is unchanged.

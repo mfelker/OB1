@@ -249,8 +249,8 @@ Each task is cleared only when its named mutant fails the named test itself. Tes
 
 ### Code review fixes (`/code-review high` on the code branch, 2026-12-17)
 
-- [ ] T069 [U321] FR-027: in `F/lib/tools.ts`, with `hideModelAddress`, blank every `http(s)://` URL and the model servers' host names (any case) in reply text, so a normalized or cut address can't get through; tests in `F/tests/tools_test.ts`. Mutant: blank only the exact setting values (the code before this task); U321 fails.
-- [ ] T070 [U322] FR-025: in `F/lib/tools.ts`, a capture that throws after a successful upsert calls `onSaved` from its error handler; test in `F/tests/tools_test.ts`. Mutant: no `onSaved` in the handler; U322 fails.
+- [x] T069 [U321] FR-027: in `F/lib/tools.ts`, with `hideModelAddress`, blank every `http(s)://` URL and the model servers' host names (any case) in reply text, so a normalized or cut address can't get through; tests in `F/tests/tools_test.ts`. Mutant: blank only the exact setting values (the code before this task); U321 fails.
+- [x] T070 [U322] FR-025: in `F/lib/tools.ts`, a capture that throws after a successful upsert calls `onSaved` from its error handler; test in `F/tests/tools_test.ts`. Mutant: no `onSaved` in the handler; U322 fails.
 
 - [x] T050 OB1 gate run locally (the [fork-feature-pipeline] stage 7 recipe) and `node .fork/ci/bin/run-folder.mjs --mode strict` on the folder.
 - [x] T051 Scope check: `git -C W diff --stat contrib/mfelker/self-hosted-llm...HEAD` lists only `integrations/self-hosted-llm-mcp/`.
