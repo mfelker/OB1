@@ -35,6 +35,6 @@ export function toolCallEvents(requestText: string, replyText: string | null, re
   const request = JSON.parse(requestText);
   const name = request.params?.name;
   const tool = TOOL_NAMES.includes(name) ? name as ToolCallEvent["tool"] : "unknown";
-  const reply = replyMessages(replyText, replyContentType)[0] as { result?: { isError?: boolean } };
-  return [{ tool, ok: reply.result?.isError !== true }];
+  const reply = replyMessages(replyText, replyContentType)[0] as { result?: { isError?: boolean }; error?: unknown };
+  return [{ tool, ok: reply.error === undefined && reply.result?.isError !== true }];
 }

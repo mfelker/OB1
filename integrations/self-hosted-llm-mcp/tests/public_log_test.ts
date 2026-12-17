@@ -63,3 +63,14 @@ Deno.test("U257 the same call answered as an SSE stream gives the same event", (
     [{ tool: "fetch", ok: false }],
   );
 });
+
+Deno.test("U258 a reply with isError true gives ok false", () => {
+  const reply = JSON.stringify({ jsonrpc: "2.0", id: 1, result: { isError: true, content: [{ type: "text", text: "no" }] } });
+  assertEquals(toolCallEvents(call("capture_thought"), reply, "application/json"), [{ tool: "capture_thought", ok: false }]);
+});
+
+Deno.test("U259 a JSON-RPC error reply (bad arguments) gives ok false", () => {
+  const reply = JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32602, message: "Invalid arguments" } });
+  assertEquals(toolCallEvents(call("search"), reply, "application/json"), [{ tool: "search", ok: false }]);
+  assertEquals(toolCallEvents(call("search"), sse(JSON.parse(reply)), "text/event-stream"), [{ tool: "search", ok: false }]);
+});
