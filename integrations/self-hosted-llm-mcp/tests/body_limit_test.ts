@@ -12,3 +12,9 @@ Deno.test("U244 a body of exactly 262,144 bytes with no stated length is accepte
   assertEquals(BODY_LIMIT_BYTES, LIMIT);
   assertEquals(result, { ok: true, text: "a".repeat(LIMIT) });
 });
+
+Deno.test("U245 a body of 262,145 bytes with no stated length gets 413", async () => {
+  const sized = sizedBody(LIMIT + 1, { statedLength: "none" });
+  const result = await readBounded(publicRequest({ body: sized.stream, headers: sized.headers }));
+  assertEquals(result, { ok: false, status: 413 });
+});
