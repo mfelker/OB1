@@ -85,6 +85,7 @@ export async function keysMatch(given: string | null, expected: string | undefin
 /** Whether a request carries the public key the way the public address accepts it. */
 export async function publicKeyAccepted(request: Request, getEnv: GetEnv): Promise<boolean> {
   if (publicAccessState(getEnv).state !== "on") return false;
+  if (new URL(request.url).searchParams.has("key")) return false;
   const authorization = request.headers.get("authorization") ?? "";
   const match = /^bearer +(.*)$/i.exec(authorization);
   if (match === null) return false;

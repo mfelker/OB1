@@ -239,3 +239,10 @@ Deno.test("U234 two Authorization values, both right, are refused", async () => 
   assertEquals(headers.get("authorization"), `Bearer ${PUBLIC_KEY}, Bearer ${PUBLIC_KEY}`);
   assertEquals(await publicKeyAccepted(publicRequest({ headers }), envWith()), false);
 });
+
+Deno.test("U235 the right Bearer with any ?key= or an empty ?key= is refused", async () => {
+  for (const key of ["anything", "", PUBLIC_KEY, ORIGINAL_KEY]) {
+    const request = publicRequest({ bearer: PUBLIC_KEY, query: { key } });
+    assertEquals(await publicKeyAccepted(request, envWith()), false, JSON.stringify(key));
+  }
+});
