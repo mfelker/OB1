@@ -313,3 +313,384 @@ Single-run command for every entry: `deno test --node-modules-dir=none --no-prom
 - commit: 7bd190de
 - first-run pass: yes; mutant: `if ("error" in upserted) options.onSaved?.("x");` before the Failed to capture return, `U275 ... FAILED (1 failed)` (AssertionError: Values are not equal), restored
 - notes: covers the embedding failing first (no upsert call) and the upsert failing.
+
+## Stream K (keys and addresses), merged `116344cb`
+
+Integrator check: 41 commits, one per behavior, each green alone (260 → 300); only `lib/access.ts` and `tests/access_test.ts`; trailers on every commit. U217 and U218 were committed with lint problems (`require-await`, an unused import), both gone by U220; tests green throughout. Reds replayed: U211, U219, U223 `Values are not equal`, U235 `Values are not equal: "anything"`, U239 `not implemented`. Mutants re-applied and killed: U220 (compare 2 digest bytes), U235 (no `?key=` refusal), U236 (no `x-brain-key` refusal), U232 (text after the key accepted), U308 (unbounded decode treated as stable), U309 (no split on `\`), U310 (no short-original check), U225 (space allowed in a key). Suite after merge: 331 passed, 14 ignored.
+
+Readings the stream made, accepted by the integrator:
+
+- An unset `MCP_ACCESS_KEY` with a valid public key gives the short-original reason (length 0); asserted in U310. It fails closed, as FR-006 and Q8 intend.
+- With the public key equal to the original key, the original address still accepts the original key; only the public address is blocked.
+- The stream's cycle-log red lines are generic (written at the end, not per run); the replays above are the integrator's evidence.
+
+### Stream K entries
+
+#### U208
+
+- test: tests/access_test.ts "U208 ..."
+- red: `deno test ... --filter "/^U208 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 7b6b40fe
+- first-run pass: no
+- notes: red: stub throws 'not implemented'
+
+#### U209
+
+- test: tests/access_test.ts "U209 ..."
+- red: `deno test ... --filter "/^U209 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: d5ef5462
+- first-run pass: yes; mutant: return "original" -> "lookalike": `Values are not equal: /brain`, restored
+- notes:
+
+#### U210
+
+- test: tests/access_test.ts "U210 ..."
+- red: `deno test ... --filter "/^U210 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 82682448
+- first-run pass: no
+- notes:
+
+#### U211
+
+- test: tests/access_test.ts "U211 ..."
+- red: `deno test ... --filter "/^U211 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: b679b5d9
+- first-run pass: no
+- notes:
+
+#### U212
+
+- test: tests/access_test.ts "U212 ..."
+- red: `deno test ... --filter "/^U212 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 8cfd0e24
+- first-run pass: yes; mutant: public form `parts.length === 4 && parts[3] === ""` -> `parts.length >= 4`: `Values are not equal.`, restored
+- notes:
+
+#### U213
+
+- test: tests/access_test.ts "U213 ..."
+- red: `deno test ... --filter "/^U213 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: c5c7092a
+- first-run pass: yes; mutant: `parts.slice(2)` -> `parts.slice(2, 3)`: `Values are not equal: /brain/x/public`, restored
+- notes:
+
+#### U214
+
+- test: tests/access_test.ts "U214 ..."
+- red: `deno test ... --filter "/^U214 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: feedcf00
+- first-run pass: yes; mutant: `startsWith("public")` -> `=== "public"`: `Values are not equal: /brain/publicx`, restored
+- notes:
+
+#### U215
+
+- test: tests/access_test.ts "U215 ..."
+- red: `deno test ... --filter "/^U215 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: fc08e3cd
+- first-run pass: yes; mutant: removed the try/catch around decodeURIComponent: `URIError: URI malformed`, restored
+- notes:
+
+#### U216
+
+- test: tests/access_test.ts "U216 ..."
+- red: `deno test ... --filter "/^U216 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 229ac30e
+- first-run pass: no
+- notes:
+
+#### U308
+
+- test: tests/access_test.ts "U308 ..."
+- red: `deno test ... --filter "/^U308 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 6165f0b3
+- first-run pass: no
+- notes: decode() now returns {value, stable}; stable means a 6th decode would not change it
+
+#### U309
+
+- test: tests/access_test.ts "U309 ..."
+- red: `deno test ... --filter "/^U309 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 02e9524a
+- first-run pass: no
+- notes:
+
+#### U217
+
+- test: tests/access_test.ts "U217 ..."
+- red: `deno test ... --filter "/^U217 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: f46a973f
+- first-run pass: no
+- notes: first version was `given === expected`; lint (require-await, unused import) flagged until U220
+
+#### U218
+
+- test: tests/access_test.ts "U218 ..."
+- red: `deno test ... --filter "/^U218 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 7ce88ba3
+- first-run pass: yes; mutant: `expected.startsWith(given)`: `Values are not equal.`, restored
+- notes: lint flagged until U220
+
+#### U219
+
+- test: tests/access_test.ts "U219 ..."
+- red: `deno test ... --filter "/^U219 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 1d76ab76
+- first-run pass: no
+- notes:
+
+#### U220
+
+- test: tests/access_test.ts "U220 ..."
+- red: `deno test ... --filter "/^U220 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 4460cd6d
+- first-run pass: yes (passed against ===; then refactored to SHA-256 all-bytes compare); mutant: compare only 2 digest bytes (`i < 2`): `Values are not equal.`, restored
+- notes: the refactor to the digest comparison was done green, in this cycle
+
+#### U221
+
+- test: tests/access_test.ts "U221 ..."
+- red: `deno test ... --filter "/^U221 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 5ca5e193
+- first-run pass: no
+- notes:
+
+#### U222
+
+- test: tests/access_test.ts "U222 ..."
+- red: `deno test ... --filter "/^U222 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 058edf6c
+- first-run pass: yes (first-run pass against the U221 stub that returns on); mutant: on -> off: `Values are not equal.`, restored
+- notes:
+
+#### U223
+
+- test: tests/access_test.ts "U223 ..."
+- red: `deno test ... --filter "/^U223 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 8f807289
+- first-run pass: no
+- notes:
+
+#### U224
+
+- test: tests/access_test.ts "U224 ..."
+- red: `deno test ... --filter "/^U224 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 3efcff48
+- first-run pass: no
+- notes:
+
+#### U225
+
+- test: tests/access_test.ts "U225 ..."
+- red: `deno test ... --filter "/^U225 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 00806968
+- first-run pass: no
+- notes: regex ^[\x21-\x7e]+$
+
+#### U226
+
+- test: tests/access_test.ts "U226 ..."
+- red: `deno test ... --filter "/^U226 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 40eb26bc
+- first-run pass: yes; mutant: range `\x22-\x7d`: `Values are not equal.`, restored
+- notes:
+
+#### U227
+
+- test: tests/access_test.ts "U227 ..."
+- red: `deno test ... --filter "/^U227 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 39e28045
+- first-run pass: yes; mutant: removed the same-as check: `Values are not equal.`; and after U310, original-key check moved first: `Values are not equal.`, restored
+- notes:
+
+#### U310
+
+- test: tests/access_test.ts "U310 ..."
+- red: `deno test ... --filter "/^U310 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 8a0e54cb
+- first-run pass: no
+- notes: an unset MCP_ACCESS_KEY counts as length 0, so misconfigured (my reading; no row covers it beyond the extra assertion I added)
+
+#### U228
+
+- test: tests/access_test.ts "U228 ..."
+- red: `deno test ... --filter "/^U228 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 9b55191b
+- first-run pass: no
+- notes:
+
+#### U229
+
+- test: tests/access_test.ts "U229 ..."
+- red: `deno test ... --filter "/^U229 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 23c2cd1b
+- first-run pass: no
+- notes:
+
+#### U230
+
+- test: tests/access_test.ts "U230 ..."
+- red: `deno test ... --filter "/^U230 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 39860b08
+- first-run pass: no
+- notes:
+
+#### U231
+
+- test: tests/access_test.ts "U231 ..."
+- red: `deno test ... --filter "/^U231 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: bda07eed
+- first-run pass: yes; mutant: missing header treated as the expected key: `Values are not equal.`, restored
+- notes:
+
+#### U232
+
+- test: tests/access_test.ts "U232 ..."
+- red: `deno test ... --filter "/^U232 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: c7042698
+- first-run pass: yes; mutant: regex end anchor dropped: `Values are not equal: Bearer ... junk`, restored
+- notes:
+
+#### U233
+
+- test: tests/access_test.ts "U233 ..."
+- red: `deno test ... --filter "/^U233 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 4462df0b
+- first-run pass: yes; mutant: key truncated to 64 chars: `Values are not equal: ...0aa`, restored
+- notes:
+
+#### U234
+
+- test: tests/access_test.ts "U234 ..."
+- red: `deno test ... --filter "/^U234 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: c28e9409
+- first-run pass: yes; mutant: header split on comma, first part used: `Values are not equal.`, restored
+- notes:
+
+#### U235
+
+- test: tests/access_test.ts "U235 ..."
+- red: `deno test ... --filter "/^U235 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 8e1fee9b
+- first-run pass: no
+- notes:
+
+#### U236
+
+- test: tests/access_test.ts "U236 ..."
+- red: `deno test ... --filter "/^U236 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: a4b9997a
+- first-run pass: no
+- notes:
+
+#### U237
+
+- test: tests/access_test.ts "U237 ..."
+- red: `deno test ... --filter "/^U237 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: bc92886b
+- first-run pass: yes; mutant: compare against MCP_ACCESS_KEY: `Values are not equal.`, restored
+- notes:
+
+#### U238
+
+- test: tests/access_test.ts "U238 ..."
+- red: `deno test ... --filter "/^U238 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 808ea6ea
+- first-run pass: yes; mutant: `!== "on"` -> `=== "off"`: `Values are not equal: {"MCP_PUBLIC_ACCESS_KEY":"0a1b..."}`, restored
+- notes:
+
+#### U320
+
+- test: tests/access_test.ts "U320 ..."
+- red: `deno test ... --filter "/^U320 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 91913c39
+- first-run pass: yes; mutant: fall back to x-api-key: `Values are not equal: x-api-key Bearer`, restored
+- notes:
+
+#### U239
+
+- test: tests/access_test.ts "U239 ..."
+- red: `deno test ... --filter "/^U239 /" tests/` -> `Values are not equal` or `not implemented` stub error (1 failed)
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 4e1e3f01
+- first-run pass: no
+- notes:
+
+#### U318
+
+- test: tests/access_test.ts "U318 ..."
+- red: `deno test ... --filter "/^U318 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 5383dba0
+- first-run pass: yes; mutant: added a 32-char floor to originalKeyAccepted: `Values are not equal.`, restored
+- notes:
+
+#### U240
+
+- test: tests/access_test.ts "U240 ..."
+- red: `deno test ... --filter "/^U240 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 6ace897a
+- first-run pass: yes; mutant: `||` -> `??`: `Values are not equal.`, restored
+- notes:
+
+#### U241
+
+- test: tests/access_test.ts "U241 ..."
+- red: `deno test ... --filter "/^U241 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 9e5a13ec
+- first-run pass: yes (no mutant: the refusal is the comparison itself; U237 and U243 mutants cover it)
+- notes:
+
+#### U242
+
+- test: tests/access_test.ts "U242 ..."
+- red: `deno test ... --filter "/^U242 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: b23b767d
+- first-run pass: yes; mutant: blank check dropped from keysMatch: `Values are not equal: ""`, restored
+- notes:
+
+#### U243
+
+- test: tests/access_test.ts "U243 ..."
+- red: `deno test ... --filter "/^U243 /" tests/` -> n/a, passed first run
+- green: single run 1 passed; full suite green, 0 failed, 14 ignored
+- commit: 00889a60
+- first-run pass: yes; mutant: Bearer added as a fallback credential: `Values are not equal.`, restored
+- notes:

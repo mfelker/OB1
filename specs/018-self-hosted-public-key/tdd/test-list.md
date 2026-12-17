@@ -61,67 +61,67 @@ Entry point: `createApp(deps).fetch(request)`, the same function `index.ts` serv
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U208 | `/<fn>/public` and `/<fn>/public/` are `public` | FR-001, FR-023, EC-6 | example | PENDING | |
-| U209 | `/<fn>`, `/<fn>/`, `/<fn>/setup-check` and `/<fn>/other` are `original` | FR-023 | example | PENDING | |
-| U210 | `/<fn>/PUBLIC` and `/<fn>/Public` are `lookalike` | FR-023, EC-7 | example | PENDING | |
-| U211 | `/<fn>/%70ublic` and the double-encoded `/<fn>/%2570ublic` are `lookalike` (decoded until it stops changing) | FR-023, R2, EC-7 | example | PENDING | |
-| U212 | `/<fn>/public//` and `/<fn>//public` are `lookalike` (two trailing slashes; an empty segment) | FR-023, R2, EC-6, EC-7 | example | PENDING | |
-| U213 | `/<fn>/public/setup-check`, `/<fn>/public/x` and `/<fn>/x/public` are `lookalike` | FR-014, FR-023, EC-7 | example | PENDING | |
-| U214 | `/<fn>/publicx`, `/<fn>/Publicity`, `/<fn>/public;a=b` and `/<fn>/public%20` are `lookalike` (a segment that starts with `public`); `/<fn>/xpublic`, `/<fn>/pub` and `/<fn>/other` are `original` (the other side of the rule) | FR-023, Q7 | example | PENDING | |
-| U215 | A segment that can't be decoded (`/<fn>/%E0%A4%A`) is compared as it is and doesn't throw; `/<fn>/%ZZ` is `original` | FR-023, R2 | example | PENDING | |
-| U216 | A function deployed as `public` fails closed: `/public` and `/public/setup-check` are `lookalike` | R2 (limit) | example | PENDING | |
-| U308 | A segment still changing after 5 decoding rounds is `lookalike`, whatever it decodes to (a 6-times encoded `public` and a 6-times encoded `other`), and a 40 KB segment of `%25…` is classified after at most 5 rounds | FR-023, Q7 | example | PENDING | |
-| U309 | A decoded `/` or `\` inside a segment is split on: `/<fn>/public%2Fsetup-check`, `/<fn>/x%2Fpublic` and `/<fn>/x%5Cpublic` are `lookalike` | FR-023, Q7 | example | PENDING | |
+| U208 | `/<fn>/public` and `/<fn>/public/` are `public` | FR-001, FR-023, EC-6 | example | DONE | `tests/access_test.ts` "U208 …" |
+| U209 | `/<fn>`, `/<fn>/`, `/<fn>/setup-check` and `/<fn>/other` are `original` | FR-023 | example | DONE | `tests/access_test.ts` "U209 …" |
+| U210 | `/<fn>/PUBLIC` and `/<fn>/Public` are `lookalike` | FR-023, EC-7 | example | DONE | `tests/access_test.ts` "U210 …" |
+| U211 | `/<fn>/%70ublic` and the double-encoded `/<fn>/%2570ublic` are `lookalike` (decoded until it stops changing) | FR-023, R2, EC-7 | example | DONE | `tests/access_test.ts` "U211 …" |
+| U212 | `/<fn>/public//` and `/<fn>//public` are `lookalike` (two trailing slashes; an empty segment) | FR-023, R2, EC-6, EC-7 | example | DONE | `tests/access_test.ts` "U212 …" |
+| U213 | `/<fn>/public/setup-check`, `/<fn>/public/x` and `/<fn>/x/public` are `lookalike` | FR-014, FR-023, EC-7 | example | DONE | `tests/access_test.ts` "U213 …" |
+| U214 | `/<fn>/publicx`, `/<fn>/Publicity`, `/<fn>/public;a=b` and `/<fn>/public%20` are `lookalike` (a segment that starts with `public`); `/<fn>/xpublic`, `/<fn>/pub` and `/<fn>/other` are `original` (the other side of the rule) | FR-023, Q7 | example | DONE | `tests/access_test.ts` "U214 …" |
+| U215 | A segment that can't be decoded (`/<fn>/%E0%A4%A`) is compared as it is and doesn't throw; `/<fn>/%ZZ` is `original` | FR-023, R2 | example | DONE | `tests/access_test.ts` "U215 …" |
+| U216 | A function deployed as `public` fails closed: `/public` and `/public/setup-check` are `lookalike` | R2 (limit) | example | DONE | `tests/access_test.ts` "U216 …" |
+| U308 | A segment still changing after 5 decoding rounds is `lookalike`, whatever it decodes to (a 6-times encoded `public` and a 6-times encoded `other`), and a 40 KB segment of `%25…` is classified after at most 5 rounds | FR-023, Q7 | example | DONE | `tests/access_test.ts` "U308 …" |
+| U309 | A decoded `/` or `\` inside a segment is split on: `/<fn>/public%2Fsetup-check`, `/<fn>/x%2Fpublic` and `/<fn>/x%5Cpublic` are `lookalike` | FR-023, Q7 | example | DONE | `tests/access_test.ts` "U309 …" |
 
 `keysMatch` (research R6).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U217 | Equal keys match | FR-011 | example | PENDING | |
-| U218 | A different key of the same length, the key in another letter case, a prefix, a longer key and an empty given key don't match | FR-011 | example | PENDING | |
-| U219 | An unset, empty or blank expected key never matches, even a given key that is the same empty or blank value | FR-003, FR-019 | example | PENDING | |
-| U220 | Two keys whose SHA-256 digests share their first two bytes (a found pair, kept as a fixture) don't match, so a mutant that compares only the start of the digest dies | FR-011 | example | PENDING | |
+| U217 | Equal keys match | FR-011 | example | DONE | `tests/access_test.ts` "U217 …" |
+| U218 | A different key of the same length, the key in another letter case, a prefix, a longer key and an empty given key don't match | FR-011 | example | DONE | `tests/access_test.ts` "U218 …" |
+| U219 | An unset, empty or blank expected key never matches, even a given key that is the same empty or blank value | FR-003, FR-019 | example | DONE | `tests/access_test.ts` "U219 …" |
+| U220 | Two keys whose SHA-256 digests share their first two bytes (a found pair, kept as a fixture) don't match, so a mutant that compares only the start of the digest dies | FR-011 | example | DONE | `tests/access_test.ts` "U220 …" |
 
 `publicAccessState` (data-model.md "Public access state", contracts/setup-check.md).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U221 | Unset, empty and whitespace-only give `off` | FR-003 | example | PENDING | |
-| U222 | A 32-character key gives `on` (the boundary), and so does a 64-character one | FR-006 | example | PENDING | |
-| U223 | A 31-character key gives `misconfigured` with exactly `MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters.` | FR-006 | example | PENDING | |
-| U224 | A key equal to `MCP_ACCESS_KEY` gives `misconfigured` with exactly `MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY.` | FR-006 | example | PENDING | |
-| U225 | A 32+ character key containing a space, a tab, a control character, DEL or a non-ASCII character gives `misconfigured` with exactly the contract's "contains a space…" reason | FR-006 | example | PENDING | |
-| U226 | A 32+ character key made of `!` and `~` (the edges of printable ASCII) gives `on` | FR-006 | example | PENDING | |
-| U227 | When several reasons apply, the first in contract order is given: equal and short gives "same as"; short and spaced gives "shorter"; a short public key with a short original key gives the public key's reason | FR-006, contracts/setup-check.md | example | PENDING | |
-| U310 | With a valid public key set, an original key of 31 characters gives `misconfigured` with exactly `MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.`, and one of 32 characters gives `on` | FR-006, Q8 | example | PENDING | |
+| U221 | Unset, empty and whitespace-only give `off` | FR-003 | example | DONE | `tests/access_test.ts` "U221 …" |
+| U222 | A 32-character key gives `on` (the boundary), and so does a 64-character one | FR-006 | example | DONE | `tests/access_test.ts` "U222 …" |
+| U223 | A 31-character key gives `misconfigured` with exactly `MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters.` | FR-006 | example | DONE | `tests/access_test.ts` "U223 …" |
+| U224 | A key equal to `MCP_ACCESS_KEY` gives `misconfigured` with exactly `MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY.` | FR-006 | example | DONE | `tests/access_test.ts` "U224 …" |
+| U225 | A 32+ character key containing a space, a tab, a control character, DEL or a non-ASCII character gives `misconfigured` with exactly the contract's "contains a space…" reason | FR-006 | example | DONE | `tests/access_test.ts` "U225 …" |
+| U226 | A 32+ character key made of `!` and `~` (the edges of printable ASCII) gives `on` | FR-006 | example | DONE | `tests/access_test.ts` "U226 …" |
+| U227 | When several reasons apply, the first in contract order is given: equal and short gives "same as"; short and spaced gives "shorter"; a short public key with a short original key gives the public key's reason | FR-006, contracts/setup-check.md | example | DONE | `tests/access_test.ts` "U227 …" |
+| U310 | With a valid public key set, an original key of 31 characters gives `misconfigured` with exactly `MCP_ACCESS_KEY is shorter than 32 characters; public access needs a longer one.`, and one of 32 characters gives `on` | FR-006, Q8 | example | DONE | `tests/access_test.ts` "U310 …" |
 
 `publicKeyAccepted` (FR-002, FR-004, research R4).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U228 | `Authorization: Bearer <public key>` is accepted when the state is `on` | FR-002 | example | PENDING | |
-| U229 | The scheme is accepted in any case: `bearer`, `BEARER`, `bEaReR` | FR-002, EC-1 | example | PENDING | |
-| U230 | More than one space between the scheme and the key is accepted | FR-002, R4, EC-1 | example | PENDING | |
-| U231 | No `Authorization` header, an empty one, `Bearer` alone and `Bearer` followed only by spaces are refused | FR-002, FR-008, EC-1 | example | PENDING | |
-| U232 | Another scheme (`Basic <key>`, `Token <key>`), the key with no scheme, and `Bearer <key> junk` are refused | FR-002, EC-1 | example | PENDING | |
-| U233 | A wrong key, and the key one character short or one character long, are refused | FR-002, FR-008 | example | PENDING | |
-| U234 | Two `Authorization` values, appended to one `Headers` (joined as `Bearer k, Bearer k`), both right, are refused | R4, EC-9 | example | PENDING | |
-| U235 | The right Bearer with `?key=<anything>`, and with an empty `?key=`, is refused | FR-004, EC-2 | example | PENDING | |
-| U236 | The right Bearer with an `x-brain-key` header (right, wrong or empty) is refused | FR-004, EC-2 | example | PENDING | |
-| U237 | The original key as Bearer is refused | FR-004 | example | PENDING | |
-| U238 | With the state `off` or `misconfigured`, a Bearer equal to the configured value is refused | FR-003, FR-006 | example | PENDING | |
-| U320 | The right public key sent only in `x-api-key`, `x-auth-token`, `Proxy-Authorization` or the request body is refused | FR-002, contracts/public-address.md | example | PENDING | |
+| U228 | `Authorization: Bearer <public key>` is accepted when the state is `on` | FR-002 | example | DONE | `tests/access_test.ts` "U228 …" |
+| U229 | The scheme is accepted in any case: `bearer`, `BEARER`, `bEaReR` | FR-002, EC-1 | example | DONE | `tests/access_test.ts` "U229 …" |
+| U230 | More than one space between the scheme and the key is accepted | FR-002, R4, EC-1 | example | DONE | `tests/access_test.ts` "U230 …" |
+| U231 | No `Authorization` header, an empty one, `Bearer` alone and `Bearer` followed only by spaces are refused | FR-002, FR-008, EC-1 | example | DONE | `tests/access_test.ts` "U231 …" |
+| U232 | Another scheme (`Basic <key>`, `Token <key>`), the key with no scheme, and `Bearer <key> junk` are refused | FR-002, EC-1 | example | DONE | `tests/access_test.ts` "U232 …" |
+| U233 | A wrong key, and the key one character short or one character long, are refused | FR-002, FR-008 | example | DONE | `tests/access_test.ts` "U233 …" |
+| U234 | Two `Authorization` values, appended to one `Headers` (joined as `Bearer k, Bearer k`), both right, are refused | R4, EC-9 | example | DONE | `tests/access_test.ts` "U234 …" |
+| U235 | The right Bearer with `?key=<anything>`, and with an empty `?key=`, is refused | FR-004, EC-2 | example | DONE | `tests/access_test.ts` "U235 …" |
+| U236 | The right Bearer with an `x-brain-key` header (right, wrong or empty) is refused | FR-004, EC-2 | example | DONE | `tests/access_test.ts` "U236 …" |
+| U237 | The original key as Bearer is refused | FR-004 | example | DONE | `tests/access_test.ts` "U237 …" |
+| U238 | With the state `off` or `misconfigured`, a Bearer equal to the configured value is refused | FR-003, FR-006 | example | DONE | `tests/access_test.ts` "U238 …" |
+| U320 | The right public key sent only in `x-api-key`, `x-auth-token`, `Proxy-Authorization` or the request body is refused | FR-002, contracts/public-address.md | example | DONE | `tests/access_test.ts` "U320 …" |
 
 `originalKeyAccepted` (FR-005, FR-019).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U239 | A right `x-brain-key`, and a right `?key=` alone, are accepted | FR-019 | example | PENDING | |
-| U318 | An 8-character original key still authenticates: the original address has no length floor (only a warning) | FR-019, FR-022, SC-004 | example | PENDING | |
-| U240 | A non-empty header wins over the query (wrong header + right query is refused); an empty header falls through to the query | FR-019 | example | PENDING | |
-| U241 | The public key as `x-brain-key`, as `?key=` and as Bearer is refused | FR-005, EC-5 | example | PENDING | |
-| U242 | With `MCP_ACCESS_KEY` unset or blank, every given key is refused, including an empty one | FR-019 | example | PENDING | |
-| U243 | The original key sent only as `Authorization: Bearer` is refused (the original address doesn't take Bearer) | Key Entities, FR-020 | example | PENDING | |
+| U239 | A right `x-brain-key`, and a right `?key=` alone, are accepted | FR-019 | example | DONE | `tests/access_test.ts` "U239 …" |
+| U318 | An 8-character original key still authenticates: the original address has no length floor (only a warning) | FR-019, FR-022, SC-004 | example | DONE | `tests/access_test.ts` "U318 …" |
+| U240 | A non-empty header wins over the query (wrong header + right query is refused); an empty header falls through to the query | FR-019 | example | DONE | `tests/access_test.ts` "U240 …" |
+| U241 | The public key as `x-brain-key`, as `?key=` and as Bearer is refused | FR-005, EC-5 | example | DONE | `tests/access_test.ts` "U241 …" |
+| U242 | With `MCP_ACCESS_KEY` unset or blank, every given key is refused, including an empty one | FR-019 | example | DONE | `tests/access_test.ts` "U242 …" |
+| U243 | The original key sent only as `Authorization: Bearer` is refused (the original address doesn't take Bearer) | Key Entities, FR-020 | example | DONE | `tests/access_test.ts` "U243 …" |
 
 ### `lib/body_limit.ts` (stream B)
 

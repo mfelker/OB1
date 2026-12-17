@@ -132,10 +132,10 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream K: keys and addresses (`spk-access`, wave 1)
 
-- [ ] T009 [P] [US1] [U208] [U209] [U210] [U211] [U212] [U213] [U214] [U215] [U216] [U308] [U309] `classifyPath` in `F/lib/access.ts`, tests in `F/tests/access_test.ts` (FR-001, FR-023, data-model.md "Address kinds", research R2, spec Q7).
-- [ ] T010 [P] [US1] [U217] [U218] [U219] [U220] `keysMatch` in `F/lib/access.ts` (FR-011, research R6). FR-011 itself is checked by review (T044), not by timing.
-- [ ] T011 [P] [US1] [U221] [U222] [U223] [U224] [U225] [U226] [U227] [U310] `publicAccessState` in `F/lib/access.ts` (FR-003, FR-006, data-model.md "Public access state", contracts/setup-check.md reasons and their order).
-- [ ] T012 [P] [US1] [U228] [U229] [U230] `publicKeyAccepted`, the accepting half, in `F/lib/access.ts` (FR-002, edge cases).
+- [x] T009 [P] [US1] [U208] [U209] [U210] [U211] [U212] [U213] [U214] [U215] [U216] [U308] [U309] `classifyPath` in `F/lib/access.ts`, tests in `F/tests/access_test.ts` (FR-001, FR-023, data-model.md "Address kinds", research R2, spec Q7).
+- [x] T010 [P] [US1] [U217] [U218] [U219] [U220] `keysMatch` in `F/lib/access.ts` (FR-011, research R6). FR-011 itself is checked by review (T044), not by timing.
+- [x] T011 [P] [US1] [U221] [U222] [U223] [U224] [U225] [U226] [U227] [U310] `publicAccessState` in `F/lib/access.ts` (FR-003, FR-006, data-model.md "Public access state", contracts/setup-check.md reasons and their order).
+- [x] T012 [P] [US1] [U228] [U229] [U230] `publicKeyAccepted`, the accepting half, in `F/lib/access.ts` (FR-002, edge cases).
 
 ### Stream S: tools (`spk-tools`, wave 1)
 
@@ -160,8 +160,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream K: keys and addresses (`spk-access`, wave 1)
 
-- [ ] T018 [P] [US2] [U231] [U232] [U233] [U234] [U235] [U236] [U237] [U238] [U320] `publicKeyAccepted`, the refusing half, in `F/lib/access.ts` (FR-002, FR-004, FR-006, FR-010, edge cases, research R4).
-- [ ] T019 [P] [US2] [U239] [U318] [U240] [U241] [U242] [U243] `originalKeyAccepted` in `F/lib/access.ts` (FR-005, FR-011, FR-019).
+- [x] T018 [P] [US2] [U231] [U232] [U233] [U234] [U235] [U236] [U237] [U238] [U320] `publicKeyAccepted`, the refusing half, in `F/lib/access.ts` (FR-002, FR-004, FR-006, FR-010, edge cases, research R4).
+- [x] T019 [P] [US2] [U239] [U318] [U240] [U241] [U242] [U243] `originalKeyAccepted` in `F/lib/access.ts` (FR-005, FR-011, FR-019).
 
 ### Stream B: body limit and log lines (`spk-bodylog`, wave 1)
 
