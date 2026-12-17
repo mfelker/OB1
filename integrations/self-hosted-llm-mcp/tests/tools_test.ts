@@ -816,3 +816,15 @@ Deno.test("U268 a capture through a server built with the public options stores 
   assertEquals(plain.rows[0].embedding, axisVector(3));
   assertEquals(pub, plain);
 });
+
+Deno.test("U269 an error that echoes MCP_PUBLIC_ACCESS_KEY reaches the tool reply as [redacted]", async () => {
+  const PK = "public-secret-EEEE5555";
+  const { client, store } = await rig({ ...GOOD_ENV, MCP_PUBLIC_ACCESS_KEY: PK });
+  store.fail.matchThoughts = `rejected ${PK}`;
+  const plain = await client.callTool({ name: "search", arguments: { query: "q" } });
+  assertEquals(textOf(plain), "Search error: rejected [redacted]");
+  const pub = await rig({ ...GOOD_ENV, MCP_PUBLIC_ACCESS_KEY: PK }, { options: { tools: PUBLIC_TOOLS } });
+  pub.store.fail.matchThoughts = `rejected ${PK}`;
+  const reply = await pub.client.callTool({ name: "search", arguments: { query: "q" } });
+  assertEquals(textOf(reply), "Search error: rejected [redacted]");
+});

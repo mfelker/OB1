@@ -35,7 +35,7 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
   const { store } = deps;
   /** Replaces every secret value (longest first) so no reply can carry one, whatever a server or the database echoed. */
   const redactSecrets = (input: string): string =>
-    ["EMBEDDING_API_KEY", "CHAT_API_KEY", "MCP_ACCESS_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
+    ["EMBEDDING_API_KEY", "CHAT_API_KEY", "MCP_ACCESS_KEY", "MCP_PUBLIC_ACCESS_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
       .map((name) => deps.getEnv(name))
       .filter((v): v is string => !!v && v.trim() !== "")
       .sort((a, b) => b.length - a.length)
