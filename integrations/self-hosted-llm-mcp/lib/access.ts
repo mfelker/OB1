@@ -53,6 +53,12 @@ export function publicAccessState(getEnv: GetEnv): PublicAccessState {
   if (publicKey.length < MIN_KEY_LENGTH) {
     return { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters." };
   }
+  if (!/^[\x21-\x7e]+$/.test(publicKey)) {
+    return {
+      state: "misconfigured",
+      reason: "MCP_PUBLIC_ACCESS_KEY contains a space or a character that can't be sent in a header.",
+    };
+  }
   return { state: "on" };
 }
 

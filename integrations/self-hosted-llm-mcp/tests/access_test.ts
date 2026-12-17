@@ -137,3 +137,17 @@ Deno.test("U224 a public key equal to MCP_ACCESS_KEY gives misconfigured, same a
     reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY.",
   });
 });
+
+Deno.test("U225 a 32+ character key with a space, tab, control character, DEL or non-ASCII character is misconfigured", () => {
+  const reason = "MCP_PUBLIC_ACCESS_KEY contains a space or a character that can't be sent in a header.";
+  const base = "k".repeat(40);
+  for (const bad of [" ", "\t", "\u0001", "\n", "\u007f", "é", "\u2603"]) {
+    for (const key of [bad + base, base + bad, base.slice(0, 20) + bad + base.slice(20)]) {
+      assertEquals(
+        publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: key })),
+        { state: "misconfigured", reason },
+        JSON.stringify(key),
+      );
+    }
+  }
+});
