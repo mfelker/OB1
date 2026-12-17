@@ -259,7 +259,10 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
         if ("error" in back) return text(`${prefix} ${MAY_BE_SAVED}`, true);
         if (back.data.createdAt === back.data.updatedAt && back.data.embeddingIsNull) {
           const removed = await store.deleteIfInsertedByCall(id, back.data.createdAt);
-          if ("error" in removed || !removed.data.deleted) return text(`${prefix} ${MAY_BE_SAVED}`, true);
+          if ("error" in removed || !removed.data.deleted) {
+            options.onSaved?.(id);
+            return text(`${prefix} ${MAY_BE_SAVED}`, true);
+          }
           return text(`${prefix} The thought was not kept; capture it again.`, true);
         }
         return text(

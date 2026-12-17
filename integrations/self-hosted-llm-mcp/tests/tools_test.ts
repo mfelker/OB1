@@ -892,3 +892,16 @@ Deno.test("U270 a successful capture calls onSaved once with the thought id, bef
   }
   assertEquals(saved.length, 1);
 });
+
+Deno.test("U271 when the embedding fails and the row couldn't be removed, onSaved is called with the id", async () => {
+  for (const how of ["delete errors", "delete reports deleted: false"]) {
+    const { client, store, saved } = await savedRig();
+    store.fail.setEmbedding = EMB_FAIL;
+    if (how === "delete errors") store.fail.deleteIfInsertedByCall = "delete exploded";
+    else store.override.deleteIfInsertedByCall = () => Promise.resolve({ data: { deleted: false } });
+    const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(textOf(result), MAY, how);
+    assertEquals(store.rows.length, 1, how);
+    assertEquals(saved, [store.rows[0].id], how);
+  }
+});
