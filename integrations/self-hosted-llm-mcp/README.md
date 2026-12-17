@@ -378,6 +378,8 @@ The function writes one JSON line per event on its normal log output. For a self
 docker compose logs functions | grep '"event":"public_'
 ```
 
+The runtime puts its own prefix before each line, for example `[Info]`, and Compose adds the service name; the JSON follows.
+
 On Supabase Cloud, read the function's logs in the Supabase dashboard. These are the three line shapes, with the time in UTC:
 
 ```json
@@ -448,7 +450,7 @@ The path and body behavior above was measured on the official Docker Compose sta
 
 - **Supabase Cloud's path handling is not measured.** Whether it tidies `/public/../` the way the pinned gateway does is unknown. Test it from outside, as above.
 - **A gateway upgrade needs the check again.**
-- **The live check of the finished function behind the pinned gateway is pending.** It has not been run yet, so this README claims no result from it.
+- **The finished function was checked live behind the pinned gateway** on 2026-12-17, on loopback with Ollama: every status in the tables above, a batch, look-alikes, a capture whose client disconnected (both log lines written, the thought stored), and a key change and clear. Neither key appeared in the function's log.
 - **A real Claude connector test is pending.** In one earlier trial with a throwaway server, a fixed Bearer key worked from the Claude iOS app. One trial is not a guarantee.
 
 ## Expected Outcome
