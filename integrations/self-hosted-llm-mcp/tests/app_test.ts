@@ -777,8 +777,9 @@ Deno.test("U315 a tools/call sent as a notification at the public address stores
   const notification = { jsonrpc: "2.0", method: "tools/call", params: { name: "capture_thought", arguments: { content: "no id" } } };
   const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: notification }));
   await res.text();
+  assertEquals(res.status, 202);
   assertEquals(store.rows, []);
-  assertEquals(cap.lines.filter((l) => l.includes("public_thought_saved")), []);
+  assertEquals(cap.lines, []);
 });
 
 Deno.test("U301 with a misconfigured public key the setup check with the original key answers 503 and its public_access block equals the contract's", async () => {

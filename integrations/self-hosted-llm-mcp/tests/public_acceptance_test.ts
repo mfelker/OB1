@@ -117,6 +117,11 @@ Deno.test("A27 with only today's settings the original address works as before a
     assertUnauthorized(await send(app, publicRequest({ bearer, json: rpc("tools/list") })), `bearer ${bearer?.slice(0, 4)}`);
   }
   assertEquals(cap.lines.every((l) => JSON.parse(l).event === "public_refused"), true);
+  assertEquals(cap.lines, [
+    '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+    '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+    '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+  ]);
 });
 
 Deno.test("A28 at F/public no key, a wrong key and a key of another length get 401 with the body unread and no calls", async () => {
