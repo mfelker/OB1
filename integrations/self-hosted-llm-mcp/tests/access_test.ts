@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@^1";
 import { classifyPath, keysMatch, originalKeyAccepted, publicAccessState, publicKeyAccepted } from "../lib/access.ts";
 import { originalRequest, publicRequest } from "./helpers/requests.ts";
-import { DIGEST_PAIR, envWith, ORIGINAL_KEY, PUBLIC_KEY } from "./helpers/keys.ts";
+import { DIGEST_PAIR, envWith, ORIGINAL_KEY, PUBLIC_KEY, SPACED_KEY } from "./helpers/keys.ts";
 
 Deno.test("U208 /<fn>/public and /<fn>/public/ are public", () => {
   assertEquals(classifyPath("/brain/public"), "public");
@@ -218,8 +218,8 @@ Deno.test("U231 a missing, empty, bare or space-only Authorization header is ref
   }
 });
 
-Deno.test("U232 another scheme, no scheme, or trailing text is refused", async () => {
-  for (const value of [`Basic ${PUBLIC_KEY}`, `Token ${PUBLIC_KEY}`, PUBLIC_KEY, `Bearer ${PUBLIC_KEY} junk`]) {
+Deno.test("U232 another scheme, no scheme, no separator, or trailing text is refused", async () => {
+  for (const value of [`Basic ${PUBLIC_KEY}`, `Token ${PUBLIC_KEY}`, PUBLIC_KEY, `Bearer ${PUBLIC_KEY} junk`, `Bearer${PUBLIC_KEY}`]) {
     const request = publicRequest({ headers: { authorization: value } });
     assertEquals(await publicKeyAccepted(request, envWith()), false, value);
   }
@@ -258,22 +258,27 @@ Deno.test("U237 the original key as Bearer is refused", async () => {
   assertEquals(await publicKeyAccepted(publicRequest({ bearer: ORIGINAL_KEY }), envWith()), false);
 });
 
-Deno.test("U238 with the state off or misconfigured, a Bearer equal to the configured value is refused", async () => {
-  const cases: Record<string, string | undefined>[] = [
-    { MCP_PUBLIC_ACCESS_KEY: undefined },
-    { MCP_PUBLIC_ACCESS_KEY: "" },
-    { MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }, // same as the original key
-    { MCP_PUBLIC_ACCESS_KEY: "k".repeat(31) }, // too short
-    { MCP_PUBLIC_ACCESS_KEY: "k".repeat(20) + "\u00e9".repeat(20) }, // non-ASCII
-    { MCP_ACCESS_KEY: "o".repeat(31) }, // short original key
+Deno.test("U238 with the state misconfigured, a Bearer equal to the configured value is refused", async () => {
+  // Every case sends exactly the configured value, so the state is the only reason to refuse.
+  // Not listed, because no Bearer can carry the value: a public key that is unset or empty (the
+  // header would be empty, which U231 refuses whatever the state) and a non-ASCII one (a header
+  // cannot hold it).
+  const cases: [string, Record<string, string | undefined>][] = [
+    ["same as the original key", { MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }],
+    ["31 characters", { MCP_PUBLIC_ACCESS_KEY: "k".repeat(31) }],
+    ["a space inside", { MCP_PUBLIC_ACCESS_KEY: SPACED_KEY }],
+    ["short original key", { MCP_ACCESS_KEY: "o".repeat(31) }],
   ];
-  for (const overrides of cases) {
+  for (const [label, overrides] of cases) {
     const getEnv = envWith(overrides);
     const configured = getEnv("MCP_PUBLIC_ACCESS_KEY") ?? "";
-    // A header can't hold non-ASCII text, so the Bearer is the nearest sendable value.
-    const request = publicRequest({ bearer: /^[\x21-\x7e]*$/.test(configured) ? configured : "k".repeat(40) });
-    assertEquals(await publicKeyAccepted(request, getEnv), false, JSON.stringify(overrides));
+    assertEquals(publicAccessState(getEnv).state, "misconfigured", label);
+    const request = publicRequest({ bearer: configured });
+    assertEquals(request.headers.get("authorization"), `Bearer ${configured}`, label);
+    assertEquals(await publicKeyAccepted(request, getEnv), false, label);
   }
+  // The same request is accepted once the state is on, so the refusals above come from the state.
+  assertEquals(await publicKeyAccepted(publicRequest({ bearer: PUBLIC_KEY }), envWith()), true);
 });
 
 Deno.test("U320 the public key sent only in another header or the body is refused", async () => {

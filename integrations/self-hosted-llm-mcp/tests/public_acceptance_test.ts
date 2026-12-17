@@ -117,6 +117,11 @@ Deno.test("A27 with only today's settings the original address works as before a
     assertUnauthorized(await send(app, publicRequest({ bearer, json: rpc("tools/list") })), `bearer ${bearer?.slice(0, 4)}`);
   }
   assertEquals(cap.lines.every((l) => JSON.parse(l).event === "public_refused"), true);
+  assertEquals(cap.lines, [
+    '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+    '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+    '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+  ]);
 });
 
 Deno.test("A28 at F/public no key, a wrong key and a key of another length get 401 with the body unread and no calls", async () => {
@@ -244,34 +249,35 @@ Deno.test("A37 a public capture and a public search log exactly one saved line a
 });
 
 Deno.test("A38 no key, or its first 8 characters, appears in any reply or log line, and nothing bypasses deps.log", async () => {
-  const { app, cap } = world();
+  const { app, cap, store } = world();
   const secrets = [ORIGINAL_KEY, PUBLIC_KEY, ORIGINAL_KEY.slice(0, 8), PUBLIC_KEY.slice(0, 8)];
   const big = () => sizedBody(1_000_000, { chunk: CHUNK });
-  const requests: [string, () => Request][] = [
-    ["list", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
-    ["capture", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/call", { name: "capture_thought", arguments: { content: "sweep" } }) })],
-    ["search", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/call", { name: "search_thoughts", arguments: { query: "sweep" } }) })],
-    ["no key", () => publicRequest({ json: rpc("tools/list") })],
-    ["wrong key", () => publicRequest({ bearer: OTHER_64, json: rpc("tools/list") })],
-    ["original as bearer", () => publicRequest({ bearer: ORIGINAL_KEY, json: rpc("tools/list") })],
-    ["key in url", () => publicRequest({ bearer: PUBLIC_KEY, query: { key: PUBLIC_KEY }, json: rpc("tools/list") })],
-    ["x-brain-key", () => publicRequest({ bearer: PUBLIC_KEY, headers: { "x-brain-key": ORIGINAL_KEY }, json: rpc("tools/list") })],
-    ["look-alike", () => publicRequest({ path: "/PUBLIC", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
-    ["setup-check look-alike", () => publicRequest({ path: "/public/setup-check", method: "GET", bearer: PUBLIC_KEY })],
-    ["GET", () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
-    ["too large", () => {
+  const requests: [string, number, () => Request][] = [
+    ["list", 200, () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["capture", 200, () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/call", { name: "capture_thought", arguments: { content: "sweep" } }) })],
+    ["search", 200, () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/call", { name: "search_thoughts", arguments: { query: "sweep" } }) })],
+    ["no key", 401, () => publicRequest({ json: rpc("tools/list") })],
+    ["wrong key", 401, () => publicRequest({ bearer: OTHER_64, json: rpc("tools/list") })],
+    ["original as bearer", 401, () => publicRequest({ bearer: ORIGINAL_KEY, json: rpc("tools/list") })],
+    ["key in url", 401, () => publicRequest({ bearer: PUBLIC_KEY, query: { key: PUBLIC_KEY }, json: rpc("tools/list") })],
+    ["x-brain-key", 401, () => publicRequest({ bearer: PUBLIC_KEY, headers: { "x-brain-key": ORIGINAL_KEY }, json: rpc("tools/list") })],
+    ["look-alike", 404, () => publicRequest({ path: "/PUBLIC", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["setup-check look-alike", 404, () => publicRequest({ path: "/public/setup-check", method: "GET", bearer: PUBLIC_KEY })],
+    ["GET", 405, () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
+    ["too large", 413, () => {
       const b = big();
       return publicRequest({ bearer: PUBLIC_KEY, body: b.stream, headers: b.headers });
     }],
-    ["batch", () => publicRequest({ bearer: PUBLIC_KEY, json: [rpc("tools/list")] })],
+    ["batch", 400, () => publicRequest({ bearer: PUBLIC_KEY, json: [rpc("tools/list")] })],
   ];
   const consoleCalls: string[] = [];
   const methods = ["log", "error", "warn", "info", "debug"] as const;
   const saved = methods.map((m) => console[m]);
   try {
     for (const m of methods) console[m] = (...args: unknown[]) => void consoleCalls.push(`${m}: ${args.join(" ")}`);
-    for (const [label, make] of requests) {
+    for (const [label, status, make] of requests) {
       const res = await send(app, make());
+      assertEquals(res.status, status, label);
       const seen = [res.response.statusText, ...[...res.response.headers].map(([k, v]) => `${k}: ${v}`), res.text];
       for (const s of secrets) for (const part of seen) assert(!part.includes(s), `${label}: reply holds a key`);
     }
@@ -280,5 +286,13 @@ Deno.test("A38 no key, or its first 8 characters, appears in any reply or log li
   }
   assertEquals(consoleCalls, []);
   assert(cap.lines.length > 0, "the sweep logged its refusals and calls");
+  const time = "2026-01-01T00:00:00.000Z";
+  const refused = (status: number) => `{"event":"public_refused","time":"${time}","status":${status}}`;
+  assertEquals(cap.lines, [
+    `{"event":"public_thought_saved","time":"${time}","thought_id":"${store.rows[0].id}"}`,
+    `{"event":"public_tool_call","time":"${time}","tool":"capture_thought","ok":true}`,
+    `{"event":"public_tool_call","time":"${time}","tool":"search_thoughts","ok":true}`,
+    ...[401, 401, 401, 401, 401, 404, 404, 405, 413, 400].map(refused),
+  ]);
   for (const s of secrets) for (const line of cap.lines) assert(!line.includes(s), "a log line holds a key");
 });

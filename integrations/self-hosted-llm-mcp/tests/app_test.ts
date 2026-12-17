@@ -417,17 +417,42 @@ function refusedLog(status: number): string {
   return `{"event":"public_refused","time":"${FIXED_NOW.toISOString()}","status":${status}}`;
 }
 
+// Written out, not built by refusedLog, so a wrong shape cannot hide in the expectation.
+const REFUSED_LINES: Record<number, string> = {
+  400: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":400}',
+  401: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":401}',
+  404: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":404}',
+  405: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":405}',
+  413: '{"event":"public_refused","time":"2026-01-01T00:00:00.000Z","status":413}',
+};
+
 Deno.test("U294 each refused request at the public address or a look-alike writes exactly one public_refused line with its status", async () => {
+  const seen = new Set<number>();
+  const check = async (label: string, status: number, request: Request) => {
+    const { app, cap } = world();
+    const res = await app.fetch(request);
+    await res.text();
+    assertEquals(res.status, status, label);
+    assertEquals(cap.lines, [REFUSED_LINES[status]], label);
+    seen.add(status);
+  };
   for (const path of ["/public", "/public/", ...LOOKALIKES]) {
-    for (const bearer of [undefined, "1".repeat(64), PUBLIC_KEY]) {
-      for (const method of METHODS) {
-        const { app, cap } = world();
-        const res = await app.fetch(publicRequest({ method, path, bearer }));
-        if (res.status !== 401) continue; // the other statuses are logged in their own tests (U290, U292, U293, U312)
-        assertEquals(cap.lines, [refusedLog(401)], `${method} ${path} ${bearer?.length}`);
+    const lookalike = LOOKALIKES.includes(path);
+    for (const method of METHODS) {
+      for (const bearer of [undefined, "1".repeat(64)]) {
+        await check(`${method} ${path} bearer ${bearer?.length}`, 401, publicRequest({ method, path, bearer }));
       }
+      await check(`${method} ${path} right key`, lookalike ? 404 : method === "POST" ? 400 : 405, publicRequest({
+        method,
+        path,
+        bearer: PUBLIC_KEY,
+        ...(method === "POST" ? { json: [rpc("tools/list")] } : {}),
+      }));
     }
   }
+  const big = sizedBody(300_000);
+  await check("oversize body", 413, publicRequest({ bearer: PUBLIC_KEY, body: big.stream, headers: big.headers }));
+  assertEquals([...seen].sort(), [400, 401, 404, 405, 413]);
 });
 
 const NOT_FOUND = '{"error":"Not found."}';
@@ -532,39 +557,53 @@ Deno.test("U284 /public/ behaves the same as /public", async () => {
 
 Deno.test("U285 no reply from the public address or a look-alike carries an Access-Control header", async () => {
   const big = () => sizedBody(300_000);
-  const requests: [string, () => Request][] = [
-    ["accepted", () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
-    ["401", () => publicRequest({ json: rpc("tools/list") })],
-    ["401 look-alike", () => publicRequest({ path: "/Public", json: rpc("tools/list") })],
-    ["404", () => publicRequest({ path: "/Public", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
-    ["405", () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
-    ["405 OPTIONS", () => publicRequest({ method: "OPTIONS", bearer: PUBLIC_KEY })],
-    ["413", () => {
+  const requests: [string, number, () => Request][] = [
+    ["accepted", 200, () => publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["401", 401, () => publicRequest({ json: rpc("tools/list") })],
+    ["401 look-alike", 401, () => publicRequest({ path: "/Public", json: rpc("tools/list") })],
+    ["404", 404, () => publicRequest({ path: "/Public", bearer: PUBLIC_KEY, json: rpc("tools/list") })],
+    ["405", 405, () => publicRequest({ method: "GET", bearer: PUBLIC_KEY })],
+    ["405 OPTIONS", 405, () => publicRequest({ method: "OPTIONS", bearer: PUBLIC_KEY })],
+    ["413", 413, () => {
       const b = big();
       return publicRequest({ bearer: PUBLIC_KEY, body: b.stream, headers: b.headers });
     }],
   ];
-  for (const [label, make] of requests) {
+  for (const [label, status, make] of requests) {
     const { app } = world();
     const res = await app.fetch(make());
     await res.text();
+    assertEquals(res.status, status, label);
     assertEquals([...res.headers.keys()].filter((k) => k.startsWith("access-control-")), [], label);
   }
 });
 
+/** A tools/list JSON-RPC message padded with a "pad" param to exactly `bytes` UTF-8 bytes. */
+function paddedToolsList(bytes: number): string {
+  const base = JSON.stringify(rpc("tools/list", { pad: "" }));
+  const text = JSON.stringify(rpc("tools/list", { pad: "a".repeat(bytes - new TextEncoder().encode(base).length) }));
+  assertEquals(new TextEncoder().encode(text).length, bytes);
+  return text;
+}
+
+async function assertToolsListReply(res: Response, label: string): Promise<void> {
+  assertEquals(res.status, 200, label);
+  const message = await parseMessage(res);
+  assertEquals((message as { id: unknown }).id, 1, label);
+  assert(toolNames(message).length > 0, label);
+}
+
 Deno.test("U293b a body of exactly 262,144 bytes at the public address is not refused as too large", async () => {
   const { app, cap } = world();
-  const exact = sizedBody(262_144);
-  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: exact.stream, headers: exact.headers }));
-  await res.text();
-  assert(res.status !== 413, `status ${res.status}`);
-  assertEquals(cap.lines.filter((l) => l.includes('"status":413')), []);
+  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, body: paddedToolsList(262_144), headers: { "content-type": "application/json" } }));
+  await assertToolsListReply(res, "at the limit");
+  assertEquals(cap.lines, []);
 });
 
 Deno.test("U300 OPTIONS still gets 200 ok with CORS headers, and no request at the original address writes a log line", async () => {
   const { app, cap } = world();
-  for (const path of ["", "/setup-check", "/anything/else", "/public"]) {
-    const res = await app.fetch(originalRequest({ method: "OPTIONS", path: path === "/public" ? "/other" : path }));
+  for (const path of ["", "/setup-check", "/anything/else", "/other"]) {
+    const res = await app.fetch(originalRequest({ method: "OPTIONS", path }));
     assertEquals(res.status, 200, path);
     assertEquals(await res.text(), "ok", path);
     assertCors(res);
@@ -670,10 +709,8 @@ Deno.test("U299 with the right key a body over the limit gets 413 with CORS head
   assertEquals(refused.status, 413);
   assertCors(refused);
   assertEquals(await refused.text(), '{"error":"Request body too large."}');
-  const exact = sizedBody(262_144);
-  const served = await app.fetch(originalRequest({ key: ORIGINAL_KEY, body: exact.stream, headers: exact.headers }));
-  await served.text();
-  assert(served.status !== 413, `status ${served.status}`);
+  const served = await app.fetch(originalRequest({ key: ORIGINAL_KEY, body: paddedToolsList(262_144), headers: { "content-type": "application/json" } }));
+  await assertToolsListReply(served, "at the limit");
   const small = await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
   assertEquals(small.status, 200);
 });
@@ -701,7 +738,7 @@ Deno.test("U307 with the model server failing, a public tool call's error equals
   const publicReply = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: call }));
   const pub = messageText(await parseMessage(publicReply));
   assertStringIncludes(original, TEST_MODEL_BASE);
-  assertEquals(pub, original.split(TEST_MODEL_BASE).join("[model server]"));
+  assertEquals(pub, "Error: The embedding model server at [model server] answered HTTP 500: boom");
   for (const key of [ORIGINAL_KEY, PUBLIC_KEY]) assert(!pub.includes(key));
 });
 
@@ -741,8 +778,9 @@ Deno.test("U315 a tools/call sent as a notification at the public address stores
   const notification = { jsonrpc: "2.0", method: "tools/call", params: { name: "capture_thought", arguments: { content: "no id" } } };
   const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: notification }));
   await res.text();
+  assertEquals(res.status, 202);
   assertEquals(store.rows, []);
-  assertEquals(cap.lines.filter((l) => l.includes("public_thought_saved")), []);
+  assertEquals(cap.lines, []);
 });
 
 Deno.test("U301 with a misconfigured public key the setup check with the original key answers 503 and its public_access block equals the contract's", async () => {
@@ -821,7 +859,10 @@ Deno.test("U314 a public capture whose reply the client cancels unread still log
   const { app, store, cap } = world();
   const res = await app.fetch(publicCall("capture_thought", { content: "Reply never read" }));
   await res.body?.cancel();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  // Wait on the condition, not a fixed time: both lines logged, within a bound of 2 seconds.
+  for (let waited = 0; cap.lines.length < 2 && waited < 2000; waited += 5) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
   assertEquals(store.rows.length, 1);
   assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", true)]);
 });
