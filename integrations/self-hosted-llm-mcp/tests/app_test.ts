@@ -6,7 +6,7 @@ import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from ".
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
 import { FIXED_NOW, quietClock } from "./helpers/clock.ts";
-import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY } from "./helpers/keys.ts";
+import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY, TEST_MODEL_BASE } from "./helpers/keys.ts";
 import { captureLog } from "./helpers/log.ts";
 import { originalRequest, publicRequest, rpc, sizedBody, tripwireBody } from "./helpers/requests.ts";
 
@@ -676,4 +676,78 @@ Deno.test("U299 with the right key a body over the limit gets 413 with CORS head
   assert(served.status !== 413, `status ${served.status}`);
   const small = await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
   assertEquals(small.status, 200);
+});
+
+Deno.test("U302 a right request followed by a keyless one: the second gets 401, at both addresses", async () => {
+  const { app } = world();
+  assertEquals((await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).status, 200);
+  assertEquals((await app.fetch(publicRequest({ json: rpc("tools/list") }))).status, 401);
+  assertEquals((await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }))).status, 200);
+  assertEquals((await app.fetch(originalRequest({ json: rpc("tools/list") }))).status, 401);
+  assertEquals((await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }))).status, 200);
+});
+
+const messageText = (message: Record<string, unknown> | null): string =>
+  (message as { result: { content: { text: string }[] } }).result.content[0].text;
+
+Deno.test("U307 with the model server failing, a public tool call's error equals the original's with the address replaced, and holds neither key", async () => {
+  const fake = new FakeFetch()
+    .on("POST", `${TEST_MODEL_BASE}/embeddings`, { status: 500, body: "boom" });
+  const store = new FakeStore();
+  const cap = captureLog();
+  const app = createApp({ getEnv: envWith(), modelFetch: fake.fetch, store, log: cap.log, now: cap.now });
+  const call = rpc("tools/call", { name: "search_thoughts", arguments: { query: "anything" } });
+  const original = messageText(await parseMessage(await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: call }))));
+  const publicReply = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: call }));
+  const pub = messageText(await parseMessage(publicReply));
+  assertStringIncludes(original, TEST_MODEL_BASE);
+  assertEquals(pub, original.split(TEST_MODEL_BASE).join("[model server]"));
+  for (const key of [ORIGINAL_KEY, PUBLIC_KEY]) assert(!pub.includes(key));
+});
+
+Deno.test("U312 with the key a JSON array body gets exactly 400, stores nothing, calls no model and logs one 400 line", async () => {
+  const batches = [
+    [],
+    [rpc("tools/list")],
+    [rpc("tools/call", { name: "capture_thought", arguments: { content: "batched" } }), { jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 1 } }],
+  ];
+  for (const batch of batches) {
+    const { app, store, fake, cap } = world();
+    const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: batch }));
+    assertEquals(await snapshot(res), {
+      status: 400,
+      headers: [["content-type", "application/json"]],
+      body: '{"error":"Batch requests are not accepted."}',
+    }, JSON.stringify(batch).slice(0, 40));
+    assertEquals(store.rows, []);
+    assertEquals(store.calls, []);
+    assertEquals(fake.requests, []);
+    assertEquals(cap.lines, [refusedLog(400)]);
+  }
+});
+
+Deno.test("U313 with the right key a batch at the original address is still served as before", async () => {
+  const { app, cap } = world();
+  const res = await app.fetch(originalRequest({ key: ORIGINAL_KEY, json: [rpc("tools/list", {}, 1), rpc("tools/list", {}, 2)] }));
+  assertEquals(res.status, 200);
+  const replies = (await res.text()).split("\n").filter((l) => l.startsWith("data:")).map((l) => JSON.parse(l.slice(5)));
+  assertEquals(replies.map((r) => r.id).sort(), [1, 2]);
+  assertEquals(replies.map((r) => r.result.tools.length), [6, 6]);
+  assertEquals(cap.lines, []);
+});
+
+Deno.test("U315 a tools/call sent as a notification at the public address stores nothing and logs no saved line", async () => {
+  const { app, store, cap } = world();
+  const notification = { jsonrpc: "2.0", method: "tools/call", params: { name: "capture_thought", arguments: { content: "no id" } } };
+  const res = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: notification }));
+  await res.text();
+  assertEquals(store.rows, []);
+  assertEquals(cap.lines.filter((l) => l.includes("public_thought_saved")), []);
+});
+
+Deno.test("U301 with a misconfigured public key the setup check with the original key answers 503 and its public_access block equals the contract's", async () => {
+  const { app } = world(envWith({ MCP_PUBLIC_ACCESS_KEY: ORIGINAL_KEY }));
+  const res = await app.fetch(originalRequest({ key: ORIGINAL_KEY, path: "/setup-check", method: "GET" }));
+  assertEquals(res.status, 503);
+  assertEquals((await res.json()).public_access, { state: "misconfigured", reason: "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY." });
 });

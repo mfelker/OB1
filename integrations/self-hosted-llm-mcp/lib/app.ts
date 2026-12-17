@@ -28,6 +28,15 @@ function refuse(deps: Deps, request: Request, status: 400 | 401 | 404 | 405 | 41
 const refuseUnauthorized = (deps: Deps, request: Request) =>
   refuse(deps, request, 401, UNAUTHORIZED_MESSAGE, { "WWW-Authenticate": "Bearer" });
 
+/** Whether a body is a JSON array (a batch). */
+function isJsonArray(text: string): boolean {
+  try {
+    return Array.isArray(JSON.parse(text));
+  } catch {
+    return false;
+  }
+}
+
 /** The public address and its look-alikes, in the order of data-model.md "Order of checks". */
 async function handlePublic(deps: Deps, request: Request, kind: "public" | "lookalike", publicTools: readonly ToolName[]): Promise<Response> {
   if (!await publicKeyAccepted(request, deps.getEnv)) return refuseUnauthorized(deps, request);
@@ -35,6 +44,7 @@ async function handlePublic(deps: Deps, request: Request, kind: "public" | "look
   if (request.method !== "POST") return refuse(deps, request, 405, "Method not allowed.", { Allow: "POST" });
   const body = await readBounded(request);
   if (!body.ok) return refuse(deps, request, 413, "Request body too large.");
+  if (isJsonArray(body.text)) return refuse(deps, request, 400, "Batch requests are not accepted.");
   return await serveMcp(buildServer(deps, { tools: publicTools, hideModelAddress: true }), request, body.text);
 }
 
