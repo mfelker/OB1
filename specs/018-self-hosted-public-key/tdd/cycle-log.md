@@ -1192,3 +1192,14 @@ Each changed test names FR-020 (the original address now refuses with 401 instea
 - first-run pass: U303: yes; mutant below. A37: flipped, passes
 - notes: tool-call lines are written by the server after it reads the whole reply itself (buffered, not teed): the client reply is rebuilt from that text, so a client that never reads or cancels cannot suppress the line (U314). Logged lines of A38 re-run green.
 - mutant for U303 (restored, tree clean): a module-level `cachedOk ??=` remembering the first key decision -> `AssertionError: Values are not equal.`
+
+## Phase 6 gates (integrator)
+
+- T044 `keysMatch` reviewed by eye against FR-011 and research R6 (`lib/access.ts` at `c6b1e22d`). It returns false at once only for an unset or blank expected key and for a missing given key, neither of which depends on the key's content. Otherwise it hashes both values with SHA-256, then ORs the XOR of all 32 byte pairs with no early return and no length check. Equality is decided only after the loop. Mutant U220 (2 bytes compared) was killed at merge. No refactor needed; suite 379 green.
+- README recheck after stream R: the statuses, bodies and log shapes match the code. "A method other than POST gets 405" covers `OPTIONS` with the key. The curl's `Accept` header is harmless (the app adds it when missing). No change.
+- T045 `metadata.json` valid against `.github/metadata.schema.json` (ajv 2020).
+- T046 markdownlint (`.github/.markdownlint.jsonc`): folder 0 issues, `specs/018-self-hosted-public-key/**` 0 issues.
+- T047 README has Prerequisites, Steps, Expected Outcome and Troubleshooting; the `docs/05-tool-audit.md` link is present; relative links resolve.
+- T048 no credential patterns in the changed files; no `.sql` or binary files changed; U195 (no bare imports) green over the new `lib/` files.
+- T050 OB1 gate `ob1-gate-v2.yml` "Run review checks", run locally: base schema from `upstream/main`, `CHANGED_FILES = git diff --name-only upstream/main...HEAD` (37 files), `CONTRIB_DIRS = integrations/self-hosted-llm-mcp`, `PR_TITLE = "[integrations] Public access key for the self-hosted MCP server"`, `check-jsonschema` in a scratch venv. Result `failed=false`, 15 of 15 passed. (Without a title, only "PR format" fails, as expected.) Fork-ci strict: pass (T043).
+- T051 scope: `git diff --stat 0e2512e7..HEAD` gives 22 files, all under `integrations/self-hosted-llm-mcp/`. The task's command, `contrib/mfelker/self-hosted-llm...HEAD`, also lists `recipes/work-operating-model-activation/*`. Those files come from upstream #453 (`1dd6f718`, already on `upstream/main`), which the base merge `0e2512e7` brought in as its first parent. They are not part of this change and won't be in the upstream PR.

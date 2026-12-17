@@ -225,14 +225,14 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ## Phase 6: Gates, live check and landing (integrator)
 
-- [ ] T044 Refactor with tests green. Review `keysMatch` by eye against FR-011 and research R6 (SHA-256 of both, all 32 bytes, no early return, no length check), and record the review in `tdd/cycle-log.md`.
-- [ ] T045 [P] `F/metadata.json` validates against `W/.github/metadata.schema.json`.
-- [ ] T046 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc "integrations/self-hosted-llm-mcp/**/*.md"` in `W`, and over `specs/018-self-hosted-public-key/**` in `S`.
-- [ ] T047 [P] README check: Prerequisites, numbered steps, Expected outcome, relative links resolve, the `docs/05-tool-audit.md` link.
-- [ ] T048 [P] Secret, binary, profanity and SQL-safety scan of `F`; U195 (no bare imports) covers the three new `lib/` files.
+- [x] T044 Refactor with tests green. Review `keysMatch` by eye against FR-011 and research R6 (SHA-256 of both, all 32 bytes, no early return, no length check), and record the review in `tdd/cycle-log.md`.
+- [x] T045 [P] `F/metadata.json` validates against `W/.github/metadata.schema.json`.
+- [x] T046 [P] `markdownlint-cli2 --config .github/.markdownlint.jsonc "integrations/self-hosted-llm-mcp/**/*.md"` in `W`, and over `specs/018-self-hosted-public-key/**` in `S`.
+- [x] T047 [P] README check: Prerequisites, numbered steps, Expected outcome, relative links resolve, the `docs/05-tool-audit.md` link.
+- [x] T048 [P] Secret, binary, profanity and SQL-safety scan of `F`; U195 (no bare imports) covers the three new `lib/` files.
 - [ ] T049 TDD audit: `/speckit-tdd-verify` on a fresh agent with no context writes `tdd/verification.md` with PASS or PASS_WITH_GAPS. Remediate HIGH and MED with tasks that each name the mutant they kill, then one scoped re-audit ([cap-tdd-audit-rounds]).
-- [ ] T050 OB1 gate run locally (the [fork-feature-pipeline] stage 7 recipe) and `node .fork/ci/bin/run-folder.mjs --mode strict` on the folder.
-- [ ] T051 Scope check: `git -C W diff --stat contrib/mfelker/self-hosted-llm...HEAD` lists only `integrations/self-hosted-llm-mcp/`.
+- [x] T050 OB1 gate run locally (the [fork-feature-pipeline] stage 7 recipe) and `node .fork/ci/bin/run-folder.mjs --mode strict` on the folder.
+- [x] T051 Scope check: `git -C W diff --stat contrib/mfelker/self-hosted-llm...HEAD` lists only `integrations/self-hosted-llm-mcp/`.
 - [ ] T052 Live check, quickstart.md part 2, **after asking the owner** (it starts Docker and a local model server): the real function behind the pinned gateway on `127.0.0.1` only, every row of the quickstart table, the log read for both keys (none present), then key change and clear. Add: a batch with the key (400), a look-alike through the gateway, `OPTIONS` at `/public`, a capture whose client disconnects before the reply (log still has both lines), a wrong key and an oversized body at the original address, and `F/public/../?key=<original>` to show honestly that the original address is reachable that way. Keys stay in mode-600 files and are never printed. Evidence in `S/specs/018-self-hosted-public-key/evidence/selfhosted/README.md`. Remove the stack with its volumes.
 - [ ] T053 Append any decision made during the build to `S/specs/018-self-hosted-public-key/upstream-pr-notes.md`, and commit in `S`.
 - [ ] T054 Land on the fork: push `main` first if it is ahead ([fork-main-divergence-before-pr-merge]), push the branch with the owner's approval, and open a fork PR into `mfelker/OB1` `main` (`--merge`). The owner merges it (`! gh pr merge <N> -R mfelker/OB1 --merge`). The upstream PR is **not** opened here: it waits for upstream #533 and the recipe spec's iOS test (spec Testing Requirements).
