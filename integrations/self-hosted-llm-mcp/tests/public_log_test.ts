@@ -1,6 +1,6 @@
 // Spec 018 stream B: the public address's log lines (contracts/log-lines.md).
 import { assertEquals } from "jsr:@std/assert@1";
-import { refusedLine } from "../lib/public_log.ts";
+import { refusedLine, savedLine, toolCallLine } from "../lib/public_log.ts";
 
 const NOW = new Date("2026-12-17T05:00:00.000Z");
 
@@ -16,4 +16,27 @@ Deno.test("U252 refusedLine gives exactly the public_refused shape for 400, 401,
 Deno.test("U253 every refused line has the same length, whatever the status", () => {
   const lengths = ([400, 401, 404, 405, 413] as const).map((status) => refusedLine(status, NOW).length);
   assertEquals(new Set(lengths).size, 1);
+});
+
+Deno.test("U254 toolCallLine gives exactly the public_tool_call shape, with ok true and false, and no other field", () => {
+  assertEquals(
+    toolCallLine({ tool: "capture_thought", ok: true }, NOW),
+    '{"event":"public_tool_call","time":"2026-12-17T05:00:00.000Z","tool":"capture_thought","ok":true}',
+  );
+  assertEquals(
+    toolCallLine({ tool: "capture_thought", ok: false }, NOW),
+    '{"event":"public_tool_call","time":"2026-12-17T05:00:00.000Z","tool":"capture_thought","ok":false}',
+  );
+  const extra = { tool: "unknown", ok: false, args: { text: "secret" }, thought_id: "x" } as const;
+  assertEquals(
+    toolCallLine(extra, NOW),
+    '{"event":"public_tool_call","time":"2026-12-17T05:00:00.000Z","tool":"unknown","ok":false}',
+  );
+});
+
+Deno.test("U255 savedLine gives exactly the public_thought_saved shape", () => {
+  assertEquals(
+    savedLine("6f0c0c5e-0000-4000-8000-000000000000", NOW),
+    '{"event":"public_thought_saved","time":"2026-12-17T05:00:00.000Z","thought_id":"6f0c0c5e-0000-4000-8000-000000000000"}',
+  );
 });
