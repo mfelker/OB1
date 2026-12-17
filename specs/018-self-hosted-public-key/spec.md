@@ -20,6 +20,12 @@
 | **Upstream PR** | to be opened after upstream #533 merges, as a follow-up and never as extra commits on #533, which is already approved. Landed on the fork first through a fork PR |
 | **Requires** | `integrations/self-hosted-llm-mcp/` as landed by spec 004; a deployment where the platform's own token check is off for this function (already that integration's documented setup) |
 
+## Background
+
+The server is one function that gives AI clients six tools over the owner's thoughts: `search`, `fetch`, `search_thoughts`, `list_thoughts` and `thought_stats` read, and `capture_thought` saves. It answers at one address today, called the **original address** here: the function's own URL. Adding `/setup-check` to that URL gives a report on the configuration, and needs the access key. If no access key is set, the server refuses everyone.
+
+This spec adds a second address for the internet, called the **public address**.
+
 ## Clarifications
 
 ### Session 2026-12-16
@@ -27,6 +33,7 @@
 - Q: What may the public key do? → A: Search and save (FR-007).
 - Q1: What should a bad key at the original address get: today's HTTP 200 with a JSON-RPC error, or a 401? → A: A 401 at both addresses (FR-020). The reasoning is kept for the upstream PR in [upstream-pr-notes.md](upstream-pr-notes.md).
 - Q2: Should thoughts saved through the public address be labelled? → A: No (FR-018). If the public key leaks, the owner has only dates to find suspect thoughts by.
+- Q3 (after an independent review of this spec): Should the original address be strengthened, or declared private? → A: Strengthened (FR-021, FR-022). It can't be declared private, because on Supabase Cloud that address is already on the internet. The reasoning is kept in [upstream-pr-notes.md](upstream-pr-notes.md).
 
 ## Verified Premises
 
@@ -34,8 +41,8 @@ Checked on 2026-12-16 and 2026-12-17 UTC.
 
 - **VP-001**: Claude's custom connectors call from Anthropic's cloud, not from the phone, so the server has to be reachable on the public internet. A fixed key can be sent only as `authorization`, `x-api-key` or `x-auth-token` without approval from Anthropic (Claude connector docs).
 - **VP-002**: A fixed key sent as `Authorization: Bearer` works from the Claude iOS app. A throwaway server behind Tailscale Funnel served two iPhones, one on Wi-Fi and one on cellular.
-- **VP-003**: In one trial, a 401 with `WWW-Authenticate: Bearer` made Claude try twice, 4 seconds apart, then stop and report that the connector needed a sign-in. The next request after the key was accepted again succeeded. One trial is not a guarantee.
-- **VP-004**: The self-hosted stack's gateway (pinned `self-hosted/v0.8.5`) passes `Authorization: Bearer <key>` to the function unchanged and returns the function's 401 and `WWW-Authenticate` intact, as long as `FUNCTIONS_VERIFY_JWT` is `false`. When it is `true`, the gateway stack refuses every key this server uses, including today's `x-brain-key`.
+- **VP-003**: In one trial, a 401 with `WWW-Authenticate: Bearer` made Claude try twice, 4 seconds apart, then stop and report that the connector needed a sign-in. The next request after the key was accepted again succeeded. One trial is not a guarantee, and the two phones count as one data point, because every call comes from Anthropic's cloud.
+- **VP-004**: The self-hosted stack's gateway (pinned `self-hosted/v0.8.5`) passes `Authorization: Bearer <key>` to the function unchanged and returns the function's 401 and `WWW-Authenticate` intact, as long as `FUNCTIONS_VERIFY_JWT` is `false`. That setting covers every function in the stack, so each one has to check its own callers. When it is `true`, the gateway stack refuses every key this server uses, including today's `x-brain-key`.
 - **VP-005**: Today the server accepts only `x-brain-key` or `?key=`, compares with `===`, reads the whole request body before refusing a caller, and answers a bad key with HTTP 200 and a JSON-RPC error (`integrations/self-hosted-llm-mcp/lib/app.ts`).
 - **VP-006**: Upstream issue #512 reports clients retrying without end when a bad key gets HTTP 200. Upstream PR #513 moves the core server to 401; it is open and covers only the core server. No upstream PR or issue covers this integration except #533.
 - **VP-007**: The six tools can search, read and save. None edits or deletes a thought.
@@ -60,9 +67,9 @@ An owner who hosts Open Brain themselves adds it to Claude once, with a key made
 
 ### User Story 2 - Strangers get nothing (Priority: P1)
 
-The public address is on the internet, and scanners will find it. Anyone without the public key is refused at once, learns nothing about the brain, and costs the owner almost nothing.
+The public address is on the internet, and scanners will find it. Anyone without the public key is refused before their request is read, learns nothing about the brain, and never causes a database or model server call.
 
-**Why this priority**: The tunnel can be swapped at any time and the default one offers no protection of its own, so the server has to be safe by itself. Shipping Story 1 without this would be unsafe.
+**Why this priority**: The tunnel can be swapped at any time and the default one offers no protection of its own, so the server has to hold up without help from it, even if a tunnel exposes the original address by mistake. Shipping Story 1 without this would be unsafe.
 
 **Independent Test**: Send the public address every kind of bad request listed below and confirm each is refused with the stated status, with no call to the database or a model server.
 
@@ -72,7 +79,8 @@ The public address is on the internet, and scanners will find it. Anyone without
 2. **Given** a request to the public address carries the original key, in any header or in the URL, **When** it arrives, **Then** it gets 401. The original key never works there.
 3. **Given** a request to the public address carries the right public key in the URL or in `x-brain-key`, **When** it arrives, **Then** it gets 401, so that a key never ends up in a logged address.
 4. **Given** a request has the right public key and a body above the size limit, **When** it arrives, with or without a stated length, **Then** it gets 413, and the server stops reading at the limit.
-5. **Given** a caller asks for the setup check through the public address, **When** it arrives with any key, **Then** no configuration detail is returned.
+5. **Given** a caller asks for the setup check below the public address, **When** it arrives, **Then** it gets 401 without the public key and 404 with it, and no configuration detail.
+6. **Given** a tunnel exposes the original address by mistake, **When** a stranger without the original key calls it, **Then** they get 401 before their body is read, and with the right key a body above the size limit gets 413.
 
 ---
 
@@ -86,7 +94,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 
 **Acceptance Scenarios**:
 
-1. **Given** both keys work, **When** the owner replaces the public key and restarts the function, **Then** the old public key gets 401, the new one works, and the original key is unaffected.
+1. **Given** both keys work, **When** the owner replaces the public key and applies the setting, **Then** the old public key gets 401, the new one works, and the original key is unaffected.
 2. **Given** no public key is set, or it is blank, **When** any request reaches the public address, **Then** it gets 401.
 3. **Given** the public key is the same as the original key, or is too short, **When** any request reaches the public address, **Then** it gets 401, and the setup check at the original address names the problem without showing either key.
 
@@ -97,9 +105,11 @@ The owner suspects the public key leaked, or just wants public access off. They 
 - A bad key and an oversized body arrive together: 401, because the key is checked first.
 - A GET or DELETE arrives at the public address: 401 without the key. With the key it gets 405 with `Allow: POST`, so that a client isn't left waiting.
 - The public key is sent to the original address: it doesn't work there. Each key works at one address only.
-- The public address is reached with a trailing slash: it behaves the same.
-- A path below the public address, or one that only resembles it, is requested: it is never treated as the original address with weaker rules. It gets 401 without a valid public key and 404 with one.
-- The model server is down during a public call: the caller gets the same tool error as at the original address, with no key or internal address added.
+- The public address is reached with one trailing slash: it behaves the same.
+- A path resembles the public address without being it: another letter case, percent-encoding, a doubled slash, or anything below it. FR-023 decides.
+- Something in front of the server rewrites `<public address>/../` into the original address before the server sees it: the server can't tell, so the original address's own rules are what protect it. The recipe's outside-in check looks for this.
+- A request carries more than one `Authorization` value: 401.
+- The model server is down during a public call: the caller gets the same tool error as at the original address, and the error contains no key and no internal address.
 
 ## Requirements *(mandatory)*
 
@@ -112,15 +122,15 @@ The owner suspects the public key leaked, or just wants public access off. They 
 - **FR-003**: The public key MUST be its own setting. With it unset or blank, the public address refuses every request. Public access is therefore off by default.
 - **FR-004**: The public address MUST refuse the original key in every form, and any request with a `key` value in its URL or an `x-brain-key` header, even alongside the right public key.
 - **FR-005**: The original address MUST NOT accept the public key.
-- **FR-006**: The public key MUST be refused for every caller when it is the same as the original key or shorter than 32 characters.
-- **FR-007**: A caller with the public key MUST get the same six tools as the original address offers, for search and save. The feature adds no tool and no way to edit or delete.
+- **FR-006**: The public key MUST be refused for every caller when it is the same as the original key, is shorter than 32 characters, or contains a space or a character that can't be sent in a header.
+- **FR-007**: The public address MUST offer exactly these tools: `search`, `fetch`, `search_thoughts`, `list_thoughts`, `thought_stats` and `capture_thought`. A tool added to the server later MUST NOT appear there unless it is deliberately added to this list.
 
 **Refusing bad requests**
 
 - **FR-008**: A request to the public address without the right key MUST get HTTP 401 with a `WWW-Authenticate: Bearer` challenge, whatever its method.
 - **FR-009**: That refusal MUST be decided before the request body is read and before any database or model server is contacted.
 - **FR-010**: The refusal MUST be the same for a missing, wrong or misconfigured key, and MUST NOT say which applied, name a setting, or repeat anything the caller sent.
-- **FR-011**: Keys MUST be compared so that response time doesn't reveal how much of a guess was right, or the key's length. This applies to both keys.
+- **FR-011**: Keys MUST be compared so that response time doesn't reveal how much of a guess was right, or the key's length. This applies to both keys. It is checked by review of the comparison, not by timing it.
 - **FR-012**: A request body above 256 KiB at the public address MUST get HTTP 413. The limit MUST hold when the stated length is missing or false, by stopping at the limit while reading.
 - **FR-013**: With the right key, a method other than POST at the public address MUST get HTTP 405 with `Allow: POST`.
 - **FR-014**: The setup check MUST NOT be available through the public address.
@@ -128,14 +138,25 @@ The owner suspects the public key leaked, or just wants public access off. They 
 
 **Owner visibility**
 
-- **FR-016**: The server MUST write one log line for each refused public request, with the time and the kind of refusal (401, 404, 405 or 413). The line MUST NOT contain a key, the URL's query, a header value or body text.
+- **FR-016**: The server MUST write one log line for each refused public request, with the time and the kind of refusal (401, 404, 405 or 413). The line MUST NOT contain anything the caller sent, so its length is fixed. Limiting how many lines are kept belongs to the deployment.
 - **FR-017**: The setup check at the original address MUST report whether public access is off, on, or misconfigured, and why, without showing a key. Public access being off is not a failure.
 - **FR-018**: A thought saved through the public address MUST be stored exactly as one saved through the original address, with nothing added to mark where it came from (Session 2026-12-16, Q2).
 
 **Compatibility**
 
-- **FR-019**: At the original address, a right `x-brain-key` or `?key=`, the setup check and the tools MUST keep working with no new setting.
-- **FR-020**: A missing or wrong key at the original address MUST also get HTTP 401 with a `WWW-Authenticate: Bearer` challenge, decided before the body is read, replacing today's HTTP 200 with a JSON-RPC error (Session 2026-12-16, Q1).
+- **FR-019**: At the original address, a right `x-brain-key` or `?key=`, the setup check and the tools MUST keep working with no new setting. The one new limit is FR-021.
+- **FR-020**: A missing or wrong key at the original address MUST also get HTTP 401 with a `WWW-Authenticate: Bearer` challenge, decided before the body is read, replacing today's HTTP 200 with a JSON-RPC error (Session 2026-12-16, Q1). The challenge names Bearer, although this address doesn't accept it, because a 401 has to name a scheme and clients look for this one. That is deliberate.
+
+**The original address, if it is ever exposed**
+
+- **FR-021**: The 256 KiB limit of FR-012 MUST also apply at the original address, after the key is checked.
+- **FR-022**: The setup check MUST warn when the original key is shorter than 32 characters. It is a warning, not a refusal, so an existing deployment keeps working.
+- **FR-023**: Every path MUST fall under exactly one set of rules. The public address is the function's URL plus one fixed path segment, in exact spelling, with at most one trailing slash. If any segment of a path equals that segment after decoding and ignoring letter case, but the path isn't the public address, the public rules apply: 401 without the public key, 404 with it. Every other path follows the original address's rules.
+
+**Every request**
+
+- **FR-024**: Each request MUST be checked for its own key. No session or earlier request stands in for one.
+- **FR-025**: [NEEDS CLARIFICATION: should the server also log each accepted public call, without its content, so that the owner can see whether a leaked key was used?]
 
 ### Key Entities
 
@@ -159,15 +180,16 @@ Unchanged: the six tools of spec 004, with their current annotations.
 The folder exists; its README gains:
 
 - **Prerequisites**: none new. It states that public access needs an HTTPS tunnel or proxy that forwards only the public address.
-- **Steps**: make a public key with a random generator; set it; check it with the setup check at the original address; confirm from outside that a request without the key gets 401; change or clear the key. It warns that a Claude connector's saved key can't be edited, so a key change means removing and re-adding the connector.
+- **Steps**: make a public key with a random generator; set it; check it with the setup check at the original address; confirm from outside that a request without the key gets 401; change or clear the key. It says to expose only the public address, that a key in the URL at the original address is a known weakness kept for clients that can't send a header, and that the owner should keep Claude's approval prompt on for saves. It lists the accepted risks below. It warns that a Claude connector's saved key can't be edited, so a key change means removing and re-adding the connector.
 - **Expected outcome**: the public address answers the public key and refuses everything else, and clients with the original key are unaffected.
 - **Links**: `docs/05-tool-audit.md` stays linked.
 
 ### Testing Requirements *(mandatory)*
 
 - **Runner**: `deno test`, with the folder's existing fakes for the database and model server. No live credentials.
-- **Behaviors that MUST have tests**: every acceptance scenario and edge case above, and FR-001 to FR-020. In particular: the body is untouched on a 401; no database or model call happens on any refusal; the 413 holds for a body with no stated length; no key appears in any reply or log line; and spec 004's existing tests for the original address still pass, except those that assert the HTTP 200 refusal, which FR-020 replaces.
-- **Live check before landing**: the real function behind the pinned self-hosted gateway, locally and with nothing public: right key, no key, wrong key, original key and oversized body.
+- **Behaviors that MUST have tests**: every acceptance scenario and edge case above, and FR-001 to FR-025. In particular: the body is untouched on a 401; no database or model call happens on any refusal; the 413 holds for a body with no stated length; no key appears in any reply or log line; and spec 004's existing tests for the original address still pass, except those that assert the HTTP 200 refusal, which FR-020 replaces.
+- **Live check before landing**: the real function behind the pinned self-hosted gateway, locally and with nothing public: right key, no key, wrong key, original key, an oversized body with the key, and an oversized body without it. The last one shows how much of it the gateway itself takes in.
+- **Proof of the use case**: a real Claude connector, on the iOS app, saving and finding a thought through a tunnel. That needs the recipe, so the recipe's spec MUST include it, and the upstream PR for this spec is not opened until it has passed.
 
 ## Success Criteria *(mandatory)*
 
@@ -175,17 +197,30 @@ The folder exists; its README gains:
 
 - **SC-001**: Using only the public address and public key, an owner can save a thought and find it again, with no other credential.
 - **SC-002**: Every kind of bad request listed in this spec is refused with its stated status, and none causes a database or model server call.
-- **SC-003**: After the owner changes or clears the public key and restarts the function, the old key works for zero requests, and clients with the original key need no change.
-- **SC-004**: An owner who upgrades and changes nothing sees no difference at the original address with a right key, and has no working public access.
+- **SC-003**: Once a changed or cleared public key has been applied, the old key works for zero requests, and clients with the original key need no change.
+- **SC-004**: An owner who upgrades and changes nothing sees no difference at the original address with a right key and a request of ordinary size, and has no working public access.
 - **SC-005**: No key appears in any reply or log line produced by the test suite or the live check.
 
 ## Assumptions
 
 - The owner decided that the public key allows search and save (2026-12-16). The tunnel default is Tailscale Funnel, but nothing in this spec depends on it.
-- A leaked public key lets its holder read the whole brain and add thoughts until the key is changed. A random key of the recommended length can't realistically be guessed, so limiting guesses isn't needed for that.
+- A random key of the recommended length can't realistically be guessed, so limiting guesses isn't needed.
+- The platform's gateway passes `Authorization` through as it does in the pinned version (VP-004). A gateway upgrade needs the live check again.
+- Claude asks the tunnel's host for sign-in details at `/.well-known/` addresses after a 401. Those never reach this function; the recipe has to make sure they get a 404.
 - 256 KiB is far above any thought or tool request, and small enough to refuse a flood cheaply.
 - Upstream PR #513 doesn't need to merge first. Until it does, this integration's refusal differs from the core server's on purpose (Session 2026-12-16, Q1).
 - Nothing here relies on the owner's earlier, separate Open Brain installation. Every premise comes from the fork, upstream, Claude's documentation, or the tests listed under Verified Premises.
+
+## Accepted Risks
+
+The owner accepts these by turning public access on. The README repeats them.
+
+- **The public key opens the whole brain.** It reads everything the original key can and saves new thoughts. It is a separate key, not a weaker one.
+- **Harm from a leak outlasts the key.** Changing the key stops new access. Anything already read stays read, and false thoughts stay in the brain, reach later AI sessions, and can't be deleted with these tools.
+- **A key holder can save without limit**, which loads the model server and fills the disk.
+- **Anthropic holds the key and sees results.** Claude stores it and receives everything it searches or saves.
+- **Some tunnels can read the traffic.** A tunnel that ends the encryption at its operator lets that operator see the key and the thoughts. The server can't tell which kind is in use, or whether the caller's side used HTTPS.
+- **Claude can be steered.** Text in a conversation, or in a saved thought, can lead Claude to search or save in ways the owner didn't ask for. The server can't tell the difference.
 
 ## Out of Scope
 

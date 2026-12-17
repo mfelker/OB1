@@ -30,6 +30,16 @@ Reasoning to carry into the upstream PR description. The PR is written from this
 
 Thoughts are stored the same way whichever address they came through, so the stored metadata stays as #533 defines it. The known cost: after a key leak, only dates help find suspect thoughts.
 
+## Decision 3: the original address is strengthened too
+
+**Decided by the owner**: 2026-12-16 (spec FR-021, FR-022), after an independent review of the spec
+
+**What changes**: the 256 KiB body limit also applies at the original address, and the setup check warns about an original key shorter than 32 characters. Keys in the URL keep working there, as a documented weakness.
+
+**Why**: the first draft treated the original address as private. It isn't on Supabase Cloud, where the function's URL is already on the internet, and a tunnel could expose it by mistake anywhere else.
+
+**Alternative rejected**: declaring the original address private. The server can't check that, and it would be false for Cloud users.
+
 ## Related upstream work to link
 
 | Item | Relation |

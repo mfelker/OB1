@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain
+- [ ] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -33,3 +33,4 @@
 
 - Both open questions were answered by the owner on 2026-12-16: FR-020 (401 at both addresses) and FR-018 (no label on publicly saved thoughts).
 - HTTP statuses and header names appear on purpose: they are the contract with Claude's connector, not an implementation choice.
+- Independent review on 2026-12-16: "ready after named changes". Its findings are in the spec, except FR-025 (logging accepted public calls), which needs the owner's answer.
