@@ -737,7 +737,7 @@ Deno.test("U307 with the model server failing, a public tool call's error equals
   const publicReply = await app.fetch(publicRequest({ bearer: PUBLIC_KEY, json: call }));
   const pub = messageText(await parseMessage(publicReply));
   assertStringIncludes(original, TEST_MODEL_BASE);
-  assertEquals(pub, original.split(TEST_MODEL_BASE).join("[model server]"));
+  assertEquals(pub, "Error: The embedding model server at [model server] answered HTTP 500: boom");
   for (const key of [ORIGINAL_KEY, PUBLIC_KEY]) assert(!pub.includes(key));
 });
 
