@@ -231,3 +231,11 @@ Deno.test("U233 a wrong key, one character short or one character long, is refus
     assertEquals(await publicKeyAccepted(publicRequest({ bearer: key }), envWith()), false, key);
   }
 });
+
+Deno.test("U234 two Authorization values, both right, are refused", async () => {
+  const headers = new Headers();
+  headers.append("authorization", `Bearer ${PUBLIC_KEY}`);
+  headers.append("authorization", `Bearer ${PUBLIC_KEY}`);
+  assertEquals(headers.get("authorization"), `Bearer ${PUBLIC_KEY}, Bearer ${PUBLIC_KEY}`);
+  assertEquals(await publicKeyAccepted(publicRequest({ headers }), envWith()), false);
+});
