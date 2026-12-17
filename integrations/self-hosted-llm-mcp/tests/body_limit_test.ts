@@ -1,0 +1,14 @@
+// Spec 018 stream B: readBounded (research R3, FR-012).
+import { assertEquals } from "jsr:@std/assert@1";
+import { BODY_LIMIT_BYTES, readBounded } from "../lib/body_limit.ts";
+import { publicRequest, sizedBody } from "./helpers/requests.ts";
+
+const LIMIT = 262_144;
+
+Deno.test("U244 a body of exactly 262,144 bytes with no stated length is accepted and returned whole", async () => {
+  const sized = sizedBody(LIMIT, { statedLength: "none" });
+  const request = publicRequest({ body: sized.stream, headers: sized.headers });
+  const result = await readBounded(request);
+  assertEquals(BODY_LIMIT_BYTES, LIMIT);
+  assertEquals(result, { ok: true, text: "a".repeat(LIMIT) });
+});
