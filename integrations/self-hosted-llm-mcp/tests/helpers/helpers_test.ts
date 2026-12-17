@@ -310,8 +310,10 @@ Deno.test("H22 publicRequest and originalRequest build the stated URL, method an
 Deno.test("H23 the placeholder keys have the stated shapes and the digest pair shares two digest bytes", async () => {
   assertEquals([ORIGINAL_KEY.length, PUBLIC_KEY.length, SHORT_KEY.length], [64, 64, 31]);
   assert(ORIGINAL_KEY !== PUBLIC_KEY);
-  assert(SPACED_KEY.length >= 32 && SPACED_KEY.includes(" "));
-  assert(NON_ASCII_KEY.length >= 32 && [...NON_ASCII_KEY].some((c) => c.charCodeAt(0) > 0x7f));
+  assertEquals(SPACED_KEY.length, 40);
+  assert(SPACED_KEY.includes(" "));
+  assertEquals(NON_ASCII_KEY.length, 40);
+  assert([...NON_ASCII_KEY].some((c) => c.charCodeAt(0) > 0x7f));
   const [a, b] = DIGEST_PAIR;
   assert(a !== b && a.length === b.length);
   const digest = async (k: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)));
@@ -324,7 +326,10 @@ Deno.test("H24 envWith gives both keys and the model settings, and an override o
   const env = envWith();
   assertEquals(env("MCP_ACCESS_KEY"), ORIGINAL_KEY);
   assertEquals(env("MCP_PUBLIC_ACCESS_KEY"), PUBLIC_KEY);
-  assert(!!env("EMBEDDING_API_BASE") && !!env("EMBEDDING_MODEL") && !!env("CHAT_MODEL"));
+  assertEquals(
+    [env("EMBEDDING_API_BASE"), env("EMBEDDING_MODEL"), env("CHAT_MODEL")],
+    ["http://model.test/v1", "embed-1536", "chat-small"],
+  );
   const off = envWith({ MCP_PUBLIC_ACCESS_KEY: undefined, CHAT_MODEL: "other" });
   assertEquals(off("MCP_PUBLIC_ACCESS_KEY"), undefined);
   assertEquals(off("CHAT_MODEL"), "other");

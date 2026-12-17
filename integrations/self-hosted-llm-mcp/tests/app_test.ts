@@ -602,8 +602,8 @@ Deno.test("U293b a body of exactly 262,144 bytes at the public address is not re
 
 Deno.test("U300 OPTIONS still gets 200 ok with CORS headers, and no request at the original address writes a log line", async () => {
   const { app, cap } = world();
-  for (const path of ["", "/setup-check", "/anything/else", "/public"]) {
-    const res = await app.fetch(originalRequest({ method: "OPTIONS", path: path === "/public" ? "/other" : path }));
+  for (const path of ["", "/setup-check", "/anything/else", "/other"]) {
+    const res = await app.fetch(originalRequest({ method: "OPTIONS", path }));
     assertEquals(res.status, 200, path);
     assertEquals(await res.text(), "ok", path);
     assertCors(res);
@@ -859,7 +859,10 @@ Deno.test("U314 a public capture whose reply the client cancels unread still log
   const { app, store, cap } = world();
   const res = await app.fetch(publicCall("capture_thought", { content: "Reply never read" }));
   await res.body?.cancel();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  // Wait on the condition, not a fixed time: both lines logged, within a bound of 2 seconds.
+  for (let waited = 0; cap.lines.length < 2 && waited < 2000; waited += 5) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
   assertEquals(store.rows.length, 1);
   assertEquals(cap.lines, [savedLog(store.rows[0].id), toolCallLog("capture_thought", true)]);
 });
