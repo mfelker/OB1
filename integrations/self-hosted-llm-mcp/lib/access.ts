@@ -4,30 +4,41 @@ import type { AddressKind, GetEnv, PublicAccessState } from "./types.ts";
 
 const MAX_DECODE_ROUNDS = 5;
 
-/** Decodes a segment until it stops changing, at most MAX_DECODE_ROUNDS times. */
-function decode(segment: string): string {
+/** One round of decoding; a segment that can't be decoded stays as it is. */
+function decodeOnce(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
+ * Decodes a segment until it stops changing, at most MAX_DECODE_ROUNDS times.
+ * `stable` is false when the segment would still change after the last round.
+ */
+function decode(segment: string): { value: string; stable: boolean } {
   let current = segment;
   for (let round = 0; round < MAX_DECODE_ROUNDS; round++) {
-    let next: string;
-    try {
-      next = decodeURIComponent(current);
-    } catch {
-      return current;
-    }
-    if (next === current) return current;
+    const next = decodeOnce(current);
+    if (next === current) return { value: current, stable: true };
     current = next;
   }
-  return current;
+  return { value: current, stable: decodeOnce(current) === current };
 }
 
 /** Whether a path is the public address, a look-alike of it, or the original address. */
 export function classifyPath(pathname: string): AddressKind {
   const parts = pathname.split("/");
-  if (decode(parts[1] ?? "").toLowerCase() === "public") return "lookalike";
+  if (decode(parts[1] ?? "").value.toLowerCase() === "public") return "lookalike";
   if (parts[2] === "public" && (parts.length === 3 || (parts.length === 4 && parts[3] === ""))) {
     return "public";
   }
-  if (parts.slice(2).some((segment) => decode(segment).toLowerCase().startsWith("public"))) return "lookalike";
+  const lookalike = parts.slice(2).some((segment) => {
+    const { value, stable } = decode(segment);
+    return !stable || value.toLowerCase().startsWith("public");
+  });
+  if (lookalike) return "lookalike";
   return "original";
 }
 

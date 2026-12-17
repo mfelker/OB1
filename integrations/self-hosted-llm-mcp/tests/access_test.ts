@@ -52,3 +52,22 @@ Deno.test("U216 a function deployed as public fails closed", () => {
   assertEquals(classifyPath("/public"), "lookalike");
   assertEquals(classifyPath("/public/setup-check"), "lookalike");
 });
+
+/** Percent-encodes every character of `text` once per round, so a round of decoding undoes one. */
+function encodeTimes(text: string, times: number): string {
+  let out = text;
+  for (let i = 0; i < times; i++) {
+    out = Array.from(out, (ch) => "%" + ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  }
+  return out;
+}
+
+Deno.test("U308 a segment still changing after 5 rounds is a lookalike", () => {
+  assertEquals(classifyPath("/brain/" + encodeTimes("public", 6)), "lookalike");
+  assertEquals(classifyPath("/brain/" + encodeTimes("other", 6)), "lookalike");
+  // The other side of the boundary: 5 rounds reach a stable value.
+  assertEquals(classifyPath("/brain/" + encodeTimes("other", 5)), "original");
+  assertEquals(classifyPath("/brain/" + encodeTimes("public", 5)), "lookalike");
+  // A 40 KB segment that changes in every round is classified and ends as a lookalike.
+  assertEquals(classifyPath("/brain/%" + "25".repeat(20_000)), "lookalike");
+});
