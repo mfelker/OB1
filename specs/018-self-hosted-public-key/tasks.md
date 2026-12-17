@@ -264,9 +264,9 @@ Each task is cleared only when its named mutant fails the named test itself. Tes
 
 **Purpose**: work that happens after the merge. `feature.mjs land` does not count open tasks under this heading as pre-merge (spec 010, FR-017).
 
-- [ ] T055 Ledger row in `.fork/staged-prs.md` (`land` phase 2 writes it).
-- [ ] T056 Upstream-gate issue on fork `mfelker/OB1`, like fork #36: rebase onto `upstream/main` after #533 merges, rerun the tests, the iOS connector test from the recipe spec, then the upstream PR using `upstream-pr-notes.md`.
-- [ ] T057 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass. Remove the stream worktrees and their branches.
+- [x] T055 Ledger row in `.fork/staged-prs.md` (`land` phase 2 writes it). Done 2026-12-17: row written by `land` phase 2 (`fb09b91d`) and checked: code head `ec4271b97534`, fork #47 (`1d1b59b2`), upstream PR "to be opened".
+- [x] T056 Upstream-gate issue on fork `mfelker/OB1`, like fork #36: rebase onto `upstream/main` after #533 merges, rerun the tests, the iOS connector test from the recipe spec, then the upstream PR using `upstream-pr-notes.md`. Done 2026-12-17: fork #48 (labels roadmap, spec:018, blocked:upstream). Upstream design feedback is asked in upstream issue 569.
+- [x] T057 Confirm the push run's `fork-ci-verdict` and "Spec Status check" pass. Remove the stream worktrees and their branches. Done 2026-12-17: Fork CI on `fb09b91d` passed (fork-ci-verdict and the Spec Status check step); the six `spk-*` worktrees and their merged local branches were removed.
 
 ---
 
