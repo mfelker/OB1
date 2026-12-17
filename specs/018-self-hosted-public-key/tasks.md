@@ -191,8 +191,8 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Stream S: setup check and tools (`spk-tools`, wave 1)
 
-- [ ] T029 [P] [US3] [U276] [U277] [U278] [U279] [U282] `public_access` in the setup report, `F/lib/setup_check.ts`, tests in `F/tests/setup_check_test.ts` (FR-017, contracts/setup-check.md).
-- [ ] T030 [P] [US3] [U280] [U281] [U311] `weak_access_key` warning in `F/lib/setup_check.ts` (FR-022), also when the model settings are incomplete (contracts/setup-check.md).
+- [x] T029 [P] [US3] [U276] [U277] [U278] [U279] [U282] `public_access` in the setup report, `F/lib/setup_check.ts`, tests in `F/tests/setup_check_test.ts` (FR-017, contracts/setup-check.md).
+- [x] T030 [P] [US3] [U280] [U281] [U311] `weak_access_key` warning in `F/lib/setup_check.ts` (FR-022), also when the model settings are incomplete (contracts/setup-check.md).
 - [x] T031 [P] [US3] [U269] [U317] The public key is blanked out of tool replies, and with `hideModelAddress` the model server addresses too, in `F/lib/tools.ts` (research R8, SC-005, FR-027, spec Q6). No change to `lib/model_client.ts`.
 - [x] T032 [P] [US3] [U270] [U271] [U272] [U273] [U274] [U275] `onSaved` in `F/lib/tools.ts` (FR-025, research R7 "Saved ID rule", spec Q5: called when the thought is stored, before the reply).
 
@@ -215,7 +215,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
 
 ### Integration (integrator)
 
-- [ ] T041 Merge each wave 1 stream into `W` only after verifying it (the [fork-feature-pipeline] recipe): each commit passes `deno task test` in a throwaway detached worktree; `git diff --name-only` touches only its owned files; every commit has its trailers; one red per task replayed (the test from its commit, the code from the parent); one recorded mutant re-applied on a copy, confirmed by grep, and killed. Merge `--no-ff`, then fold its `cycle-log.d/<stream>.md` into `tdd/cycle-log.md` and set its rows `DONE`.
+- [x] T041 Merge each wave 1 stream into `W` only after verifying it (the [fork-feature-pipeline] recipe): each commit passes `deno task test` in a throwaway detached worktree; `git diff --name-only` touches only its owned files; every commit has its trailers; one red per task replayed (the test from its commit, the code from the parent); one recorded mutant re-applied on a copy, confirmed by grep, and killed. Merge `--no-ff`, then fold its `cycle-log.d/<stream>.md` into `tdd/cycle-log.md` and set its rows `DONE`.
 - [ ] T042 Cut `spk-routing` from `W` after K, B and S are merged, and run stream R (T015–T017, T022–T028, T058, T035–T038). Verify and merge it the same way.
 - [ ] T043 With every todo flipped, `RUN_TODO` unset: `deno task test` in `W` passes with no ignored test, and fork-ci's runner (T007's command) passes. Tick every task whose markers are all `DONE`.
 

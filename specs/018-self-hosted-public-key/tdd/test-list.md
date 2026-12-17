@@ -184,14 +184,14 @@ Line shapes (contracts/log-lines.md).
 
 | id | behavior | traces | kind | state | test |
 | --- | --- | --- | --- | --- | --- |
-| U276 | `public_access` is `{ "state": "off" }` when the setting is unset or blank, and `ok` is unchanged | FR-017 | example | PENDING | |
-| U277 | `public_access` is `{ "state": "on" }` for a valid key, and `ok` is unchanged | FR-017 | example | PENDING | |
-| U278 | Each misconfigured reason appears as `{ "state": "misconfigured", "reason": … }` and makes `ok` false | FR-017, FR-006 | example | PENDING | |
-| U279 | `public_access` is reported even when the model settings are incomplete | contracts/setup-check.md | example | PENDING | |
-| U280 | A 31-character `MCP_ACCESS_KEY` adds exactly the `weak_access_key` warning, and `ok` is unchanged | FR-022 | example | PENDING | |
-| U281 | A 32-character `MCP_ACCESS_KEY` adds no `weak_access_key` warning, and neither does an unset one (an unset key can't reach the setup check) | FR-022 | example | PENDING | |
-| U311 | With the model settings incomplete, the report still holds `public_access` and, for a 31-character original key, the `weak_access_key` warning | contracts/setup-check.md | example | PENDING | |
-| U282 | With both keys set, in each state, the whole report equals the expected report (fixed fakes), so no key or key length can appear in it | FR-017, SC-005 | example | PENDING | |
+| U276 | `public_access` is `{ "state": "off" }` when the setting is unset or blank, and `ok` is unchanged | FR-017 | example | DONE | `tests/setup_check_test.ts` "U276 …" |
+| U277 | `public_access` is `{ "state": "on" }` for a valid key, and `ok` is unchanged | FR-017 | example | DONE | `tests/setup_check_test.ts` "U277 …" |
+| U278 | Each misconfigured reason appears as `{ "state": "misconfigured", "reason": … }` and makes `ok` false | FR-017, FR-006 | example | DONE | `tests/setup_check_test.ts` "U278 …" |
+| U279 | `public_access` is reported even when the model settings are incomplete | contracts/setup-check.md | example | DONE | `tests/setup_check_test.ts` "U279 …" |
+| U280 | A 31-character `MCP_ACCESS_KEY` adds exactly the `weak_access_key` warning, and `ok` is unchanged | FR-022 | example | DONE | `tests/setup_check_test.ts` "U280 …" |
+| U281 | A 32-character `MCP_ACCESS_KEY` adds no `weak_access_key` warning, and neither does an unset one (an unset key can't reach the setup check) | FR-022 | example | DONE | `tests/setup_check_test.ts` "U281 …" |
+| U311 | With the model settings incomplete, the report still holds `public_access` and, for a 31-character original key, the `weak_access_key` warning | contracts/setup-check.md | example | DONE | `tests/setup_check_test.ts` "U311 …" |
+| U282 | With both keys set, in each state, the whole report equals the expected report (fixed fakes), so no key or key length can appear in it | FR-017, SC-005 | example | DONE | `tests/setup_check_test.ts` "U282 …" |
 
 ### `lib/app.ts` (stream R)
 

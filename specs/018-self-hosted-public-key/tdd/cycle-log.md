@@ -694,3 +694,67 @@ Readings the stream made, accepted by the integrator:
 - commit: 00889a60
 - first-run pass: yes; mutant: Bearer added as a fallback credential: `Values are not equal.`, restored
 - notes:
+
+## Stream S part 2 (setup check), merged `54b8473e`
+
+Integrator check: 8 commits on top of the seam `9dab3f60`, each green alone (332 → 339); only `lib/setup_check.ts` and `tests/setup_check_test.ts`; trailers on every commit. The stream committed U282 and U281 on red (a wrong expected `chat.inherits`, a type error), then amended both; the final history has no red commit. U277's commit has two unused imports that U278 uses. Reds replayed: U276, U278, U279, U280, U311, all `Values are not equal`. Mutants re-applied and killed: U278 (`ok` ignores misconfigured), U311 (no warning on the incomplete-settings path), U279 (no `public_access` on that path), U280 (`< 31`). After the merge the integrator made `SetupReport.public_access` required (`2f19d576`), 339 passed.
+
+T041 done: waves K, B, S and D all verified and merged.
+
+### Stream tools, part 2 (lib/setup_check.ts), same branch
+
+Single-run command: `deno test --node-modules-dir=none --no-prompt --allow-env --allow-read --filter "/^<ID> /" tests/`. Full suite after the last cycle: 339 passed, 0 failed, 14 ignored.
+
+#### U276 public_access off
+
+- red: `AssertionError: Values are not equal` (public_access missing) (1 failed)
+- green: 1 passed; suite 332 passed
+- commit: 14bfd857
+- first-run pass: no
+
+#### U277 public_access on
+
+- red: none, passed first run
+- commit: f3eb8239 (unused imports left in this commit; used from U278 on)
+- first-run pass: yes; mutant: `public_access: { state: "off" }`, `U277 ... FAILED (1 failed)`, restored
+
+#### U278 misconfigured reasons make ok false
+
+- red: `AssertionError: Values are not equal: equal keys` (ok stayed true) (1 failed)
+- green: 1 passed; suite 334 passed
+- commit: e191ec7e
+- first-run pass: no
+
+#### U279 public_access with incomplete model settings
+
+- red: `AssertionError: Values are not equal: {}` (1 failed)
+- green: 1 passed; suite 335 passed
+- commit: 9d8286b0
+- first-run pass: no
+
+#### U282 whole report per state
+
+- red: none (passed once an expectation of mine was corrected: chat inherits ["base"] with no key set)
+- green: 1 passed; suite 336 passed
+- commit: 44538c7c (amended once: I had committed before reading the run result; the first version failed on my wrong `inherits` expectation)
+- first-run pass: yes (after that fix); mutant: `public_access: { state: "off" }`, `U282 ... FAILED (1 failed)`, restored
+
+#### U280 weak_access_key warning
+
+- red: `AssertionError: Values are not equal` (warnings []) (1 failed)
+- green: 1 passed; suite 337 passed
+- commit: b874c24e
+- first-run pass: no
+
+#### U281 no warning at 32 / unset
+
+- red: none, passed first run
+- commit: a44080e5 (amended: first version did not type-check)
+- first-run pass: yes; mutant: `key.length < 33`, `U281 ... FAILED (1 failed)`, restored
+
+#### U311 weak warning with incomplete settings
+
+- red: `AssertionError: Values are not equal` (warnings []) (1 failed)
+- green: 1 passed; suite 339 passed
+- commit: see git log (last commit)
+- first-run pass: no
