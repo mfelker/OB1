@@ -81,7 +81,7 @@ function assertUnauthorized(res: { status: number; response: Response; text: str
   assertEquals(JSON.parse(res.text), UNAUTHORIZED, label);
 }
 
-todo("A25 with a public key set, Bearer-only access to F/public lists the same six tools and captures and searches", async () => {
+Deno.test("A25 with a public key set, Bearer-only access to F/public lists the same six tools and captures and searches", async () => {
   const { app } = world();
   const pub = await listTools(app, publicRequest({ bearer: PUBLIC_KEY, json: rpc("tools/list") }));
   const orig = await listTools(app, originalRequest({ key: ORIGINAL_KEY, json: rpc("tools/list") }));
