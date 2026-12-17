@@ -41,3 +41,9 @@ Deno.test("U214 a segment that starts with public is a lookalike; the other side
     assertEquals(classifyPath(path), "original", path);
   }
 });
+
+Deno.test("U215 a segment that can't be decoded is compared as it is and doesn't throw", () => {
+  assertEquals(classifyPath("/brain/%E0%A4%A"), "original");
+  assertEquals(classifyPath("/brain/%ZZ"), "original");
+  assertEquals(classifyPath("/brain/public%E0%A4%A"), "lookalike");
+});
