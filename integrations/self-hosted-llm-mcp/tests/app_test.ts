@@ -7,7 +7,7 @@ import { FUNCTION_URL, mcpCall, parseMessage } from "./helpers/mcp.ts";
 import { quietClock } from "./helpers/clock.ts";
 import { envWith, ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY } from "./helpers/keys.ts";
 import { captureLog } from "./helpers/log.ts";
-import { publicRequest, rpc } from "./helpers/requests.ts";
+import { publicRequest, rpc, tripwireBody } from "./helpers/requests.ts";
 
 const KEY = ORIGINAL_KEY;
 
@@ -441,5 +441,32 @@ Deno.test("U286 the 401 at the public address is byte for byte the same in every
   for (const [label, env, make] of cases) {
     const { app } = world(env);
     assertEquals(await snapshot(await app.fetch(make())), UNAUTHORIZED_SNAPSHOT, label);
+  }
+});
+
+const METHODS = ["POST", "GET", "DELETE", "PUT", "PATCH", "OPTIONS", "HEAD"];
+
+Deno.test("U287 POST, GET, DELETE, PUT, PATCH, OPTIONS and HEAD without the key all get the 401, HEAD with no body", async () => {
+  const { app } = world();
+  for (const method of METHODS) {
+    const res = await app.fetch(publicRequest({ method, json: method === "GET" || method === "HEAD" ? undefined : rpc("tools/list") }));
+    assertEquals(await snapshot(res), { ...UNAUTHORIZED_SNAPSHOT, body: method === "HEAD" ? "" : PUBLIC_UNAUTHORIZED }, method);
+  }
+});
+
+Deno.test("U288 on every 401 the tripwire body is never read and no store or model call is made", async () => {
+  for (const path of ["/public", ...LOOKALIKES]) {
+    for (const bearer of [undefined, "1".repeat(64)]) {
+      for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+        const { app, store, fake } = world();
+        const trip = tripwireBody();
+        const res = await app.fetch(publicRequest({ method, path, bearer, body: trip.stream, headers: { "content-type": "application/json" } }));
+        assertEquals(res.status, 401, `${method} ${path}`);
+        await res.text();
+        assertEquals(trip.bodyWasRead(), false, `${method} ${path}`);
+        assertEquals(store.calls, [], `${method} ${path}`);
+        assertEquals(fake.requests, [], `${method} ${path}`);
+      }
+    }
   }
 });
