@@ -151,3 +151,9 @@ Deno.test("U225 a 32+ character key with a space, tab, control character, DEL or
     }
   }
 });
+
+Deno.test("U226 a 32+ character key of ! and ~ gives on", () => {
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "!".repeat(32) })), { state: "on" });
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "~".repeat(32) })), { state: "on" });
+  assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "!~".repeat(20) })), { state: "on" });
+});
