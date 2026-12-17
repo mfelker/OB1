@@ -47,10 +47,18 @@ export function publicAccessState(_getEnv: GetEnv): PublicAccessState {
   throw new Error("not implemented");
 }
 
+async function sha256(text: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+
 /** Compares a given key with the expected one. */
 export async function keysMatch(given: string | null, expected: string | undefined): Promise<boolean> {
   if (expected === undefined || expected.trim() === "") return false;
-  return given === expected;
+  if (given === null) return false;
+  const [givenDigest, expectedDigest] = await Promise.all([sha256(given), sha256(expected)]);
+  let difference = 0;
+  for (let i = 0; i < expectedDigest.length; i++) difference |= givenDigest[i] ^ expectedDigest[i];
+  return difference === 0;
 }
 
 /** Whether a request carries the public key the way the public address accepts it. */

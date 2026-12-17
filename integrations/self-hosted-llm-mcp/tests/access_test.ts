@@ -105,3 +105,10 @@ Deno.test("U219 an unset, empty or blank expected key never matches", async () =
   assertEquals(await keysMatch(ORIGINAL_KEY, undefined), false);
   assertEquals(await keysMatch(ORIGINAL_KEY, ""), false);
 });
+
+Deno.test("U220 keys whose digests share their first two bytes do not match", async () => {
+  const [a, b] = DIGEST_PAIR;
+  assertEquals(await keysMatch(a, a), true);
+  assertEquals(await keysMatch(a, b), false);
+  assertEquals(await keysMatch(b, a), false);
+});
