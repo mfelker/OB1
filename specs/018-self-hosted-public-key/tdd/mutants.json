@@ -1,0 +1,576 @@
+{
+  "mutants": [
+    {
+      "id": "M01",
+      "behavior": "U210",
+      "note": "exact-case check made case-insensitive: /PUBLIC becomes the public address",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "if (parts[2] === \"public\" && (",
+          "replace": "if (parts[2]?.toLowerCase() === \"public\" && ("
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U210 /<fn>/PUBLIC and /<fn>/Public are lookalikes"
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "behavior": "U308",
+      "note": "a segment still changing after 5 rounds is no longer a look-alike",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "return !stable || value.split",
+          "replace": "return value.split"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U308 a segment still changing after 5 rounds is a lookalike"
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "behavior": "U214",
+      "note": "starts-with widened to contains: /xpublic becomes a look-alike",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "part.toLowerCase().startsWith(\"public\")",
+          "replace": "part.toLowerCase().includes(\"public\")"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U214 a segment that starts with public is a lookalike; the other side is original"
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "behavior": "U308",
+      "note": "decode round limit 5 -> 6",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "const MAX_DECODE_ROUNDS = 5;",
+          "replace": "const MAX_DECODE_ROUNDS = 6;"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U308 a segment still changing after 5 rounds is a lookalike"
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "behavior": "U222",
+      "note": "public key length boundary < 32 -> <= 32",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "if (publicKey.length < MIN_KEY_LENGTH) {",
+          "replace": "if (publicKey.length <= MIN_KEY_LENGTH) {"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U222 a 32-character key gives on, and so does a 64-character one"
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "behavior": "U310",
+      "note": "original key floor shifted by one (31 accepted)",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "if ((getEnv(\"MCP_ACCESS_KEY\") ?? \"\").length < MIN_KEY_LENGTH) {",
+          "replace": "if ((getEnv(\"MCP_ACCESS_KEY\") ?? \"\").length < MIN_KEY_LENGTH - 1) {"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U310 with a valid public key, an original key under 32 characters is misconfigured"
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "behavior": "U225",
+      "note": "space allowed in a public key",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "/^[\\x21-\\x7e]+$/",
+          "replace": "/^[\\x20-\\x7e]+$/"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U225 a 32+ character key with a space, tab, control character, DEL or non-ASCII character is misconfigured"
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "behavior": "U219",
+      "note": "blank (whitespace) expected key no longer refused",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "if (expected === undefined || expected.trim() === \"\") return false;",
+          "replace": "if (expected === undefined || expected === \"\") return false;"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U219 an unset, empty or blank expected key never matches"
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "behavior": "U235",
+      "note": "an empty ?key= no longer refused at the public address",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "searchParams.has(\"key\")) return false;",
+          "replace": "searchParams.get(\"key\")) return false;"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U235 the right Bearer with any ?key= or an empty ?key= is refused"
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "behavior": "U236",
+      "note": "an empty x-brain-key no longer refused at the public address",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "if (request.headers.has(\"x-brain-key\")) return false;",
+          "replace": "if (request.headers.get(\"x-brain-key\")) return false;"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U236 the right Bearer with an x-brain-key header is refused"
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "behavior": "U232",
+      "note": "no space needed between Bearer and the key",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "/^bearer +(.*)$/i",
+          "replace": "/^bearer *(.*)$/i"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U232 another scheme, no scheme, or trailing text is refused"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U231 a missing, empty, bare or space-only Authorization header is refused"
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "behavior": "U229",
+      "note": "Bearer scheme made case-sensitive",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "/^bearer +(.*)$/i",
+          "replace": "/^[Bb]earer +(.*)$/"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U229 the Bearer scheme is accepted in any letter case"
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "behavior": "U241",
+      "note": "original address also accepts the public key",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "return keysMatch(given, getEnv(\"MCP_ACCESS_KEY\"));",
+          "replace": "return keysMatch(given, getEnv(\"MCP_ACCESS_KEY\")).then(async (ok) => ok || await keysMatch(given, getEnv(\"MCP_PUBLIC_ACCESS_KEY\")));"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U241 the public key as x-brain-key, as ?key= and as Bearer is refused"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U297 the public key in any form at the original address gets 401"
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "behavior": "A29",
+      "note": "public address also accepts the original key as Bearer",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/access.ts",
+          "find": "return await keysMatch(match[1], getEnv(\"MCP_PUBLIC_ACCESS_KEY\"));",
+          "replace": "return await keysMatch(match[1], getEnv(\"MCP_PUBLIC_ACCESS_KEY\")) || await keysMatch(match[1], getEnv(\"MCP_ACCESS_KEY\"));"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/access_test.ts",
+          "name": "U237 the original key as Bearer is refused"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/public_acceptance_test.ts",
+          "name": "A29 at F/public the original key as Bearer, as x-brain-key and as ?key= each get 401"
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "behavior": "U245",
+      "note": "limit boundary shifted by one byte",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/body_limit.ts",
+          "find": "if (total > limit) {",
+          "replace": "if (total > limit + 1) {"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/body_limit_test.ts",
+          "name": "U245 a body of 262,145 bytes with no stated length gets 413"
+        }
+      ]
+    },
+    {
+      "id": "M16",
+      "behavior": "U247",
+      "note": "body not cancelled when the stated length is over the limit",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/body_limit.ts",
+          "find": "    await request.body?.cancel();\n",
+          "replace": ""
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/body_limit_test.ts",
+          "name": "U247 a stated length of 262,145 gets 413 before a single byte is pulled"
+        }
+      ]
+    },
+    {
+      "id": "M17",
+      "behavior": "U257",
+      "note": "event-stream content type matched case-sensitively",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/public_log.ts",
+          "find": "contentType?.toLowerCase().includes(\"text/event-stream\")",
+          "replace": "contentType?.includes(\"text/event-stream\")"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/public_log_test.ts",
+          "name": "U257 the same call answered as an SSE stream gives the same event"
+        }
+      ]
+    },
+    {
+      "id": "M18",
+      "behavior": "U273",
+      "note": "onSaved not called when the text was already in the brain",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/tools.ts",
+          "find": "        options.onSaved?.(id);\n        return text(\n",
+          "replace": "        return text(\n"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/tools_test.ts",
+          "name": "U273 when the text was already in the brain and the embedding fails, onSaved is called with the existing id"
+        }
+      ]
+    },
+    {
+      "id": "M19",
+      "behavior": "U267",
+      "note": "an empty tools list registers every tool",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/tools.ts",
+          "find": "if (options.tools && !options.tools.includes(name)) tool.remove();",
+          "replace": "if (options.tools && options.tools.length > 0 && !options.tools.includes(name)) tool.remove();"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/tools_test.ts",
+          "name": "U267 a subset lists only that subset, [] lists nothing, and a call outside the list gets the unknown-tool error with no store or model call"
+        }
+      ]
+    },
+    {
+      "id": "M20",
+      "behavior": "U281",
+      "note": "weak-key warning boundary < 32 -> <= 32",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/setup_check.ts",
+          "find": "key.length < 32",
+          "replace": "key.length <= 32"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/setup_check_test.ts",
+          "name": "U281 a 32-character MCP_ACCESS_KEY adds no weak_access_key warning, and neither does an unset one"
+        }
+      ]
+    },
+    {
+      "id": "M21",
+      "behavior": "U290",
+      "note": "method checked before the look-alike 404",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "  if (kind === \"lookalike\") return refuse(deps, request, 404, \"Not found.\");\n  if (request.method !== \"POST\") return refuse(deps, request, 405, \"Method not allowed.\", { Allow: \"POST\" });\n",
+          "replace": "  if (request.method !== \"POST\") return refuse(deps, request, 405, \"Method not allowed.\", { Allow: \"POST\" });\n  if (kind === \"lookalike\") return refuse(deps, request, 404, \"Not found.\");\n"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U290 each look-alike path gets 401 without the public key and 404 with it, for every method including OPTIONS and HEAD"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U291 /public/setup-check with the key gets the 404, never a setup report"
+        }
+      ]
+    },
+    {
+      "id": "M22",
+      "behavior": "U293",
+      "note": "public body limit doubled",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "  const body = await readBounded(request);\n  if (!body.ok) return refuse(",
+          "replace": "  const body = await readBounded(request, 524288);\n  if (!body.ok) return refuse("
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U293 with the key a body over the limit gets exactly 413, with a stated length, without one and with a false one"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/public_acceptance_test.ts",
+          "name": "A31 at F/public with the right key a body over 256 KiB gets 413, read no further than the limit plus one chunk"
+        }
+      ]
+    },
+    {
+      "id": "M23",
+      "behavior": "U283",
+      "note": "public server built with every tool, ignoring the public list",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "{ tools: publicTools, onSaved, hideModelAddress: true }",
+          "replace": "{ tools: undefined, onSaved, hideModelAddress: true }"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U283 an injected public tool list is applied at the public address only; the default is PUBLIC_TOOLS"
+        }
+      ]
+    },
+    {
+      "id": "M24",
+      "behavior": "U304",
+      "note": "reply headers dropped when passing the logged reply on",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "return new Response(replyText, { status: reply.status, headers: reply.headers });",
+          "replace": "return new Response(replyText, { status: reply.status });"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U304 a public capture logs a saved line then a tool-call line, a search one tool-call line, tools/list none, and the reply is unchanged"
+        }
+      ]
+    },
+    {
+      "id": "M25",
+      "behavior": "U294",
+      "note": "only 401 refusals are logged",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "  deps.log(refusedLine(status, deps.now()));\n",
+          "replace": "  if (status === 401) deps.log(refusedLine(status, deps.now()));\n"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U294 each refused request at the public address or a look-alike writes exactly one public_refused line with its status"
+        }
+      ]
+    },
+    {
+      "id": "M26",
+      "behavior": "U296",
+      "note": "original address reads the body before checking the key",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "if (!await originalKeyAccepted(request, deps.getEnv)) {",
+          "replace": "if ((await request.clone().text().catch(() => \"\"), !await originalKeyAccepted(request, deps.getEnv))) {"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U296 the original address's 401 leaves the tripwire body unread and makes no store or model call"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/public_acceptance_test.ts",
+          "name": "A33 the original address refuses a missing key with 401 and the body unread, and caps a keyed body with 413"
+        }
+      ]
+    },
+    {
+      "id": "M27",
+      "behavior": "U288",
+      "note": "public address reads the body (bounded) before checking the key",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "if (!await publicKeyAccepted(request, deps.getEnv)) return refuseUnauthorized(deps, request);",
+          "replace": "if ((await readBounded(request.clone()), !await publicKeyAccepted(request, deps.getEnv))) return refuseUnauthorized(deps, request);"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U288 on every 401 the tripwire body is never read and no store or model call is made"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/public_acceptance_test.ts",
+          "name": "A28 at F/public no key, a wrong key and a key of another length get 401 with the body unread and no calls"
+        }
+      ]
+    },
+    {
+      "id": "M28",
+      "behavior": "U312",
+      "note": "an empty JSON array is not treated as a batch",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "return Array.isArray(JSON.parse(text));",
+          "replace": "const v = JSON.parse(text); return Array.isArray(v) && v.length > 0;"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U312 with the key a JSON array body gets exactly 400, stores nothing, calls no model and logs one 400 line"
+        }
+      ]
+    },
+    {
+      "id": "M29",
+      "behavior": "U307",
+      "note": "original address also blanks the model address",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "const response = await serveMcp(buildServer(deps), request, body.text);",
+          "replace": "const response = await serveMcp(buildServer(deps, { hideModelAddress: true }), request, body.text);"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U307 with the model server failing, a public tool call's error equals the original's with the address replaced, and holds neither key"
+        }
+      ]
+    },
+    {
+      "id": "M30",
+      "behavior": "A38",
+      "note": "refusal log line carries the Authorization header",
+      "edits": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/lib/app.ts",
+          "find": "  deps.log(refusedLine(status, deps.now()));\n",
+          "replace": "  deps.log(refusedLine(status, deps.now()) + (request.headers.get(\"authorization\") ?? \"\"));\n"
+        }
+      ],
+      "tests": [
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/public_acceptance_test.ts",
+          "name": "A38 no key, or its first 8 characters, appears in any reply or log line, and nothing bypasses deps.log"
+        },
+        {
+          "file": "integrations/self-hosted-llm-mcp/tests/app_test.ts",
+          "name": "U294 each refused request at the public address or a look-alike writes exactly one public_refused line with its status"
+        }
+      ]
+    }
+  ]
+}
