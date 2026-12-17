@@ -217,3 +217,10 @@ Deno.test("U231 a missing, empty, bare or space-only Authorization header is ref
     assertEquals(await publicKeyAccepted(request, envWith()), false, JSON.stringify(value));
   }
 });
+
+Deno.test("U232 another scheme, no scheme, or trailing text is refused", async () => {
+  for (const value of [`Basic ${PUBLIC_KEY}`, `Token ${PUBLIC_KEY}`, PUBLIC_KEY, `Bearer ${PUBLIC_KEY} junk`]) {
+    const request = publicRequest({ headers: { authorization: value } });
+    assertEquals(await publicKeyAccepted(request, envWith()), false, value);
+  }
+});
