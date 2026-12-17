@@ -157,3 +157,24 @@ Deno.test("U226 a 32+ character key of ! and ~ gives on", () => {
   assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "~".repeat(32) })), { state: "on" });
   assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "!~".repeat(20) })), { state: "on" });
 });
+
+Deno.test("U227 when several reasons apply, the first in contract order is given", () => {
+  const same = "MCP_PUBLIC_ACCESS_KEY is the same as MCP_ACCESS_KEY.";
+  const shorter = "MCP_PUBLIC_ACCESS_KEY is shorter than 32 characters.";
+  const short31 = "s".repeat(31);
+  // Equal and short: "same as" wins.
+  assertEquals(
+    publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: short31, MCP_ACCESS_KEY: short31 })),
+    { state: "misconfigured", reason: same },
+  );
+  // Short and spaced: "shorter" wins.
+  assertEquals(
+    publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "has a space" })),
+    { state: "misconfigured", reason: shorter },
+  );
+  // A short public key with a short original key: the public key's reason.
+  assertEquals(
+    publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: "p".repeat(31), MCP_ACCESS_KEY: "o".repeat(31) })),
+    { state: "misconfigured", reason: shorter },
+  );
+});
