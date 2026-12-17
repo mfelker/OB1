@@ -19,23 +19,36 @@ export function toolCallLine(event: ToolCallEvent, now: Date): string {
 
 const TOOL_NAMES: readonly string[] = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The JSON-RPC messages in a reply, from a JSON body or the `data:` lines of an event stream. */
 function replyMessages(replyText: string | null, contentType: string | null): unknown[] {
   if (!replyText) return [];
   if (contentType?.toLowerCase().includes("text/event-stream")) {
     return replyText.split(/\r?\n/)
       .filter((line) => line.startsWith("data:"))
-      .map((line) => JSON.parse(line.slice(5)));
+      .map((line) => parseJson(line.slice(5)));
   }
-  return [JSON.parse(replyText)];
+  return [parseJson(replyText)];
 }
 
 /** The tool calls in a request and whether each succeeded, from the request and its reply. */
 export function toolCallEvents(requestText: string, replyText: string | null, replyContentType: string | null): ToolCallEvent[] {
-  const request = JSON.parse(requestText);
-  if (request.method !== "tools/call" || request.id === undefined) return [];
-  const name = request.params?.name;
-  const tool = TOOL_NAMES.includes(name) ? name as ToolCallEvent["tool"] : "unknown";
-  const reply = replyMessages(replyText, replyContentType)[0] as { result?: { isError?: boolean }; error?: unknown };
-  return [{ tool, ok: reply.error === undefined && reply.result?.isError !== true }];
+  const request = parseJson(requestText);
+  if (!isRecord(request) || request.method !== "tools/call" || request.id === undefined) return [];
+  const name = isRecord(request.params) ? request.params.name : undefined;
+  const tool = TOOL_NAMES.includes(name as string) ? name as ToolCallEvent["tool"] : "unknown";
+  const reply = replyMessages(replyText, replyContentType)[0];
+  const ok = isRecord(reply) && reply.error === undefined && isRecord(reply.result) && reply.result.isError !== true;
+  return [{ tool, ok }];
 }

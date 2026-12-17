@@ -94,3 +94,18 @@ Deno.test("U262 tools/list, initialize and notifications give no event", () => {
   assertEquals(toolCallEvents(msg({ method: "notifications/initialized" }), null, null), []);
   assertEquals(toolCallEvents(msg({ method: "tools/call", params: { name: "search" } }), null, null), []);
 });
+
+Deno.test("U264 a tools/call whose reply is missing, empty or unparseable gives one failed event; an unparseable request gives none; nothing throws", () => {
+  const failed = [{ tool: "search", ok: false }];
+  assertEquals(toolCallEvents(call("search"), null, null), failed);
+  assertEquals(toolCallEvents(call("search"), "", "application/json"), failed);
+  assertEquals(toolCallEvents(call("search"), "{not json", "application/json"), failed);
+  assertEquals(toolCallEvents(call("search"), "garbage", "text/event-stream"), failed);
+  assertEquals(toolCallEvents(call("search"), "data: {oops\n\n", "text/event-stream"), failed);
+  assertEquals(toolCallEvents(call("search"), "null", "application/json"), failed);
+  assertEquals(toolCallEvents(call("search"), "[1,2]", "application/json"), failed);
+  assertEquals(toolCallEvents(call("search"), "7", null), failed);
+  for (const bad of ["", "{nope", "null", "7", '"text"', "[]", "[1]", JSON.stringify([JSON.parse(call("search"))])]) {
+    assertEquals(toolCallEvents(bad, okReply(), "application/json"), []);
+  }
+});
