@@ -4,7 +4,7 @@ import type { CheckResult, Deps } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { quietClock } from "./helpers/clock.ts";
-import { ORIGINAL_KEY } from "./helpers/keys.ts";
+import { ORIGINAL_KEY, PUBLIC_KEY, SHORT_KEY, SPACED_KEY } from "./helpers/keys.ts";
 
 const BASE = "http://model.test/v1";
 const BASE_ENV: Record<string, string> = {
@@ -568,4 +568,10 @@ Deno.test("U276 public_access is off when the setting is unset or blank, and ok 
     assertEquals(report.public_access, { state: "off" }, JSON.stringify(value));
     assertEquals(report.ok, true, JSON.stringify(value));
   }
+});
+
+Deno.test("U277 public_access is on for a valid key, and ok is unchanged", async () => {
+  const report = await runSetupCheck(setup({ ...BASE_ENV, MCP_ACCESS_KEY: ORIGINAL_KEY, MCP_PUBLIC_ACCESS_KEY: PUBLIC_KEY }).deps);
+  assertEquals(report.public_access, { state: "on" });
+  assertEquals(report.ok, true);
 });
