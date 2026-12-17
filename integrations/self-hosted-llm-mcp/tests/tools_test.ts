@@ -905,3 +905,13 @@ Deno.test("U271 when the embedding fails and the row couldn't be removed, onSave
     assertEquals(saved, [store.rows[0].id], how);
   }
 });
+
+Deno.test("U272 when the embedding fails and the read-back fails, onSaved is called with the id", async () => {
+  const { client, store, saved } = await savedRig();
+  store.fail.setEmbedding = EMB_FAIL;
+  store.fail.readBack = "read exploded";
+  const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assertEquals(textOf(result), MAY);
+  assertEquals(store.rows.length, 1);
+  assertEquals(saved, [store.rows[0].id]);
+});

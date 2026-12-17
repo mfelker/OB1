@@ -256,7 +256,10 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
         const id = upserted.data.id;
         const prefix = `Embedding could not be saved: ${saved.error}.`;
         const back = await store.readBack(id);
-        if ("error" in back) return text(`${prefix} ${MAY_BE_SAVED}`, true);
+        if ("error" in back) {
+          options.onSaved?.(id);
+          return text(`${prefix} ${MAY_BE_SAVED}`, true);
+        }
         if (back.data.createdAt === back.data.updatedAt && back.data.embeddingIsNull) {
           const removed = await store.deleteIfInsertedByCall(id, back.data.createdAt);
           if ("error" in removed || !removed.data.deleted) {
