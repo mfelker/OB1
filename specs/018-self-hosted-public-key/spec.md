@@ -26,6 +26,7 @@
 
 - Q: What may the public key do? → A: Search and save (FR-007).
 - Q1: What should a bad key at the original address get: today's HTTP 200 with a JSON-RPC error, or a 401? → A: A 401 at both addresses (FR-020). The reasoning is kept for the upstream PR in [upstream-pr-notes.md](upstream-pr-notes.md).
+- Q2: Should thoughts saved through the public address be labelled? → A: No (FR-018). If the public key leaks, the owner has only dates to find suspect thoughts by.
 
 ## Verified Premises
 
@@ -129,7 +130,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 
 - **FR-016**: The server MUST write one log line for each refused public request, with the time and the kind of refusal (401, 404, 405 or 413). The line MUST NOT contain a key, the URL's query, a header value or body text.
 - **FR-017**: The setup check at the original address MUST report whether public access is off, on, or misconfigured, and why, without showing a key. Public access being off is not a failure.
-- **FR-018**: [NEEDS CLARIFICATION: should thoughts saved through the public address be marked as such, so that the owner can find them all if the key leaks?]
+- **FR-018**: A thought saved through the public address MUST be stored exactly as one saved through the original address, with nothing added to mark where it came from (Session 2026-12-16, Q2).
 
 **Compatibility**
 
@@ -145,7 +146,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 ### Data & Schema Changes
 
 - **New objects**: none
-- **Touches `thoughts`?**: No structural change. FR-018 may add a value inside the existing metadata.
+- **Touches `thoughts`?**: No. Neither its structure nor the metadata stored in it changes (FR-018).
 - **RLS**: unchanged
 - **Verification**: not applicable
 

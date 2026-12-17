@@ -24,6 +24,12 @@ Reasoning to carry into the upstream PR description. The PR is written from this
 
 **Alternative rejected**: keep the 200 at the original address until #513 merges. It would have made a smaller PR, but it keeps a known fault in an integration that has no established upstream users to protect.
 
+## Decision 2: publicly saved thoughts are not labelled
+
+**Decided by the owner**: 2026-12-16 (spec FR-018)
+
+Thoughts are stored the same way whichever address they came through, so the stored metadata stays as #533 defines it. The known cost: after a key leak, only dates help find suspect thoughts.
+
 ## Related upstream work to link
 
 | Item | Relation |
