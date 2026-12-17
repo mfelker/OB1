@@ -95,3 +95,13 @@ Deno.test("U218 a different, re-cased, prefix, longer or empty given key does no
   assertEquals(await keysMatch("", key), false);
   assertEquals(await keysMatch(null, key), false);
 });
+
+Deno.test("U219 an unset, empty or blank expected key never matches", async () => {
+  assertEquals(await keysMatch("", undefined), false);
+  assertEquals(await keysMatch(null, undefined), false);
+  assertEquals(await keysMatch("", ""), false);
+  assertEquals(await keysMatch("   ", "   "), false);
+  assertEquals(await keysMatch("\t\n", "\t\n"), false);
+  assertEquals(await keysMatch(ORIGINAL_KEY, undefined), false);
+  assertEquals(await keysMatch(ORIGINAL_KEY, ""), false);
+});

@@ -49,6 +49,7 @@ export function publicAccessState(_getEnv: GetEnv): PublicAccessState {
 
 /** Compares a given key with the expected one. */
 export async function keysMatch(given: string | null, expected: string | undefined): Promise<boolean> {
+  if (expected === undefined || expected.trim() === "") return false;
   return given === expected;
 }
 
