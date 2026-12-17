@@ -783,3 +783,18 @@ Deno.test("U266 a server built with the public tools lists the six, schemas and 
   assertEquals(got.map((t: { name: string }) => t.name).sort(), SIX_TOOLS);
   assertEquals([...got].sort(byName), [...want].sort(byName));
 });
+
+Deno.test("U267 a subset lists only that subset, [] lists nothing, and a call outside the list gets the unknown-tool error with no store or model call", async () => {
+  const names = async (client: { listTools(): Promise<{ tools: { name: string }[] }> }) => (await client.listTools()).tools.map((t) => t.name).sort();
+  const subset = await rig(GOOD_ENV, { options: { tools: ["search", "fetch"] } });
+  assertEquals(await names(subset.client), ["fetch", "search"]);
+  const none = await rig(GOOD_ENV, { options: { tools: [] } });
+  assertEquals(await names(none.client), []);
+  for (const { client, store, fake } of [subset, none]) {
+    const reply = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+    assertEquals(reply.isError, true);
+    assertEquals(textOf(reply), "MCP error -32602: Tool capture_thought not found");
+    assertEquals(store.calls, []);
+    assertEquals(fake.requests, []);
+  }
+});

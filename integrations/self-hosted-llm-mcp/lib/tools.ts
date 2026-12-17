@@ -1,4 +1,4 @@
-import { McpServer } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
+import { McpServer, type RegisteredTool } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
 import { z } from "npm:zod@4.1.13";
 import { resolveConfig } from "./config.ts";
 import { buildCaptureMetadata, parseUsableMetadata } from "./metadata.ts";
@@ -31,7 +31,7 @@ export interface BuildServerOptions {
   hideModelAddress?: boolean;
 }
 
-export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpServer {
+export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpServer {
   const { store } = deps;
   /** Replaces every secret value (longest first) so no reply can carry one, whatever a server or the database echoed. */
   const redactSecrets = (input: string): string =>
@@ -59,8 +59,12 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
   const thoughtUrl = (id: string): string =>
     `${(deps.getEnv("OPEN_BRAIN_CITATION_BASE_URL") || "https://openbrain.local/thoughts").replace(/\/$/, "")}/${id}`;
 
+  /** Registers every tool, then removes those the options leave out (a server that never registered a tool would not answer tools/list at all). */
+  const keep = (name: ToolName, tool: RegisteredTool): void => {
+    if (options.tools && !options.tools.includes(name)) tool.remove();
+  };
   const server = new McpServer({ name: "open-brain", version: "1.0.0" });
-  server.registerTool("search", {
+  keep("search", server.registerTool("search", {
     title: "Search Open Brain",
     description:
       "Search Open Brain memories by meaning. Use this read-only compatibility tool when ChatGPT needs search/fetch-style access to stored thoughts.",
@@ -81,8 +85,8 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("fetch", {
+  })));
+  keep("fetch", server.registerTool("fetch", {
     title: "Fetch Open Brain Thought",
     description:
       "Fetch one Open Brain thought by ID after using search. Use this read-only compatibility tool to retrieve the full text and metadata for citation.",
@@ -103,8 +107,8 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("search_thoughts", {
+  })));
+  keep("search_thoughts", server.registerTool("search_thoughts", {
     title: "Search Thoughts",
     description:
       "Search captured thoughts by meaning. Use this when the user asks about a topic, person, or idea they've previously captured.",
@@ -140,8 +144,8 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("list_thoughts", {
+  })));
+  keep("list_thoughts", server.registerTool("list_thoughts", {
     title: "List Recent Thoughts",
     description: "List recently captured thoughts with optional filters by type, topic, person, or time range.",
     annotations: { readOnlyHint: true },
@@ -172,8 +176,8 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("thought_stats", {
+  })));
+  keep("thought_stats", server.registerTool("thought_stats", {
     title: "Thought Statistics",
     description: "Get a summary of all captured thoughts: totals, types, top topics, and people.",
     annotations: { readOnlyHint: true },
@@ -217,8 +221,8 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("capture_thought", {
+  })));
+  keep("capture_thought", server.registerTool("capture_thought", {
     title: "Capture Thought",
     description:
       "Save a new thought to the Open Brain. Generates an embedding and extracts metadata automatically. Use this when the user wants to save something to their brain directly from any AI client — notes, insights, decisions, or migrated content from other systems.",
@@ -269,6 +273,6 @@ export function buildServer(deps: Deps, _options: BuildServerOptions = {}): McpS
     } catch (err) {
       return errorText(err);
     }
-  }));
+  })));
   return server;
 }
