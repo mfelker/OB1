@@ -298,3 +298,12 @@ Deno.test("U318 an 8-character original key still authenticates", async () => {
   assertEquals(await originalKeyAccepted(originalRequest({ key: "short-k8", via: "query" }), getEnv), true);
   assertEquals(await originalKeyAccepted(originalRequest({ key: "short-k9" }), getEnv), false);
 });
+
+Deno.test("U240 a non-empty header wins over the query; an empty header falls through to it", async () => {
+  const wrongHeader = originalRequest({ key: "wrong", query: { key: ORIGINAL_KEY } });
+  assertEquals(await originalKeyAccepted(wrongHeader, envWith()), false);
+  const emptyHeader = originalRequest({ key: "", query: { key: ORIGINAL_KEY } });
+  assertEquals(await originalKeyAccepted(emptyHeader, envWith()), true);
+  const rightHeader = originalRequest({ key: ORIGINAL_KEY, query: { key: "wrong" } });
+  assertEquals(await originalKeyAccepted(rightHeader, envWith()), true);
+});
