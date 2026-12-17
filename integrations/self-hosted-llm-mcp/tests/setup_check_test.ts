@@ -4,6 +4,7 @@ import type { CheckResult, Deps } from "../lib/types.ts";
 import { axisVector, chatReply, embeddingReply, FakeFetch, type Handler, modelsReply } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { quietClock } from "./helpers/clock.ts";
+import { ORIGINAL_KEY } from "./helpers/keys.ts";
 
 const BASE = "http://model.test/v1";
 const BASE_ENV: Record<string, string> = {
@@ -557,4 +558,14 @@ Deno.test("U179 with a failing count, the model checks still run and decide ok",
   assertEquals(r2.ok, false);
   assertEquals(check(r2.checks, "embedding_dimension").ok, false);
   assertEquals(r2.warnings.some((w) => w.id === "thoughts_count"), true);
+});
+
+Deno.test("U276 public_access is off when the setting is unset or blank, and ok is unchanged", async () => {
+  for (const value of [undefined, "", "   "]) {
+    const env: Record<string, string> = { ...BASE_ENV, MCP_ACCESS_KEY: ORIGINAL_KEY };
+    if (value !== undefined) env.MCP_PUBLIC_ACCESS_KEY = value;
+    const report = await runSetupCheck(setup(env).deps);
+    assertEquals(report.public_access, { state: "off" }, JSON.stringify(value));
+    assertEquals(report.ok, true, JSON.stringify(value));
+  }
 });

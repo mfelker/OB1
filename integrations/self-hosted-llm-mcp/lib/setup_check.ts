@@ -1,3 +1,4 @@
+import { publicAccessState } from "./access.ts";
 import { keyOverHttpWarnings, resolveConfig } from "./config.ts";
 import { parseUsableMetadata } from "./metadata.ts";
 import { createModelClient } from "./model_client.ts";
@@ -92,5 +93,11 @@ export async function runSetupCheck(deps: Deps): Promise<SetupReport> {
     modelCheck("chat", config.chat.model, chatModels, chat),
     chatMetadata(chat),
   ];
-  return { ok: checks.every((c) => c.ok), checks, warnings, thoughts: { other_model: otherModel }, config: configBlock(config) };
+  return {
+    ok: checks.every((c) => c.ok),
+    checks,
+    warnings, thoughts: { other_model: otherModel },
+    config: configBlock(config),
+    public_access: publicAccessState(deps.getEnv),
+  };
 }
