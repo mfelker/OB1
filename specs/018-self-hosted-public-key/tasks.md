@@ -106,7 +106,7 @@ The seams fix names and data shapes only. Behavior comes from the tests.
   2. `git -C W fetch origin upstream`. Compare `contrib/mfelker/self-hosted-llm` with the head of upstream PR #533 (`gh pr view 533 -R NateBJones-Projects/OB1 --json headRefOid,state`). If #533 changed or merged, stop and ask the owner before bringing the change in (plan Risks).
   3. From `F`: `deno task test` reports 253 passed, 0 failed.
 - [x] T002 In `S`, confirm `specs/018-self-hosted-public-key/tdd/test-list.md` and the baseline `tdd/cycle-log.md` exist. Create `specs/018-self-hosted-public-key/tdd/cycle-log.d/.gitkeep`, then commit in `S` (`[fork] Spec 018: tasks and test list`).
-- [ ] T003 Owner question, asked on its own: streams or one sequential loop? Recommend the plan here: K, B, S and D in wave 1, then R in wave 2. The alternative is the integrator running every cycle alone on Opus: slower, but no merges, and fewer first-run passes. Record the answer in the cycle log's notes, and in `S/specs/018-self-hosted-public-key/upstream-pr-notes.md` only if it affects the PR. Commit in `S`.
+- [x] T003 Owner question, asked on its own: streams or one sequential loop? Recommend the plan here: K, B, S and D in wave 1, then R in wave 2. The alternative is the integrator running every cycle alone on Opus: slower, but no merges, and fewer first-run passes. Record the answer in the cycle log's notes, and in `S/specs/018-self-hosted-public-key/upstream-pr-notes.md` only if it affects the PR. Commit in `S`.
 
 ---
 
