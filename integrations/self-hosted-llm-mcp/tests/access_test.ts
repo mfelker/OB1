@@ -32,3 +32,12 @@ Deno.test("U213 /<fn>/public/setup-check, /<fn>/public/x and /<fn>/x/public are 
     assertEquals(classifyPath(path), "lookalike", path);
   }
 });
+
+Deno.test("U214 a segment that starts with public is a lookalike; the other side is original", () => {
+  for (const path of ["/brain/publicx", "/brain/Publicity", "/brain/public;a=b", "/brain/public%20"]) {
+    assertEquals(classifyPath(path), "lookalike", path);
+  }
+  for (const path of ["/brain/xpublic", "/brain/pub", "/brain/other"]) {
+    assertEquals(classifyPath(path), "original", path);
+  }
+});
