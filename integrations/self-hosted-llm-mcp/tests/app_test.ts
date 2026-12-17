@@ -548,9 +548,9 @@ Deno.test("U293 with the key a body over the limit gets exactly 413, with a stat
 });
 
 Deno.test("U289 a bad key with an oversized body gets 401, not 413, and the body is never read", async () => {
-  for (const bearer of [undefined, "1".repeat(64)]) {
+  for (const [bearer, statedLength] of [[undefined, undefined], ["1".repeat(64), undefined], [undefined, "none"], ["1".repeat(64), "none"]] as const) {
     const { app, cap } = world();
-    const big = sizedBody(1_000_000);
+    const big = sizedBody(1_000_000, { statedLength });
     const res = await app.fetch(publicRequest({ bearer, body: big.stream, headers: big.headers }));
     assertEquals(res.status, 401);
     assertEquals(big.pulledBytes(), 0);
