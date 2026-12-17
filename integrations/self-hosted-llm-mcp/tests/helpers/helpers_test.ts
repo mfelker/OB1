@@ -240,7 +240,7 @@ Deno.test("H18 fake store override replaces a method's behavior, is still record
   assertEquals(await store.countWithModel("m"), { data: 0 });
 });
 
-Deno.test("H19 todo registers a test ignored unless RUN_TODO is 1", async () => {
+Deno.test("H19 todo registers a test ignored unless RUN_TODO is 1", () => {
   const registered: Deno.TestDefinition[] = [];
   const realTest = Deno.test;
   const saved = Deno.env.get("RUN_TODO");
@@ -311,7 +311,7 @@ Deno.test("H23 the placeholder keys have the stated shapes and the digest pair s
   assertEquals([ORIGINAL_KEY.length, PUBLIC_KEY.length, SHORT_KEY.length], [64, 64, 31]);
   assert(ORIGINAL_KEY !== PUBLIC_KEY);
   assert(SPACED_KEY.length >= 32 && SPACED_KEY.includes(" "));
-  assert(NON_ASCII_KEY.length >= 32 && /[^\x00-\x7f]/.test(NON_ASCII_KEY));
+  assert(NON_ASCII_KEY.length >= 32 && [...NON_ASCII_KEY].some((c) => c.charCodeAt(0) > 0x7f));
   const [a, b] = DIGEST_PAIR;
   assert(a !== b && a.length === b.length);
   const digest = async (k: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)));
