@@ -86,7 +86,7 @@ export async function keysMatch(given: string | null, expected: string | undefin
 export async function publicKeyAccepted(request: Request, getEnv: GetEnv): Promise<boolean> {
   if (publicAccessState(getEnv).state !== "on") return false;
   const authorization = request.headers.get("authorization") ?? "";
-  const match = /^bearer (.*)$/i.exec(authorization);
+  const match = /^bearer +(.*)$/i.exec(authorization);
   if (match === null) return false;
   return await keysMatch(match[1], getEnv("MCP_PUBLIC_ACCESS_KEY"));
 }

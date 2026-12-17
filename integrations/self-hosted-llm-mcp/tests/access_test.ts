@@ -202,3 +202,10 @@ Deno.test("U229 the Bearer scheme is accepted in any letter case", async () => {
     assertEquals(await publicKeyAccepted(request, envWith()), true, scheme);
   }
 });
+
+Deno.test("U230 more than one space between the scheme and the key is accepted", async () => {
+  for (const spaces of ["  ", "     "]) {
+    const request = publicRequest({ headers: { authorization: `Bearer${spaces}${PUBLIC_KEY}` } });
+    assertEquals(await publicKeyAccepted(request, envWith()), true, JSON.stringify(spaces));
+  }
+});
