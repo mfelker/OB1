@@ -267,6 +267,7 @@ export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpSe
           true,
         );
       }
+      options.onSaved?.(upserted.data.id);
       const meta = metadata as Record<string, unknown>;
       let confirmation = `Captured as ${meta.type || "thought"}`;
       if (Array.isArray(meta.topics) && meta.topics.length) confirmation += ` — ${(meta.topics as string[]).join(", ")}`;

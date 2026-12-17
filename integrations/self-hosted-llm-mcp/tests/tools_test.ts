@@ -859,3 +859,36 @@ Deno.test("U317 with hideModelAddress the model servers' addresses in a reply be
     `Captured as observation — uncategorized\nMetadata extraction skipped: The chat model server at ${CHAT} answered HTTP 500: boom. Saved with default metadata.`,
   );
 });
+
+/** A rig whose onSaved records each thought id it is given, and how many rows the store held at that moment. */
+async function savedRig(env: Record<string, string | undefined> = GOOD_ENV, opts: { embedding?: Handler; chat?: Handler } = {}) {
+  const saved: string[] = [];
+  const rowsAtCall: number[] = [];
+  const holder: { r?: Rig } = {};
+  holder.r = await rig(env, { ...opts, options: { onSaved: (id) => (saved.push(id), rowsAtCall.push(holder.r!.store.rows.length)) } });
+  return { ...holder.r, saved, rowsAtCall };
+}
+
+Deno.test("U270 a successful capture calls onSaved once with the thought id, before the reply is returned; the other tools never call it", async () => {
+  const { client, store, saved, rowsAtCall } = await savedRig();
+  const result = await client.callTool({ name: "capture_thought", arguments: { content: "An idea" } });
+  assert(!result.isError);
+  assertEquals(store.rows.length, 1);
+  // Already called when the reply arrived, with the row in the store at that moment.
+  assertEquals(saved, [store.rows[0].id]);
+  assertEquals(rowsAtCall, [1]);
+  // Other tools: none calls it.
+  store.seed({ id: "s-1", content: "Seeded", embedding: axisVector(0), metadata: { type: "idea" } });
+  for (
+    const call of [
+      { name: "search", arguments: { query: "q" } },
+      { name: "fetch", arguments: { id: "s-1" } },
+      { name: "search_thoughts", arguments: { query: "q" } },
+      { name: "list_thoughts", arguments: {} },
+      { name: "thought_stats", arguments: {} },
+    ]
+  ) {
+    await client.callTool(call);
+  }
+  assertEquals(saved.length, 1);
+});
