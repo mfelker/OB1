@@ -21,3 +21,8 @@ Deno.test("U211 /<fn>/%70ublic and the double-encoded /<fn>/%2570ublic are looka
   assertEquals(classifyPath("/brain/%70ublic"), "lookalike");
   assertEquals(classifyPath("/brain/%2570ublic"), "lookalike");
 });
+
+Deno.test("U212 /<fn>/public// and /<fn>//public are lookalikes", () => {
+  assertEquals(classifyPath("/brain/public//"), "lookalike");
+  assertEquals(classifyPath("/brain//public"), "lookalike");
+});
