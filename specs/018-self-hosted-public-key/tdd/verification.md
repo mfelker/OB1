@@ -1,6 +1,7 @@
 ---
 feature: 018-self-hosted-public-key
-verdict: FAIL
+verdict: PASS_WITH_GAPS # independent scoped re-audit T068 at code 25f491e5 (see "Re-audit (T068)" at the end); the first audit (T049) below read FAIL at 6ecf5b10
+reaudited_at: 25f491e5 # code tree contrib/mfelker/self-hosted-public-key, remediation 6ecf5b10..25f491e5
 standard: .specify/templates/overrides/tdd-test-quality-rubric.md # fork override of spec-kit-tdd 2.0.1
 verified_at: 6ecf5b10 # code tree contrib/mfelker/self-hosted-public-key; spec tree a7acf13f
 behaviors: 125 # A25–A38, U208–U320 less U261/U263 (DROPPED), plus U293b
