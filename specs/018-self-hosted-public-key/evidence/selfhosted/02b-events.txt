@@ -1,0 +1,12 @@
+## event lines (the runtime prefixes console.log output with "[Info] ")
+total: 24
+by event: {'public_thought_saved': 2, 'public_tool_call': 3, 'public_refused': 19}
+refused by status: {400: 1, 401: 11, 404: 3, 405: 2, 413: 2}
+tool calls: [('capture_thought', True), ('search_thoughts', True), ('capture_thought', True)]
+saved ids: ['86d6b353…', 'c25ec023…']
+fields per event: {'public_thought_saved': ['event', 'time', 'thought_id'], 'public_tool_call': ['event', 'time', 'tool', 'ok'], 'public_refused': ['event', 'time', 'status']}
+last 3 lines (the disconnected capture is the last save):
+  {"event":"public_refused","time":"2026-12-17T07:27:35.447Z","status":413}
+  {"event":"public_refused","time":"2026-12-17T07:27:35.495Z","status":401}
+  {"event":"public_refused","time":"2026-12-17T07:27:35.518Z","status":401}
+lines that are neither event JSON nor the runtime's own: 5

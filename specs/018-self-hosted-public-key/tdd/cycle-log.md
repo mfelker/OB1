@@ -1315,3 +1315,9 @@ Closed by the integrator after the re-audit, so no further audit round is needed
 - `tdd/mutants.json`: M11's test name updated to U232's new name ("… no separator …"), so the committed list runs M11 instead of reporting "could not run".
 - The `tdd/test-list.md` row for U238 now says what the test covers since T061: the misconfigured states. The `off` cases can't carry the configured value, and U231 and U286 cover them.
 - LOW findings 20–22 are unchanged. They are outside the remediation's scope and left as recorded.
+
+## T052 live check and T053
+
+- T052 passed on the pinned self-hosted stack. Evidence is in `evidence/selfhosted/README.md`.
+- From it, the README gained the measured result and the runtime's `[Info]` log prefix (`17f83445`, code branch). Tests are still 379 passed.
+- T053: build decisions are appended to `upstream-pr-notes.md`.

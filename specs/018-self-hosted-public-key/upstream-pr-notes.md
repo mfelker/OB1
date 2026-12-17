@@ -70,3 +70,13 @@ One line per accepted tool call at the public address: time, tool, success, and 
 - **Model server addresses are blanked out of public replies (FR-027).** Every model error named the internal address, which would reach every key holder and Anthropic.
 - **Near-miss paths are look-alikes (FR-023).** `/publicx`, `/public;a=b` and an encoded slash fell under the original address's rules, which a proxy that forwards by prefix would expose. Decoding stops after 5 rounds, so a crafted path can't burn CPU before the key check.
 - **A short original key blocks public access (FR-006).** The gateway turns `/public/../?key=…` into the original address, so once public access is on, the original key can be guessed from the internet. Without a public key, nothing changes for existing deployments.
+
+## Decisions made during the build
+
+**Recorded**: 2026-12-17 (T053). None changes a requirement; each fills a case the spec left open.
+
+- **The public reply is read in full on the server before it is passed on.** The `public_tool_call` line is written once the reply is complete, so a client that disconnects can't suppress it. The live check confirmed this with a client cut off at 0.3 s. If the reply can't be read at all, the call is logged `ok:false` and the client gets an empty 500. The contract doesn't cover that case.
+- **A public key with `MCP_ACCESS_KEY` unset is misconfigured.** An unset original key counts as shorter than 32 characters, so public access fails closed with that reason.
+- **The public key equal to the original key blocks only the public address.** The original address keeps accepting its key, so an existing deployment isn't locked out by a bad new setting.
+- **Unlisted tools are registered, then removed.** The MCP SDK answers `tools/list` only after a first `registerTool`, so registering only the listed tools would break an empty list.
+- **Live check (T052) passed** on the pinned self-hosted stack; the evidence is in `evidence/selfhosted/README.md`. As the README says, `/public/../?key=<original>` reaches the original address there. Hence decision 5's floor on the original key's length.
