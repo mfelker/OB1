@@ -1,7 +1,7 @@
 import { StreamableHTTPTransport } from "npm:@hono/mcp@0.1.1";
 import { McpServer } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
 import { Hono } from "npm:hono@4.9.2";
-import { classifyPath, publicKeyAccepted } from "./access.ts";
+import { classifyPath, originalKeyAccepted, publicKeyAccepted } from "./access.ts";
 import { readBounded } from "./body_limit.ts";
 import { refusedLine } from "./public_log.ts";
 import { runSetupCheck } from "./setup_check.ts";
@@ -17,38 +17,6 @@ const corsHeaders = {
 };
 
 const UNAUTHORIZED_MESSAGE = "Unauthorized: missing or invalid authentication.";
-
-/** Best-effort JSON-RPC id from a raw body: a string, number or null is kept, anything else becomes null. */
-function extractJsonRpcId(bodyText: string | null): string | number | null {
-  if (!bodyText) return null;
-  try {
-    const parsed = JSON.parse(bodyText);
-    if (parsed && typeof parsed === "object" && "id" in parsed) {
-      const id = (parsed as { id: unknown }).id;
-      if (typeof id === "string" || typeof id === "number" || id === null) return id;
-    }
-  } catch {
-    // malformed body
-  }
-  return null;
-}
-
-async function readBodyText(req: Request): Promise<string | null> {
-  if (req.method === "GET" || req.method === "HEAD" || req.method === "DELETE") return null;
-  try {
-    return await req.text();
-  } catch {
-    return null;
-  }
-}
-
-function unauthorizedResponse(id: string | number | null): Response {
-  const body = { jsonrpc: "2.0", error: { code: -32001, message: UNAUTHORIZED_MESSAGE }, id };
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { "Content-Type": "application/json", ...corsHeaders },
-  });
-}
 
 /** A refusal at the public address or a look-alike: logged once, with no CORS headers and no detail. */
 function refuse(deps: Deps, request: Request, status: 400 | 401 | 404 | 405 | 413, error: string, extra: Record<string, string> = {}): Response {
@@ -107,14 +75,10 @@ export function createApp(deps: Deps, options: AppOptions = { publicTools: PUBLI
       const kind = classifyPath(new URL(request.url).pathname);
       if (kind !== "original") return await handlePublic(deps, request, kind, options.publicTools ?? PUBLIC_TOOLS);
       if (request.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
-      const provided = request.headers.get("x-brain-key") || new URL(request.url).searchParams.get("key");
-      const accessKey = deps.getEnv("MCP_ACCESS_KEY");
-      const authorized = !!provided && !!accessKey && provided === accessKey;
-      if (!authorized && isSetupCheck(request)) {
-        return jsonResponse(401, { error: "Unauthorized: missing or invalid authentication." });
-      }
-      if (!authorized) {
-        return unauthorizedResponse(extractJsonRpcId(await readBodyText(request)));
+      if (!await originalKeyAccepted(request, deps.getEnv)) {
+        const res = jsonResponse(401, { error: UNAUTHORIZED_MESSAGE });
+        res.headers.set("WWW-Authenticate", "Bearer");
+        return res;
       }
       if (isSetupCheck(request)) {
         try {
