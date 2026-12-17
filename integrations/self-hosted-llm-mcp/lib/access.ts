@@ -43,8 +43,10 @@ export function classifyPath(pathname: string): AddressKind {
 }
 
 /** Public access state from the settings, read on every call. */
-export function publicAccessState(_getEnv: GetEnv): PublicAccessState {
-  throw new Error("not implemented");
+export function publicAccessState(getEnv: GetEnv): PublicAccessState {
+  const publicKey = getEnv("MCP_PUBLIC_ACCESS_KEY");
+  if (publicKey === undefined || publicKey.trim() === "") return { state: "off" };
+  return { state: "on" };
 }
 
 async function sha256(text: string): Promise<Uint8Array> {

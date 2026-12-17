@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { classifyPath, keysMatch } from "../lib/access.ts";
-import { DIGEST_PAIR, ORIGINAL_KEY, PUBLIC_KEY } from "./helpers/keys.ts";
+import { classifyPath, keysMatch, publicAccessState } from "../lib/access.ts";
+import { DIGEST_PAIR, envWith, ORIGINAL_KEY, PUBLIC_KEY } from "./helpers/keys.ts";
 
 Deno.test("U208 /<fn>/public and /<fn>/public/ are public", () => {
   assertEquals(classifyPath("/brain/public"), "public");
@@ -111,4 +111,10 @@ Deno.test("U220 keys whose digests share their first two bytes do not match", as
   assertEquals(await keysMatch(a, a), true);
   assertEquals(await keysMatch(a, b), false);
   assertEquals(await keysMatch(b, a), false);
+});
+
+Deno.test("U221 an unset, empty or whitespace-only public key gives off", () => {
+  for (const value of [undefined, "", "   ", "\t\n "]) {
+    assertEquals(publicAccessState(envWith({ MCP_PUBLIC_ACCESS_KEY: value })), { state: "off" });
+  }
 });
