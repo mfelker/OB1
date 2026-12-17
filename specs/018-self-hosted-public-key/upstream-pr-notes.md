@@ -28,7 +28,7 @@ Reasoning to carry into the upstream PR description. The PR is written from this
 
 **Decided by the owner**: 2026-12-16 (spec FR-018)
 
-Thoughts are stored the same way whichever address they came through, so the stored metadata stays as #533 defines it. The known cost: after a key leak, only dates help find suspect thoughts.
+Thoughts are stored the same way whichever address they came through, so the stored metadata stays as #533 defines it. After a key leak, the log of decision 4 shows which thoughts were saved publicly, for as long as the logs are kept.
 
 ## Decision 3: the original address is strengthened too
 
@@ -39,6 +39,16 @@ Thoughts are stored the same way whichever address they came through, so the sto
 **Why**: the first draft treated the original address as private. It isn't on Supabase Cloud, where the function's URL is already on the internet, and a tunnel could expose it by mistake anywhere else.
 
 **Alternative rejected**: declaring the original address private. The server can't check that, and it would be false for Cloud users.
+
+## Decision 4: accepted public calls are logged, without content
+
+**Decided by the owner**: 2026-12-16 (spec FR-025), after an independent review of the spec
+
+One line per accepted tool call at the public address: time, tool, success, and the ID of any saved thought. Never a key, search text, thought text or results.
+
+**Why**: someone with a stolen key is never refused, so a log of refusals alone would show nothing wrong. The IDs let the owner find thoughts that were planted.
+
+**Alternative rejected**: logging refusals only. It records less about the owner's own use, but a leak could go unnoticed.
 
 ## Related upstream work to link
 

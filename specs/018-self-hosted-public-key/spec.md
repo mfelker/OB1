@@ -32,8 +32,9 @@ This spec adds a second address for the internet, called the **public address**.
 
 - Q: What may the public key do? → A: Search and save (FR-007).
 - Q1: What should a bad key at the original address get: today's HTTP 200 with a JSON-RPC error, or a 401? → A: A 401 at both addresses (FR-020). The reasoning is kept for the upstream PR in [upstream-pr-notes.md](upstream-pr-notes.md).
-- Q2: Should thoughts saved through the public address be labelled? → A: No (FR-018). If the public key leaks, the owner has only dates to find suspect thoughts by.
+- Q2: Should thoughts saved through the public address be labelled? → A: No (FR-018). Nothing in a stored thought shows how it arrived; the log of Q4 does.
 - Q3 (after an independent review of this spec): Should the original address be strengthened, or declared private? → A: Strengthened (FR-021, FR-022). It can't be declared private, because on Supabase Cloud that address is already on the internet. The reasoning is kept in [upstream-pr-notes.md](upstream-pr-notes.md).
+- Q4: Should accepted public calls be logged? → A: Yes, without their content (FR-025). The thoughts themselves stay unlabelled (Q2).
 
 ## Verified Premises
 
@@ -98,6 +99,8 @@ The owner suspects the public key leaked, or just wants public access off. They 
 2. **Given** no public key is set, or it is blank, **When** any request reaches the public address, **Then** it gets 401.
 3. **Given** the public key is the same as the original key, or is too short, **When** any request reaches the public address, **Then** it gets 401, and the setup check at the original address names the problem without showing either key.
 
+4. **Given** the owner suspects a leak, **When** they read the server's log, **Then** they can see each accepted public tool call and the ID of every thought saved that way, with no thought or search text in the log.
+
 ### Edge Cases
 
 - The `Authorization` header uses another scheme, has no value, has extra spaces, or spells `bearer` in another case: only a well-formed Bearer credential with the right key is accepted; the scheme name is not case-sensitive.
@@ -156,7 +159,7 @@ The owner suspects the public key leaked, or just wants public access off. They 
 **Every request**
 
 - **FR-024**: Each request MUST be checked for its own key. No session or earlier request stands in for one.
-- **FR-025**: [NEEDS CLARIFICATION: should the server also log each accepted public call, without its content, so that the owner can see whether a leaked key was used?]
+- **FR-025**: The server MUST write one log line for each tool call accepted at the public address, with the time, the tool's name, whether it succeeded, and the ID of any thought it saved. The line MUST NOT contain a key, search text, thought text, results or any other argument (Session 2026-12-16, Q4). A call to a tool that doesn't exist is logged as unknown, without the name the caller sent.
 
 ### Key Entities
 
@@ -180,7 +183,7 @@ Unchanged: the six tools of spec 004, with their current annotations.
 The folder exists; its README gains:
 
 - **Prerequisites**: none new. It states that public access needs an HTTPS tunnel or proxy that forwards only the public address.
-- **Steps**: make a public key with a random generator; set it; check it with the setup check at the original address; confirm from outside that a request without the key gets 401; change or clear the key. It says to expose only the public address, that a key in the URL at the original address is a known weakness kept for clients that can't send a header, and that the owner should keep Claude's approval prompt on for saves. It lists the accepted risks below. It warns that a Claude connector's saved key can't be edited, so a key change means removing and re-adding the connector.
+- **Steps**: make a public key with a random generator; set it; check it with the setup check at the original address; confirm from outside that a request without the key gets 401; change or clear the key. It says to expose only the public address, that a key in the URL at the original address is a known weakness kept for clients that can't send a header, and that the owner should keep Claude's approval prompt on for saves. It shows how to read the log of public calls, and lists the accepted risks below. It warns that a Claude connector's saved key can't be edited, so a key change means removing and re-adding the connector.
 - **Expected outcome**: the public address answers the public key and refuses everything else, and clients with the original key are unaffected.
 - **Links**: `docs/05-tool-audit.md` stays linked.
 
@@ -217,6 +220,7 @@ The owner accepts these by turning public access on. The README repeats them.
 
 - **The public key opens the whole brain.** It reads everything the original key can and saves new thoughts. It is a separate key, not a weaker one.
 - **Harm from a leak outlasts the key.** Changing the key stops new access. Anything already read stays read, and false thoughts stay in the brain, reach later AI sessions, and can't be deleted with these tools.
+- **Spotting misuse depends on the logs.** They show that a call was made, not who made it or what it returned, and only for as long as the deployment keeps them.
 - **A key holder can save without limit**, which loads the model server and fills the disk.
 - **Anthropic holds the key and sees results.** Claude stores it and receives everything it searches or saves.
 - **Some tunnels can read the traffic.** A tunnel that ends the encryption at its operator lets that operator see the key and the thoughts. The server can't tell which kind is in use, or whether the caller's side used HTTPS.
