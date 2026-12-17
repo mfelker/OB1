@@ -3,8 +3,8 @@
 import type { ToolCallEvent } from "./types.ts";
 
 /** The line for a refused request at the public address or a look-alike. */
-export function refusedLine(_status: 400 | 401 | 404 | 405 | 413, _now: Date): string {
-  throw new Error("not implemented");
+export function refusedLine(status: 400 | 401 | 404 | 405 | 413, now: Date): string {
+  return JSON.stringify({ event: "public_refused", time: now.toISOString(), status });
 }
 
 /** The line for a thought stored through the public address. */
