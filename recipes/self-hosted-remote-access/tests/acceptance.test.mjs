@@ -43,7 +43,15 @@ test("A4 against a correct tunnel the check exits 0, prints one line per probe a
   assert.equal(lines.filter((l) => /^PASS (V1|K\d|T\d|W\d|G\d) /.test(l)).length, 19, r.out);
   assert.equal(r.out.includes(PUBLIC_KEY), false);
 });
-test.todo("A5 against a tunnel forwarding every path the check exits 1 and names each probe that answers through it");
+test("A5 against a tunnel forwarding every path the check exits 1 and names each probe that answers through it", async () => {
+  const r = await checkThrough({ kind: "gateway", studio: true });
+  assert.equal(r.code, 1);
+  // Root-relative traversal resolves to nothing at the gateway root (404), so T passes here.
+  assert.deepEqual(failing(r.out), ["K1", "K2", "G3", "G6"]);
+  assert.match(r.out, /^RESULT fail \(4 failing: K1, K2, G3, G6\)$/m);
+  assert.match(r.out, /^FAIL G3 \/functions\/v1\/hello .*got 200/m);
+  assert.match(r.out, /^FAIL G6 \/project\/default .*got 200/m);
+});
 test.todo("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known path fails naming that W probe");
 test.todo("A7 right key: K1 sees the six tools and K2 gets 401; wrong key: K1 fails with the public-access hint");
 test.todo("A8 an address resolving to a tailnet address gives FAIL vantage, exit 1, and the tunnel receives nothing");
