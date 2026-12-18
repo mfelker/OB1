@@ -117,3 +117,10 @@ test("U30 loopback addresses each give FAIL vantage", async () => {
 test("U31 link-local addresses each give FAIL vantage", async () => {
   await assertVantageRefused(["169.254.1.1", "fe80::1"]);
 });
+
+test("U32 one refused address among several resolved ones gives FAIL vantage", async () => {
+  const r = await check({ addresses: [PUBLIC_IP, "2001:db8::10", "100.100.100.100"] });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /^FAIL V1 vantage: .*100\.100\.100\.100/m);
+  assert.equal(r.requests.length, 0);
+});
