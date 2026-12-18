@@ -21,3 +21,7 @@ test("U73 serve.json parses and serves only TCP 443, with HTTPS on", () => {
 test("U74 serve.json has one web host with one handler, /, proxying to http://filter:8080", () => {
   assert.deepEqual(serve().Web, { [HOST]: { Handlers: { "/": { Proxy: "http://filter:8080" } } } });
 });
+
+test("U75 AllowFunnel is exactly the one web host on 443", () => {
+  assert.deepEqual(serve().AllowFunnel, { [HOST]: true });
+});
