@@ -50,3 +50,10 @@ test("U58 --profile funnel gives exactly filter and tailscale", { skip }, () => 
 test("U57 with no profile named, config --services lists no service", { skip }, () => {
   assert.deepEqual(services(), []);
 });
+
+/** `docker compose config` for `profile` as parsed JSON. */
+const config = (profile, env) => JSON.parse(compose(["--profile", profile, "config", "--format", "json"], env));
+
+test("U59 no funnel-profile service publishes a host port", { skip }, () => {
+  for (const [name, svc] of Object.entries(config("funnel").services)) assert.equal(svc.ports, undefined, name);
+});
