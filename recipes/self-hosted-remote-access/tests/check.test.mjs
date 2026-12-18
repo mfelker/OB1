@@ -135,7 +135,8 @@ test("U32 one refused address among several resolved ones gives FAIL vantage", a
 test("U33 a public address passes V1 and the probes run", async () => {
   const r = await check({ addresses: [PUBLIC_IP] });
   assert.match(r.out, /^PASS V1 vantage/m);
-  assert.ok(r.requests.length > 0, "the tunnel received the probes");
+  const PATH_PROBES = 7 + 3 + 6; // T, W and G
+  assert.equal(r.requests.length, 2 + PATH_PROBES * 2, "K1, K2, and each path probe with and without the key");
 });
 
 /** Spawn the CLI without blocking this process, so a local server can still answer. */
