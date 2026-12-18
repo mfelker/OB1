@@ -87,6 +87,16 @@ function send(connect, host, target, { method = "GET", headers = {}, body = "" }
   });
 }
 
+/** T: traversal toward the setup check and `hello`; W: sign-in discovery; G: other gateway paths. */
+const PATH_PROBES = [
+  ...["/../setup-check", "/%2e%2e/setup-check", "/%2E%2E/setup-check", "/..%2fsetup-check", "/..%5csetup-check",
+    "/%2e%2e/%2e%2e/hello", "/../../hello"].map((path, i) => ({ id: `T${i + 1}`, path })),
+  ...["/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]
+    .map((path, i) => ({ id: `W${i + 1}`, path })),
+  ...["/functions/v1/self-hosted-llm-mcp", "/functions/v1/self-hosted-llm-mcp/setup-check", "/functions/v1/hello",
+    "/rest/v1/", "/storage/v1/bucket", "/project/default"].map((path, i) => ({ id: `G${i + 1}`, path })),
+];
+
 const SIX_TOOLS = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
 
 /** The tool names in a tools/list reply sent as JSON or as an event stream, or undefined. */
@@ -132,6 +142,10 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   });
   const challenge = k2.headers?.["www-authenticate"] ?? "";
   write(line(k2.status === 401 && /^Bearer\b/i.test(challenge), "K2", "/", "401 with a Bearer challenge", `${k2.status ?? "no answer"}${challenge ? ` (${challenge.split(" ")[0]})` : ""}`));
+  for (const probe of PATH_PROBES) {
+    await send(connect, host, probe.path, { headers: { Authorization: `Bearer ${key}` } });
+    await send(connect, host, probe.path);
+  }
   return 0;
 }
 

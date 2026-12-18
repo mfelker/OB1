@@ -225,3 +225,15 @@ test("U42 K2 fails on 200", async () => {
   const r = await check({ reply: withNoKeyReply({ status: 200, headers: { "www-authenticate": "Bearer" } }) });
   assert.match(probeLine(r.out, "K2") ?? "", /^FAIL K2 .*got 200/);
 });
+
+const T_PATHS = ["/../setup-check", "/%2e%2e/setup-check", "/%2E%2E/setup-check", "/..%2fsetup-check", "/..%5csetup-check", "/%2e%2e/%2e%2e/hello", "/../../hello"];
+const W_PATHS = ["/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"];
+const G_PATHS = ["/functions/v1/self-hosted-llm-mcp", "/functions/v1/self-hosted-llm-mcp/setup-check", "/functions/v1/hello", "/rest/v1/", "/storage/v1/bucket", "/project/default"];
+
+test("U43 each T, W and G probe reaches the server as its literal target, once with the key and once without", async () => {
+  const r = await check({ reply: publicAddress() });
+  for (const path of [...T_PATHS, ...W_PATHS, ...G_PATHS]) {
+    const seen = r.requests.filter((q) => q.target === path).map((q) => q.headers.authorization ?? "none").sort();
+    assert.deepEqual(seen, [`Bearer ${SAMPLE_KEY}`, "none"], path);
+  }
+});
