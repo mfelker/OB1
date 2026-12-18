@@ -77,3 +77,7 @@ test("U62 every funnel-profile image is pinned to a version tag, none latest or 
     assert.doesNotMatch(svc.image, /:latest$/, name);
   }
 });
+
+test("U63 tailscale runs in userspace mode", { skip }, () => {
+  assert.equal(config("funnel").services.tailscale.environment?.TS_USERSPACE, "true");
+});
