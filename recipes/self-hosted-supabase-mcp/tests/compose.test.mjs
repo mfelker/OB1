@@ -155,10 +155,14 @@ test("U36 ob1-init waits for a healthy storage, runs once, mounts create-bucket.
 
 const RECIPE_FILE = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 
-test("019/U76 the overlay and setup.sh never set FUNCTIONS_VERIFY_JWT, so the pinned default (false) holds", () => {
+test("019/U76 no recipe file sets FUNCTIONS_VERIFY_JWT or VERIFY_JWT", () => {
   for (const name of ["lean.override.yml", "setup.sh", "docker-compose.yml"]) {
-    assert.doesNotMatch(RECIPE_FILE(name), /FUNCTIONS_VERIFY_JWT\s*[:=]/, name);
+    assert.doesNotMatch(RECIPE_FILE(name), /VERIFY_JWT\s*[:=]/, name);
   }
+});
+
+test("019/U76b functions renders VERIFY_JWT as false, the pinned release's default", { skip }, () => {
+  assert.equal(config()["functions"].environment.VERIFY_JWT, "false");
 });
 
 test("019/U77 functions gets MCP_PUBLIC_ACCESS_KEY as an empty value when .env doesn't set it", { skip }, () => {
