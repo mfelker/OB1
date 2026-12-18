@@ -160,11 +160,11 @@ test("U15 hop-by-hop headers, and any header named in Connection, are not forwar
     await rawRequest(port, "/", {
       headers: {
         Connection: "close, X-Hop", "Keep-Alive": "timeout=5", "Proxy-Connection": "keep-alive",
-        TE: "trailers", Trailer: "X-T", Upgrade: "h2c", "X-Hop": "1", "X-End-To-End": "kept",
+        TE: "trailers", Trailer: "X-T", Upgrade: "h2c", "Proxy-Authorization": "Basic c2FtcGxl", "X-Hop": "1", "X-End-To-End": "kept",
       },
     });
     const seen = upstream.requests[0].headers;
-    for (const h of ["keep-alive", "proxy-connection", "te", "trailer", "upgrade", "x-hop"]) assert.equal(seen[h], undefined, h);
+    for (const h of ["keep-alive", "proxy-connection", "te", "trailer", "upgrade", "proxy-authorization", "x-hop"]) assert.equal(seen[h], undefined, h);
     assert.doesNotMatch(seen.connection ?? "", /x-hop/i);
     assert.equal(seen["x-end-to-end"], "kept");
   });

@@ -98,7 +98,7 @@ test("U26 an address in fd7a:115c:a1e0::/48 gives FAIL vantage", async () => {
 });
 
 test("U28 private addresses each give FAIL vantage", async () => {
-  await assertVantageRefused(["10.0.0.1", "172.16.0.1", "172.31.255.255", "192.168.1.1", "fd00::1"]);
+  await assertVantageRefused(["10.0.0.1", "10.255.255.255", "172.16.0.1", "172.31.255.255", "192.168.1.1", "192.168.255.255", "fd00::1", "fdff:ffff::1"]);
 });
 
 test("U82 fd7a:115c:a1e1::1 is refused as private fc00::/7, while fd7a:115c:a1e0::1 is refused as tailnet", async () => {
@@ -113,11 +113,11 @@ test("U29 172.15.255.255 and 172.32.0.0, either side of 172.16.0.0/12, pass V1",
 });
 
 test("U30 loopback addresses each give FAIL vantage", async () => {
-  await assertVantageRefused(["127.0.0.1", "::1"]);
+  await assertVantageRefused(["127.0.0.1", "127.255.255.255", "::1"]);
 });
 
 test("U31 link-local addresses each give FAIL vantage", async () => {
-  await assertVantageRefused(["169.254.1.1", "fe80::1"]);
+  await assertVantageRefused(["169.254.1.1", "169.254.255.255", "fe80::1", "febf::1"]);
 });
 
 test("U87 an IPv4-mapped address gives FAIL vantage exactly when its IPv4 address is in a refused range", async () => {
@@ -163,6 +163,12 @@ test("U34 the CLI through the system resolver refuses https://localhost:<port>/ 
 
 /** Node options that give the spawned CLI the name lookups of STUB_DNS (tests/helpers/stub-dns.mjs). */
 const STUB_DNS = ["--import", new URL("./helpers/stub-dns.mjs", import.meta.url).href];
+
+test("U32b the CLI judges every address the name resolves to, not only the first", { timeout: 20000 }, async () => {
+  const r = await cliAsync([TUNNEL_ADDRESS], { OB1_PUBLIC_KEY: SAMPLE_KEY, STUB_DNS: `${PUBLIC_IP},10.0.0.1` }, STUB_DNS);
+  assert.match(r.out, /^FAIL V1 vantage: brain\.test resolves to 10\.0\.0\.1 /);
+  assert.equal(r.code, 1);
+});
 
 test("U92 an address that doesn't resolve gives FAIL V1 saying so and exit 1, not a crash", { timeout: 20000 }, async () => {
   const r = await cliAsync([TUNNEL_ADDRESS], { OB1_PUBLIC_KEY: SAMPLE_KEY, STUB_DNS: "" }, STUB_DNS);
@@ -343,6 +349,13 @@ test("U53b when K1 and K2 get 401 with a Bearer challenge, the FUNCTIONS_VERIFY_
   assert.doesNotMatch(r.out, /FUNCTIONS_VERIFY_JWT/);
 });
 
+test("U53c when only K2 gets a 401 without a Bearer challenge, the FUNCTIONS_VERIFY_JWT hint is left out", async () => {
+  const r = await check({ reply: withNoKeyReply({ status: 401 }) });
+  assert.match(r.out, /^PASS K1 /m);
+  assert.match(r.out, /^FAIL K2 /m);
+  assert.doesNotMatch(r.out, /FUNCTIONS_VERIFY_JWT/);
+});
+
 /** Every 8-character part of `key`. */
 const keyParts = (key) => Array.from({ length: key.length - 7 }, (_, i) => key.slice(i, i + 8));
 
@@ -382,6 +395,15 @@ test("U56b a probe whose connection fails with an error is a FAIL with actual no
   const r = await check({ reply: publicAddress(), wrap: failW2 });
   assert.equal(probeLine(r.out, "W2"), `FAIL W2 ${W_PATHS[1]} expected 401 or 404 got no answer with key, no answer without`);
   assert.equal(r.out.split("\n").at(-1), "RESULT fail (1 failing: W2)");
+  assert.equal(r.code, 1);
+});
+
+test("U56c when K1 and K2 get no answer, both are a FAIL with actual no answer, and the rest still run", async () => {
+  const base = publicAddress();
+  const r = await check({ reply: (q) => (q.target === "/" ? { destroy: true } : base(q)) });
+  assert.match(probeLine(r.out, "K1") ?? "", /^FAIL K1 .*got no answer$/);
+  assert.match(probeLine(r.out, "K2") ?? "", /^FAIL K2 .*got no answer$/);
+  assert.equal(r.out.split("\n").at(-1), "RESULT fail (2 failing: K1, K2)");
   assert.equal(r.code, 1);
 });
 
