@@ -274,3 +274,8 @@ test("U48 a G probe passes on 401 and on 404", async () => {
     assert.match(probeLine(r.out, "G1") ?? "", /^PASS G1 /, String(status));
   }
 });
+
+test("U49 a G probe fails on 200 and names its path", async () => {
+  const r = await check({ reply: withPathReply("/rest/v1/", { status: 200, body: "[]" }) });
+  assert.match(probeLine(r.out, "G4") ?? "", /^FAIL G4 \/rest\/v1\/ .*got 200/);
+});
