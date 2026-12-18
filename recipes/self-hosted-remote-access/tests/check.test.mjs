@@ -90,3 +90,7 @@ async function assertVantageRefused(ips) {
 test("U25 addresses just outside 100.64.0.0/10 pass V1", async () => {
   await assertVantagePasses(["100.63.255.255", "100.128.0.0"]);
 });
+
+test("U26 an address in fd7a:115c:a1e0::/48 gives FAIL vantage", async () => {
+  await assertVantageRefused(["fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ffff:ffff:ffff:ffff:ffff"]);
+});

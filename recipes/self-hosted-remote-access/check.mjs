@@ -35,6 +35,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 /** Address ranges a correct vantage point never resolves the public address into (FR-018). */
 const REFUSED_RANGES = [
   ["tailnet", "100.64.0.0", 10, "ipv4"],
+  ["tailnet", "fd7a:115c:a1e0::", 48, "ipv6"],
 ];
 
 /** The label of the refused range `ip` is in, or undefined. */
