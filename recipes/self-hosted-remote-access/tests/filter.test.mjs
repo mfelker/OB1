@@ -84,3 +84,11 @@ test("U9 an absolute-form target and the asterisk target each get 404 and are no
   await withFilter(({ port, upstream }) => assertRefused(port, upstream, "http://api-gw:8000/"));
   await withFilter(({ port, upstream }) => assertRefused(port, upstream, "*", { method: "OPTIONS" }));
 });
+
+test("U10 GET and DELETE on / are forwarded with their method unchanged", async () => {
+  await withFilter(async ({ port, upstream }) => {
+    await rawRequest(port, "/", { method: "GET" });
+    await rawRequest(port, "/", { method: "DELETE" });
+    assert.deepEqual(upstream.requests.map((r) => [r.method, r.target]), [["GET", PUBLIC_PATH], ["DELETE", PUBLIC_PATH]]);
+  });
+});
