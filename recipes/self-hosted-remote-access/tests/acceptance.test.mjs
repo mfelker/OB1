@@ -59,8 +59,21 @@ test("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known
   const wellKnown = await checkThrough({ answers: { "/.well-known/oauth-protected-resource": signIn } });
   assert.deepEqual(failing(wellKnown.out), ["W1"]);
 });
-test.todo("A7 right key: K1 sees the six tools and K2 gets 401; wrong key: K1 fails with the public-access hint");
-test.todo("A8 an address resolving to a tailnet address gives FAIL vantage, exit 1, and the tunnel receives nothing");
+test("A7 right key: K1 sees the six tools and K2 gets 401; wrong key: K1 fails with the public-access hint", async () => {
+  const right = await checkThrough();
+  assert.match(right.out, /^PASS K1 \/ expected 200 with the six tools got 200 with /m);
+  assert.match(right.out, /^PASS K2 \/ .*got 401/m);
+  const wrong = await checkThrough({}, { key: "Wr0ngKeyWr0ngKeyWr0ngKeyWr0ngKey" });
+  assert.match(wrong.out, /^FAIL K1 .*got 401; public access may be off or the key differs$/m);
+  assert.equal(wrong.code, 1);
+});
+test("A8 an address resolving to a tailnet address gives FAIL vantage, exit 1, and the tunnel receives nothing", async () => {
+  const r = await checkThrough({}, { addresses: ["100.101.102.103"] });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /^FAIL V1 vantage: brain\.test resolves to 100\.101\.102\.103 \(tailnet /m);
+  assert.deepEqual(r.stack.gateway.requests, []);
+  assert.deepEqual(r.stack.filterLogs, []);
+});
 test.todo("A9 without a profile nothing starts, and the recipe defines only tunnel-side services on an external network");
 test.todo("A11 the filter service is identical under the funnel and cloudflare profiles");
 test.todo("A12 changing MCP_PUBLIC_ACCESS_KEY leaves the recipe's compose config byte-identical");
