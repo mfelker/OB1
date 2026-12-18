@@ -10,8 +10,10 @@ import { axisVector, chatReply, embeddingReply, FakeFetch, modelsReply } from ".
 import type { RecordedRequest } from "./helpers/fake_fetch.ts";
 import { FakeStore } from "./helpers/fake_store.ts";
 import { FUNCTION_URL, mcpCall } from "./helpers/mcp.ts";
+import { quietClock } from "./helpers/clock.ts";
+import { ORIGINAL_KEY } from "./helpers/keys.ts";
 
-const KEY = "test-key";
+const KEY = ORIGINAL_KEY;
 const BASE = "http://model.test/v1";
 const EMB_MODEL = "embed-1536";
 const CHAT_MODEL = "chat-small";
@@ -29,7 +31,7 @@ function baseEnv(extra: Record<string, string> = {}): Record<string, string> {
 }
 
 function makeDeps(env: Record<string, string>, fake: FakeFetch, store = new FakeStore()): Deps {
-  return { getEnv: (n) => env[n], modelFetch: fake.fetch, store };
+  return { getEnv: (n) => env[n], modelFetch: fake.fetch, store, ...quietClock };
 }
 
 /** Routes a healthy model server at `base`: every text embeds on axis 0, chat returns good metadata. */
@@ -388,12 +390,12 @@ Deno.test("A21 an MCP client using only ?key= lists exactly the six tools", asyn
   assertEquals(tools, ["capture_thought", "fetch", "list_thoughts", "search", "search_thoughts", "thought_stats"]);
 });
 
-Deno.test("A22 an MCP request with a wrong key gets the JSON-RPC unauthorized error", async () => {
+Deno.test("A22 an MCP request with a wrong key gets the 401 and its body", async () => {
   const app = createApp(makeDeps(baseEnv(), healthy()));
-  const { status, message } = await mcpCall(app.fetch, "tools/list", {}, { key: "wrong-key", id: 7 });
-  assertEquals(status, 200);
-  assertEquals(message?.id, 7);
-  assertEquals(message?.error, { code: -32001, message: "Unauthorized: missing or invalid authentication." });
+  const { status, message, response } = await mcpCall(app.fetch, "tools/list", {}, { key: "wrong-key", id: 7 });
+  assertEquals(status, 401);
+  assertEquals(response.headers.get("www-authenticate"), "Bearer");
+  assertEquals(message, { error: "Unauthorized: missing or invalid authentication." });
 });
 
 Deno.test("A23 with both roles on a cloud-style https base capture and search succeed on that base only", async () => {

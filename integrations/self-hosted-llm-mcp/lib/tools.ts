@@ -1,9 +1,9 @@
-import { McpServer } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
+import { McpServer, type RegisteredTool } from "npm:@modelcontextprotocol/sdk@1.24.3/server/mcp.js";
 import { z } from "npm:zod@4.1.13";
 import { resolveConfig } from "./config.ts";
 import { buildCaptureMetadata, parseUsableMetadata } from "./metadata.ts";
 import { createModelClient } from "./model_client.ts";
-import type { Deps, ModelClient, OkConfig } from "./types.ts";
+import type { Deps, ModelClient, ModelResult, OkConfig, ToolName } from "./types.ts";
 
 type ToolReply = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -18,15 +18,70 @@ function thoughtTitle(content: string, createdAt?: string): string {
 }
 
 
-export function buildServer(deps: Deps): McpServer {
+/** The tools the public address offers (spec 018 FR-007). Stream S fills this test-first. */
+export const PUBLIC_TOOLS: readonly ToolName[] = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
+
+/** Options for the public address (spec 018). With none, the server behaves as before. */
+export interface BuildServerOptions {
+  /** Register only these tools. */
+  tools?: readonly ToolName[];
+  /** Called with a thought's ID once capture_thought has stored it. */
+  onSaved?: (thoughtId: string) => void;
+  /** Blank the model servers' addresses out of replies. */
+  hideModelAddress?: boolean;
+}
+
+export function buildServer(deps: Deps, options: BuildServerOptions = {}): McpServer {
   const { store } = deps;
   /** Replaces every secret value (longest first) so no reply can carry one, whatever a server or the database echoed. */
-  const redactSecrets = (input: string): string =>
-    ["EMBEDDING_API_KEY", "CHAT_API_KEY", "MCP_ACCESS_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
+  const redactSecrets = (input: string): string => {
+    const redacted = ["EMBEDDING_API_KEY", "CHAT_API_KEY", "MCP_ACCESS_KEY", "MCP_PUBLIC_ACCESS_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
       .map((name) => deps.getEnv(name))
       .filter((v): v is string => !!v && v.trim() !== "")
       .sort((a, b) => b.length - a.length)
       .reduce((out, secret) => out.split(secret).join("[redacted]"), input);
+    if (!options.hideModelAddress) return redacted;
+    // Replies name a base without its trailing slashes (the configuration strips them), so both forms go.
+    return ["EMBEDDING_API_BASE", "CHAT_API_BASE"]
+      .flatMap((name) => {
+        const v = deps.getEnv(name)?.trim();
+        return v ? [v, v.replace(/\/+$/, "")] : [];
+      })
+      .filter((v) => v !== "")
+      .sort((a, b) => b.length - a.length)
+      .reduce((out, address) => out.split(address).join("[model server]"), redacted);
+  };
+  /**
+   * At the public address a model error must not name the server in any form (FR-027): Deno and the server
+   * may write the address differently from the setting (host lowercased, cut at 200 characters). So, in a model
+   * failure's message only, every URL and each server's host name, in any case, become [model server].
+   */
+  const hideAddresses = (message: string): string => {
+    const hosts = ["EMBEDDING_API_BASE", "CHAT_API_BASE"]
+      .flatMap((name) => {
+        try {
+          return [new URL(deps.getEnv(name)?.trim() ?? "").hostname];
+        } catch {
+          return [];
+        }
+      })
+      .filter((h) => h !== "")
+      .sort((a, b) => b.length - a.length);
+    const escaped = (h: string) => h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return hosts.reduce(
+      (out, host) => out.replace(new RegExp(escaped(host), "gi"), "[model server]"),
+      message.replace(/https?:\/\/[^\s)"'<>]*/gi, "[model server]"),
+    );
+  };
+  const modelClient = (config: OkConfig): ModelClient => {
+    const client = createModelClient(config, deps.modelFetch);
+    if (!options.hideModelAddress) return client;
+    const hide = async <T>(result: Promise<ModelResult<T>>): Promise<ModelResult<T>> => {
+      const r = await result;
+      return r.ok ? r : { ...r, message: hideAddresses(r.message) };
+    };
+    return { embed: (t) => hide(client.embed(t)), chat: (t) => hide(client.chat(t)), listModels: (role) => hide(client.listModels(role)) };
+  };
   /** The configuration gate: every tool resolves the configuration on each call and refuses under a bad one. */
   const gate = <A>(run: (args: A, ctx: { config: OkConfig; client: ModelClient }) => Promise<ToolReply>) =>
   async (args: A): Promise<ToolReply> => {
@@ -40,14 +95,18 @@ export function buildServer(deps: Deps): McpServer {
         true,
       );
     }
-    const reply = await run(args, { config, client: createModelClient(config, deps.modelFetch) });
+    const reply = await run(args, { config, client: modelClient(config) });
     return { ...reply, content: reply.content.map((c) => ({ ...c, text: redactSecrets(c.text) })) };
   };
   const thoughtUrl = (id: string): string =>
     `${(deps.getEnv("OPEN_BRAIN_CITATION_BASE_URL") || "https://openbrain.local/thoughts").replace(/\/$/, "")}/${id}`;
 
+  /** Registers every tool, then removes those the options leave out (a server that never registered a tool would not answer tools/list at all). */
+  const keep = (name: ToolName, tool: RegisteredTool): void => {
+    if (options.tools && !options.tools.includes(name)) tool.remove();
+  };
   const server = new McpServer({ name: "open-brain", version: "1.0.0" });
-  server.registerTool("search", {
+  keep("search", server.registerTool("search", {
     title: "Search Open Brain",
     description:
       "Search Open Brain memories by meaning. Use this read-only compatibility tool when ChatGPT needs search/fetch-style access to stored thoughts.",
@@ -68,8 +127,8 @@ export function buildServer(deps: Deps): McpServer {
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("fetch", {
+  })));
+  keep("fetch", server.registerTool("fetch", {
     title: "Fetch Open Brain Thought",
     description:
       "Fetch one Open Brain thought by ID after using search. Use this read-only compatibility tool to retrieve the full text and metadata for citation.",
@@ -90,8 +149,8 @@ export function buildServer(deps: Deps): McpServer {
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("search_thoughts", {
+  })));
+  keep("search_thoughts", server.registerTool("search_thoughts", {
     title: "Search Thoughts",
     description:
       "Search captured thoughts by meaning. Use this when the user asks about a topic, person, or idea they've previously captured.",
@@ -127,8 +186,8 @@ export function buildServer(deps: Deps): McpServer {
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("list_thoughts", {
+  })));
+  keep("list_thoughts", server.registerTool("list_thoughts", {
     title: "List Recent Thoughts",
     description: "List recently captured thoughts with optional filters by type, topic, person, or time range.",
     annotations: { readOnlyHint: true },
@@ -159,8 +218,8 @@ export function buildServer(deps: Deps): McpServer {
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("thought_stats", {
+  })));
+  keep("thought_stats", server.registerTool("thought_stats", {
     title: "Thought Statistics",
     description: "Get a summary of all captured thoughts: totals, types, top topics, and people.",
     annotations: { readOnlyHint: true },
@@ -204,8 +263,8 @@ export function buildServer(deps: Deps): McpServer {
     } catch (err) {
       return errorText(err);
     }
-  }));
-  server.registerTool("capture_thought", {
+  })));
+  keep("capture_thought", server.registerTool("capture_thought", {
     title: "Capture Thought",
     description:
       "Save a new thought to the Open Brain. Generates an embedding and extracts metadata automatically. Use this when the user wants to save something to their brain directly from any AI client — notes, insights, decisions, or migrated content from other systems.",
@@ -216,6 +275,12 @@ export function buildServer(deps: Deps): McpServer {
       ),
     },
   }, gate(async ({ content }: { content: string }, { config, client }) => {
+    // The ID of a stored thought not yet reported to onSaved, so a store that throws after the upsert is still logged (FR-025).
+    let unreported: string | null = null;
+    const reportSaved = (id: string) => {
+      unreported = null;
+      options.onSaved?.(id);
+    };
     try {
       const [embedded, chatted] = await Promise.all([client.embed(content), client.chat(content)]);
       if (!embedded.ok) throw new Error(embedded.message);
@@ -223,22 +288,32 @@ export function buildServer(deps: Deps): McpServer {
       const metadata = buildCaptureMetadata(extracted, config.embedding.model);
       const upserted = await store.upsertThought(content, metadata);
       if ("error" in upserted) return text(`Failed to capture: ${upserted.error}`, true);
+      unreported = upserted.data.id;
       const saved = await store.setEmbedding(upserted.data.id, embedded.value);
       if ("error" in saved) {
         const id = upserted.data.id;
         const prefix = `Embedding could not be saved: ${saved.error}.`;
         const back = await store.readBack(id);
-        if ("error" in back) return text(`${prefix} ${MAY_BE_SAVED}`, true);
+        if ("error" in back) {
+          reportSaved(id);
+          return text(`${prefix} ${MAY_BE_SAVED}`, true);
+        }
         if (back.data.createdAt === back.data.updatedAt && back.data.embeddingIsNull) {
           const removed = await store.deleteIfInsertedByCall(id, back.data.createdAt);
-          if ("error" in removed || !removed.data.deleted) return text(`${prefix} ${MAY_BE_SAVED}`, true);
+          if ("error" in removed || !removed.data.deleted) {
+            reportSaved(id);
+            return text(`${prefix} ${MAY_BE_SAVED}`, true);
+          }
+          unreported = null;
           return text(`${prefix} The thought was not kept; capture it again.`, true);
         }
+        reportSaved(id);
         return text(
           `${prefix} This text was already in your brain; its metadata was updated but its embedding was not. Capture it again to repair.`,
           true,
         );
       }
+      reportSaved(upserted.data.id);
       const meta = metadata as Record<string, unknown>;
       let confirmation = `Captured as ${meta.type || "thought"}`;
       if (Array.isArray(meta.topics) && meta.topics.length) confirmation += ` — ${(meta.topics as string[]).join(", ")}`;
@@ -254,8 +329,9 @@ export function buildServer(deps: Deps): McpServer {
       if (skipReason !== null) confirmation += `\nMetadata extraction skipped: ${skipReason}. Saved with default metadata.`;
       return text(confirmation);
     } catch (err) {
+      if (unreported !== null) reportSaved(unreported);
       return errorText(err);
     }
-  }));
+  })));
   return server;
 }
