@@ -75,3 +75,7 @@ test("U6 /..%2fsetup-check, /..%5csetup-check and /\\setup-check each get 404 an
 test("U7 /.well-known/oauth-protected-resource gets 404 and is not forwarded", async () => {
   await withFilter(({ port, upstream }) => assertRefused(port, upstream, "/.well-known/oauth-protected-resource"));
 });
+
+test("U8 /public gets 404 and is not forwarded", async () => {
+  await withFilter(({ port, upstream }) => assertRefused(port, upstream, "/public"));
+});
