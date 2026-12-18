@@ -191,3 +191,8 @@ test("U37 K1 fails when one of the six names is missing", async () => {
   const r = await check({ reply: publicAddress({ tools: SIX_TOOLS.slice(1) }) });
   assert.match(r.out, /^FAIL K1 /m);
 });
+
+test("U38 K1 fails when a seventh tool is listed", async () => {
+  const r = await check({ reply: publicAddress({ tools: [...SIX_TOOLS, "delete_thought"] }) });
+  assert.match(r.out, /^FAIL K1 /m);
+});
