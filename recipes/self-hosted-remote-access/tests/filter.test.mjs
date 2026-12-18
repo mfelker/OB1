@@ -55,3 +55,7 @@ async function assertRefused(port, upstream, target, opts) {
 test("U3 /x gets 404 with an empty body and the upstream records no request", async () => {
   await withFilter(({ port, upstream }) => assertRefused(port, upstream, "/x"));
 });
+
+test("U4 // gets 404 and is not forwarded", async () => {
+  await withFilter(({ port, upstream }) => assertRefused(port, upstream, "//"));
+});
