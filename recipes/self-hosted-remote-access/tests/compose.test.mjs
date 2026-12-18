@@ -94,3 +94,9 @@ test("U65 TS_AUTHKEY and TS_HOSTNAME take their values from the recipe's .env", 
   assert.equal(env.TS_AUTHKEY, ENV.TS_AUTHKEY);
   assert.equal(env.TS_HOSTNAME, ENV.TS_HOSTNAME);
 });
+
+test("U66 the filter service targets http://api-gw:8000 and listens on 8080", { skip }, () => {
+  const env = config("funnel").services.filter.environment ?? {};
+  assert.equal(env.UPSTREAM, "http://api-gw:8000");
+  assert.equal(env.PORT, "8080");
+});

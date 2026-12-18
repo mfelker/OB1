@@ -12,6 +12,9 @@ services:
   filter:
     profiles: [funnel]
     image: node:26.13.0-alpine
+    environment:
+      UPSTREAM: http://api-gw:8000
+      PORT: "8080"
     logging: *logging
     networks: [stack]
   tailscale:
