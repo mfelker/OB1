@@ -25,7 +25,7 @@ services:
     image: tailscale/tailscale:v1.106.6
     environment:
       # A tagged, non-ephemeral auth key (FR-019); the name is published in certificate logs (VP-010).
-      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY in .env}
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
       TS_HOSTNAME: ${TS_HOSTNAME:-ob1-brain}
       TS_USERSPACE: "true"
       # The device's identity lives here; `down` without `-v` keeps it (US3).
@@ -46,7 +46,7 @@ services:
     # A remotely managed tunnel: its public hostname routes to http://filter:8080 (research R5).
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
 
 volumes:
   tailscale-state:

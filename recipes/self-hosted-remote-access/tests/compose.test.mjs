@@ -29,16 +29,9 @@ const ENV = {
 
 /** Run `docker compose <args>` for the recipe with `env` as its env file; returns stdout. */
 function compose(args, env = ENV) {
-  const dir = mkdtempSync(join(tmpdir(), "ob1-compose-"));
-  try {
-    const envFile = join(dir, ".env");
-    writeFileSync(envFile, Object.entries(env).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
-    const r = spawnSync("docker", ["compose", "--project-directory", RECIPE, "--env-file", envFile, ...args], {
-      encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME, DOCKER_HOST: process.env.DOCKER_HOST ?? "" },
-    });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout;
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const r = composeRaw(args, env);
+  assert.equal(r.code, 0, r.stderr);
+  return r.stdout;
 }
 
 const services = (profile) => compose([...(profile ? ["--profile", profile] : []), "config", "--services"]).split("\n").filter(Boolean).sort();
@@ -154,4 +147,24 @@ test("U72 cloudflared publishes no port, rotates logs at 10m x 5, joins the exte
   assert.deepEqual(cf.logging, ROTATION);
   assert.deepEqual(Object.keys(cf.networks ?? {}), Object.keys(c.services.filter.networks));
   assert.match(cf.image, /:\d{4}\.\d+\.\d+$/);
+});
+
+/** Run `docker compose` with `env`; returns { code, stderr } without asserting. */
+function composeRaw(args, env) {
+  const dir = mkdtempSync(join(tmpdir(), "ob1-compose-"));
+  try {
+    const envFile = join(dir, ".env");
+    writeFileSync(envFile, Object.entries(env).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
+    const r = spawnSync("docker", ["compose", "--project-directory", RECIPE, "--env-file", envFile, ...args], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME } });
+    return { code: r.status, stdout: r.stdout, stderr: r.stderr };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test("U86 each profile's config works with only its own settings in .env", { skip }, () => {
+  const { TUNNEL_TOKEN, ...funnelOnly } = ENV;
+  const { TS_AUTHKEY, TS_HOSTNAME, ...cloudflareOnly } = ENV;
+  const funnel = composeRaw(["--profile", "funnel", "config", "--quiet"], funnelOnly);
+  assert.equal(funnel.code, 0, funnel.stderr);
+  const cloudflare = composeRaw(["--profile", "cloudflare", "config", "--quiet"], cloudflareOnly);
+  assert.equal(cloudflare.code, 0, cloudflare.stderr);
 });
