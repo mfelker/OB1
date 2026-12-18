@@ -9,20 +9,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import net from "node:net";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { readFileSync } from "node:fs";
 import { createFilter } from "../filter/filter.mjs";
 import { startUpstream } from "./helpers/upstream.mjs";
 import { rawRequest } from "./helpers/raw.mjs";
 import { PUBLIC_PATH } from "./helpers/stack.mjs";
 
-/** The filter in front of a fresh fake upstream; `run(fn)` cleans both up. */
-async function withFilter(fn, reply) {
+/** The filter in front of a fresh fake upstream, or of `url` instead; cleans both up after `fn`. */
+async function withFilter(fn, reply, url) {
   const upstream = await startUpstream(reply);
   const logs = [];
-  const filter = createFilter({ upstream: upstream.url, log: (line) => logs.push(line) });
+  const filter = createFilter({ upstream: url ?? upstream.url, log: (line) => logs.push(line) });
   await new Promise((r) => filter.listen(0, "127.0.0.1", r));
   try {
     return await fn({ port: filter.address().port, upstream, logs });
@@ -181,13 +179,15 @@ test("U16 the upstream's status, headers and body are returned unchanged", async
   }, (_req, res) => { res.writeHead(401, { "WWW-Authenticate": 'Bearer realm="public"', "Content-Length": BODY.length }); res.end(BODY); });
 });
 
+/** Port 1 is reserved (tcpmux) and needs root to bind, so connections to it are refused. */
+const UNREACHABLE = "http://127.0.0.1:1";
+
 test("U17 when the upstream can't be reached, the reply is 502 with an empty body", { timeout: 5000 }, async () => {
-  await withFilter(async ({ port, upstream }) => {
-    await upstream.close();
+  await withFilter(async ({ port }) => {
     const res = await rawRequest(port, "/");
     assert.equal(res.status, 502);
     assert.equal(res.body, "");
-  });
+  }, undefined, UNREACHABLE);
 });
 
 test("U80 hop-by-hop headers in the upstream's reply are not returned to the client", async () => {
@@ -224,38 +224,38 @@ test("U19 the log line holds no path, query, header value or body text", async (
 
 const FILTER_FILE = fileURLToPath(new URL("../filter/filter.mjs", import.meta.url));
 
-/** A free localhost port (bound, then released). */
-async function freePort() {
-  const s = net.createServer();
-  await new Promise((r) => s.listen(0, "127.0.0.1", r));
-  const { port } = s.address();
-  await new Promise((r) => s.close(r));
-  return port;
+const OBSERVER = new URL("./helpers/observe-child.mjs", import.meta.url).href;
+
+/** Run the filter as a program with `env`; `fn` gets { port, envReads, stdout() } once it listens. */
+async function withProgram(env, fn) {
+  const child = spawn(process.execPath, ["--import", OBSERVER, FILTER_FILE], { env: { PATH: process.env.PATH, ...env }, stdio: ["ignore", "pipe", "inherit", "ipc"] });
+  let stdout = "";
+  child.stdout.on("data", (c) => (stdout += c));
+  try {
+    const started = await new Promise((resolve, reject) => {
+      child.once("message", resolve);
+      child.once("exit", (code) => reject(new Error(`the filter exited with ${code} before listening`)));
+    });
+    await fn({ ...started, stdout: () => stdout });
+  } finally { child.kill(); }
 }
 
 test("U81 run as a program, the filter listens on PORT, forwards / to UPSTREAM and logs to stdout", { timeout: 10000 }, async () => {
   const upstream = await startUpstream();
-  const port = await freePort();
-  const child = spawn(process.execPath, [FILTER_FILE], { env: { PATH: process.env.PATH, PORT: String(port), UPSTREAM: upstream.url } });
-  let stdout = "";
-  child.stdout.on("data", (c) => (stdout += c));
   try {
-    let res;
-    for (let i = 0; i < 50 && !res; i++) {
-      res = await rawRequest(port, "/").catch(() => new Promise((r) => setTimeout(() => r(undefined), 100)));
-    }
-    assert.equal(res?.status, 200);
-    assert.deepEqual(upstream.requests.map((r) => r.target), [PUBLIC_PATH]);
-    assert.ok(await waitFor(() => / GET forwarded 200\n/.test(stdout)), stdout);
-  } finally {
-    child.kill();
-    await upstream.close();
-  }
+    // PORT=0 asks the system for a free port; the 8080 default would show up as 8080.
+    await withProgram({ PORT: "0", UPSTREAM: upstream.url }, async ({ port, stdout }) => {
+      assert.notEqual(port, 8080);
+      const res = await rawRequest(port, "/");
+      assert.equal(res.status, 200);
+      assert.deepEqual(upstream.requests.map((r) => r.target), [PUBLIC_PATH]);
+      assert.ok(await waitFor(() => / GET forwarded 200\n/.test(stdout())), stdout());
+    });
+  } finally { await upstream.close(); }
 });
 
-test("U20 the filter's source names no key setting and reads only UPSTREAM and PORT from its environment", () => {
-  const source = readFileSync(FILTER_FILE, "utf8");
-  const read = [...source.matchAll(/process\.env\.([A-Za-z_][A-Za-z0-9_]*)|process\.env\[/g)].map((m) => m[1] ?? "<computed>");
-  assert.deepEqual([...new Set(read)].sort(), ["PORT", "UPSTREAM"]);
-  assert.doesNotMatch(source, /KEY|SECRET|TOKEN/i);
+test("U20 the filter reads only PORT and UPSTREAM from its environment, even when key settings are there", { timeout: 10000 }, async () => {
+  const KEY = "a-key-the-filter-must-not-read";
+  const env = { PORT: "0", UPSTREAM: UNREACHABLE, MCP_PUBLIC_ACCESS_KEY: KEY, MCP_ACCESS_KEY: KEY, OB1_PUBLIC_KEY: KEY, TS_AUTHKEY: KEY, TUNNEL_TOKEN: KEY };
+  await withProgram(env, async ({ envReads }) => assert.deepEqual(envReads, ["PORT", "UPSTREAM"]));
 });

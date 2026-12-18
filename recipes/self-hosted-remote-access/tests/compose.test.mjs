@@ -53,9 +53,10 @@ test("U60 every funnel-profile service uses json-file logging at 10m x 5", { ski
 
 test("U61 every funnel-profile service joins the external network named by OB1_STACK_NETWORK", { skip }, () => {
   const c = config("funnel");
+  const funnel = servicesOf("funnel", c);
   const external = Object.entries(c.networks ?? {}).filter(([, n]) => n.external && n.name === ENV.OB1_STACK_NETWORK).map(([k]) => k);
   assert.equal(external.length, 1, JSON.stringify(c.networks));
-  for (const [name, svc] of servicesOf("funnel", c)) assert.deepEqual(Object.keys(svc.networks ?? {}), external, name);
+  for (const [name, svc] of funnel) assert.deepEqual(Object.keys(svc.networks ?? {}), external, name);
 });
 
 test("U62 every funnel-profile image is pinned to a version tag, none latest or untagged", { skip }, () => {
