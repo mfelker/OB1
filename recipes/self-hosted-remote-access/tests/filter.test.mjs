@@ -117,3 +117,22 @@ test("U11 the upstream receives the first request-body chunk before the client s
     assert.equal(upstream.requests[0].chunks.map((c) => c.data).join(""), FIRST_CHUNK + LAST_CHUNK);
   }, (req, res) => req.on("end", () => res.end("ok")));
 });
+
+test("U12 the client receives the first reply chunk before the upstream ends its reply", async () => {
+  let release;
+  const released = new Promise((r) => (release = r));
+  let upstreamEnded = false;
+  await withFilter(async ({ port }) => {
+    await new Promise((resolve) => {
+      http.get({ port, host: "127.0.0.1", path: "/" }, (res) => res.once("data", resolve));
+    });
+    const endedBeforeFirstChunk = upstreamEnded;
+    release();
+    assert.equal(endedBeforeFirstChunk, false, "the first chunk arrived while the upstream's reply was still open");
+  }, async (_req, res) => {
+    res.write(FIRST_CHUNK);
+    await Promise.race([released, new Promise((r) => setTimeout(r, 2000))]);
+    upstreamEnded = true;
+    res.end(LAST_CHUNK);
+  });
+});
