@@ -150,3 +150,13 @@ test("U36 ob1-init waits for a healthy storage, runs once, mounts create-bucket.
   assert.deepEqual(init.entrypoint, ["sh", script.target], "ob1-init runs the mounted script");
   assert.equal(init.environment.SERVICE_ROLE_KEY, examplePlaceholder("SERVICE_ROLE_KEY"));
 });
+
+/* Spec 019 (remote access) behaviors in this folder: FR-004, FR-005, FR-010 of specs/019-self-hosted-remote-access. */
+
+const RECIPE_FILE = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+
+test("019/U76 the overlay and setup.sh never set FUNCTIONS_VERIFY_JWT, so the pinned default (false) holds", () => {
+  for (const name of ["lean.override.yml", "setup.sh", "docker-compose.yml"]) {
+    assert.doesNotMatch(RECIPE_FILE(name), /FUNCTIONS_VERIFY_JWT\s*[:=]/, name);
+  }
+});
