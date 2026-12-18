@@ -216,6 +216,7 @@ test("U19 the log line holds no path, query, header value or body text", async (
   await withFilter(async ({ port, logs }) => {
     await rawRequest(port, `/?${SECRET_QUERY}`, { method: "POST", headers: { Authorization: SAMPLE_BEARER }, body: SECRET_BODY });
     await rawRequest(port, "/setup-check");
+    assert.equal(logs.length, 2, "one line per request");
     const all = logs.join("\n");
     for (const s of [SECRET_QUERY, SECRET_BODY, SAMPLE_BEARER, "sample-public-key", "setup-check", "ts.net"]) assert.doesNotMatch(all, new RegExp(s), s);
   });
