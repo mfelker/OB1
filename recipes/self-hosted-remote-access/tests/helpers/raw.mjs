@@ -5,7 +5,7 @@
  */
 import net from "node:net";
 
-export function rawRequest(port, target, { method = "GET", headers = {}, body = "", timeoutMs = 8000 } = {}) {
+export function rawRequest(port, target, { method = "GET", headers = {}, body = "", timeoutMs = 2000 } = {}) {
   return new Promise((resolve, reject) => {
     const sock = net.connect(port, "127.0.0.1");
     sock.setTimeout(timeoutMs, () => { sock.destroy(); reject(new Error(`no reply within ${timeoutMs} ms`)); });

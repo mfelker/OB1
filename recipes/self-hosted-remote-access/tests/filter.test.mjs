@@ -178,11 +178,19 @@ test("U16 the upstream's status, headers and body are returned unchanged", async
   }, (_req, res) => { res.writeHead(401, { "WWW-Authenticate": 'Bearer realm="public"', "Content-Length": BODY.length }); res.end(BODY); });
 });
 
-test("U17 when the upstream can't be reached, the reply is 502 with an empty body", { timeout: 10000 }, async () => {
+test("U17 when the upstream can't be reached, the reply is 502 with an empty body", { timeout: 5000 }, async () => {
   await withFilter(async ({ port, upstream }) => {
     await upstream.close();
     const res = await rawRequest(port, "/");
     assert.equal(res.status, 502);
     assert.equal(res.body, "");
   });
+});
+
+test("U80 hop-by-hop headers in the upstream's reply are not returned to the client", async () => {
+  await withFilter(async ({ port }) => {
+    const res = await rawRequest(port, "/");
+    assert.equal(res.headers["keep-alive"], undefined);
+    assert.notEqual(res.headers.connection, "keep-alive");
+  }, (_req, res) => { res.writeHead(200, { Connection: "keep-alive", "Keep-Alive": "timeout=5" }); res.end("ok"); });
 });

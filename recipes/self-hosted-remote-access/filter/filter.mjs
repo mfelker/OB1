@@ -23,7 +23,7 @@ export function createFilter({ upstream, log = () => {} }) {
       return;
     }
     const out = http.request(upstream + PUBLIC_PATH + query, { method: req.method, headers: { ...endToEnd(req.headers), host: new URL(upstream).host } }, (up) => {
-      res.writeHead(up.statusCode, up.headers);
+      res.writeHead(up.statusCode, endToEnd(up.headers));
       up.pipe(res);
     });
     out.on("error", () => {
