@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { createFilter } from "../filter/filter.mjs";
 import { startUpstream } from "./helpers/upstream.mjs";
 import { rawRequest } from "./helpers/raw.mjs";
@@ -179,7 +180,7 @@ test("U16 the upstream's status, headers and body are returned unchanged", async
   }, (_req, res) => { res.writeHead(401, { "WWW-Authenticate": 'Bearer realm="public"', "Content-Length": BODY.length }); res.end(BODY); });
 });
 
-/** Port 1 is reserved (tcpmux) and needs root to bind, so connections to it are refused. */
+/** Port 1 is reserved (tcpmux) and nothing listens on it, so connections to it are refused. */
 const UNREACHABLE = "http://127.0.0.1:1";
 
 test("U17 when the upstream can't be reached, the reply is 502 with an empty body", { timeout: 5000 }, async () => {
@@ -226,7 +227,10 @@ const FILTER_FILE = fileURLToPath(new URL("../filter/filter.mjs", import.meta.ur
 
 const OBSERVER = new URL("./helpers/observe-child.mjs", import.meta.url).href;
 
-/** Run the filter as a program with `env`; `fn` gets { port, envReads, stdout() } once it listens. */
+/**
+ * Run the filter as a program with `env`. Once it listens, `fn` gets { port, address, requestedPort,
+ * envReads(), stdout() }; see tests/helpers/observe-child.mjs.
+ */
 async function withProgram(env, fn) {
   const child = spawn(process.execPath, ["--import", OBSERVER, FILTER_FILE], { env: { PATH: process.env.PATH, ...env }, stdio: ["ignore", "pipe", "inherit", "ipc"] });
   let stdout = "";
@@ -236,16 +240,17 @@ async function withProgram(env, fn) {
       child.once("message", resolve);
       child.once("exit", (code) => reject(new Error(`the filter exited with ${code} before listening`)));
     });
-    await fn({ ...started, stdout: () => stdout });
+    const envReads = () => new Promise((resolve) => { child.once("message", (m) => resolve(m.envReads)); child.send("reads"); });
+    await fn({ ...started, envReads, stdout: () => stdout });
   } finally { child.kill(); }
 }
 
 test("U81 run as a program, the filter listens on PORT, forwards / to UPSTREAM and logs to stdout", { timeout: 10000 }, async () => {
   const upstream = await startUpstream();
   try {
-    // PORT=0 asks the system for a free port; the 8080 default would show up as 8080.
-    await withProgram({ PORT: "0", UPSTREAM: upstream.url }, async ({ port, stdout }) => {
-      assert.notEqual(port, 8080);
+    await withProgram({ PORT: "18473", UPSTREAM: upstream.url }, async ({ port, address, requestedPort, stdout }) => {
+      assert.equal(requestedPort, 18473);
+      assert.ok(["::", "0.0.0.0"].includes(address), `listens on every interface, so the tunnel container reaches it: ${address}`);
       const res = await rawRequest(port, "/");
       assert.equal(res.status, 200);
       assert.deepEqual(upstream.requests.map((r) => r.target), [PUBLIC_PATH]);
@@ -256,6 +261,14 @@ test("U81 run as a program, the filter listens on PORT, forwards / to UPSTREAM a
 
 test("U20 the filter reads only PORT and UPSTREAM from its environment, even when key settings are there", { timeout: 10000 }, async () => {
   const KEY = "a-key-the-filter-must-not-read";
-  const env = { PORT: "0", UPSTREAM: UNREACHABLE, MCP_PUBLIC_ACCESS_KEY: KEY, MCP_ACCESS_KEY: KEY, OB1_PUBLIC_KEY: KEY, TS_AUTHKEY: KEY, TUNNEL_TOKEN: KEY };
-  await withProgram(env, async ({ envReads }) => assert.deepEqual(envReads, ["PORT", "UPSTREAM"]));
+  const env = { PORT: "18473", UPSTREAM: UNREACHABLE, MCP_PUBLIC_ACCESS_KEY: KEY, MCP_ACCESS_KEY: KEY, OB1_PUBLIC_KEY: KEY, TS_AUTHKEY: KEY, TUNNEL_TOKEN: KEY };
+  await withProgram(env, async ({ port, envReads }) => {
+    assert.equal((await rawRequest(port, "/")).status, 502, "a forwarded request");
+    assert.equal((await rawRequest(port, "/x")).status, 404, "a refused request");
+    assert.deepEqual(await envReads(), ["PORT", "UPSTREAM"]);
+  });
+});
+
+test("U20b the filter's source names no key, secret or token setting", () => {
+  assert.doesNotMatch(readFileSync(FILTER_FILE, "utf8"), /\b[A-Z0-9_]*(KEY|SECRET|TOKEN)\b/);
 });
