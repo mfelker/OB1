@@ -125,6 +125,13 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   const k1ok = names !== undefined && names.length === SIX_TOOLS.length && SIX_TOOLS.every((n) => names.includes(n));
   write(line(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`)
     + (k1.status === 401 ? "; public access may be off or the key differs" : ""));
+  const k2 = await send(connect, host, "/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+  });
+  const challenge = k2.headers?.["www-authenticate"] ?? "";
+  write(line(k2.status === 401 && /^Bearer\b/i.test(challenge), "K2", "/", "401 with a Bearer challenge", `${k2.status ?? "no answer"}${challenge ? ` (${challenge.split(" ")[0]})` : ""}`));
   return 0;
 }
 

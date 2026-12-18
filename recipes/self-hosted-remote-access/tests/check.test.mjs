@@ -201,3 +201,11 @@ test("U39 K1 failing with 401 adds the public-access hint to its line", async ()
   const r = await check({ reply: publicAddress({ key: "a-different-public-key-000000000000" }) });
   assert.match(r.out, /^FAIL K1 .*got 401.*public access may be off or the key differs$/m);
 });
+
+/** The probe line for `id`, or undefined. */
+const probeLine = (out, id) => out.split("\n").find((l) => new RegExp(`^(PASS|FAIL) ${id} `).test(l));
+
+test("U40 K2 passes on 401 with a WWW-Authenticate: Bearer challenge", async () => {
+  const r = await check({ reply: publicAddress() });
+  assert.match(probeLine(r.out, "K2") ?? "", /^PASS K2 \/ /);
+});
