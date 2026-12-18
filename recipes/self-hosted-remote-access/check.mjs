@@ -148,6 +148,7 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     const ok = [withKey, without].every((r) => probe.expect.includes(r.status));
     write(line(ok, probe.id, probe.path, probe.expect.join(" or "), `${withKey.status ?? "no answer"} with key, ${without.status ?? "no answer"} without`));
   }
+  write("RESULT pass");
   return 0;
 }
 

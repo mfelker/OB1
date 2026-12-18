@@ -292,3 +292,9 @@ test("U50 each probe line shows PASS or FAIL, the id, the literal path, the expe
     assert.equal(m[3], PROBE_PATHS[i], id);
   });
 });
+
+test("U51 when every probe passes, the last line is RESULT pass and the exit status is 0", async () => {
+  const r = await check({ reply: publicAddress() });
+  assert.equal(r.out.split("\n").at(-1), "RESULT pass");
+  assert.equal(r.code, 0);
+});
