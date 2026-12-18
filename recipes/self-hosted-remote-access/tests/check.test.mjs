@@ -186,3 +186,8 @@ test("U36 K1 passes when the reply lists exactly the six tool names, in any orde
   const r = await check({ reply: publicAddress({ tools: [...SIX_TOOLS].reverse() }) });
   assert.match(r.out, /^PASS K1 /m);
 });
+
+test("U37 K1 fails when one of the six names is missing", async () => {
+  const r = await check({ reply: publicAddress({ tools: SIX_TOOLS.slice(1) }) });
+  assert.match(r.out, /^FAIL K1 /m);
+});
