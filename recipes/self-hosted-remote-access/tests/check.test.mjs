@@ -12,7 +12,10 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runCheck } from "../check.mjs";
-import { startTunnel, TUNNEL_ADDRESS } from "./helpers/tls.mjs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { startTunnel, throwawayCert, TUNNEL_ADDRESS, TUNNEL_HOST } from "./helpers/tls.mjs";
 import { SIX_TOOLS } from "./helpers/stack.mjs";
 
 const CHECK_FILE = fileURLToPath(new URL("../check.mjs", import.meta.url));
@@ -405,6 +408,32 @@ test("U56c when K1 and K2 get no answer, both are a FAIL with actual no answer, 
   assert.match(probeLine(r.out, "K2") ?? "", /^FAIL K2 .*got no answer$/);
   assert.equal(r.out.split("\n").at(-1), "RESULT fail (2 failing: K1, K2)");
   assert.equal(r.code, 1);
+});
+
+/** Run the CLI against a fake tunnel with a throwaway certificate, trusted by the CLI or not. */
+async function cliThroughTunnel({ trusted }) {
+  const tunnel = await startTunnel(publicAddress());
+  const dir = mkdtempSync(join(tmpdir(), "ob1-ca-"));
+  try {
+    const ca = join(dir, "ca.pem");
+    writeFileSync(ca, throwawayCert().cert);
+    const env = { OB1_PUBLIC_KEY: SAMPLE_KEY, STUB_DNS: PUBLIC_IP, ...(trusted ? { NODE_EXTRA_CA_CERTS: ca } : {}) };
+    const r = await cliAsync([`https://${TUNNEL_HOST}:${tunnel.port}/`], env, STUB_DNS);
+    return { ...r, requests: tunnel.requests };
+  } finally { rmSync(dir, { recursive: true, force: true }); await tunnel.close(); }
+}
+
+test("U93 the CLI sends nothing, so no key, to a tunnel whose certificate isn't trusted", { timeout: 20000 }, async () => {
+  const r = await cliThroughTunnel({ trusted: false });
+  assert.deepEqual(r.requests, []);
+  assert.match(probeLine(r.out, "K1") ?? "", /^FAIL K1 .*got no answer$/);
+  assert.equal(r.code, 1, r.out);
+});
+
+test("U93b the CLI passes through the same tunnel once its certificate is trusted", { timeout: 20000 }, async () => {
+  const r = await cliThroughTunnel({ trusted: true });
+  assert.equal(r.out.trim().split("\n").at(-1), "RESULT pass", r.out);
+  assert.equal(r.code, 0);
 });
 
 test("U83 K1 reads the tool list from a chunked event-stream reply whose chunks split a data line", async () => {
