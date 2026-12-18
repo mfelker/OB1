@@ -353,3 +353,15 @@ test("U83 K1 reads the tool list from a chunked event-stream reply whose chunks 
   const r = await check({ reply: chunked });
   assert.match(probeLine(r.out, "K1") ?? "", /^PASS K1 /);
 });
+
+test("U84 an address with an explicit port is probed on that port", async () => {
+  const tunnel = await startTunnel(publicAddress());
+  const ports = new Set();
+  try {
+    await runCheck({
+      address: "https://brain.test:8443/", key: SAMPLE_KEY, resolve: async () => [PUBLIC_IP],
+      connect: (options) => { ports.add(options.port); return tunnel.connect(options); }, write: () => {},
+    });
+  } finally { await tunnel.close(); }
+  assert.deepEqual([...ports], [8443]);
+});

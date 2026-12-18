@@ -78,10 +78,10 @@ function unchunk(raw) {
  * Send one HTTP/1.1 request with a literal request target over a connection from `connect`.
  * Resolves { status, headers, body }, or { status: undefined } when no answer comes.
  */
-function send(connect, host, target, { method = "GET", headers = {}, body = "" } = {}) {
+function send(connect, host, port, target, { method = "GET", headers = {}, body = "" } = {}) {
   return new Promise((resolve) => {
-    const sock = connect({ host, port: 443, servername: host });
-    const lines = [`${method} ${target} HTTP/1.1`, `Host: ${host}`, "Connection: close"];
+    const sock = connect({ host, port, servername: host });
+    const lines = [`${method} ${target} HTTP/1.1`, `Host: ${port === 443 ? host : `${host}:${port}`}`, "Connection: close"];
     for (const [k, v] of Object.entries(headers)) lines.push(`${k}: ${v}`);
     if (body) lines.push(`Content-Length: ${Buffer.byteLength(body)}`);
     const chunks = [];
@@ -140,7 +140,9 @@ const line = (ok, id, path, expected, actual) => `${ok ? "PASS" : "FAIL"} ${id} 
 
 /** Run every probe; returns the exit status. */
 export async function runCheck({ address, key, resolve, connect, write }) {
-  const host = new URL(address).hostname;
+  const url = new URL(address);
+  const host = url.hostname;
+  const port = Number(url.port || 443);
   const ips = await resolve(host);
   for (const ip of ips) {
     const range = refusedRange(ip);
@@ -155,7 +157,7 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     if (!ok) failing.push(id);
     return line(ok, id, ...rest);
   };
-  const k1 = await send(connect, host, "/", {
+  const k1 = await send(connect, host, port, "/", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
@@ -164,7 +166,7 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   const k1ok = names !== undefined && names.length === SIX_TOOLS.length && SIX_TOOLS.every((n) => names.includes(n));
   write(report(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${describeTools(names)}` : ""}`)
     + (k1.status === 401 ? "; public access may be off or the key differs" : ""));
-  const k2 = await send(connect, host, "/", {
+  const k2 = await send(connect, host, port, "/", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
@@ -176,8 +178,8 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     write("HINT both key probes got a 401 without a Bearer challenge, which the gateway sends itself: check FUNCTIONS_VERIFY_JWT=false");
   }
   for (const probe of PATH_PROBES) {
-    const withKey = await send(connect, host, probe.path, { headers: { Authorization: `Bearer ${key}` } });
-    const without = await send(connect, host, probe.path);
+    const withKey = await send(connect, host, port, probe.path, { headers: { Authorization: `Bearer ${key}` } });
+    const without = await send(connect, host, port, probe.path);
     const ok = [withKey, without].every((r) => probe.expect.includes(r.status));
     write(report(ok, probe.id, probe.path, probe.expect.join(" or "), `${withKey.status ?? "no answer"} with key, ${without.status ?? "no answer"} without`));
   }
