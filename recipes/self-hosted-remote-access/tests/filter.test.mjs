@@ -9,6 +9,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import net from "node:net";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createFilter } from "../filter/filter.mjs";
 import { startUpstream } from "./helpers/upstream.mjs";
 import { rawRequest } from "./helpers/raw.mjs";
@@ -216,4 +219,35 @@ test("U19 the log line holds no path, query, header value or body text", async (
     const all = logs.join("\n");
     for (const s of [SECRET_QUERY, SECRET_BODY, SAMPLE_BEARER, "sample-public-key", "setup-check", "ts.net"]) assert.doesNotMatch(all, new RegExp(s), s);
   });
+});
+
+const FILTER_FILE = fileURLToPath(new URL("../filter/filter.mjs", import.meta.url));
+
+/** A free localhost port (bound, then released). */
+async function freePort() {
+  const s = net.createServer();
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const { port } = s.address();
+  await new Promise((r) => s.close(r));
+  return port;
+}
+
+test("U81 run as a program, the filter listens on PORT, forwards / to UPSTREAM and logs to stdout", { timeout: 10000 }, async () => {
+  const upstream = await startUpstream();
+  const port = await freePort();
+  const child = spawn(process.execPath, [FILTER_FILE], { env: { PATH: process.env.PATH, PORT: String(port), UPSTREAM: upstream.url } });
+  let stdout = "";
+  child.stdout.on("data", (c) => (stdout += c));
+  try {
+    let res;
+    for (let i = 0; i < 50 && !res; i++) {
+      res = await rawRequest(port, "/").catch(() => new Promise((r) => setTimeout(() => r(undefined), 100)));
+    }
+    assert.equal(res?.status, 200);
+    assert.deepEqual(upstream.requests.map((r) => r.target), [PUBLIC_PATH]);
+    assert.ok(await waitFor(() => / GET forwarded 200\n/.test(stdout)), stdout);
+  } finally {
+    child.kill();
+    await upstream.close();
+  }
 });

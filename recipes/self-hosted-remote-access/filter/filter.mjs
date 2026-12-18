@@ -2,6 +2,7 @@
  * The path filter between a tunnel and spec 006's gateway (contracts/filter.md).
  */
 import http from "node:http";
+import { fileURLToPath } from "node:url";
 
 const PUBLIC_PATH = "/functions/v1/self-hosted-llm-mcp/public";
 const HOP_BY_HOP = ["connection", "keep-alive", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade", "proxy-authenticate", "proxy-authorization"];
@@ -35,4 +36,10 @@ export function createFilter({ upstream, log = () => {} }) {
     });
     req.pipe(out);
   });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT ?? 8080);
+  const upstream = process.env.UPSTREAM ?? "http://api-gw:8000";
+  createFilter({ upstream, log: (line) => console.log(line) }).listen(port);
 }
