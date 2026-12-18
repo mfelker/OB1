@@ -51,13 +51,13 @@ const REFUSED_RANGES = [
   ["link-local", "fe80::", 10, "ipv6"],
 ];
 
-/** The label of the refused range `ip` is in, or undefined. */
+/** The label of the refused range `ip` is in, or undefined. An IPv4-mapped IPv6 address counts as its IPv4 address. */
 function refusedRange(ip) {
   const family = net.isIPv6(ip) ? "ipv6" : "ipv4";
   for (const [label, base, prefix, fam] of REFUSED_RANGES) {
     const list = new net.BlockList();
     list.addSubnet(base, prefix, fam);
-    if (fam === family && list.check(ip, family)) return `${label} ${base}/${prefix}`;
+    if (list.check(ip, family)) return `${label} ${base}/${prefix}`;
   }
   return undefined;
 }

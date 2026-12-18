@@ -119,6 +119,11 @@ test("U31 link-local addresses each give FAIL vantage", async () => {
   await assertVantageRefused(["169.254.1.1", "fe80::1"]);
 });
 
+test("U87 an IPv4-mapped address gives FAIL vantage exactly when its IPv4 address is in a refused range", async () => {
+  await assertVantageRefused(["::ffff:10.0.0.1", "::ffff:127.0.0.1", "::ffff:100.64.1.1", "::ffff:a00:1"]);
+  await assertVantagePasses(["::ffff:203.0.113.10"]);
+});
+
 test("U32 one refused address among several resolved ones gives FAIL vantage", async () => {
   const r = await check({ addresses: [PUBLIC_IP, "2001:db8::10", "100.100.100.100"] });
   assert.equal(r.code, 1);
