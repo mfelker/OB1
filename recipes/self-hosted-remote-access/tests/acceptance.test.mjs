@@ -104,6 +104,19 @@ test("A12 changing MCP_PUBLIC_ACCESS_KEY leaves the recipe's compose config byte
   }
 });
 test.todo("A13 the README's Cloudflare section is marked untested, uses brain.example.com only, and ends with the check");
-test.todo("A14 a tunnel leaking any single answering path or traversal makes the check fail naming exactly that probe");
+const T_PATHS = ["/../setup-check", "/%2e%2e/setup-check", "/%2E%2E/setup-check", "/..%2fsetup-check", "/..%5csetup-check", "/%2e%2e/%2e%2e/hello", "/../../hello"];
+
+test("A14 a tunnel leaking any single answering path or traversal makes the check fail naming exactly that probe", { timeout: 60000 }, async () => {
+  const cases = [
+    ["G3", { leak: "/functions/v1/hello" }],
+    ...T_PATHS.map((path, i) => [`T${i + 1}`, { leak: path }]),
+    ["W1", { answers: { "/.well-known/oauth-protected-resource": { status: 200, body: "{}" } } }],
+  ];
+  for (const [id, options] of cases) {
+    const r = await checkThrough(options);
+    assert.deepEqual(failing(r.out), [id], `${id}: ${r.out}`);
+    assert.equal(r.code, 1, id);
+  }
+});
 test.todo("A15 no output of the check or the filter log contains the key or any 8-character part of it");
 test.todo("A16 every service of both profiles and 006's functions caps its logs at 10m x 5");
