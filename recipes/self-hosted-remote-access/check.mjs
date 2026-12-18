@@ -78,6 +78,7 @@ function send(connect, host, target, { method = "GET", headers = {}, body = "" }
     sock.on("end", () => {
       const text = Buffer.concat(chunks).toString();
       const split = text.indexOf("\r\n\r\n");
+      if (!text.startsWith("HTTP/") || split === -1) return resolve({ status: undefined });
       const [statusLine, ...headerLines] = text.slice(0, split).split("\r\n");
       const h = {};
       for (const l of headerLines) { const i = l.indexOf(":"); h[l.slice(0, i).toLowerCase()] = l.slice(i + 1).trim(); }

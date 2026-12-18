@@ -1,7 +1,8 @@
 /**
  * A fake tunnel over TLS: an HTTPS server on localhost with a throwaway self-signed certificate
  * for `brain.test`, made with openssl at test time (never committed). Records each request's raw
- * target, method, headers and body, and answers with `reply(record)` -> { status, headers, body }.
+ * target, method, headers and body, and answers with `reply(record)` -> { status, headers, body }, or
+ * drops the connection without a reply when `reply` returns { destroy: true }.
  *
  * `connect` is the connector the check takes: it opens TLS to this server whatever host the check
  * names, trusting only the throwaway certificate.
@@ -38,7 +39,9 @@ export async function startTunnel(reply = () => ({ status: 404 })) {
     requests.push(record);
     req.on("data", (c) => (record.body += c));
     req.on("end", async () => {
-      const { status, headers = {}, body = "" } = await reply(record);
+      const answer = await reply(record);
+      if (answer.destroy) return req.socket.destroy();
+      const { status, headers = {}, body = "" } = answer;
       res.writeHead(status, { "content-length": Buffer.byteLength(body), ...headers });
       res.end(body);
     });

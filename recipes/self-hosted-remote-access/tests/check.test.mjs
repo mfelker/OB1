@@ -333,3 +333,11 @@ test("U55 only the JSON-RPC methods initialize and tools/list ever reach the ser
   assert.ok(methods.length > 0);
   for (const m of methods) assert.ok(["initialize", "tools/list"].includes(m), m);
 });
+
+test("U56 a probe that gets no answer is a FAIL with actual no answer, the rest still run, and the exit status is 1", async () => {
+  const base = publicAddress();
+  const r = await check({ reply: (q) => (q.target === W_PATHS[1] ? { destroy: true } : base(q)) });
+  assert.match(probeLine(r.out, "W2") ?? "", /^FAIL W2 .*got no answer with key, no answer without$/);
+  assert.match(probeLine(r.out, "G6") ?? "", /^PASS G6 /);
+  assert.equal(r.code, 1);
+});
