@@ -70,3 +70,10 @@ test("U61 every funnel-profile service joins the external network named by OB1_S
   assert.equal(external.length, 1, JSON.stringify(c.networks));
   for (const [name, svc] of Object.entries(c.services)) assert.deepEqual(Object.keys(svc.networks ?? {}), external, name);
 });
+
+test("U62 every funnel-profile image is pinned to a version tag, none latest or untagged", { skip }, () => {
+  for (const [name, svc] of Object.entries(config("funnel").services)) {
+    assert.match(svc.image, /:v?\d+[\w.-]*$/, name);
+    assert.doesNotMatch(svc.image, /:latest$/, name);
+  }
+});
