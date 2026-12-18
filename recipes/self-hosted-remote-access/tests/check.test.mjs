@@ -326,3 +326,10 @@ test("U54 no output contains the key or any 8-character part of it, even when th
   const r = await check({ reply: echo });
   for (const part of keyParts(SAMPLE_KEY)) assert.equal(r.out.includes(part), false, `key part ${part.slice(0, 2)}… printed`);
 });
+
+test("U55 only the JSON-RPC methods initialize and tools/list ever reach the server", async () => {
+  const r = await check({ reply: publicAddress() });
+  const methods = r.requests.filter((q) => q.body).map((q) => JSON.parse(q.body).method);
+  assert.ok(methods.length > 0);
+  for (const m of methods) assert.ok(["initialize", "tools/list"].includes(m), m);
+});
