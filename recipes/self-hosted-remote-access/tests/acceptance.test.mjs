@@ -35,7 +35,14 @@ test("A1 through a raw-path tunnel, / reaches the gateway as the public address 
   assert.ok(r.stack.gateway.requests.length > 0);
   assert.deepEqual([...new Set(r.stack.gateway.requests.map((q) => q.target))], [PUBLIC_PATH]);
 });
-test.todo("A4 against a correct tunnel the check exits 0, prints one line per probe and RESULT pass, with no key");
+test("A4 against a correct tunnel the check exits 0, prints one line per probe and RESULT pass, with no key", async () => {
+  const r = await checkThrough();
+  assert.equal(r.code, 0, r.out);
+  const lines = r.out.split("\n");
+  assert.equal(lines.at(-1), "RESULT pass");
+  assert.equal(lines.filter((l) => /^PASS (V1|K\d|T\d|W\d|G\d) /.test(l)).length, 19, r.out);
+  assert.equal(r.out.includes(PUBLIC_KEY), false);
+});
 test.todo("A5 against a tunnel forwarding every path the check exits 1 and names each probe that answers through it");
 test.todo("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known path fails naming that W probe");
 test.todo("A7 right key: K1 sees the six tools and K2 gets 401; wrong key: K1 fails with the public-access hint");
