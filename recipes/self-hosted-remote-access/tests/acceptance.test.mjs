@@ -175,6 +175,7 @@ function stackFunctions() {
 test("A16 every service of both profiles and 006's functions caps its logs at 10m x 5", { skip }, () => {
   for (const profile of ["funnel", "cloudflare"]) {
     const services = JSON.parse(compose(["--profile", profile, "config", "--format", "json"])).services;
+    assert.deepEqual(Object.keys(services).sort(), profile === "funnel" ? ["filter", "tailscale"] : ["cloudflared", "filter"], profile);
     for (const [name, service] of Object.entries(services)) assert.deepEqual(service.logging, ROTATED, `${profile}/${name}`);
   }
   assert.deepEqual(stackFunctions().logging, ROTATED, "006 functions");

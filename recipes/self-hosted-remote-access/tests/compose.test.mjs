@@ -32,25 +32,34 @@ test("U57 with no profile named, config --services lists no service", { skip }, 
 /** `docker compose config` for `profile` as parsed JSON. */
 const config = (profile, env) => JSON.parse(compose(["--profile", profile, "config", "--format", "json"], env));
 
+/** The services each profile must render. */
+const SERVICES = { funnel: ["filter", "tailscale"], cloudflare: ["cloudflared", "filter"] };
+
+/** `[name, service]` for each service of `profile`, once the set is known to be exactly the expected one. */
+function servicesOf(profile, c = config(profile)) {
+  assert.deepEqual(Object.keys(c.services).sort(), SERVICES[profile], profile);
+  return Object.entries(c.services);
+}
+
 test("U59 no funnel-profile service publishes a host port", { skip }, () => {
-  for (const [name, svc] of Object.entries(config("funnel").services)) assert.equal(svc.ports, undefined, name);
+  for (const [name, svc] of servicesOf("funnel")) assert.equal(svc.ports, undefined, name);
 });
 
 const ROTATION = { driver: "json-file", options: { "max-size": "10m", "max-file": "5" } };
 
 test("U60 every funnel-profile service uses json-file logging at 10m x 5", { skip }, () => {
-  for (const [name, svc] of Object.entries(config("funnel").services)) assert.deepEqual(svc.logging, ROTATION, name);
+  for (const [name, svc] of servicesOf("funnel")) assert.deepEqual(svc.logging, ROTATION, name);
 });
 
 test("U61 every funnel-profile service joins the external network named by OB1_STACK_NETWORK", { skip }, () => {
   const c = config("funnel");
   const external = Object.entries(c.networks ?? {}).filter(([, n]) => n.external && n.name === ENV.OB1_STACK_NETWORK).map(([k]) => k);
   assert.equal(external.length, 1, JSON.stringify(c.networks));
-  for (const [name, svc] of Object.entries(c.services)) assert.deepEqual(Object.keys(svc.networks ?? {}), external, name);
+  for (const [name, svc] of servicesOf("funnel", c)) assert.deepEqual(Object.keys(svc.networks ?? {}), external, name);
 });
 
 test("U62 every funnel-profile image is pinned to a version tag, none latest or untagged", { skip }, () => {
-  for (const [name, svc] of Object.entries(config("funnel").services)) {
+  for (const [name, svc] of servicesOf("funnel")) {
     assert.match(svc.image, /:v?\d+[\w.-]*$/, name);
     assert.doesNotMatch(svc.image, /:latest$/, name);
   }
@@ -97,7 +106,7 @@ test("U67 tailscale keeps /var/lib/tailscale on a named volume", { skip }, () =>
 
 test("U68 no recipe service has any MCP_* environment setting", { skip }, () => {
   for (const profile of ["funnel", "cloudflare"]) {
-    for (const [name, svc] of Object.entries(config(profile).services)) {
+    for (const [name, svc] of servicesOf(profile)) {
       assert.deepEqual(Object.keys(svc.environment ?? {}).filter((k) => k.startsWith("MCP_")), [], `${profile}/${name}`);
     }
   }
@@ -108,7 +117,7 @@ const STACK_SERVICES = ["api-gw", "db", "functions", "ob1-init", "rest", "storag
 
 test("U69 no recipe service is named after, or depends_on, a spec 006 service", { skip }, () => {
   for (const profile of ["funnel", "cloudflare"]) {
-    for (const [name, svc] of Object.entries(config(profile).services)) {
+    for (const [name, svc] of servicesOf(profile)) {
       assert.equal(STACK_SERVICES.includes(name), false, `${profile}/${name}`);
       assert.deepEqual(Object.keys(svc.depends_on ?? {}).filter((d) => STACK_SERVICES.includes(d)), [], `${profile}/${name}`);
     }
