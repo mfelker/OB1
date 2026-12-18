@@ -46,3 +46,7 @@ const services = (profile) => compose([...(profile ? ["--profile", profile] : []
 test("U58 --profile funnel gives exactly filter and tailscale", { skip }, () => {
   assert.deepEqual(services("funnel"), ["filter", "tailscale"]);
 });
+
+test("U57 with no profile named, config --services lists no service", { skip }, () => {
+  assert.deepEqual(services(), []);
+});
