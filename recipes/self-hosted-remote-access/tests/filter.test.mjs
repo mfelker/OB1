@@ -79,3 +79,8 @@ test("U7 /.well-known/oauth-protected-resource gets 404 and is not forwarded", a
 test("U8 /public gets 404 and is not forwarded", async () => {
   await withFilter(({ port, upstream }) => assertRefused(port, upstream, "/public"));
 });
+
+test("U9 an absolute-form target and the asterisk target each get 404 and are not forwarded", async () => {
+  await withFilter(({ port, upstream }) => assertRefused(port, upstream, "http://api-gw:8000/"));
+  await withFilter(({ port, upstream }) => assertRefused(port, upstream, "*", { method: "OPTIONS" }));
+});
