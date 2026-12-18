@@ -98,3 +98,10 @@ test("U26 an address in fd7a:115c:a1e0::/48 gives FAIL vantage", async () => {
 test("U28 private addresses each give FAIL vantage", async () => {
   await assertVantageRefused(["10.0.0.1", "172.16.0.1", "172.31.255.255", "192.168.1.1", "fd00::1"]);
 });
+
+test("U82 fd7a:115c:a1e1::1 is refused as private fc00::/7, while fd7a:115c:a1e0::1 is refused as tailnet", async () => {
+  const outside = await check({ addresses: ["fd7a:115c:a1e1::1"] });
+  assert.match(outside.out, /^FAIL V1 vantage: .*\(private fc00::\/7\)/m);
+  const inside = await check({ addresses: ["fd7a:115c:a1e0::1"] });
+  assert.match(inside.out, /^FAIL V1 vantage: .*\(tailnet fd7a:115c:a1e0::\/48\)/m);
+});
