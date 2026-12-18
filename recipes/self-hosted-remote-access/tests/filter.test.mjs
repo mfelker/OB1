@@ -194,3 +194,15 @@ test("U80 hop-by-hop headers in the upstream's reply are not returned to the cli
     assert.notEqual(res.headers.connection, "keep-alive");
   }, (_req, res) => { res.writeHead(200, { Connection: "keep-alive", "Keep-Alive": "timeout=5" }); res.end("ok"); });
 });
+
+const ISO_TIME = "\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z";
+
+test("U18 each request writes one log line with time, method, forwarded or refused, and the status", async () => {
+  await withFilter(async ({ port, logs }) => {
+    await rawRequest(port, "/", { method: "POST", body: "{}" });
+    await rawRequest(port, "/x");
+    assert.equal(logs.length, 2);
+    assert.match(logs[0], new RegExp(`^${ISO_TIME} POST forwarded 200$`));
+    assert.match(logs[1], new RegExp(`^${ISO_TIME} GET refused 404$`));
+  });
+});

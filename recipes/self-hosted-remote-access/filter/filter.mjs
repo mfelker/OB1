@@ -17,7 +17,9 @@ export function createFilter({ upstream, log = () => {} }) {
     const q = req.url.indexOf("?");
     const path = q === -1 ? req.url : req.url.slice(0, q);
     const query = q === -1 ? "" : req.url.slice(q);
-    if (path !== "/") {
+    const forwarded = path === "/";
+    res.on("finish", () => log(`${new Date().toISOString()} ${req.method} ${forwarded ? "forwarded" : "refused"} ${res.statusCode}`));
+    if (!forwarded) {
       res.writeHead(404, { "content-length": "0" });
       res.end();
       return;
