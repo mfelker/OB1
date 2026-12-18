@@ -1,0 +1,8 @@
+{
+  "number": "019",
+  "name": "self-hosted-remote-access",
+  "lane": "upstream",
+  "specBranch": "fork/spec-019-self-hosted-remote-access",
+  "codeBranch": "contrib/mfelker/self-hosted-remote-access",
+  "reserved": "2026-12-17"
+}
