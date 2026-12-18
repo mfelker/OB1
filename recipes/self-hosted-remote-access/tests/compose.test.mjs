@@ -116,3 +116,11 @@ test("U67 tailscale keeps /var/lib/tailscale on a named volume", { skip }, () =>
   assert.ok(c.volumes?.[state.source], `volume ${state.source} is declared`);
   assert.equal(c.services.tailscale.environment?.TS_STATE_DIR, "/var/lib/tailscale");
 });
+
+test("U68 no recipe service has any MCP_* environment setting", { skip }, () => {
+  for (const profile of ["funnel", "cloudflare"]) {
+    for (const [name, svc] of Object.entries(config(profile).services)) {
+      assert.deepEqual(Object.keys(svc.environment ?? {}).filter((k) => k.startsWith("MCP_")), [], `${profile}/${name}`);
+    }
+  }
+});
