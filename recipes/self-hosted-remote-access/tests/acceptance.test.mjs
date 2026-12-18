@@ -16,6 +16,9 @@ import { runCheck } from "../check.mjs";
 import { startStack, PUBLIC_PATH } from "./helpers/stack.mjs";
 import { TUNNEL_ADDRESS } from "./helpers/tls.mjs";
 import { ENV, composeRaw, skip } from "./helpers/compose.mjs";
+import { copyFileSync } from "node:fs";
+import { join } from "node:path";
+import { makeCheckout, writeFixtureClone, compose as stackCompose } from "../../self-hosted-supabase-mcp/tests/helpers/harness.mjs";
 
 const CHECK_FILE = fileURLToPath(new URL("../check.mjs", import.meta.url));
 const PUBLIC_KEY = "Pk4Vt8Rm2Qw6Zx1Ny5Lc9Hb3Jd7Fs0Ga";
@@ -132,4 +135,25 @@ test("A15 no output of the check or the filter log contains the key or any 8-cha
   const all = outputs.join("\n");
   for (let i = 0; i + 8 <= PUBLIC_KEY.length; i++) assert.equal(all.includes(PUBLIC_KEY.slice(i, i + 8)), false, `key part at ${i}`);
 });
-test.todo("A16 every service of both profiles and 006's functions caps its logs at 10m x 5");
+const ROTATED = { driver: "json-file", options: { "max-size": "10m", "max-file": "5" } };
+
+/** Spec 006's `functions` service as its own compose renders it, through 006's stand-in clone. */
+function stackFunctions() {
+  const co = makeCheckout();
+  try {
+    const docker = join(co.recipe, "supabase", "docker");
+    writeFixtureClone(join(co.recipe, "supabase"));
+    copyFileSync(join(docker, ".env.example"), join(docker, ".env"));
+    const r = stackCompose(co, ["config", "--format", "json"]);
+    assert.equal(r.code, 0, r.stderr);
+    return JSON.parse(r.stdout).services.functions;
+  } finally { co.cleanup(); }
+}
+
+test("A16 every service of both profiles and 006's functions caps its logs at 10m x 5", { skip }, () => {
+  for (const profile of ["funnel", "cloudflare"]) {
+    const services = JSON.parse(compose(["--profile", profile, "config", "--format", "json"])).services;
+    for (const [name, service] of Object.entries(services)) assert.deepEqual(service.logging, ROTATED, `${profile}/${name}`);
+  }
+  assert.deepEqual(stackFunctions().logging, ROTATED, "006 functions");
+});
