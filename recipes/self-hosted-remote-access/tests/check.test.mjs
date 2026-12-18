@@ -139,10 +139,10 @@ test("U33 a public address passes V1 and the probes run", async () => {
   assert.equal(r.requests.length, 2 + PATH_PROBES * 2, "K1, K2, and each path probe with and without the key");
 });
 
-/** Spawn the CLI without blocking this process, so a local server can still answer. */
-function cliAsync(args, env = {}) {
+/** Spawn the CLI without blocking this process, so a local server can still answer. `node` holds options for node itself. */
+function cliAsync(args, env = {}, node = []) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [CHECK_FILE, ...args], { env: { PATH: process.env.PATH, ...env } });
+    const child = spawn(process.execPath, [...node, CHECK_FILE, ...args], { env: { PATH: process.env.PATH, ...env } });
     let out = "";
     child.stdout.on("data", (c) => (out += c));
     child.stderr.on("data", (c) => (out += c));
@@ -159,6 +159,16 @@ test("U34 the CLI through the system resolver refuses https://localhost:<port>/ 
     assert.match(r.out, /^FAIL V1 vantage: localhost resolves to .*\(loopback /m);
     assert.equal(tunnel.requests.length, 0);
   } finally { await tunnel.close(); }
+});
+
+/** Node options that give the spawned CLI the name lookups of STUB_DNS (tests/helpers/stub-dns.mjs). */
+const STUB_DNS = ["--import", new URL("./helpers/stub-dns.mjs", import.meta.url).href];
+
+test("U92 an address that doesn't resolve gives FAIL V1 saying so and exit 1, not a crash", { timeout: 20000 }, async () => {
+  const r = await cliAsync([TUNNEL_ADDRESS], { OB1_PUBLIC_KEY: SAMPLE_KEY, STUB_DNS: "" }, STUB_DNS);
+  assert.match(r.out, /^FAIL V1 vantage: brain\.test does not resolve \(ENOTFOUND\)/);
+  assert.equal(r.out.trim().split("\n").length, 1, r.out);
+  assert.equal(r.code, 1);
 });
 
 /** The K1 request: POST / carrying the key. */

@@ -143,7 +143,11 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   const url = new URL(address);
   const host = url.hostname;
   const port = Number(url.port || 443);
-  const ips = await resolve(host);
+  let ips;
+  try { ips = await resolve(host); } catch (error) {
+    write(`FAIL V1 vantage: ${host} does not resolve (${error.code ?? error.message}); a new address can take about 10 minutes to appear`);
+    return 1;
+  }
   for (const ip of ips) {
     const range = refusedRange(ip);
     if (range) {

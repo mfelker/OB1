@@ -199,7 +199,7 @@ docker compose --profile funnel logs --no-color --timestamps > tunnel-$(date +%Y
 
 **Tunnel outage or key problem?**
 
-- Claude says the connector can't be reached, and the check's probes get no answer: the tunnel is down. Look at `docker compose --profile funnel ps` and the `tailscale` container's log. Nothing in the brain changed.
+- Claude says the connector can't be reached, and the check's probes get no answer or `FAIL V1` says the address does not resolve: the tunnel is down, or its address is too new. Look at `docker compose --profile funnel ps` and the `tailscale` container's log. Nothing in the brain changed.
 - The check's `K1` gets 401 and adds `public access may be off or the key differs`: the tunnel works. The key is unset, changed, or different from the one in `OB1_PUBLIC_KEY`.
 - The check prints `check FUNCTIONS_VERIFY_JWT=false`: the gateway's JWT check is on and refuses every key (step 2).
 
@@ -264,9 +264,9 @@ Solution: The recipe joins the stack's Docker network and needs its name. Copy `
 Solution: `TS_AUTHKEY` is empty, used up, or expired. Make a new tagged auth key (step 4), put it in `.env`, and run `docker compose --profile funnel up -d` again.
 
 **Issue: the address doesn't resolve from outside**
-Solution: The first public DNS record can take up to 10 minutes. If it still fails, check that MagicDNS and HTTPS are on and that the policy gives `tag:ob1-funnel` the `funnel` attribute (step 3).
+Solution: The check says `FAIL V1 vantage: … does not resolve`. The first public DNS record can take up to 10 minutes. If it still fails, check that MagicDNS and HTTPS are on and that the policy gives `tag:ob1-funnel` the `funnel` attribute (step 3).
 
-**Issue: the check fails with `FAIL V1 vantage`**
+**Issue: the check fails with `FAIL V1 vantage: … resolves to …`**
 Solution: You ran it from your tailnet or your home network. Run it from a machine off both, for example a laptop on a phone hotspot with Tailscale turned off.
 
 **Issue: the check's `K1` gets 401 with `public access may be off or the key differs`**
