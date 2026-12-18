@@ -42,6 +42,8 @@ const REFUSED_RANGES = [
   ["private", "fc00::", 7, "ipv6"],
   ["loopback", "127.0.0.0", 8, "ipv4"],
   ["loopback", "::1", 128, "ipv6"],
+  ["link-local", "169.254.0.0", 16, "ipv4"],
+  ["link-local", "fe80::", 10, "ipv6"],
 ];
 
 /** The label of the refused range `ip` is in, or undefined. */

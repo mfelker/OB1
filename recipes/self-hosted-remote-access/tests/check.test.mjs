@@ -113,3 +113,7 @@ test("U29 172.15.255.255 and 172.32.0.0, either side of 172.16.0.0/12, pass V1",
 test("U30 loopback addresses each give FAIL vantage", async () => {
   await assertVantageRefused(["127.0.0.1", "::1"]);
 });
+
+test("U31 link-local addresses each give FAIL vantage", async () => {
+  await assertVantageRefused(["169.254.1.1", "fe80::1"]);
+});
