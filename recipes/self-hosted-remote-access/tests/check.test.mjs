@@ -94,3 +94,7 @@ test("U25 addresses just outside 100.64.0.0/10 pass V1", async () => {
 test("U26 an address in fd7a:115c:a1e0::/48 gives FAIL vantage", async () => {
   await assertVantageRefused(["fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ffff:ffff:ffff:ffff:ffff"]);
 });
+
+test("U28 private addresses each give FAIL vantage", async () => {
+  await assertVantageRefused(["10.0.0.1", "172.16.0.1", "172.31.255.255", "192.168.1.1", "fd00::1"]);
+});

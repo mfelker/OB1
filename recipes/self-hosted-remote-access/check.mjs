@@ -36,6 +36,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const REFUSED_RANGES = [
   ["tailnet", "100.64.0.0", 10, "ipv4"],
   ["tailnet", "fd7a:115c:a1e0::", 48, "ipv6"],
+  ["private", "10.0.0.0", 8, "ipv4"],
+  ["private", "172.16.0.0", 12, "ipv4"],
+  ["private", "192.168.0.0", 16, "ipv4"],
+  ["private", "fc00::", 7, "ipv6"],
 ];
 
 /** The label of the refused range `ip` is in, or undefined. */
