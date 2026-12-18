@@ -31,6 +31,7 @@ services:
       - host.docker.internal:host-gateway
     environment:
       MCP_ACCESS_KEY: ${MCP_ACCESS_KEY}
+      MCP_PUBLIC_ACCESS_KEY: ${MCP_PUBLIC_ACCESS_KEY:-}
       EMBEDDING_API_BASE: ${EMBEDDING_API_BASE}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL}

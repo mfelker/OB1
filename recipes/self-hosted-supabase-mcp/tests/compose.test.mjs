@@ -160,3 +160,7 @@ test("019/U76 the overlay and setup.sh never set FUNCTIONS_VERIFY_JWT, so the pi
     assert.doesNotMatch(RECIPE_FILE(name), /FUNCTIONS_VERIFY_JWT\s*[:=]/, name);
   }
 });
+
+test("019/U77 functions gets MCP_PUBLIC_ACCESS_KEY as an empty value when .env doesn't set it", { skip }, () => {
+  assert.equal(config()["functions"].environment.MCP_PUBLIC_ACCESS_KEY, "");
+});
