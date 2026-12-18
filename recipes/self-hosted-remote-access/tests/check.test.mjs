@@ -32,3 +32,11 @@ test("U22 with an http:// address the CLI exits 2", () => {
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /only https:/);
 });
+
+test("U23 with OB1_PUBLIC_KEY unset or empty the CLI exits 2", () => {
+  for (const env of [{}, { OB1_PUBLIC_KEY: "" }]) {
+    const r = cli(["https://brain.test/"], env);
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /OB1_PUBLIC_KEY is not set/);
+  }
+});
