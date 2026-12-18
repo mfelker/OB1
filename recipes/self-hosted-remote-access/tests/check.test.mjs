@@ -253,3 +253,10 @@ test("U45 a T probe fails on 401", async () => {
   const r = await check({ reply: withPathReply(T_PATHS[0], { status: 401, headers: { "www-authenticate": "Bearer" } }) });
   assert.match(probeLine(r.out, "T1") ?? "", /^FAIL T1 .*got 401 with key, 401 without/);
 });
+
+test("U46 a W probe passes on 401 and on 404", async () => {
+  for (const status of [401, 404]) {
+    const r = await check({ reply: withPathReply(W_PATHS[0], { status }) });
+    assert.match(probeLine(r.out, "W1") ?? "", /^PASS W1 /, String(status));
+  }
+});
