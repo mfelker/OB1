@@ -4,6 +4,13 @@
 import http from "node:http";
 
 const PUBLIC_PATH = "/functions/v1/self-hosted-llm-mcp/public";
+const HOP_BY_HOP = ["connection", "keep-alive", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade", "proxy-authenticate", "proxy-authorization"];
+
+/** The request's end-to-end headers: hop-by-hop ones and any named in Connection removed. */
+function endToEnd(headers) {
+  const drop = new Set([...HOP_BY_HOP, ...String(headers.connection ?? "").split(",").map((h) => h.trim().toLowerCase())]);
+  return Object.fromEntries(Object.entries(headers).filter(([k]) => !drop.has(k)));
+}
 
 export function createFilter({ upstream, log = () => {} }) {
   return http.createServer((req, res) => {
@@ -15,7 +22,7 @@ export function createFilter({ upstream, log = () => {} }) {
       res.end();
       return;
     }
-    const out = http.request(upstream + PUBLIC_PATH + query, { method: req.method, headers: { ...req.headers, host: new URL(upstream).host } }, (up) => {
+    const out = http.request(upstream + PUBLIC_PATH + query, { method: req.method, headers: { ...endToEnd(req.headers), host: new URL(upstream).host } }, (up) => {
       res.writeHead(up.statusCode, up.headers);
       up.pipe(res);
     });

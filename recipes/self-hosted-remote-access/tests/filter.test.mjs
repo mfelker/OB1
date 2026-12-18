@@ -152,3 +152,18 @@ test("U14 Authorization reaches the upstream unchanged", async () => {
     assert.equal(upstream.requests[0].headers.authorization, SAMPLE_BEARER);
   });
 });
+
+test("U15 hop-by-hop headers, and any header named in Connection, are not forwarded", async () => {
+  await withFilter(async ({ port, upstream }) => {
+    await rawRequest(port, "/", {
+      headers: {
+        Connection: "close, X-Hop", "Keep-Alive": "timeout=5", "Proxy-Connection": "keep-alive",
+        TE: "trailers", Trailer: "X-T", Upgrade: "h2c", "X-Hop": "1", "X-End-To-End": "kept",
+      },
+    });
+    const seen = upstream.requests[0].headers;
+    for (const h of ["keep-alive", "proxy-connection", "te", "trailer", "upgrade", "x-hop"]) assert.equal(seen[h], undefined, h);
+    assert.doesNotMatch(seen.connection ?? "", /x-hop/i);
+    assert.equal(seen["x-end-to-end"], "kept");
+  });
+});
