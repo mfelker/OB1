@@ -9,23 +9,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const RECIPE = fileURLToPath(new URL("..", import.meta.url));
-const hasDocker = spawnSync("docker", ["compose", "version"], { stdio: "ignore" }).status === 0;
-const skip = hasDocker ? false : "docker compose is not available";
-
-/** Placeholder settings the throwaway env file carries (test values, not secrets). */
-const ENV = {
-  OB1_STACK_NETWORK: "test-stack_default",
-  TS_AUTHKEY: "tskey-auth-test-placeholder",
-  TS_HOSTNAME: "ob1-brain-test",
-  TUNNEL_TOKEN: "test-tunnel-token-placeholder",
-};
+import { ENV, RECIPE, composeRaw, skip } from "./helpers/compose.mjs";
 
 /** Run `docker compose <args>` for the recipe with `env` as its env file; returns stdout. */
 function compose(args, env = ENV) {
@@ -149,16 +134,6 @@ test("U72 cloudflared publishes no port, rotates logs at 10m x 5, joins the exte
   assert.match(cf.image, /:\d{4}\.\d+\.\d+$/);
 });
 
-/** Run `docker compose` with `env`; returns { code, stderr } without asserting. */
-function composeRaw(args, env) {
-  const dir = mkdtempSync(join(tmpdir(), "ob1-compose-"));
-  try {
-    const envFile = join(dir, ".env");
-    writeFileSync(envFile, Object.entries(env).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
-    const r = spawnSync("docker", ["compose", "--project-directory", RECIPE, "--env-file", envFile, ...args], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME } });
-    return { code: r.status, stdout: r.stdout, stderr: r.stderr };
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-}
 
 test("U86 each profile's config works with only its own settings in .env", { skip }, () => {
   const { TUNNEL_TOKEN, ...funnelOnly } = ENV;
