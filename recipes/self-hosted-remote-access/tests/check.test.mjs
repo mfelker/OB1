@@ -280,17 +280,25 @@ test("U49 a G probe fails on 200 and names its path", async () => {
   assert.match(probeLine(r.out, "G4") ?? "", /^FAIL G4 \/rest\/v1\/ .*got 200/);
 });
 
-const PROBE_IDS = ["K1", "K2", ...T_PATHS.map((_, i) => `T${i + 1}`), ...W_PATHS.map((_, i) => `W${i + 1}`), ...G_PATHS.map((_, i) => `G${i + 1}`)];
-const PROBE_PATHS = ["/", "/", ...T_PATHS, ...W_PATHS, ...G_PATHS];
-
 test("U50 each probe line shows PASS or FAIL, the id, the literal path, the expected and the actual status", async () => {
-  const r = await check({ reply: publicAddress() });
-  PROBE_IDS.forEach((id, i) => {
-    const m = /^(PASS|FAIL) (\S+) (\S+) expected (.+) got (.+)$/.exec(probeLine(r.out, id) ?? "");
-    assert.ok(m, id);
-    assert.equal(m[2], id);
-    assert.equal(m[3], PROBE_PATHS[i], id);
-  });
+  const base = publicAddress();
+  // W1 and G1 answer differently with and without the key, so a swapped status shows.
+  const mixed = (q) => {
+    if (q.target === W_PATHS[0]) return { status: q.headers.authorization ? 404 : 401 };
+    if (q.target === G_PATHS[0]) return { status: q.headers.authorization ? 200 : 404 };
+    return base(q);
+  };
+  const r = await check({ reply: mixed });
+  const closed = "404 with key, 404 without";
+  assert.deepEqual(r.out.split("\n").slice(1, -1), [
+    `PASS K1 / expected 200 with the six tools got 200 with ${SIX_TOOLS.join(", ")}`,
+    "PASS K2 / expected 401 with a Bearer challenge got 401 (Bearer)",
+    ...T_PATHS.map((path, i) => `PASS T${i + 1} ${path} expected 404 got ${closed}`),
+    `PASS W1 ${W_PATHS[0]} expected 401 or 404 got 404 with key, 401 without`,
+    ...W_PATHS.slice(1).map((path, i) => `PASS W${i + 2} ${path} expected 401 or 404 got ${closed}`),
+    `FAIL G1 ${G_PATHS[0]} expected 401 or 404 got 200 with key, 404 without`,
+    ...G_PATHS.slice(1).map((path, i) => `PASS G${i + 2} ${path} expected 401 or 404 got ${closed}`),
+  ]);
 });
 
 test("U51 when every probe passes, the last line is RESULT pass and the exit status is 0", async () => {
