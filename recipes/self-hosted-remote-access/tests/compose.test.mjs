@@ -124,3 +124,15 @@ test("U68 no recipe service has any MCP_* environment setting", { skip }, () => 
     }
   }
 });
+
+/** Spec 006's services (its lean stack plus the optional ui and images profiles). */
+const STACK_SERVICES = ["api-gw", "db", "functions", "ob1-init", "rest", "storage", "studio", "meta", "imgproxy"];
+
+test("U69 no recipe service is named after, or depends_on, a spec 006 service", { skip }, () => {
+  for (const profile of ["funnel", "cloudflare"]) {
+    for (const [name, svc] of Object.entries(config(profile).services)) {
+      assert.equal(STACK_SERVICES.includes(name), false, `${profile}/${name}`);
+      assert.deepEqual(Object.keys(svc.depends_on ?? {}).filter((d) => STACK_SERVICES.includes(d)), [], `${profile}/${name}`);
+    }
+  }
+});
