@@ -63,3 +63,10 @@ const ROTATION = { driver: "json-file", options: { "max-size": "10m", "max-file"
 test("U60 every funnel-profile service uses json-file logging at 10m x 5", { skip }, () => {
   for (const [name, svc] of Object.entries(config("funnel").services)) assert.deepEqual(svc.logging, ROTATION, name);
 });
+
+test("U61 every funnel-profile service joins the external network named by OB1_STACK_NETWORK", { skip }, () => {
+  const c = config("funnel");
+  const external = Object.entries(c.networks ?? {}).filter(([, n]) => n.external && n.name === ENV.OB1_STACK_NETWORK).map(([k]) => k);
+  assert.equal(external.length, 1, JSON.stringify(c.networks));
+  for (const [name, svc] of Object.entries(c.services)) assert.deepEqual(Object.keys(svc.networks ?? {}), external, name);
+});

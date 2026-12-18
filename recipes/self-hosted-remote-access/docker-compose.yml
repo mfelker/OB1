@@ -13,7 +13,15 @@ services:
     profiles: [funnel]
     image: node
     logging: *logging
+    networks: [stack]
   tailscale:
     profiles: [funnel]
     image: tailscale/tailscale
     logging: *logging
+    networks: [stack]
+
+# Spec 006's stack network, so the filter reaches its gateway as api-gw:8000 (FR-016).
+networks:
+  stack:
+    external: true
+    name: ${OB1_STACK_NETWORK:?set OB1_STACK_NETWORK in .env}
