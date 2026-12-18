@@ -206,3 +206,14 @@ test("U18 each request writes one log line with time, method, forwarded or refus
     assert.match(logs[1], new RegExp(`^${ISO_TIME} GET refused 404$`));
   });
 });
+
+test("U19 the log line holds no path, query, header value or body text", async () => {
+  const SECRET_QUERY = "q=private-question-text";
+  const SECRET_BODY = "private-thought-text";
+  await withFilter(async ({ port, logs }) => {
+    await rawRequest(port, `/?${SECRET_QUERY}`, { method: "POST", headers: { Authorization: SAMPLE_BEARER }, body: SECRET_BODY });
+    await rawRequest(port, "/setup-check");
+    const all = logs.join("\n");
+    for (const s of [SECRET_QUERY, SECRET_BODY, SAMPLE_BEARER, "sample-public-key", "setup-check", "ts.net"]) assert.doesNotMatch(all, new RegExp(s), s);
+  });
+});
