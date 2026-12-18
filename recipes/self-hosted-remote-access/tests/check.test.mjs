@@ -209,3 +209,14 @@ test("U40 K2 passes on 401 with a WWW-Authenticate: Bearer challenge", async () 
   const r = await check({ reply: publicAddress() });
   assert.match(probeLine(r.out, "K2") ?? "", /^PASS K2 \/ /);
 });
+
+/** `publicAddress()` with requests without a key answered by `noKey` instead. */
+const withNoKeyReply = (noKey) => {
+  const base = publicAddress();
+  return (q) => (q.target === "/" && !q.headers.authorization ? noKey : base(q));
+};
+
+test("U41 K2 fails on 401 without a Bearer challenge", async () => {
+  const r = await check({ reply: withNoKeyReply({ status: 401 }) });
+  assert.match(probeLine(r.out, "K2") ?? "", /^FAIL K2 /);
+});
