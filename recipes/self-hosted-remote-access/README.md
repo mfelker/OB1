@@ -199,7 +199,7 @@ docker compose --profile funnel logs --no-color --timestamps > tunnel-$(date +%Y
 
 **Tunnel outage or key problem?**
 
-- Claude says the connector can't be reached, and the check gets no answer or `FAIL V1`: the tunnel is down. Look at `docker compose --profile funnel ps` and the `tailscale` container's log. Nothing in the brain changed.
+- Claude says the connector can't be reached, and the check's probes get no answer: the tunnel is down. Look at `docker compose --profile funnel ps` and the `tailscale` container's log. Nothing in the brain changed.
 - The check's `K1` gets 401 and adds `public access may be off or the key differs`: the tunnel works. The key is unset, changed, or different from the one in `OB1_PUBLIC_KEY`.
 - The check prints `check FUNCTIONS_VERIFY_JWT=false`: the gateway's JWT check is on and refuses every key (step 2).
 
