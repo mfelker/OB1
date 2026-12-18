@@ -43,7 +43,7 @@ export const examplePlaceholder = (key) => `example-placeholder-${key.toLowerCas
 export function fixtureEnvExample() {
   const lines = ["# stand-in for Supabase's .env.example (test fixture)", "DASHBOARD_USERNAME=supabase"];
   for (const k of SUPABASE_KEYS) lines.push(`${k}=${examplePlaceholder(k)}`);
-  lines.push("SUPABASE_PUBLISHABLE_KEY=", "KONG_HTTP_PORT=8000", "");
+  lines.push("SUPABASE_PUBLISHABLE_KEY=", "KONG_HTTP_PORT=8000", "FUNCTIONS_VERIFY_JWT=false", "");
   return lines.join("\n");
 }
 
