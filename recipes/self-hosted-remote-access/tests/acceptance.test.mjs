@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { runCheck } from "../check.mjs";
 import { startStack, PUBLIC_PATH } from "./helpers/stack.mjs";
 import { TUNNEL_ADDRESS } from "./helpers/tls.mjs";
+import { ENV, composeRaw, skip } from "./helpers/compose.mjs";
 
 const PUBLIC_KEY = "Pk4Vt8Rm2Qw6Zx1Ny5Lc9Hb3Jd7Fs0Ga";
 const PUBLIC_IP = "203.0.113.20";
@@ -74,9 +75,34 @@ test("A8 an address resolving to a tailnet address gives FAIL vantage, exit 1, a
   assert.deepEqual(r.stack.gateway.requests, []);
   assert.deepEqual(r.stack.filterLogs, []);
 });
-test.todo("A9 without a profile nothing starts, and the recipe defines only tunnel-side services on an external network");
-test.todo("A11 the filter service is identical under the funnel and cloudflare profiles");
-test.todo("A12 changing MCP_PUBLIC_ACCESS_KEY leaves the recipe's compose config byte-identical");
+/** `docker compose` stdout for the recipe, failing the test on a non-zero exit. */
+function compose(args, env = ENV) {
+  const r = composeRaw(args, env);
+  assert.equal(r.code, 0, r.stderr);
+  return r.stdout;
+}
+
+test("A9 without a profile nothing starts, and the recipe defines only tunnel-side services on an external network", { skip }, () => {
+  assert.equal(compose(["config", "--services"]).trim(), "");
+  for (const profile of ["funnel", "cloudflare"]) {
+    const c = JSON.parse(compose(["--profile", profile, "config", "--format", "json"]));
+    const tunnelSide = profile === "funnel" ? ["filter", "tailscale"] : ["cloudflared", "filter"];
+    assert.deepEqual(Object.keys(c.services).sort(), tunnelSide, profile);
+    assert.deepEqual(Object.values(c.networks).map((n) => [n.external, n.name]), [[true, ENV.OB1_STACK_NETWORK]], profile);
+  }
+});
+test("A11 the filter service is identical under the funnel and cloudflare profiles", { skip }, () => {
+  const filterIn = (profile) => JSON.parse(compose(["--profile", profile, "config", "--format", "json"])).services.filter;
+  assert.deepEqual(filterIn("cloudflare"), filterIn("funnel"));
+});
+test("A12 changing MCP_PUBLIC_ACCESS_KEY leaves the recipe's compose config byte-identical", { skip }, () => {
+  for (const profile of ["funnel", "cloudflare"]) {
+    const args = ["--profile", profile, "config"];
+    const before = compose(args, ENV);
+    assert.equal(compose(args, { ...ENV, MCP_PUBLIC_ACCESS_KEY: "a-new-public-key-value" }), before, profile);
+    assert.equal(compose(args, { ...ENV, MCP_PUBLIC_ACCESS_KEY: "" }), before, profile);
+  }
+});
 test.todo("A13 the README's Cloudflare section is marked untested, uses brain.example.com only, and ends with the check");
 test.todo("A14 a tunnel leaking any single answering path or traversal makes the check fail naming exactly that probe");
 test.todo("A15 no output of the check or the filter log contains the key or any 8-character part of it");
