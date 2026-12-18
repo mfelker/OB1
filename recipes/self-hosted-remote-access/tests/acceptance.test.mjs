@@ -2,14 +2,39 @@
  * acceptance.test.mjs: the outer loop (A1, A4-A9, A11-A16 of specs/019-self-hosted-remote-access/tdd/test-list.md).
  *
  * Each test drives the real filter and the real check through a fake TLS tunnel that forwards raw
- * paths without cleaning them (as Funnel does), to a fake gateway. This is an integration test of the
- * composed parts, not an end-to-end test through a real tunnel; the live run (FR-015) is that.
+ * paths without cleaning them (as Funnel does), to a fake gateway (tests/helpers/stack.mjs). This is
+ * an integration test of the composed parts, not an end-to-end test through a real tunnel; the live
+ * run (FR-015) is that.
  *
  * Run: node --test tests/acceptance.test.mjs   (from recipes/self-hosted-remote-access/)
  */
 import { test } from "node:test";
+import assert from "node:assert/strict";
+import { runCheck } from "../check.mjs";
+import { startStack, PUBLIC_PATH } from "./helpers/stack.mjs";
+import { TUNNEL_ADDRESS } from "./helpers/tls.mjs";
 
-test.todo("A1 through a raw-path tunnel, / reaches the gateway as the public address and no other probe path reaches it");
+const PUBLIC_KEY = "Pk4Vt8Rm2Qw6Zx1Ny5Lc9Hb3Jd7Fs0Ga";
+const PUBLIC_IP = "203.0.113.20";
+
+/** Run the real check through a fake stack; returns { code, out, stack }. */
+async function checkThrough(stackOptions = {}, { key = PUBLIC_KEY, addresses = [PUBLIC_IP] } = {}) {
+  const stack = await startStack({ key: PUBLIC_KEY, ...stackOptions });
+  const lines = [];
+  try {
+    const code = await runCheck({ address: TUNNEL_ADDRESS, key, resolve: async () => addresses, connect: stack.connect, write: (l) => lines.push(l) });
+    return { code, out: lines.join("\n"), stack };
+  } finally { await stack.close(); }
+}
+
+/** The ids of the failing probes in `out`. */
+const failing = (out) => out.split("\n").filter((l) => l.startsWith("FAIL ")).map((l) => l.split(" ")[1]);
+
+test("A1 through a raw-path tunnel, / reaches the gateway as the public address and no other probe path reaches it", async () => {
+  const r = await checkThrough();
+  assert.ok(r.stack.gateway.requests.length > 0);
+  assert.deepEqual([...new Set(r.stack.gateway.requests.map((q) => q.target))], [PUBLIC_PATH]);
+});
 test.todo("A4 against a correct tunnel the check exits 0, prints one line per probe and RESULT pass, with no key");
 test.todo("A5 against a tunnel forwarding every path the check exits 1 and names each probe that answers through it");
 test.todo("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known path fails naming that W probe");
