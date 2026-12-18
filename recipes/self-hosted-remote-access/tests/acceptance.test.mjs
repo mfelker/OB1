@@ -10,11 +10,14 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { runCheck } from "../check.mjs";
 import { startStack, PUBLIC_PATH } from "./helpers/stack.mjs";
 import { TUNNEL_ADDRESS } from "./helpers/tls.mjs";
 import { ENV, composeRaw, skip } from "./helpers/compose.mjs";
 
+const CHECK_FILE = fileURLToPath(new URL("../check.mjs", import.meta.url));
 const PUBLIC_KEY = "Pk4Vt8Rm2Qw6Zx1Ny5Lc9Hb3Jd7Fs0Ga";
 const PUBLIC_IP = "203.0.113.20";
 
@@ -118,5 +121,15 @@ test("A14 a tunnel leaking any single answering path or traversal makes the chec
     assert.equal(r.code, 1, id);
   }
 });
-test.todo("A15 no output of the check or the filter log contains the key or any 8-character part of it");
+test("A15 no output of the check or the filter log contains the key or any 8-character part of it", { timeout: 60000 }, async () => {
+  const outputs = [];
+  for (const [stackOptions, checkOptions] of [[{}, {}], [{ kind: "gateway" }, {}], [{}, { addresses: ["100.64.1.1"] }]]) {
+    const r = await checkThrough(stackOptions, checkOptions);
+    outputs.push(r.out, ...r.stack.filterLogs);
+  }
+  const usage = spawnSync(process.execPath, [CHECK_FILE], { env: { PATH: process.env.PATH, OB1_PUBLIC_KEY: PUBLIC_KEY }, encoding: "utf8" });
+  outputs.push(usage.stdout, usage.stderr);
+  const all = outputs.join("\n");
+  for (let i = 0; i + 8 <= PUBLIC_KEY.length; i++) assert.equal(all.includes(PUBLIC_KEY.slice(i, i + 8)), false, `key part at ${i}`);
+});
 test.todo("A16 every service of both profiles and 006's functions caps its logs at 10m x 5");
