@@ -341,3 +341,15 @@ test("U56 a probe that gets no answer is a FAIL with actual no answer, the rest 
   assert.match(probeLine(r.out, "G6") ?? "", /^PASS G6 /);
   assert.equal(r.code, 1);
 });
+
+test("U83 K1 reads the tool list from a chunked event-stream reply whose chunks split a data line", async () => {
+  const base = publicAddress();
+  const chunked = (q) => {
+    const answer = base(q);
+    if (answer.status !== 200) return answer;
+    const mid = Math.floor(answer.body.length / 2);
+    return { status: 200, headers: answer.headers, chunks: [answer.body.slice(0, mid), answer.body.slice(mid)] };
+  };
+  const r = await check({ reply: chunked });
+  assert.match(probeLine(r.out, "K1") ?? "", /^PASS K1 /);
+});

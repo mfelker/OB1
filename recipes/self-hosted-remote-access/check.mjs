@@ -62,6 +62,18 @@ function refusedRange(ip) {
   return undefined;
 }
 
+/** The payload of a chunked HTTP/1.1 body. */
+function unchunk(raw) {
+  let out = "";
+  for (let at = 0; ;) {
+    const eol = raw.indexOf("\r\n", at);
+    const size = parseInt(raw.slice(at, eol), 16);
+    if (!(size > 0)) return out;
+    out += raw.slice(eol + 2, eol + 2 + size);
+    at = eol + 2 + size + 2;
+  }
+}
+
 /**
  * Send one HTTP/1.1 request with a literal request target over a connection from `connect`.
  * Resolves { status, headers, body }, or { status: undefined } when no answer comes.
@@ -82,7 +94,8 @@ function send(connect, host, target, { method = "GET", headers = {}, body = "" }
       const [statusLine, ...headerLines] = text.slice(0, split).split("\r\n");
       const h = {};
       for (const l of headerLines) { const i = l.indexOf(":"); h[l.slice(0, i).toLowerCase()] = l.slice(i + 1).trim(); }
-      resolve({ status: Number(statusLine.split(" ")[1]), headers: h, body: text.slice(split + 4) });
+      const raw = text.slice(split + 4);
+      resolve({ status: Number(statusLine.split(" ")[1]), headers: h, body: /chunked/i.test(h["transfer-encoding"] ?? "") ? unchunk(raw) : raw });
     });
     sock.write(lines.join("\r\n") + "\r\n\r\n" + body);
   });
