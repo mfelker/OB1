@@ -40,7 +40,9 @@ services:
 
   cloudflared:
     profiles: [cloudflare]
-    image: cloudflare/cloudflared
+    image: cloudflare/cloudflared:2026.12.2
+    logging: *logging
+    networks: [stack]
     # A remotely managed tunnel: its public hostname routes to http://filter:8080 (research R5).
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:

@@ -146,3 +146,12 @@ test("U71 cloudflared takes TUNNEL_TOKEN from .env and runs the tunnel with --no
   assert.equal(cf.environment?.TUNNEL_TOKEN, ENV.TUNNEL_TOKEN);
   assert.deepEqual(cf.command, ["tunnel", "--no-autoupdate", "run"]);
 });
+
+test("U72 cloudflared publishes no port, rotates logs at 10m x 5, joins the external network and is pinned", { skip }, () => {
+  const c = config("cloudflare");
+  const cf = c.services.cloudflared;
+  assert.equal(cf.ports, undefined);
+  assert.deepEqual(cf.logging, ROTATION);
+  assert.deepEqual(Object.keys(cf.networks ?? {}), Object.keys(c.services.filter.networks));
+  assert.match(cf.image, /:\d{4}\.\d+\.\d+$/);
+});
