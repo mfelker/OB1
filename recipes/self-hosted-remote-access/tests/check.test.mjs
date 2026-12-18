@@ -260,3 +260,10 @@ test("U46 a W probe passes on 401 and on 404", async () => {
     assert.match(probeLine(r.out, "W1") ?? "", /^PASS W1 /, String(status));
   }
 });
+
+test("U47 a W probe fails on 200 and on 302", async () => {
+  for (const answer of [{ status: 200, body: "{}" }, { status: 302, headers: { location: "https://idp.example.com/authorize" } }]) {
+    const r = await check({ reply: withPathReply(W_PATHS[0], answer) });
+    assert.match(probeLine(r.out, "W1") ?? "", /^FAIL W1 /, String(answer.status));
+  }
+});
