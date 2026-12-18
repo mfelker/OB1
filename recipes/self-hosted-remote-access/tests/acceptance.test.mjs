@@ -52,7 +52,13 @@ test("A5 against a tunnel forwarding every path the check exits 1 and names each
   assert.match(r.out, /^FAIL G3 \/functions\/v1\/hello .*got 200/m);
   assert.match(r.out, /^FAIL G6 \/project\/default .*got 200/m);
 });
-test.todo("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known path fails naming that W probe");
+test("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known path fails naming that W probe", async () => {
+  const traversal = await checkThrough({ kind: "traversal" });
+  for (const id of ["T1", "T2", "T3", "T6", "T7"]) assert.ok(failing(traversal.out).includes(id), `${id} in ${traversal.out}`);
+  const signIn = { status: 200, headers: { "content-type": "application/json" }, body: '{"authorization_servers":["https://idp.example.com"]}' };
+  const wellKnown = await checkThrough({ answers: { "/.well-known/oauth-protected-resource": signIn } });
+  assert.deepEqual(failing(wellKnown.out), ["W1"]);
+});
 test.todo("A7 right key: K1 sees the six tools and K2 gets 401; wrong key: K1 fails with the public-access hint");
 test.todo("A8 an address resolving to a tailnet address gives FAIL vantage, exit 1, and the tunnel receives nothing");
 test.todo("A9 without a profile nothing starts, and the recipe defines only tunnel-side services on an external network");
