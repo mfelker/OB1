@@ -306,3 +306,11 @@ test("U52 when any probe fails, the last line is RESULT fail with the exact coun
   assert.equal(r.out.split("\n").at(-1), "RESULT fail (2 failing: T7, G4)");
   assert.equal(r.code, 1);
 });
+
+test("U53 when K1 and K2 both get 401 without a Bearer challenge, the output adds the FUNCTIONS_VERIFY_JWT hint", async () => {
+  const gatewayJwt = (q) => (q.target === "/" ? { status: 401, body: '{"msg":"Invalid JWT"}' } : { status: 404 });
+  const r = await check({ reply: gatewayJwt });
+  assert.match(r.out, /check FUNCTIONS_VERIFY_JWT=false/);
+  const wrongKey = await check({ reply: publicAddress({ key: "a-different-public-key-000000000000" }) });
+  assert.doesNotMatch(wrongKey.out, /FUNCTIONS_VERIFY_JWT/);
+});

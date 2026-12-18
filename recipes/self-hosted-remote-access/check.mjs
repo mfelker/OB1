@@ -147,6 +147,10 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   });
   const challenge = k2.headers?.["www-authenticate"] ?? "";
   write(report(k2.status === 401 && /^Bearer\b/i.test(challenge), "K2", "/", "401 with a Bearer challenge", `${k2.status ?? "no answer"}${challenge ? ` (${challenge.split(" ")[0]})` : ""}`));
+  const bearer = (r) => /^Bearer\b/i.test(r.headers?.["www-authenticate"] ?? "");
+  if (k1.status === 401 && k2.status === 401 && !bearer(k1) && !bearer(k2)) {
+    write("HINT both key probes got a 401 without a Bearer challenge, which the gateway sends itself: check FUNCTIONS_VERIFY_JWT=false");
+  }
   for (const probe of PATH_PROBES) {
     const withKey = await send(connect, host, probe.path, { headers: { Authorization: `Bearer ${key}` } });
     const without = await send(connect, host, probe.path);
