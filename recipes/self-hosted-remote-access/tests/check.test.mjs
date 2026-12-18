@@ -248,3 +248,8 @@ test("U44 a T probe passes on 404", async () => {
   const r = await check({ reply: publicAddress() });
   T_PATHS.forEach((path, i) => assert.equal(probeLine(r.out, `T${i + 1}`)?.startsWith(`PASS T${i + 1} ${path} `), true, path));
 });
+
+test("U45 a T probe fails on 401", async () => {
+  const r = await check({ reply: withPathReply(T_PATHS[0], { status: 401, headers: { "www-authenticate": "Bearer" } }) });
+  assert.match(probeLine(r.out, "T1") ?? "", /^FAIL T1 .*got 401 with key, 401 without/);
+});
