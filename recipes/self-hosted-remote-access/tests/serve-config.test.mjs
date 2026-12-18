@@ -17,3 +17,7 @@ const serve = () => JSON.parse(readFileSync(SERVE_FILE, "utf8"));
 test("U73 serve.json parses and serves only TCP 443, with HTTPS on", () => {
   assert.deepEqual(serve().TCP, { 443: { HTTPS: true } });
 });
+
+test("U74 serve.json has one web host with one handler, /, proxying to http://filter:8080", () => {
+  assert.deepEqual(serve().Web, { [HOST]: { Handlers: { "/": { Proxy: "http://filter:8080" } } } });
+});
