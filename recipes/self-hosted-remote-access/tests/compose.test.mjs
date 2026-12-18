@@ -1,0 +1,48 @@
+/**
+ * compose.test.mjs: unit tests U57-U72 for docker-compose.yml (contracts/compose.md).
+ *
+ * Each test reads the result of the real `docker compose config` for this folder, with a throwaway
+ * env file standing in for the recipe's `.env`. No container is ever started. Without docker the
+ * tests are skipped by node:test (reported as skipped, never as passed), as in spec 006.
+ *
+ * Run: node --test tests/compose.test.mjs   (from recipes/self-hosted-remote-access/)
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RECIPE = fileURLToPath(new URL("..", import.meta.url));
+const hasDocker = spawnSync("docker", ["compose", "version"], { stdio: "ignore" }).status === 0;
+const skip = hasDocker ? false : "docker compose is not available";
+
+/** Placeholder settings the throwaway env file carries (test values, not secrets). */
+const ENV = {
+  OB1_STACK_NETWORK: "test-stack_default",
+  TS_AUTHKEY: "tskey-auth-test-placeholder",
+  TS_HOSTNAME: "ob1-brain-test",
+  TUNNEL_TOKEN: "test-tunnel-token-placeholder",
+};
+
+/** Run `docker compose <args>` for the recipe with `env` as its env file; returns stdout. */
+function compose(args, env = ENV) {
+  const dir = mkdtempSync(join(tmpdir(), "ob1-compose-"));
+  try {
+    const envFile = join(dir, ".env");
+    writeFileSync(envFile, Object.entries(env).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
+    const r = spawnSync("docker", ["compose", "--project-directory", RECIPE, "--env-file", envFile, ...args], {
+      encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME, DOCKER_HOST: process.env.DOCKER_HOST ?? "" },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+const services = (profile) => compose([...(profile ? ["--profile", profile] : []), "config", "--services"]).split("\n").filter(Boolean).sort();
+
+test("U58 --profile funnel gives exactly filter and tailscale", { skip }, () => {
+  assert.deepEqual(services("funnel"), ["filter", "tailscale"]);
+});

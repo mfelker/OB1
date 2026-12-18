@@ -1,0 +1,9 @@
+# Remote access to spec 006's self-hosted brain through a tunnel (contracts/compose.md).
+# Nothing starts without a profile: `docker compose --profile funnel up -d` turns remote access on.
+services:
+  filter:
+    profiles: [funnel]
+    image: node
+  tailscale:
+    profiles: [funnel]
+    image: tailscale/tailscale
