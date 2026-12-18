@@ -4,6 +4,7 @@
  * Usage: OB1_PUBLIC_KEY=... node check.mjs <public HTTPS address>
  */
 import { fileURLToPath } from "node:url";
+import net from "node:net";
 
 const USAGE = "usage: node check.mjs <public HTTPS address>   (the public key comes from OB1_PUBLIC_KEY)";
 
@@ -29,4 +30,33 @@ export function main(argv, env = process.env) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
+}
+
+/** Address ranges a correct vantage point never resolves the public address into (FR-018). */
+const REFUSED_RANGES = [
+  ["tailnet", "100.64.0.0", 10, "ipv4"],
+];
+
+/** The label of the refused range `ip` is in, or undefined. */
+function refusedRange(ip) {
+  const family = net.isIPv6(ip) ? "ipv6" : "ipv4";
+  for (const [label, base, prefix, fam] of REFUSED_RANGES) {
+    const list = new net.BlockList();
+    list.addSubnet(base, prefix, fam);
+    if (fam === family && list.check(ip, family)) return `${label} ${base}/${prefix}`;
+  }
+  return undefined;
+}
+
+/** Run every probe; returns the exit status. */
+export async function runCheck({ address, key, resolve, connect, write }) {
+  const host = new URL(address).hostname;
+  for (const ip of await resolve(host)) {
+    const range = refusedRange(ip);
+    if (range) {
+      write(`FAIL V1 vantage: ${host} resolves to ${ip} (${range}); run the check from a machine off the tailnet and off the stack's network`);
+      return 1;
+    }
+  }
+  return 0;
 }

@@ -11,6 +11,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runCheck } from "../check.mjs";
+import { startTunnel, TUNNEL_ADDRESS } from "./helpers/tls.mjs";
 
 const CHECK_FILE = fileURLToPath(new URL("../check.mjs", import.meta.url));
 const SAMPLE_KEY = "Zx7Qp2Lm9Vt4Rk8Wn3Yh6Jd1Fs5Gb0Ce";
@@ -38,5 +40,30 @@ test("U23 with OB1_PUBLIC_KEY unset or empty the CLI exits 2", () => {
     const r = cli(["https://brain.test/"], env);
     assert.equal(r.code, 2, r.out);
     assert.match(r.out, /OB1_PUBLIC_KEY is not set/);
+  }
+});
+
+/**
+ * Run the check against a fake tunnel answering with `reply`, with the tunnel host resolving to
+ * `addresses`. Returns { code, out, requests }.
+ */
+async function check({ addresses = [PUBLIC_IP], reply, key = SAMPLE_KEY } = {}) {
+  const tunnel = await startTunnel(reply);
+  const lines = [];
+  try {
+    const code = await runCheck({ address: TUNNEL_ADDRESS, key, resolve: async () => addresses, connect: tunnel.connect, write: (l) => lines.push(l) });
+    return { code, out: lines.join("\n"), requests: tunnel.requests };
+  } finally { await tunnel.close(); }
+}
+
+/** A documentation address (TEST-NET-3), outside every refused range. */
+const PUBLIC_IP = "203.0.113.10";
+
+test("U24 an address in 100.64.0.0/10 gives FAIL vantage, exit 1, and the tunnel receives nothing", async () => {
+  for (const ip of ["100.64.0.0", "100.127.255.255"]) {
+    const r = await check({ addresses: [ip] });
+    assert.equal(r.code, 1, ip);
+    assert.match(r.out, new RegExp(`^FAIL V1 vantage: .*${ip.replaceAll(".", "\\.")}`, "m"), ip);
+    assert.equal(r.requests.length, 0, ip);
   }
 });
