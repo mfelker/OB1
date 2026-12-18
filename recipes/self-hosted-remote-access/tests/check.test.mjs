@@ -220,3 +220,8 @@ test("U41 K2 fails on 401 without a Bearer challenge", async () => {
   const r = await check({ reply: withNoKeyReply({ status: 401 }) });
   assert.match(probeLine(r.out, "K2") ?? "", /^FAIL K2 /);
 });
+
+test("U42 K2 fails on 200", async () => {
+  const r = await check({ reply: withNoKeyReply({ status: 200, headers: { "www-authenticate": "Bearer" } }) });
+  assert.match(probeLine(r.out, "K2") ?? "", /^FAIL K2 .*got 200/);
+});
