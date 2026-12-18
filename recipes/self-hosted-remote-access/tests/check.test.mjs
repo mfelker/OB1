@@ -26,3 +26,9 @@ test("U21 with no address argument the CLI exits 2 with a usage line", () => {
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /^usage: node check\.mjs <public HTTPS address>/m);
 });
+
+test("U22 with an http:// address the CLI exits 2", () => {
+  const r = cli(["http://brain.test/"], { OB1_PUBLIC_KEY: SAMPLE_KEY });
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /only https:/);
+});

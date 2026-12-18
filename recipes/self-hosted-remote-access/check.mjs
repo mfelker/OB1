@@ -14,6 +14,12 @@ export function main(argv) {
     console.error(USAGE);
     return 2;
   }
+  let url;
+  try { url = new URL(address); } catch { url = null; }
+  if (url?.protocol !== "https:") {
+    console.error(`${USAGE}\nonly https: addresses are accepted`);
+    return 2;
+  }
   return 0;
 }
 
