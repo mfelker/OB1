@@ -26,6 +26,11 @@ export function createFilter({ upstream, log = () => {} }) {
       res.writeHead(up.statusCode, up.headers);
       up.pipe(res);
     });
+    out.on("error", () => {
+      if (res.headersSent) return res.destroy();
+      res.writeHead(502, { "content-length": "0" });
+      res.end();
+    });
     req.pipe(out);
   });
 }

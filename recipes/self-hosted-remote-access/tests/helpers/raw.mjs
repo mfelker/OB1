@@ -1,12 +1,14 @@
 /**
  * Send one HTTP/1.1 request with a literal request target (no client-side normalisation) over a
- * plain socket. Resolves { status, headers, body } where headers is a lower-cased map.
+ * plain socket. Resolves { status, headers, body } where headers is a lower-cased map; rejects with
+ * "no reply within <ms> ms" when nothing complete arrives in time.
  */
 import net from "node:net";
 
-export function rawRequest(port, target, { method = "GET", headers = {}, body = "" } = {}) {
+export function rawRequest(port, target, { method = "GET", headers = {}, body = "", timeoutMs = 8000 } = {}) {
   return new Promise((resolve, reject) => {
     const sock = net.connect(port, "127.0.0.1");
+    sock.setTimeout(timeoutMs, () => { sock.destroy(); reject(new Error(`no reply within ${timeoutMs} ms`)); });
     const lines = [`${method} ${target} HTTP/1.1`, "Host: tunnel.example-tailnet.ts.net", "Connection: close"];
     for (const [k, v] of Object.entries(headers)) lines.push(`${k}: ${v}`);
     if (body) lines.push(`Content-Length: ${Buffer.byteLength(body)}`);
