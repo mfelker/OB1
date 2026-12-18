@@ -16,7 +16,7 @@ import { runCheck } from "../check.mjs";
 import { startStack, PUBLIC_PATH } from "./helpers/stack.mjs";
 import { TUNNEL_ADDRESS } from "./helpers/tls.mjs";
 import { ENV, composeRaw, skip } from "./helpers/compose.mjs";
-import { copyFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeCheckout, writeFixtureClone, compose as stackCompose } from "../../self-hosted-supabase-mcp/tests/helpers/harness.mjs";
 
@@ -109,7 +109,27 @@ test("A12 changing MCP_PUBLIC_ACCESS_KEY leaves the recipe's compose config byte
     assert.equal(compose(args, { ...ENV, MCP_PUBLIC_ACCESS_KEY: "" }), before, profile);
   }
 });
-test.todo("A13 the README's Cloudflare section is marked untested, uses brain.example.com only, and ends with the check");
+/** The README section under the `## ` heading that starts with `title`, heading included. */
+function readmeSection(title) {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const start = readme.indexOf(`\n## ${title}`);
+  assert.notEqual(start, -1, `README has no "## ${title}" section`);
+  const end = readme.indexOf("\n## ", start + 1);
+  return readme.slice(start + 1, end === -1 ? undefined : end);
+}
+
+test("A13 the README's Cloudflare section is marked untested, uses brain.example.com only, and ends with the check", () => {
+  const section = readmeSection("Cloudflare");
+  const [heading, ...body] = section.split("\n");
+  assert.match(heading, /untested/i, "heading marks it untested");
+  assert.match(body.find((l) => l.trim()) ?? "", /untested/i, "the first line under the heading says untested");
+  const withoutLinkTargets = section.replace(/\]\([^)]*\)/g, "]");
+  const hosts = new Set(withoutLinkTargets.match(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|cloud|ts\.net)\b/gi) ?? []);
+  assert.deepEqual([...hosts], ["brain.example.com"]);
+  const lastLine = section.trimEnd().split("\n").filter((l) => l.trim() !== "```").at(-1);
+  assert.equal(lastLine, "node check.mjs https://brain.example.com/");
+  assert.match(section.trimEnd(), /```\s*$/, "the section ends with the check's code block");
+});
 const T_PATHS = ["/../setup-check", "/%2e%2e/setup-check", "/%2E%2E/setup-check", "/..%2fsetup-check", "/..%5csetup-check", "/%2e%2e/%2e%2e/hello", "/../../hello"];
 
 test("A14 a tunnel leaking any single answering path or traversal makes the check fail naming exactly that probe", { timeout: 60000 }, async () => {
