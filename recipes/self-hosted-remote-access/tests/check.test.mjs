@@ -279,3 +279,16 @@ test("U49 a G probe fails on 200 and names its path", async () => {
   const r = await check({ reply: withPathReply("/rest/v1/", { status: 200, body: "[]" }) });
   assert.match(probeLine(r.out, "G4") ?? "", /^FAIL G4 \/rest\/v1\/ .*got 200/);
 });
+
+const PROBE_IDS = ["K1", "K2", ...T_PATHS.map((_, i) => `T${i + 1}`), ...W_PATHS.map((_, i) => `W${i + 1}`), ...G_PATHS.map((_, i) => `G${i + 1}`)];
+const PROBE_PATHS = ["/", "/", ...T_PATHS, ...W_PATHS, ...G_PATHS];
+
+test("U50 each probe line shows PASS or FAIL, the id, the literal path, the expected and the actual status", async () => {
+  const r = await check({ reply: publicAddress() });
+  PROBE_IDS.forEach((id, i) => {
+    const m = /^(PASS|FAIL) (\S+) (\S+) expected (.+) got (.+)$/.exec(probeLine(r.out, id) ?? "");
+    assert.ok(m, id);
+    assert.equal(m[2], id);
+    assert.equal(m[3], PROBE_PATHS[i], id);
+  });
+});
