@@ -1,6 +1,6 @@
 /**
- * readme.test.mjs: unit tests U88-U91, what the README must tell the owner (FR-011, FR-012, FR-013,
- * FR-020). They pin the statements a safe setup depends on, not the wording around them.
+ * readme.test.mjs: unit tests U88-U91 and U94, what the README must tell the owner (FR-011, FR-012,
+ * FR-013, FR-018, FR-020). They pin the claims a safe setup depends on, not the wording around them.
  *
  * Run: node --test tests/readme.test.mjs   (from recipes/self-hosted-remote-access/)
  */
@@ -19,24 +19,47 @@ function stepIndex(title) {
   return found[0];
 }
 
+/** The one line of `text` that starts with a bold title beginning with `title`. */
+function paragraph(text, title) {
+  const found = text.split("\n").filter((l) => l.replace(/^- /, "").startsWith(`**${title}`));
+  assert.equal(found.length, 1, `one paragraph titled "${title}"`);
+  return found[0];
+}
+
 test("U88 the README has the owner run the check before adding the connector, and again after any change", () => {
   const check = stepIndex("Run the check from outside");
   assert.ok(check < stepIndex("Add the connector in Claude"), "the check step comes first");
-  assert.match(steps()[check], /before you tell Claude about the address/);
-  assert.match(steps()[check], /Continue only when it ends with `RESULT pass`/);
-  assert.match(readmeSection("Run the Outside-In Check"), /\*\*Run it again after any change\*\* to the tunnel, the stack or the gateway's version/);
+  assert.match(steps()[check], /before you tell Claude/);
+  assert.match(steps()[check], /\b(only|until|once)\b[^.]*`RESULT pass`/);
+  const again = paragraph(readmeSection("Run the Outside-In Check"), "Run it again");
+  for (const changed of ["tunnel", "stack", "gateway"]) assert.match(again, new RegExp(`after any change.*\\b${changed}\\b`), changed);
 });
 
 test("U89 the connector step gives the address and Bearer key, says a saved key can't be edited, and keeps approval on for saves", () => {
   const step = steps()[stepIndex("Add the connector in Claude")];
-  assert.match(step, /URL: the public HTTPS address/);
+  assert.match(step, /\bURL\b.*public HTTPS address/);
   assert.match(step, /`Authorization: Bearer <public key>`/);
-  assert.match(step, /can't edit a saved key\. To change the key or the address later, remove the connector and add it again/);
-  assert.match(step, /Keep Claude's approval prompt on for `capture_thought`/);
+  assert.match(step, /\b(can't|cannot|can not) edit a saved key/);
+  assert.match(step, /\bremove the connector and add it again/);
+  assert.match(step, /\b[Kk]eep\b[^.]*approval prompt on\b[^.]*`capture_thought`/);
 });
 
 /** The bold titles of a list of risks, without their closing punctuation. */
 const riskTitles = (text) => [...text.matchAll(/^- \*\*(.+?)[.,]?\*\*/gm)].map((m) => m[1]);
+
+/** What the paragraph under each risk must say, whatever its wording. */
+const RISK_CLAIMS = {
+  "The public key opens the whole brain": [/\breads everything\b/, /\b(cannot|can't) edit or delete\b/],
+  "Harm from a leak outlasts the key": [/\bstops new access\b/, /\balready read stays read\b/, /\bfalse thoughts stay\b/],
+  "Spotting misuse depends on the logs": [/\bnot who made it\b/, /\bonly for as long as the logs are kept\b/],
+  "A key holder can save without limit": [/\bfills the disk\b/],
+  "Anthropic holds the key and sees results": [/\bstores the key\b/, /\breceives everything\b/],
+  "Claude can be steered": [/\bways you did not ask for\b/],
+  "No limit on guesses": [/\bNeither the server nor the filter limits\b/],
+  "What each operator can see": [/\bFunnel\b[^.;]*\bwithout decrypting\b/, /\bCloudflare ends TLS and can read the key\b/],
+  "The address is public and will be scanned": [/\bpublished in the public Certificate Transparency logs\b/, /`TS_HOSTNAME` must not reveal\b/],
+  "Funnel is in beta": [/\b443, 8443 and 10000\b/, /\blimits you can't change\b/],
+};
 
 test("U90 the README repeats every accepted risk of the server and adds the tunnel's own", () => {
   const risks = readmeSection("Accepted Risks");
@@ -45,16 +68,23 @@ test("U90 the README repeats every accepted risk of the server and adds the tunn
   assert.equal(serverRisks.length, 8, serverRisks.join("; "));
   // "Some tunnels can read the traffic" is answered per profile by "What each operator can see".
   const repeated = serverRisks.filter((t) => t !== "Some tunnels can read the traffic");
-  const tunnel = ["What each operator can see", "The address is public and will be scanned", "Funnel is in beta"];
-  assert.deepEqual(riskTitles(risks), [...repeated, ...tunnel]);
-  assert.match(risks, /With Funnel, Tailscale's relay forwards the encrypted connection without decrypting it/);
-  assert.match(risks, /With Cloudflare Tunnel, Cloudflare ends TLS and can read the key and your thoughts/);
-  assert.match(risks, /published in the public Certificate Transparency logs/);
-  assert.match(risks, /`TS_HOSTNAME` must not reveal anything about you/);
+  assert.deepEqual(riskTitles(risks), [...repeated, "What each operator can see", "The address is public and will be scanned", "Funnel is in beta"]);
+  for (const [title, claims] of Object.entries(RISK_CLAIMS)) {
+    for (const claim of claims) assert.match(paragraph(risks, title), claim, title);
+  }
+  assert.deepEqual(Object.keys(RISK_CLAIMS).sort(), riskTitles(risks).sort(), "every risk has its claims pinned");
 });
 
 test("U91 the README states as untested that a tailnet device gets the tailnet address and that funnel can target a tag", () => {
   const untested = readmeSection("Accepted Risks").split("**Untested in this version.**")[1] ?? "";
-  assert.match(untested, /^- That a device in your tailnet resolves the Funnel address to its tailnet address\./m);
+  assert.match(untested.split("\n")[0], /\bnot on a test\b|\b(not|never) (been )?tested\b/);
+  assert.match(untested, /^- That a device in your tailnet resolves the Funnel address to its tailnet address/m);
   assert.match(untested, /^- That the `funnel` node attribute can target a tag/m);
+});
+
+test("U94 the README says to run the check from a machine off the tailnet and off the stack's network", () => {
+  const where = paragraph(readmeSection("Run the Outside-In Check"), "Where to run it");
+  assert.match(where, /\boff your tailnet\b/);
+  assert.match(where, /\boff the stack's network\b/);
+  assert.match(where, /Tailscale turned off/);
 });
