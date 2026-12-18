@@ -167,3 +167,13 @@ test("U15 hop-by-hop headers, and any header named in Connection, are not forwar
     assert.equal(seen["x-end-to-end"], "kept");
   });
 });
+
+test("U16 the upstream's status, headers and body are returned unchanged", async () => {
+  const BODY = '{"error":"unauthorized"}';
+  await withFilter(async ({ port }) => {
+    const res = await rawRequest(port, "/");
+    assert.equal(res.status, 401);
+    assert.equal(res.headers["www-authenticate"], 'Bearer realm="public"');
+    assert.equal(res.body, BODY);
+  }, (_req, res) => { res.writeHead(401, { "WWW-Authenticate": 'Bearer realm="public"', "Content-Length": BODY.length }); res.end(BODY); });
+});
