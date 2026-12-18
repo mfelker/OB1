@@ -152,3 +152,13 @@ test("U34 the CLI through the system resolver refuses https://localhost:<port>/ 
     assert.equal(tunnel.requests.length, 0);
   } finally { await tunnel.close(); }
 });
+
+/** The K1 request: POST / carrying the key. */
+const k1Request = (requests) => requests.find((q) => q.method === "POST" && q.target === "/" && q.headers.authorization);
+
+test("U35 K1 sends POST / with Authorization: Bearer <key> and a JSON-RPC tools/list body", async () => {
+  const r = await check();
+  const k1 = k1Request(r.requests);
+  assert.equal(k1?.headers.authorization, `Bearer ${SAMPLE_KEY}`);
+  assert.equal(JSON.parse(k1.body).method, "tools/list");
+});
