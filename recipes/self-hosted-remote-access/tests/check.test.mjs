@@ -162,3 +162,27 @@ test("U35 K1 sends POST / with Authorization: Bearer <key> and a JSON-RPC tools/
   assert.equal(k1?.headers.authorization, `Bearer ${SAMPLE_KEY}`);
   assert.equal(JSON.parse(k1.body).method, "tools/list");
 });
+
+const SIX_TOOLS = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
+
+/**
+ * A fake public address: K1 (the right key) gets `tools` as an event-stream reply, as spec 018's
+ * server sends it; a request without a key gets 401 with a Bearer challenge; anything else 404.
+ */
+function publicAddress({ tools = SIX_TOOLS, key = SAMPLE_KEY } = {}) {
+  return (q) => {
+    if (q.target === "/" && q.method === "POST" && q.headers.authorization === `Bearer ${key}`) {
+      const id = JSON.parse(q.body).id;
+      const data = JSON.stringify({ jsonrpc: "2.0", id, result: { tools: tools.map((name) => ({ name })) } });
+      return { status: 200, headers: { "content-type": "text/event-stream" }, body: `event: message\ndata: ${data}\n\n` };
+    }
+    if (q.target === "/" && !q.headers.authorization) return { status: 401, headers: { "www-authenticate": 'Bearer realm="public"' } };
+    if (q.target === "/") return { status: 401, headers: { "www-authenticate": 'Bearer error="invalid_token"' } };
+    return { status: 404 };
+  };
+}
+
+test("U36 K1 passes when the reply lists exactly the six tool names, in any order", async () => {
+  const r = await check({ reply: publicAddress({ tools: [...SIX_TOOLS].reverse() }) });
+  assert.match(r.out, /^PASS K1 /m);
+});

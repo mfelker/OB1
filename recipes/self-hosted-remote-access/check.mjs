@@ -87,6 +87,23 @@ function send(connect, host, target, { method = "GET", headers = {}, body = "" }
   });
 }
 
+const SIX_TOOLS = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
+
+/** The tool names in a tools/list reply sent as JSON or as an event stream, or undefined. */
+function toolNames(body) {
+  const candidates = [body, ...body.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5))];
+  for (const text of candidates) {
+    try {
+      const tools = JSON.parse(text)?.result?.tools;
+      if (Array.isArray(tools)) return tools.map((t) => t.name);
+    } catch { /* not this candidate */ }
+  }
+  return undefined;
+}
+
+/** One probe line: verdict, id, literal path, expected and actual. */
+const line = (ok, id, path, expected, actual) => `${ok ? "PASS" : "FAIL"} ${id} ${path} expected ${expected} got ${actual}`;
+
 /** Run every probe; returns the exit status. */
 export async function runCheck({ address, key, resolve, connect, write }) {
   const host = new URL(address).hostname;
@@ -99,11 +116,14 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     }
   }
   write(`PASS V1 vantage: ${host} resolves to ${ips.join(", ")}`);
-  await send(connect, host, "/", {
+  const k1 = await send(connect, host, "/", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
   });
+  const names = k1.status === 200 ? toolNames(k1.body) : undefined;
+  const k1ok = names !== undefined && names.length === SIX_TOOLS.length && SIX_TOOLS.every((n) => names.includes(n));
+  write(line(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`));
   return 0;
 }
 
