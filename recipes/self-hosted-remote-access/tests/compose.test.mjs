@@ -134,13 +134,22 @@ test("U71 cloudflared takes TUNNEL_TOKEN from .env and runs the tunnel with --no
   assert.deepEqual(cf.command, ["tunnel", "--no-autoupdate", "run"]);
 });
 
-test("U72 cloudflared publishes no port, rotates logs at 10m x 5, joins the external network and is pinned", { skip }, () => {
+test("U72a cloudflared publishes no host port", { skip }, () => {
+  assert.equal(config("cloudflare").services.cloudflared.ports, undefined);
+});
+
+test("U72b cloudflared uses json-file logging at 10m x 5", { skip }, () => {
+  assert.deepEqual(config("cloudflare").services.cloudflared.logging, ROTATION);
+});
+
+test("U72c cloudflared joins only the external network named by OB1_STACK_NETWORK", { skip }, () => {
   const c = config("cloudflare");
-  const cf = c.services.cloudflared;
-  assert.equal(cf.ports, undefined);
-  assert.deepEqual(cf.logging, ROTATION);
-  assert.deepEqual(Object.keys(cf.networks ?? {}), Object.keys(c.services.filter.networks));
-  assert.match(cf.image, /:\d{4}\.\d+\.\d+$/);
+  const joined = Object.keys(c.services.cloudflared.networks ?? {}).map((k) => [c.networks[k].external, c.networks[k].name]);
+  assert.deepEqual(joined, [[true, ENV.OB1_STACK_NETWORK]]);
+});
+
+test("U72d cloudflared's image is pinned to a version tag", { skip }, () => {
+  assert.match(config("cloudflare").services.cloudflared.image, /:\d{4}\.\d+\.\d+$/);
 });
 
 
