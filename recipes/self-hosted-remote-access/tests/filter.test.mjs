@@ -228,7 +228,7 @@ const FILTER_FILE = fileURLToPath(new URL("../filter/filter.mjs", import.meta.ur
 const OBSERVER = new URL("./helpers/observe-child.mjs", import.meta.url).href;
 
 /**
- * Run the filter as a program with `env`. Once it listens, `fn` gets { port, address, requestedPort,
+ * Run the filter as a program with `env`. Once it listens, `fn` gets { port, requestedPort, requestedHost,
  * envReads(), stdout() }; see tests/helpers/observe-child.mjs.
  */
 async function withProgram(env, fn) {
@@ -248,9 +248,9 @@ async function withProgram(env, fn) {
 test("U81 run as a program, the filter listens on PORT, forwards / to UPSTREAM and logs to stdout", { timeout: 10000 }, async () => {
   const upstream = await startUpstream();
   try {
-    await withProgram({ PORT: "18473", UPSTREAM: upstream.url }, async ({ port, address, requestedPort, stdout }) => {
+    await withProgram({ PORT: "18473", UPSTREAM: upstream.url }, async ({ port, requestedPort, requestedHost, stdout }) => {
       assert.equal(requestedPort, 18473);
-      assert.ok(["::", "0.0.0.0"].includes(address), `listens on every interface, so the tunnel container reaches it: ${address}`);
+      assert.equal(requestedHost, "every interface", "the tunnel container must reach it");
       const res = await rawRequest(port, "/");
       assert.equal(res.status, 200);
       assert.deepEqual(upstream.requests.map((r) => r.target), [PUBLIC_PATH]);
@@ -269,6 +269,9 @@ test("U20 the filter reads only PORT and UPSTREAM from its environment, even whe
   });
 });
 
-test("U20b the filter's source names no key, secret or token setting", () => {
-  assert.doesNotMatch(readFileSync(FILTER_FILE, "utf8"), /\b[A-Z0-9_]*(KEY|SECRET|TOKEN)\b/);
+test("U20b the filter's source names no key setting and reads only UPSTREAM and PORT from its environment", () => {
+  const source = readFileSync(FILTER_FILE, "utf8");
+  const read = [...source.matchAll(/process\.env\.([A-Za-z_][A-Za-z0-9_]*)|process\.env\[/g)].map((m) => m[1] ?? "<computed>");
+  assert.deepEqual([...new Set(read)].sort(), ["PORT", "UPSTREAM"]);
+  assert.doesNotMatch(source, /KEY|SECRET|TOKEN/i);
 });
