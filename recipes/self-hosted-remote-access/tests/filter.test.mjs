@@ -43,3 +43,15 @@ test("U2 a query on / is kept on the forwarded public address path", async () =>
     assert.deepEqual(upstream.requests.map((r) => r.target), [`${PUBLIC_PATH}?a=1&b=2`]);
   });
 });
+
+/** Assert `target` gets 404 with an empty body and never reaches the upstream. */
+async function assertRefused(port, upstream, target, opts) {
+  const res = await rawRequest(port, target, opts);
+  assert.equal(res.status, 404, target);
+  assert.equal(res.body, "", target);
+  assert.deepEqual(upstream.requests.map((r) => r.target), [], target);
+}
+
+test("U3 /x gets 404 with an empty body and the upstream records no request", async () => {
+  await withFilter(({ port, upstream }) => assertRefused(port, upstream, "/x"));
+});
