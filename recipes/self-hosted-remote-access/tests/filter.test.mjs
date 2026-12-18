@@ -12,6 +12,7 @@ import http from "node:http";
 import net from "node:net";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { createFilter } from "../filter/filter.mjs";
 import { startUpstream } from "./helpers/upstream.mjs";
 import { rawRequest } from "./helpers/raw.mjs";
@@ -250,4 +251,11 @@ test("U81 run as a program, the filter listens on PORT, forwards / to UPSTREAM a
     child.kill();
     await upstream.close();
   }
+});
+
+test("U20 the filter's source names no key setting and reads only UPSTREAM and PORT from its environment", () => {
+  const source = readFileSync(FILTER_FILE, "utf8");
+  const read = [...source.matchAll(/process\.env\.([A-Za-z_][A-Za-z0-9_]*)|process\.env\[/g)].map((m) => m[1] ?? "<computed>");
+  assert.deepEqual([...new Set(read)].sort(), ["PORT", "UPSTREAM"]);
+  assert.doesNotMatch(source, /KEY|SECRET|TOKEN/i);
 });
