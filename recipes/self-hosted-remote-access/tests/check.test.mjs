@@ -45,13 +45,14 @@ test("U23 with OB1_PUBLIC_KEY unset or empty the CLI exits 2", () => {
 
 /**
  * Run the check against a fake tunnel answering with `reply`, with the tunnel host resolving to
- * `addresses`. Returns { code, out, requests }.
+ * `addresses`. `wrap` may change each client socket before the check uses it. Returns
+ * { code, out, requests }.
  */
-async function check({ addresses = [PUBLIC_IP], reply, key = SAMPLE_KEY } = {}) {
+async function check({ addresses = [PUBLIC_IP], reply, key = SAMPLE_KEY, wrap = (sock) => sock } = {}) {
   const tunnel = await startTunnel(reply);
   const lines = [];
   try {
-    const code = await runCheck({ address: TUNNEL_ADDRESS, key, resolve: async () => addresses, connect: tunnel.connect, write: (l) => lines.push(l) });
+    const code = await runCheck({ address: TUNNEL_ADDRESS, key, resolve: async () => addresses, connect: (options) => wrap(tunnel.connect(options)), write: (l) => lines.push(l) });
     return { code, out: lines.join("\n"), requests: tunnel.requests };
   } finally { await tunnel.close(); }
 }
@@ -347,6 +348,21 @@ test("U56 a probe that gets no answer is a FAIL with actual no answer, the rest 
   const r = await check({ reply: (q) => (q.target === W_PATHS[1] ? { destroy: true } : base(q)) });
   assert.match(probeLine(r.out, "W2") ?? "", /^FAIL W2 .*got no answer with key, no answer without$/);
   assert.match(probeLine(r.out, "G6") ?? "", /^PASS G6 /);
+  assert.equal(r.code, 1);
+});
+
+test("U56b a probe whose connection fails with an error is a FAIL with actual no answer, and the rest still run", async () => {
+  /** Fail the client socket with a connection error when it sends the W2 request. */
+  const failW2 = (sock) => {
+    const write = sock.write.bind(sock);
+    sock.write = (request, ...rest) => (request.startsWith(`GET ${W_PATHS[1]} `)
+      ? sock.destroy(Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }))
+      : write(request, ...rest));
+    return sock;
+  };
+  const r = await check({ reply: publicAddress(), wrap: failW2 });
+  assert.equal(probeLine(r.out, "W2"), `FAIL W2 ${W_PATHS[1]} expected 401 or 404 got no answer with key, no answer without`);
+  assert.equal(r.out.split("\n").at(-1), "RESULT fail (1 failing: W2)");
   assert.equal(r.code, 1);
 });
 
