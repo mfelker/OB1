@@ -143,3 +143,12 @@ test("U13 the upstream sees its own host in Host, not the tunnel's ts.net host",
     assert.equal(upstream.requests[0].headers.host, `127.0.0.1:${upstream.port}`);
   });
 });
+
+const SAMPLE_BEARER = "Bearer sample-public-key-for-tests";
+
+test("U14 Authorization reaches the upstream unchanged", async () => {
+  await withFilter(async ({ port, upstream }) => {
+    await rawRequest(port, "/", { headers: { Authorization: SAMPLE_BEARER } });
+    assert.equal(upstream.requests[0].headers.authorization, SAMPLE_BEARER);
+  });
+});
