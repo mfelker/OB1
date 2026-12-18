@@ -100,3 +100,11 @@ test("U66 the filter service targets http://api-gw:8000 and listens on 8080", { 
   assert.equal(env.UPSTREAM, "http://api-gw:8000");
   assert.equal(env.PORT, "8080");
 });
+
+test("U85 the filter service runs filter/filter.mjs from a read-only mount of the recipe's filter folder", { skip }, () => {
+  const f = config("funnel").services.filter;
+  const mount = (f.volumes ?? []).find((v) => v.type === "bind" && v.source === join(RECIPE, "filter"));
+  assert.ok(mount, JSON.stringify(f.volumes));
+  assert.equal(mount.read_only, true);
+  assert.deepEqual(f.command, ["node", `${mount.target}/filter.mjs`]);
+});
