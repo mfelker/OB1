@@ -140,3 +140,9 @@ test("U69 no recipe service is named after, or depends_on, a spec 006 service", 
 test("U70 --profile cloudflare gives exactly filter and cloudflared", { skip }, () => {
   assert.deepEqual(services("cloudflare"), ["cloudflared", "filter"]);
 });
+
+test("U71 cloudflared takes TUNNEL_TOKEN from .env and runs the tunnel with --no-autoupdate", { skip }, () => {
+  const cf = config("cloudflare").services.cloudflared;
+  assert.equal(cf.environment?.TUNNEL_TOKEN, ENV.TUNNEL_TOKEN);
+  assert.deepEqual(cf.command, ["tunnel", "--no-autoupdate", "run"]);
+});
