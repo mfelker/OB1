@@ -88,3 +88,9 @@ test("U64 TS_SERVE_CONFIG names a file inside a directory bind mount of tunnel/f
   assert.ok(mount, JSON.stringify(ts.volumes));
   assert.equal(ts.environment?.TS_SERVE_CONFIG, `${mount.target}/serve.json`);
 });
+
+test("U65 TS_AUTHKEY and TS_HOSTNAME take their values from the recipe's .env", { skip }, () => {
+  const env = config("funnel").services.tailscale.environment ?? {};
+  assert.equal(env.TS_AUTHKEY, ENV.TS_AUTHKEY);
+  assert.equal(env.TS_HOSTNAME, ENV.TS_HOSTNAME);
+});
