@@ -57,3 +57,9 @@ const config = (profile, env) => JSON.parse(compose(["--profile", profile, "conf
 test("U59 no funnel-profile service publishes a host port", { skip }, () => {
   for (const [name, svc] of Object.entries(config("funnel").services)) assert.equal(svc.ports, undefined, name);
 });
+
+const ROTATION = { driver: "json-file", options: { "max-size": "10m", "max-file": "5" } };
+
+test("U60 every funnel-profile service uses json-file logging at 10m x 5", { skip }, () => {
+  for (const [name, svc] of Object.entries(config("funnel").services)) assert.deepEqual(svc.logging, ROTATION, name);
+});
