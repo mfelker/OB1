@@ -19,6 +19,10 @@ services:
     image: tailscale/tailscale:v1.106.6
     environment:
       TS_USERSPACE: "true"
+      # A directory mount, so the container sees edits to serve.json (VP-011).
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ./tunnel/funnel:/config:ro
     logging: *logging
     networks: [stack]
 

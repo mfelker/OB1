@@ -81,3 +81,10 @@ test("U62 every funnel-profile image is pinned to a version tag, none latest or 
 test("U63 tailscale runs in userspace mode", { skip }, () => {
   assert.equal(config("funnel").services.tailscale.environment?.TS_USERSPACE, "true");
 });
+
+test("U64 TS_SERVE_CONFIG names a file inside a directory bind mount of tunnel/funnel", { skip }, () => {
+  const ts = config("funnel").services.tailscale;
+  const mount = (ts.volumes ?? []).find((v) => v.type === "bind" && v.source === join(RECIPE, "tunnel", "funnel"));
+  assert.ok(mount, JSON.stringify(ts.volumes));
+  assert.equal(ts.environment?.TS_SERVE_CONFIG, `${mount.target}/serve.json`);
+});
