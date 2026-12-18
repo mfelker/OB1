@@ -36,3 +36,10 @@ test("U1 a request for exactly / is forwarded to the upstream as the public addr
     assert.deepEqual(upstream.requests.map((r) => r.target), [PUBLIC_PATH]);
   });
 });
+
+test("U2 a query on / is kept on the forwarded public address path", async () => {
+  await withFilter(async ({ port, upstream }) => {
+    await rawRequest(port, "/?a=1&b=2");
+    assert.deepEqual(upstream.requests.map((r) => r.target), [`${PUBLIC_PATH}?a=1&b=2`]);
+  });
+});
