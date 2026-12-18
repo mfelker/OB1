@@ -47,7 +47,8 @@ test("A4 against a correct tunnel the check exits 0, prints one line per probe a
   assert.equal(r.code, 0, r.out);
   const lines = r.out.split("\n");
   assert.equal(lines.at(-1), "RESULT pass");
-  assert.equal(lines.filter((l) => /^PASS (V1|K\d|T\d|W\d|G\d) /.test(l)).length, 19, r.out);
+  const PROBES = 1 + 2 + 7 + 3 + 6; // V1, K, T, W, G
+  assert.equal(lines.filter((l) => /^PASS (V1|K\d|T\d|W\d|G\d) /.test(l)).length, PROBES, r.out);
   assert.equal(r.out.includes(PUBLIC_KEY), false);
 });
 test("A5 against a tunnel forwarding every path the check exits 1 and names each probe that answers through it", async () => {
@@ -61,7 +62,8 @@ test("A5 against a tunnel forwarding every path the check exits 1 and names each
 });
 test("A6 traversal-forwarding tunnel fails naming each T probe; a 200 well-known path fails naming that W probe", async () => {
   const traversal = await checkThrough({ kind: "traversal" });
-  for (const id of ["T1", "T2", "T3", "T6", "T7"]) assert.ok(failing(traversal.out).includes(id), `${id} in ${traversal.out}`);
+  // This tunnel joins `/` to the public address as `/public/`, which is not the public address, so K1 and K2 fail too.
+  assert.deepEqual(failing(traversal.out), ["K1", "K2", "T1", "T2", "T3", "T4", "T5", "T6", "T7"]);
   const signIn = { status: 200, headers: { "content-type": "application/json" }, body: '{"authorization_servers":["https://idp.example.com"]}' };
   const wellKnown = await checkThrough({ answers: { "/.well-known/oauth-protected-resource": signIn } });
   assert.deepEqual(failing(wellKnown.out), ["W1"]);
