@@ -51,12 +51,14 @@ function refusedRange(ip) {
 /** Run every probe; returns the exit status. */
 export async function runCheck({ address, key, resolve, connect, write }) {
   const host = new URL(address).hostname;
-  for (const ip of await resolve(host)) {
+  const ips = await resolve(host);
+  for (const ip of ips) {
     const range = refusedRange(ip);
     if (range) {
       write(`FAIL V1 vantage: ${host} resolves to ${ip} (${range}); run the check from a machine off the tailnet and off the stack's network`);
       return 1;
     }
   }
+  write(`PASS V1 vantage: ${host} resolves to ${ips.join(", ")}`);
   return 0;
 }

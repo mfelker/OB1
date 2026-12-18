@@ -67,3 +67,26 @@ test("U24 an address in 100.64.0.0/10 gives FAIL vantage, exit 1, and the tunnel
     assert.equal(r.requests.length, 0, ip);
   }
 });
+
+/** Assert `ips` pass the vantage probe. */
+async function assertVantagePasses(ips) {
+  for (const ip of ips) {
+    const r = await check({ addresses: [ip] });
+    assert.match(r.out, /^PASS V1 vantage/m, ip);
+    assert.doesNotMatch(r.out, /FAIL V1/, ip);
+  }
+}
+
+/** Assert `ips` each fail the vantage probe with exit 1 and nothing sent. */
+async function assertVantageRefused(ips) {
+  for (const ip of ips) {
+    const r = await check({ addresses: [ip] });
+    assert.equal(r.code, 1, ip);
+    assert.match(r.out, /^FAIL V1 vantage: /m, ip);
+    assert.equal(r.requests.length, 0, ip);
+  }
+}
+
+test("U25 addresses just outside 100.64.0.0/10 pass V1", async () => {
+  await assertVantagePasses(["100.63.255.255", "100.128.0.0"]);
+});
