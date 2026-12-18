@@ -10,7 +10,7 @@ x-logging: &logging
 
 services:
   filter:
-    profiles: [funnel]
+    profiles: [funnel, cloudflare]
     image: node:26.13.0-alpine
     environment:
       UPSTREAM: http://api-gw:8000
@@ -37,6 +37,10 @@ services:
       - tailscale-state:/var/lib/tailscale
     logging: *logging
     networks: [stack]
+
+  cloudflared:
+    profiles: [cloudflare]
+    image: cloudflare/cloudflared
 
 volumes:
   tailscale-state:

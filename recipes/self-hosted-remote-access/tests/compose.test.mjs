@@ -136,3 +136,7 @@ test("U69 no recipe service is named after, or depends_on, a spec 006 service", 
     }
   }
 });
+
+test("U70 --profile cloudflare gives exactly filter and cloudflared", { skip }, () => {
+  assert.deepEqual(services("cloudflare"), ["cloudflared", "filter"]);
+});
