@@ -164,3 +164,15 @@ test("019/U76 the overlay and setup.sh never set FUNCTIONS_VERIFY_JWT, so the pi
 test("019/U77 functions gets MCP_PUBLIC_ACCESS_KEY as an empty value when .env doesn't set it", { skip }, () => {
   assert.equal(config()["functions"].environment.MCP_PUBLIC_ACCESS_KEY, "");
 });
+
+test("019/U78 functions gets the .env value of MCP_PUBLIC_ACCESS_KEY when it is set", { skip }, () => {
+  const PUBLIC_KEY = "test-public-access-key";
+  const co = stack();
+  try {
+    const envFile = join(co.recipe, "supabase", "docker", ".env");
+    writeFileSync(envFile, `${readFileSync(envFile, "utf8")}MCP_PUBLIC_ACCESS_KEY=${PUBLIC_KEY}\n`);
+    const r = compose(co, ["config", "--format", "json"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).services.functions.environment.MCP_PUBLIC_ACCESS_KEY, PUBLIC_KEY);
+  } finally { co.cleanup(); }
+});
