@@ -13,6 +13,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runCheck } from "../check.mjs";
 import { startTunnel, TUNNEL_ADDRESS } from "./helpers/tls.mjs";
+import { SIX_TOOLS } from "./helpers/stack.mjs";
 
 const CHECK_FILE = fileURLToPath(new URL("../check.mjs", import.meta.url));
 const SAMPLE_KEY = "Zx7Qp2Lm9Vt4Rk8Wn3Yh6Jd1Fs5Gb0Ce";
@@ -168,8 +169,6 @@ test("U35 K1 sends POST / with Authorization: Bearer <key> and a JSON-RPC tools/
   assert.equal(k1?.headers.authorization, `Bearer ${SAMPLE_KEY}`);
   assert.equal(JSON.parse(k1.body).method, "tools/list");
 });
-
-const SIX_TOOLS = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
 
 /**
  * A fake public address: K1 (the right key) gets `tools` as an event-stream reply, as spec 018's

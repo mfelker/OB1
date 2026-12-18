@@ -16,8 +16,7 @@ import { readFileSync } from "node:fs";
 import { createFilter } from "../filter/filter.mjs";
 import { startUpstream } from "./helpers/upstream.mjs";
 import { rawRequest } from "./helpers/raw.mjs";
-
-const PUBLIC_PATH = "/functions/v1/self-hosted-llm-mcp/public";
+import { PUBLIC_PATH } from "./helpers/stack.mjs";
 
 /** The filter in front of a fresh fake upstream; `run(fn)` cleans both up. */
 async function withFilter(fn, reply) {
