@@ -176,3 +176,7 @@ test("019/U78 functions gets the .env value of MCP_PUBLIC_ACCESS_KEY when it is 
     assert.equal(JSON.parse(r.stdout).services.functions.environment.MCP_PUBLIC_ACCESS_KEY, PUBLIC_KEY);
   } finally { co.cleanup(); }
 });
+
+test("019/U79 functions uses json-file logging with max-size 10m and max-file 5", { skip }, () => {
+  assert.deepEqual(config()["functions"].logging, { driver: "json-file", options: { "max-size": "10m", "max-file": "5" } });
+});

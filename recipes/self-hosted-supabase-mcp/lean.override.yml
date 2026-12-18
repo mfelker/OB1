@@ -27,6 +27,12 @@ services:
     volumes:
       - ../../db/ob1-schema.sql:/docker-entrypoint-initdb.d/migrations/99-ob1-schema.sql:ro
   functions:
+    # At most 5 log files of 10 MB, so the public call log can't grow without limit (spec 019 FR-010).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     extra_hosts:
       - host.docker.internal:host-gateway
     environment:
