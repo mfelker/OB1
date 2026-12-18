@@ -8,6 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import { createFilter } from "../filter/filter.mjs";
 import { startUpstream } from "./helpers/upstream.mjs";
 import { rawRequest } from "./helpers/raw.mjs";
@@ -91,4 +92,28 @@ test("U10 GET and DELETE on / are forwarded with their method unchanged", async 
     await rawRequest(port, "/", { method: "DELETE" });
     assert.deepEqual(upstream.requests.map((r) => [r.method, r.target]), [["GET", PUBLIC_PATH], ["DELETE", PUBLIC_PATH]]);
   });
+});
+
+/** Resolve true once `cond()` holds, false after `ms` (polled every 10 ms). */
+async function waitFor(cond, ms = 2000) {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 10))) {
+    if (cond()) return true;
+  }
+  return cond();
+}
+
+const FIRST_CHUNK = '{"jsonrpc":"2.0",';
+const LAST_CHUNK = '"id":1}';
+
+test("U11 the upstream receives the first request-body chunk before the client sends the last one", async () => {
+  await withFilter(async ({ port, upstream }) => {
+    const req = http.request({ port, host: "127.0.0.1", path: "/", method: "POST", headers: { "transfer-encoding": "chunked" } });
+    const done = new Promise((r) => req.on("response", (res) => { res.resume(); res.on("end", r); }));
+    req.write(FIRST_CHUNK);
+    const seenEarly = await waitFor(() => upstream.requests[0]?.chunks.length > 0);
+    req.end(LAST_CHUNK);
+    await done;
+    assert.equal(seenEarly, true, "the first chunk reached the upstream while the body was still open");
+    assert.equal(upstream.requests[0].chunks.map((c) => c.data).join(""), FIRST_CHUNK + LAST_CHUNK);
+  }, (req, res) => req.on("end", () => res.end("ok")));
 });
