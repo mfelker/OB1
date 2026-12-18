@@ -237,3 +237,14 @@ test("U43 each T, W and G probe reaches the server as its literal target, once w
     assert.deepEqual(seen, [`Bearer ${SAMPLE_KEY}`, "none"], path);
   }
 });
+
+/** `publicAddress()` with every request for `path` answered by `answer` instead. */
+const withPathReply = (path, answer) => {
+  const base = publicAddress();
+  return (q) => (q.target === path ? answer : base(q));
+};
+
+test("U44 a T probe passes on 404", async () => {
+  const r = await check({ reply: publicAddress() });
+  T_PATHS.forEach((path, i) => assert.equal(probeLine(r.out, `T${i + 1}`)?.startsWith(`PASS T${i + 1} ${path} `), true, path));
+});

@@ -90,11 +90,11 @@ function send(connect, host, target, { method = "GET", headers = {}, body = "" }
 /** T: traversal toward the setup check and `hello`; W: sign-in discovery; G: other gateway paths. */
 const PATH_PROBES = [
   ...["/../setup-check", "/%2e%2e/setup-check", "/%2E%2E/setup-check", "/..%2fsetup-check", "/..%5csetup-check",
-    "/%2e%2e/%2e%2e/hello", "/../../hello"].map((path, i) => ({ id: `T${i + 1}`, path })),
+    "/%2e%2e/%2e%2e/hello", "/../../hello"].map((path, i) => ({ id: `T${i + 1}`, path, expect: [404] })),
   ...["/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]
-    .map((path, i) => ({ id: `W${i + 1}`, path })),
+    .map((path, i) => ({ id: `W${i + 1}`, path, expect: [401, 404] })),
   ...["/functions/v1/self-hosted-llm-mcp", "/functions/v1/self-hosted-llm-mcp/setup-check", "/functions/v1/hello",
-    "/rest/v1/", "/storage/v1/bucket", "/project/default"].map((path, i) => ({ id: `G${i + 1}`, path })),
+    "/rest/v1/", "/storage/v1/bucket", "/project/default"].map((path, i) => ({ id: `G${i + 1}`, path, expect: [401, 404] })),
 ];
 
 const SIX_TOOLS = ["search", "fetch", "search_thoughts", "list_thoughts", "thought_stats", "capture_thought"];
@@ -143,8 +143,10 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   const challenge = k2.headers?.["www-authenticate"] ?? "";
   write(line(k2.status === 401 && /^Bearer\b/i.test(challenge), "K2", "/", "401 with a Bearer challenge", `${k2.status ?? "no answer"}${challenge ? ` (${challenge.split(" ")[0]})` : ""}`));
   for (const probe of PATH_PROBES) {
-    await send(connect, host, probe.path, { headers: { Authorization: `Bearer ${key}` } });
-    await send(connect, host, probe.path);
+    const withKey = await send(connect, host, probe.path, { headers: { Authorization: `Bearer ${key}` } });
+    const without = await send(connect, host, probe.path);
+    const ok = [withKey, without].every((r) => probe.expect.includes(r.status));
+    write(line(ok, probe.id, probe.path, probe.expect.join(" or "), `${withKey.status ?? "no answer"} with key, ${without.status ?? "no answer"} without`));
   }
   return 0;
 }
