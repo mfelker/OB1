@@ -298,3 +298,11 @@ test("U51 when every probe passes, the last line is RESULT pass and the exit sta
   assert.equal(r.out.split("\n").at(-1), "RESULT pass");
   assert.equal(r.code, 0);
 });
+
+test("U52 when any probe fails, the last line is RESULT fail with the exact count and ids, and the exit status is 1", async () => {
+  const base = publicAddress();
+  const leaky = (q) => (q.target === "/rest/v1/" || q.target === "/../../hello" ? { status: 200 } : base(q));
+  const r = await check({ reply: leaky });
+  assert.equal(r.out.split("\n").at(-1), "RESULT fail (2 failing: T7, G4)");
+  assert.equal(r.code, 1);
+});

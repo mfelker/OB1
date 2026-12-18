@@ -126,6 +126,11 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     }
   }
   write(`PASS V1 vantage: ${host} resolves to ${ips.join(", ")}`);
+  const failing = [];
+  const report = (ok, id, ...rest) => {
+    if (!ok) failing.push(id);
+    return line(ok, id, ...rest);
+  };
   const k1 = await send(connect, host, "/", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
@@ -133,7 +138,7 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   });
   const names = k1.status === 200 ? toolNames(k1.body) : undefined;
   const k1ok = names !== undefined && names.length === SIX_TOOLS.length && SIX_TOOLS.every((n) => names.includes(n));
-  write(line(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`)
+  write(report(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`)
     + (k1.status === 401 ? "; public access may be off or the key differs" : ""));
   const k2 = await send(connect, host, "/", {
     method: "POST",
@@ -141,15 +146,19 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
   });
   const challenge = k2.headers?.["www-authenticate"] ?? "";
-  write(line(k2.status === 401 && /^Bearer\b/i.test(challenge), "K2", "/", "401 with a Bearer challenge", `${k2.status ?? "no answer"}${challenge ? ` (${challenge.split(" ")[0]})` : ""}`));
+  write(report(k2.status === 401 && /^Bearer\b/i.test(challenge), "K2", "/", "401 with a Bearer challenge", `${k2.status ?? "no answer"}${challenge ? ` (${challenge.split(" ")[0]})` : ""}`));
   for (const probe of PATH_PROBES) {
     const withKey = await send(connect, host, probe.path, { headers: { Authorization: `Bearer ${key}` } });
     const without = await send(connect, host, probe.path);
     const ok = [withKey, without].every((r) => probe.expect.includes(r.status));
-    write(line(ok, probe.id, probe.path, probe.expect.join(" or "), `${withKey.status ?? "no answer"} with key, ${without.status ?? "no answer"} without`));
+    write(report(ok, probe.id, probe.path, probe.expect.join(" or "), `${withKey.status ?? "no answer"} with key, ${without.status ?? "no answer"} without`));
   }
-  write("RESULT pass");
-  return 0;
+  if (failing.length === 0) {
+    write("RESULT pass");
+    return 0;
+  }
+  write(`RESULT fail (${failing.length} failing: ${failing.join(", ")})`);
+  return 1;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
