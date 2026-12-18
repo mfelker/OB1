@@ -1,0 +1,21 @@
+{
+  "name": "Self-Hosted Remote Access Through a Tunnel",
+  "description": "Reach a self-hosted Open Brain from Claude on your phone through one HTTPS address that exposes only the MCP server's public address: Tailscale Funnel by default, Cloudflare Tunnel documented, with an outside-in check that proves nothing else is reachable.",
+  "category": "recipes",
+  "author": {
+    "name": "Marcus Felker",
+    "github": "mfelker"
+  },
+  "version": "1.0.0",
+  "requires": {
+    "open_brain": true,
+    "services": ["Tailscale account (Funnel) or Cloudflare account (Tunnel)"],
+    "tools": ["Docker with Docker Compose", "Node.js"]
+  },
+  "requires_skills": [],
+  "tags": ["self-hosted", "remote-access", "tailscale", "cloudflare", "tunnel", "mcp", "mobile"],
+  "difficulty": "advanced",
+  "estimated_time": "45 minutes",
+  "created": "2026-12-18",
+  "updated": "2026-12-18"
+}
