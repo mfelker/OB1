@@ -314,3 +314,15 @@ test("U53 when K1 and K2 both get 401 without a Bearer challenge, the output add
   const wrongKey = await check({ reply: publicAddress({ key: "a-different-public-key-000000000000" }) });
   assert.doesNotMatch(wrongKey.out, /FUNCTIONS_VERIFY_JWT/);
 });
+
+/** Every 8-character part of `key`. */
+const keyParts = (key) => Array.from({ length: key.length - 7 }, (_, i) => key.slice(i, i + 8));
+
+test("U54 no output contains the key or any 8-character part of it, even when the server echoes the key", async () => {
+  const echo = (q) => {
+    const data = JSON.stringify({ jsonrpc: "2.0", id: 1, result: { tools: [{ name: SAMPLE_KEY }, { name: `x${SAMPLE_KEY}` }] } });
+    return { status: q.target === "/" && q.headers.authorization ? 200 : 401, headers: { "www-authenticate": `Bearer ${SAMPLE_KEY}`, "x-echo": SAMPLE_KEY }, body: `data: ${data}\n\n${SAMPLE_KEY}` };
+  };
+  const r = await check({ reply: echo });
+  for (const part of keyParts(SAMPLE_KEY)) assert.equal(r.out.includes(part), false, `key part ${part.slice(0, 2)}… printed`);
+});

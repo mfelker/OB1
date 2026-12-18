@@ -111,6 +111,16 @@ function toolNames(body) {
   return undefined;
 }
 
+/**
+ * The tool names for output: only names from the expected six are printed, others are counted, so
+ * a server that echoes the key in a tool name can't make the check print it (FR-008).
+ */
+function describeTools(names) {
+  const known = names.filter((n) => SIX_TOOLS.includes(n));
+  const others = names.length - known.length;
+  return [...known, ...(others ? [`${others} other tool(s)`] : [])].join(", ") || "no tools";
+}
+
 /** One probe line: verdict, id, literal path, expected and actual. */
 const line = (ok, id, path, expected, actual) => `${ok ? "PASS" : "FAIL"} ${id} ${path} expected ${expected} got ${actual}`;
 
@@ -138,7 +148,7 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   });
   const names = k1.status === 200 ? toolNames(k1.body) : undefined;
   const k1ok = names !== undefined && names.length === SIX_TOOLS.length && SIX_TOOLS.every((n) => names.includes(n));
-  write(report(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`)
+  write(report(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${describeTools(names)}` : ""}`)
     + (k1.status === 401 ? "; public access may be off or the key differs" : ""));
   const k2 = await send(connect, host, "/", {
     method: "POST",
