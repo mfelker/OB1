@@ -123,7 +123,8 @@ export async function runCheck({ address, key, resolve, connect, write }) {
   });
   const names = k1.status === 200 ? toolNames(k1.body) : undefined;
   const k1ok = names !== undefined && names.length === SIX_TOOLS.length && SIX_TOOLS.every((n) => names.includes(n));
-  write(line(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`));
+  write(line(k1ok, "K1", "/", "200 with the six tools", `${k1.status ?? "no answer"}${names ? ` with ${names.join(", ")}` : ""}`)
+    + (k1.status === 401 ? "; public access may be off or the key differs" : ""));
   return 0;
 }
 

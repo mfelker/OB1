@@ -196,3 +196,8 @@ test("U38 K1 fails when a seventh tool is listed", async () => {
   const r = await check({ reply: publicAddress({ tools: [...SIX_TOOLS, "delete_thought"] }) });
   assert.match(r.out, /^FAIL K1 /m);
 });
+
+test("U39 K1 failing with 401 adds the public-access hint to its line", async () => {
+  const r = await check({ reply: publicAddress({ key: "a-different-public-key-000000000000" }) });
+  assert.match(r.out, /^FAIL K1 .*got 401.*public access may be off or the key differs$/m);
+});
