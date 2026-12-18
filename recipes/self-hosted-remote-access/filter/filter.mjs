@@ -15,7 +15,7 @@ export function createFilter({ upstream, log = () => {} }) {
       res.end();
       return;
     }
-    const out = http.request(upstream + PUBLIC_PATH + query, { method: req.method, headers: req.headers }, (up) => {
+    const out = http.request(upstream + PUBLIC_PATH + query, { method: req.method, headers: { ...req.headers, host: new URL(upstream).host } }, (up) => {
       res.writeHead(up.statusCode, up.headers);
       up.pipe(res);
     });

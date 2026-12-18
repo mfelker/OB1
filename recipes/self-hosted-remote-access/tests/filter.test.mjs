@@ -136,3 +136,10 @@ test("U12 the client receives the first reply chunk before the upstream ends its
     res.end(LAST_CHUNK);
   });
 });
+
+test("U13 the upstream sees its own host in Host, not the tunnel's ts.net host", async () => {
+  await withFilter(async ({ port, upstream }) => {
+    await rawRequest(port, "/");
+    assert.equal(upstream.requests[0].headers.host, `127.0.0.1:${upstream.port}`);
+  });
+});
