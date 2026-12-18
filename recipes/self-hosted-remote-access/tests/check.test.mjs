@@ -105,3 +105,7 @@ test("U82 fd7a:115c:a1e1::1 is refused as private fc00::/7, while fd7a:115c:a1e0
   const inside = await check({ addresses: ["fd7a:115c:a1e0::1"] });
   assert.match(inside.out, /^FAIL V1 vantage: .*\(tailnet fd7a:115c:a1e0::\/48\)/m);
 });
+
+test("U29 172.15.255.255 and 172.32.0.0, either side of 172.16.0.0/12, pass V1", async () => {
+  await assertVantagePasses(["172.15.255.255", "172.32.0.0"]);
+});
