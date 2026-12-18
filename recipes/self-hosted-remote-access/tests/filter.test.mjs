@@ -65,3 +65,9 @@ test("U5 /.., /%2e%2e/setup-check and /%2E%2E/setup-check each get 404 and are n
     await withFilter(({ port, upstream }) => assertRefused(port, upstream, target));
   }
 });
+
+test("U6 /..%2fsetup-check, /..%5csetup-check and /\\setup-check each get 404 and are not forwarded", async () => {
+  for (const target of ["/..%2fsetup-check", "/..%5csetup-check", "/\\setup-check"]) {
+    await withFilter(({ port, upstream }) => assertRefused(port, upstream, target));
+  }
+});
