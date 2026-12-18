@@ -28,12 +28,18 @@ services:
       TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY in .env}
       TS_HOSTNAME: ${TS_HOSTNAME:-ob1-brain}
       TS_USERSPACE: "true"
+      # The device's identity lives here; `down` without `-v` keeps it (US3).
+      TS_STATE_DIR: /var/lib/tailscale
       # A directory mount, so the container sees edits to serve.json (VP-011).
       TS_SERVE_CONFIG: /config/serve.json
     volumes:
       - ./tunnel/funnel:/config:ro
+      - tailscale-state:/var/lib/tailscale
     logging: *logging
     networks: [stack]
+
+volumes:
+  tailscale-state:
 
 # Spec 006's stack network, so the filter reaches its gateway as api-gw:8000 (FR-016).
 networks:

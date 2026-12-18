@@ -108,3 +108,11 @@ test("U85 the filter service runs filter/filter.mjs from a read-only mount of th
   assert.equal(mount.read_only, true);
   assert.deepEqual(f.command, ["node", `${mount.target}/filter.mjs`]);
 });
+
+test("U67 tailscale keeps /var/lib/tailscale on a named volume", { skip }, () => {
+  const c = config("funnel");
+  const state = (c.services.tailscale.volumes ?? []).find((v) => v.target === "/var/lib/tailscale");
+  assert.equal(state?.type, "volume", JSON.stringify(c.services.tailscale.volumes));
+  assert.ok(c.volumes?.[state.source], `volume ${state.source} is declared`);
+  assert.equal(c.services.tailscale.environment?.TS_STATE_DIR, "/var/lib/tailscale");
+});
