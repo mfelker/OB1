@@ -57,6 +57,31 @@ function refusedRange(ip) {
   return undefined;
 }
 
+/**
+ * Send one HTTP/1.1 request with a literal request target over a connection from `connect`.
+ * Resolves { status, headers, body }, or { status: undefined } when no answer comes.
+ */
+function send(connect, host, target, { method = "GET", headers = {}, body = "" } = {}) {
+  return new Promise((resolve) => {
+    const sock = connect({ host, port: 443, servername: host });
+    const lines = [`${method} ${target} HTTP/1.1`, `Host: ${host}`, "Connection: close"];
+    for (const [k, v] of Object.entries(headers)) lines.push(`${k}: ${v}`);
+    if (body) lines.push(`Content-Length: ${Buffer.byteLength(body)}`);
+    const chunks = [];
+    sock.on("data", (c) => chunks.push(c));
+    sock.on("error", () => resolve({ status: undefined }));
+    sock.on("end", () => {
+      const text = Buffer.concat(chunks).toString();
+      const split = text.indexOf("\r\n\r\n");
+      const [statusLine, ...headerLines] = text.slice(0, split).split("\r\n");
+      const h = {};
+      for (const l of headerLines) { const i = l.indexOf(":"); h[l.slice(0, i).toLowerCase()] = l.slice(i + 1).trim(); }
+      resolve({ status: Number(statusLine.split(" ")[1]), headers: h, body: text.slice(split + 4) });
+    });
+    sock.write(lines.join("\r\n") + "\r\n\r\n" + body);
+  });
+}
+
 /** Run every probe; returns the exit status. */
 export async function runCheck({ address, key, resolve, connect, write }) {
   const host = new URL(address).hostname;
@@ -69,5 +94,10 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     }
   }
   write(`PASS V1 vantage: ${host} resolves to ${ips.join(", ")}`);
+  await send(connect, host, "/", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
   return 0;
 }

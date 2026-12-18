@@ -124,3 +124,9 @@ test("U32 one refused address among several resolved ones gives FAIL vantage", a
   assert.match(r.out, /^FAIL V1 vantage: .*100\.100\.100\.100/m);
   assert.equal(r.requests.length, 0);
 });
+
+test("U33 a public address passes V1 and the probes run", async () => {
+  const r = await check({ addresses: [PUBLIC_IP] });
+  assert.match(r.out, /^PASS V1 vantage/m);
+  assert.ok(r.requests.length > 0, "the tunnel received the probes");
+});
