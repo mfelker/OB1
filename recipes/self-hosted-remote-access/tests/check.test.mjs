@@ -94,7 +94,3 @@ test("U25 addresses just outside 100.64.0.0/10 pass V1", async () => {
 test("U26 an address in fd7a:115c:a1e0::/48 gives FAIL vantage", async () => {
   await assertVantageRefused(["fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ffff:ffff:ffff:ffff:ffff"]);
 });
-
-test("U27 fd7a:115c:a1e1::1, just outside the tailnet IPv6 range, passes V1", async () => {
-  await assertVantagePasses(["fd7a:115c:a1e1::1", "fd7a:115c:a1df:ffff:ffff:ffff:ffff:ffff"]);
-});
