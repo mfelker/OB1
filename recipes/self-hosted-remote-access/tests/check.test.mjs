@@ -9,7 +9,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runCheck } from "../check.mjs";
 import { startTunnel, TUNNEL_ADDRESS } from "./helpers/tls.mjs";
@@ -129,4 +129,26 @@ test("U33 a public address passes V1 and the probes run", async () => {
   const r = await check({ addresses: [PUBLIC_IP] });
   assert.match(r.out, /^PASS V1 vantage/m);
   assert.ok(r.requests.length > 0, "the tunnel received the probes");
+});
+
+/** Spawn the CLI without blocking this process, so a local server can still answer. */
+function cliAsync(args, env = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [CHECK_FILE, ...args], { env: { PATH: process.env.PATH, ...env } });
+    let out = "";
+    child.stdout.on("data", (c) => (out += c));
+    child.stderr.on("data", (c) => (out += c));
+    const timer = setTimeout(() => child.kill(), 15000);
+    child.on("close", (code) => { clearTimeout(timer); resolve({ code, out }); });
+  });
+}
+
+test("U34 the CLI through the system resolver refuses https://localhost:<port>/ as loopback and sends nothing", { timeout: 20000 }, async () => {
+  const tunnel = await startTunnel();
+  try {
+    const r = await cliAsync([`https://localhost:${tunnel.port}/`], { OB1_PUBLIC_KEY: SAMPLE_KEY });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /^FAIL V1 vantage: localhost resolves to .*\(loopback /m);
+    assert.equal(tunnel.requests.length, 0);
+  } finally { await tunnel.close(); }
 });

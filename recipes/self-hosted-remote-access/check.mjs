@@ -5,11 +5,13 @@
  */
 import { fileURLToPath } from "node:url";
 import net from "node:net";
+import tls from "node:tls";
+import { lookup } from "node:dns/promises";
 
 const USAGE = "usage: node check.mjs <public HTTPS address>   (the public key comes from OB1_PUBLIC_KEY)";
 
 /** Command-line entry: returns the exit status. */
-export function main(argv, env = process.env) {
+export async function main(argv, env = process.env) {
   const [address] = argv;
   if (!address) {
     console.error(USAGE);
@@ -25,12 +27,15 @@ export function main(argv, env = process.env) {
     console.error(`${USAGE}\nOB1_PUBLIC_KEY is not set`);
     return 2;
   }
-  return 0;
+  return runCheck({
+    address,
+    key: env.OB1_PUBLIC_KEY,
+    resolve: async (host) => (await lookup(host, { all: true })).map((a) => a.address),
+    connect: (options) => tls.connect(options),
+    write: (line) => console.log(line),
+  });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  process.exitCode = main(process.argv.slice(2));
-}
 
 /** Address ranges a correct vantage point never resolves the public address into (FR-018). */
 const REFUSED_RANGES = [
@@ -100,4 +105,8 @@ export async function runCheck({ address, key, resolve, connect, write }) {
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
   });
   return 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exitCode = await main(process.argv.slice(2));
 }
