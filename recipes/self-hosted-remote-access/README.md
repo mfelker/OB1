@@ -250,7 +250,7 @@ And the tunnel's own:
 - **The address is public and will be scanned.** When Funnel's certificate is issued, the device's full name and your tailnet's DNS name are published in the public Certificate Transparency logs. Expect scanners within hours. That's why `TS_HOSTNAME` must not reveal anything about you, and why the filter refuses every path but one.
 - **Funnel is in beta.** It listens only on ports 443, 8443 and 10000, has bandwidth limits you can't change, and needs MagicDNS and HTTPS on your tailnet.
 
-**Untested in this version.** Two premises rest on Tailscale's behaviour as described, not on a test:
+**Seen in one live run, not in an automated test.** Two premises rest on Tailscale's behaviour, not on this recipe's code. Both held in this recipe's one live run (December 2026, on one tailnet, with the Tailscale version that `docker-compose.yml` pins), and no automated test checks them again:
 
 - That a device in your tailnet resolves the Funnel address to its tailnet address. The check's vantage probe relies on this to refuse a run from inside the tailnet.
 - That the `funnel` node attribute can target a tag, as the policy in step 3 does. If Funnel doesn't come up with that policy, the tag is the first thing to check.

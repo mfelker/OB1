@@ -80,11 +80,14 @@ test("U90 the README repeats every accepted risk of the server and adds the tunn
   assert.deepEqual(Object.keys(RISK_CLAIMS).sort(), riskTitles(risks).sort(), "every risk has its claims pinned");
 });
 
-test("U91 the README states as untested that a tailnet device gets the tailnet address and that funnel can target a tag", () => {
-  const untested = readmeSection("Accepted Risks").split("**Untested in this version.**")[1] ?? "";
-  assert.match(untested.split("\n")[0], /\bnot on a test\b|\b(not|never) (been )?tested\b/);
-  assert.match(untested, /^- That a device in your tailnet resolves the Funnel address to its tailnet address\./m);
-  assert.match(untested, /^- That the `funnel` node attribute can target a tag/m);
+test("U91 the README says both Tailscale premises held in one live run and that no automated test checks them", () => {
+  const risks = readmeSection("Accepted Risks");
+  const seen = risks.split("**Seen in one live run, not in an automated test.**")[1] ?? "";
+  assert.match(seen.split("\n")[0], /\bBoth held in this recipe's one live run\b/);
+  assert.match(seen.split("\n")[0], /\bno automated test checks them again\b/);
+  assert.match(seen, /^- That a device in your tailnet resolves the Funnel address to its tailnet address\./m);
+  assert.match(seen, /^- That the `funnel` node attribute can target a tag/m);
+  assert.doesNotMatch(risks, /\buntested\b/i);
 });
 
 test("U94 the README says to run the check from a machine off the tailnet and off the stack's network", () => {
