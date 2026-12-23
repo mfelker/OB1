@@ -80,14 +80,25 @@ test("U90 the README repeats every accepted risk of the server and adds the tunn
   assert.deepEqual(Object.keys(RISK_CLAIMS).sort(), riskTitles(risks).sort(), "every risk has its claims pinned");
 });
 
+/** The block under the risks: what the live run showed about Tailscale, and what no test checks. */
+const SEEN_IN_ONE_LIVE_RUN = [
+  "**Seen in one live run, not in an automated test.** Two premises rest on Tailscale's behaviour, not on this recipe's code. Both held in this recipe's one live run (December 2026, on one tailnet, with Tailscale 1.106.6), and no automated test checks them:",
+  "",
+  "- That a device in your tailnet resolves the Funnel address to its tailnet address. The check's vantage probe relies on this to refuse a run from inside the tailnet.",
+  "- That the `funnel` node attribute can target a tag, as the policy in step 3 does. If Funnel doesn't come up with that policy, the tag is the first thing to check.",
+];
+
 test("U91 the README says both Tailscale premises held in one live run and that no automated test checks them", () => {
   const risks = readmeSection("Accepted Risks");
   const seen = risks.split("**Seen in one live run, not in an automated test.**")[1] ?? "";
   assert.match(seen.split("\n")[0], /\bBoth held in this recipe's one live run\b/);
-  assert.match(seen.split("\n")[0], /\bno automated test checks them again\b/);
+  assert.match(seen.split("\n")[0], /\bno automated test checks them:$/);
   assert.match(seen, /^- That a device in your tailnet resolves the Funnel address to its tailnet address\./m);
   assert.match(seen, /^- That the `funnel` node attribute can target a tag/m);
   assert.doesNotMatch(risks, /\buntested\b/i);
+  // Whole lines: a sentence added beside a pinned phrase could take the claim back.
+  const block = risks.slice(risks.indexOf("**Seen in one live run")).trimEnd().split("\n");
+  assert.deepEqual(block, SEEN_IN_ONE_LIVE_RUN);
 });
 
 test("U94 the README says to run the check from a machine off the tailnet and off the stack's network", () => {
