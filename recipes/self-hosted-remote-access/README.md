@@ -72,7 +72,7 @@ These steps use the default profile, Tailscale Funnel. Run the commands in this 
 
 3. **Allow Funnel for one tag.** In the Tailscale admin console:
    - On the **DNS** page, turn on MagicDNS and HTTPS certificates. Funnel needs both.
-   - In the tailnet policy file, add a tag that only admins can assign and that alone may use Funnel. Merge these into your existing `tagOwners` and `nodeAttrs` sections:
+   - On the **Access controls** page, edit the tailnet policy file. Add a tag that only admins can assign and that alone may use Funnel. A policy that has neither section yet gets both:
 
      ```json
      "tagOwners": {
@@ -83,7 +83,22 @@ These steps use the default profile, Tailscale Funnel. Run the commands in this 
      ]
      ```
 
-4. **Make an auth key for the tunnel's device.** Under **Settings → Keys**, generate an auth key with the tag `tag:ob1-funnel`. Leave it not reusable and not ephemeral. A device that joins with a tag has key expiry off, so the tunnel does not drop out after some months.
+   - If your policy already has a `tagOwners` or a `nodeAttrs` section, don't add a second one. Put the one line inside the section you have, next to its other entries. For `tagOwners`:
+
+     ```json
+     "tag:ob1-funnel": ["autogroup:admin"],
+     ```
+
+     For `nodeAttrs`:
+
+     ```json
+     { "target": ["tag:ob1-funnel"], "attr": ["funnel"] },
+     ```
+
+   - If `nodeAttrs` already gives `funnel` to `autogroup:member`, Tailscale's default, every member's own devices can use Funnel too. To keep Funnel to the tag, remove that entry unless you use Funnel from your own devices. The tag needs its own entry either way, because `autogroup:member` doesn't include tagged devices.
+   - Save the policy before step 4.
+
+4. **Make an auth key for the tunnel's device.** Under **Settings → Keys**, generate an auth key with the tag `tag:ob1-funnel`. If the tag isn't offered, the policy from step 3 isn't saved yet. Leave it not reusable and not ephemeral. A device that joins with a tag has key expiry off, so the tunnel does not drop out after some months.
 
 5. **Fill in `.env`.** Copy the example and edit it:
 

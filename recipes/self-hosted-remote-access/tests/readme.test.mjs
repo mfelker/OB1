@@ -1,6 +1,6 @@
 /**
- * readme.test.mjs: unit tests U88-U91, U94 and U95, what the README must tell the owner (FR-011, FR-012,
- * FR-013, FR-018, FR-020). They pin the sentences a safe setup depends on word for word: looser
+ * readme.test.mjs: unit tests U88-U91 and U94-U96, what the README must tell the owner (FR-011, FR-012,
+ * FR-013, FR-018, FR-019, FR-020). They pin the sentences a safe setup depends on word for word: looser
  * matches let reversed instructions through. Rewording one means updating its test.
  *
  * Run: node --test tests/readme.test.mjs   (from recipes/self-hosted-remote-access/)
@@ -102,4 +102,26 @@ test("U95 the README says to expect requests from scanners within seconds of the
   assert.match(scanned, /Expect requests from scanners within seconds, not hours\./);
   assert.match(scanned, /\bthe first one arrived 3 seconds after the certificate was issued\b/);
   assert.doesNotMatch(scanned, /\bwithin hours\b/);
+});
+
+/** The contents of each fenced `json` block in `text`, in order. */
+const jsonBlocks = (text) => [...text.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]);
+
+test("U96 the policy step shows the tag-only policy, how to add it to sections a policy already has, and to save it before making the key", () => {
+  const step = steps()[stepIndex("Allow Funnel for one tag")];
+  const [policy, ...lines] = jsonBlocks(step);
+  assert.deepEqual(JSON.parse(`{${policy}}`), {
+    tagOwners: { "tag:ob1-funnel": ["autogroup:admin"] },
+    nodeAttrs: [{ target: ["tag:ob1-funnel"], attr: ["funnel"] }],
+  });
+  assert.match(step, /If your policy already has a `tagOwners` or a `nodeAttrs` section, don't add a second one\./);
+  assert.deepEqual(lines.map((l) => l.trim()), [
+    '"tag:ob1-funnel": ["autogroup:admin"],',
+    '{ "target": ["tag:ob1-funnel"], "attr": ["funnel"] },',
+  ]);
+  assert.match(step, /If `nodeAttrs` already gives `funnel` to `autogroup:member`, Tailscale's default, every member's own devices can use Funnel too\./);
+  assert.match(step, /To keep Funnel to the tag, remove that entry unless you use Funnel from your own devices\./);
+  assert.match(step, /because `autogroup:member` doesn't include tagged devices\./);
+  assert.match(step, /Save the policy before step 4\./);
+  assert.match(steps()[stepIndex("Make an auth key")], /If the tag isn't offered, the policy from step 3 isn't saved yet\./);
 });
