@@ -80,7 +80,7 @@ These steps use the default profile, Tailscale Funnel. Run the commands in this 
      },
      "nodeAttrs": [
        { "target": ["tag:ob1-funnel"], "attr": ["funnel"] }
-     ]
+     ],
      ```
 
    - If your policy already has a `tagOwners` or a `nodeAttrs` section, don't add a second one. Put the one line inside the section you have, next to its other entries. For `tagOwners`:

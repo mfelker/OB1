@@ -120,10 +120,46 @@ test("U95 the README says to expect requests from strangers within seconds of th
 /** The contents of each fenced `json` block in `text`, in order. */
 const jsonBlocks = (text) => [...text.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]);
 
+/** Steps 3 and 4, line for line. */
+const POLICY_STEP = [
+  "3. **Allow Funnel for one tag.** In the Tailscale admin console:",
+  "   - On the **DNS** page, turn on MagicDNS and HTTPS certificates. Funnel needs both.",
+  "   - On the **Access controls** page, edit the tailnet policy file. Add a tag that only admins can assign and that alone may use Funnel. A policy that has neither section yet gets both:",
+  "",
+  "     ```json",
+  '     "tagOwners": {',
+  '       "tag:ob1-funnel": ["autogroup:admin"]',
+  "     },",
+  '     "nodeAttrs": [',
+  '       { "target": ["tag:ob1-funnel"], "attr": ["funnel"] }',
+  "     ],",
+  "     ```",
+  "",
+  "   - If your policy already has a `tagOwners` or a `nodeAttrs` section, don't add a second one. Put the one line inside the section you have, next to its other entries. For `tagOwners`:",
+  "",
+  "     ```json",
+  '     "tag:ob1-funnel": ["autogroup:admin"],',
+  "     ```",
+  "",
+  "     For `nodeAttrs`:",
+  "",
+  "     ```json",
+  '     { "target": ["tag:ob1-funnel"], "attr": ["funnel"] },',
+  "     ```",
+  "",
+  "   - If `nodeAttrs` already gives `funnel` to `autogroup:member`, Tailscale's default, every member's own devices can use Funnel too. To keep Funnel to the tag, remove that entry unless you use Funnel from your own devices. The tag needs its own entry either way, because `autogroup:member` doesn't include tagged devices.",
+  "   - Save the policy before step 4.",
+];
+const KEY_STEP = [
+  "4. **Make an auth key for the tunnel's device.** Under **Settings → Keys**, generate an auth key with the tag `tag:ob1-funnel`. If the tag isn't offered, the policy from step 3 isn't saved yet. Leave it not reusable and not ephemeral. A device that joins with a tag has key expiry off, so the tunnel does not drop out after some months.",
+];
+
 test("U96 the policy step shows the tag-only policy, how to add it to sections a policy already has, and to save it before making the key", () => {
   const step = steps()[stepIndex("Allow Funnel for one tag")];
   const [policy, ...lines] = jsonBlocks(step);
-  assert.deepEqual(JSON.parse(`{${policy}}`), {
+  // The block ends with a comma so that it can be pasted before another section; the policy file allows one.
+  assert.match(policy, /\],\n\s*$/);
+  assert.deepEqual(JSON.parse(`{${policy.trimEnd().replace(/,$/, "")}}`), {
     tagOwners: { "tag:ob1-funnel": ["autogroup:admin"] },
     nodeAttrs: [{ target: ["tag:ob1-funnel"], attr: ["funnel"] }],
   });
@@ -136,5 +172,10 @@ test("U96 the policy step shows the tag-only policy, how to add it to sections a
   assert.match(step, /To keep Funnel to the tag, remove that entry unless you use Funnel from your own devices\./);
   assert.match(step, /because `autogroup:member` doesn't include tagged devices\./);
   assert.match(step, /Save the policy before step 4\./);
-  assert.match(steps()[stepIndex("Make an auth key")], /If the tag isn't offered, the policy from step 3 isn't saved yet\./);
+  const key = steps()[stepIndex("Make an auth key")];
+  assert.match(key, /If the tag isn't offered, the policy from step 3 isn't saved yet\./);
+  // Whole lines: JSON.parse keeps the last of two equal keys, a block in another language isn't parsed
+  // at all, and a sentence added beside a pinned one could reverse it.
+  assert.deepEqual(step.trimEnd().split("\n"), POLICY_STEP);
+  assert.deepEqual(key.trimEnd().split("\n"), KEY_STEP);
 });
