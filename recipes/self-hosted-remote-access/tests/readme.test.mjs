@@ -108,11 +108,13 @@ test("U94 the README says to run the check from a machine off the tailnet and of
   assert.match(where, /Tailscale turned off/);
 });
 
-test("U95 the README says to expect requests from scanners within seconds of the certificate, not hours", () => {
+test("U95 the README says to expect requests from strangers within seconds of the certificate, not hours", () => {
   const scanned = paragraph(readmeSection("Accepted Risks"), "The address is public and will be scanned");
-  assert.match(scanned, /Expect requests from scanners within seconds, not hours\./);
+  assert.match(scanned, /Expect requests from strangers within seconds, not hours\./);
   assert.match(scanned, /\bthe first one arrived 3 seconds after the certificate was issued\b/);
   assert.doesNotMatch(scanned, /\bwithin hours\b/);
+  // The whole paragraph: "never published" or an added "usually days" would pass the phrases above.
+  assert.equal(scanned, "- **The address is public and will be scanned.** When Funnel's certificate is issued, the device's full name and your tailnet's DNS name are published in the public Certificate Transparency logs. Expect requests from strangers within seconds, not hours. In this recipe's live run, the first one arrived 3 seconds after the certificate was issued. That's why `TS_HOSTNAME` must not reveal anything about you, and why the filter refuses every path but one.");
 });
 
 /** The contents of each fenced `json` block in `text`, in order. */
