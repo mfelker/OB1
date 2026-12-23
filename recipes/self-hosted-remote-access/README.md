@@ -247,7 +247,7 @@ You accept these by turning remote access on. The server's own list comes first,
 And the tunnel's own:
 
 - **What each operator can see.** With Funnel, Tailscale's relay forwards the encrypted connection without decrypting it; TLS ends in your `tailscale` container. With Cloudflare Tunnel, Cloudflare ends TLS and can read the key and your thoughts.
-- **The address is public and will be scanned.** When Funnel's certificate is issued, the device's full name and your tailnet's DNS name are published in the public Certificate Transparency logs. Expect scanners within hours. That's why `TS_HOSTNAME` must not reveal anything about you, and why the filter refuses every path but one.
+- **The address is public and will be scanned.** When Funnel's certificate is issued, the device's full name and your tailnet's DNS name are published in the public Certificate Transparency logs. Expect requests from scanners within seconds, not hours. In this recipe's live run, the first one arrived 3 seconds after the certificate was issued. That's why `TS_HOSTNAME` must not reveal anything about you, and why the filter refuses every path but one.
 - **Funnel is in beta.** It listens only on ports 443, 8443 and 10000, has bandwidth limits you can't change, and needs MagicDNS and HTTPS on your tailnet.
 
 **Seen in one live run, not in an automated test.** Two premises rest on Tailscale's behaviour, not on this recipe's code. Both held in this recipe's one live run (December 2026, on one tailnet, with the Tailscale version that `docker-compose.yml` pins), and no automated test checks them again:

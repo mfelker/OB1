@@ -1,5 +1,5 @@
 /**
- * readme.test.mjs: unit tests U88-U91 and U94, what the README must tell the owner (FR-011, FR-012,
+ * readme.test.mjs: unit tests U88-U91, U94 and U95, what the README must tell the owner (FR-011, FR-012,
  * FR-013, FR-018, FR-020). They pin the sentences a safe setup depends on word for word: looser
  * matches let reversed instructions through. Rewording one means updating its test.
  *
@@ -95,4 +95,11 @@ test("U94 the README says to run the check from a machine off the tailnet and of
   assert.match(where, /\boff your tailnet\b/);
   assert.match(where, /\boff the stack's network\b/);
   assert.match(where, /Tailscale turned off/);
+});
+
+test("U95 the README says to expect requests from scanners within seconds of the certificate, not hours", () => {
+  const scanned = paragraph(readmeSection("Accepted Risks"), "The address is public and will be scanned");
+  assert.match(scanned, /Expect requests from scanners within seconds, not hours\./);
+  assert.match(scanned, /\bthe first one arrived 3 seconds after the certificate was issued\b/);
+  assert.doesNotMatch(scanned, /\bwithin hours\b/);
 });
