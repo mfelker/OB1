@@ -1,0 +1,58 @@
+# Remote access to spec 006's self-hosted brain through a tunnel (contracts/compose.md).
+# Nothing starts without a profile: `docker compose --profile funnel up -d` turns remote access on.
+
+# Each container keeps at most 5 log files of 10 MB (FR-010); the oldest lines go first.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  filter:
+    profiles: [funnel, cloudflare]
+    image: node:26.13.0-alpine
+    environment:
+      UPSTREAM: http://api-gw:8000
+      PORT: "8080"
+    command: ["node", "/filter/filter.mjs"]
+    volumes:
+      - ./filter:/filter:ro
+    logging: *logging
+    networks: [stack]
+  tailscale:
+    profiles: [funnel]
+    image: tailscale/tailscale:v1.106.6
+    environment:
+      # A tagged, non-ephemeral auth key (FR-019); the name is published in certificate logs (VP-010).
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${TS_HOSTNAME:-ob1-brain}
+      TS_USERSPACE: "true"
+      # The device's identity lives here; `down` without `-v` keeps it (US3).
+      TS_STATE_DIR: /var/lib/tailscale
+      # A directory mount, so the container sees edits to serve.json (VP-011).
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ./tunnel/funnel:/config:ro
+      - tailscale-state:/var/lib/tailscale
+    logging: *logging
+    networks: [stack]
+
+  cloudflared:
+    profiles: [cloudflare]
+    image: cloudflare/cloudflared:2026.12.2
+    logging: *logging
+    networks: [stack]
+    # A remotely managed tunnel: its public hostname routes to http://filter:8080 (research R5).
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+
+volumes:
+  tailscale-state:
+
+# Spec 006's stack network, so the filter reaches its gateway as api-gw:8000 (FR-016).
+networks:
+  stack:
+    external: true
+    name: ${OB1_STACK_NETWORK:?set OB1_STACK_NETWORK in .env}
