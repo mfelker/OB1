@@ -57,6 +57,7 @@ services:
         condition: service_healthy
     environment:
       SUPABASE_URL: http://api-gw:8000
+      VERIFY_JWT: "${FUNCTIONS_VERIFY_JWT}"
     volumes:
       - ./volumes/functions:/home/deno/functions:Z
   db:

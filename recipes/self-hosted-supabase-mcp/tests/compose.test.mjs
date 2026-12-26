@@ -150,3 +150,37 @@ test("U36 ob1-init waits for a healthy storage, runs once, mounts create-bucket.
   assert.deepEqual(init.entrypoint, ["sh", script.target], "ob1-init runs the mounted script");
   assert.equal(init.environment.SERVICE_ROLE_KEY, examplePlaceholder("SERVICE_ROLE_KEY"));
 });
+
+/* Spec 019 (remote access) behaviors in this folder: FR-004, FR-005, FR-010 of specs/019-self-hosted-remote-access. */
+
+const RECIPE_FILE = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+
+test("019/U76 no recipe file sets FUNCTIONS_VERIFY_JWT or VERIFY_JWT", () => {
+  for (const name of ["lean.override.yml", "setup.sh", "docker-compose.yml"]) {
+    assert.doesNotMatch(RECIPE_FILE(name), /VERIFY_JWT\s*[:=]/, name);
+  }
+});
+
+test("019/U76b functions renders VERIFY_JWT as false, the pinned release's default", { skip }, () => {
+  assert.equal(config()["functions"].environment.VERIFY_JWT, "false");
+});
+
+test("019/U77 functions gets MCP_PUBLIC_ACCESS_KEY as an empty value when .env doesn't set it", { skip }, () => {
+  assert.equal(config()["functions"].environment.MCP_PUBLIC_ACCESS_KEY, "");
+});
+
+test("019/U78 functions gets the .env value of MCP_PUBLIC_ACCESS_KEY when it is set", { skip }, () => {
+  const PUBLIC_KEY = "test-public-access-key";
+  const co = stack();
+  try {
+    const envFile = join(co.recipe, "supabase", "docker", ".env");
+    writeFileSync(envFile, `${readFileSync(envFile, "utf8")}MCP_PUBLIC_ACCESS_KEY=${PUBLIC_KEY}\n`);
+    const r = compose(co, ["config", "--format", "json"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).services.functions.environment.MCP_PUBLIC_ACCESS_KEY, PUBLIC_KEY);
+  } finally { co.cleanup(); }
+});
+
+test("019/U79 functions uses json-file logging with max-size 10m and max-file 5", { skip }, () => {
+  assert.deepEqual(config()["functions"].logging, { driver: "json-file", options: { "max-size": "10m", "max-file": "5" } });
+});
